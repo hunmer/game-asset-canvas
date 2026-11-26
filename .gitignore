@@ -1,0 +1,11 @@
+# runtime data
+data/
+configs/
+tmp/
+chat/
+*/node_modules/
+node_modules/
+.DS_Store
+
+# vendor spritesheets (generated, ~700MB)
+src/vendor/Universal-LPC-Spritesheet-Character-Generator/spritesheets/
