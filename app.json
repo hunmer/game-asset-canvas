@@ -1811,14 +1811,6 @@
       "md5": "3d6dfc9976fe6b936151b7406ec3ebe2"
     },
     {
-      "path": "src/vendor/camp-builder/.gitignore",
-      "md5": "85abde332532d157a35beb80b59bf3a2"
-    },
-    {
-      "path": "src/vendor/camp-builder/README.md",
-      "md5": "ceab6716ed17e278b3c17d7efe2a5e57"
-    },
-    {
       "path": "src/vendor/camp-builder/dist/assets/empty_map.png",
       "md5": "9f8b028b0e68b976b18b2ec34f331347"
     },
@@ -1875,210 +1867,6 @@
       "md5": "40f83d196aafdb2ee886139340410a32"
     },
     {
-      "path": "src/vendor/camp-builder/index.html",
-      "md5": "ef6960bdba50fe462d2497583ed46c3b"
-    },
-    {
-      "path": "src/vendor/camp-builder/package-lock.json",
-      "md5": "8483cf8087260e42696f20860fbd876e"
-    },
-    {
-      "path": "src/vendor/camp-builder/package.json",
-      "md5": "3de60dff8698d6968ebc5e33e9ad56de"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/empty_map.png",
-      "md5": "9f8b028b0e68b976b18b2ec34f331347"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/ref.jpg",
-      "md5": "c7b4512e55a39c08a2b5c7ea573680e4"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/scene_full.png",
-      "md5": "863f5d870d36b0c78d10d1b951725602"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/campfire.png",
-      "md5": "079983bb26d6aa3f1af2267cd8c1d919"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/chest.png",
-      "md5": "811c7e75317af17174a50e2e9334c2e4"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/fence.png",
-      "md5": "a6833f0bfb5954dc8d289ac3dc19a699"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/mapboard.png",
-      "md5": "01716622b51a71d82b03b0be1da8f44b"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/petcare.png",
-      "md5": "f70127757e8ef145ecb4f1eb1b4817e9"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/shop.png",
-      "md5": "613928a2d5e6187ef1f38bf60eec7a6c"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/tent.png",
-      "md5": "60b25a6fde479fff390fb747417e59f6"
-    },
-    {
-      "path": "src/vendor/camp-builder/public/assets/sprites/weapons.png",
-      "md5": "b6e22fc39eb476276305550f361ea5a6"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/App.jsx",
-      "md5": "27bce4b6391961f51c74f32921234c32"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/GeneratePanel.jsx",
-      "md5": "e673a07eeee063d78f2711c538d5dfc8"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/Inspector.jsx",
-      "md5": "128ce5972694e59e15ec492e96d2d59e"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/Palette.jsx",
-      "md5": "2689b84f40eb4ed7d70bdfc9957e0af3"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/StatusBar.jsx",
-      "md5": "34dcf2b88275d5e60917d14c2ecbb71d"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/ToolDock.jsx",
-      "md5": "8eb8623b0df92fe43ff8542ab49c6c2f"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/Toolbar.jsx",
-      "md5": "4f03e75a12d21b759cfbd153d26ac0fb"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/components/WorkspacePicker.jsx",
-      "md5": "97c5b8d1189bd13de03b65674faba4ce"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/defaultAssets.js",
-      "md5": "067a702bb730ca01bc5fbcc1df2a4ea3"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/host.js",
-      "md5": "25748712a93b4d00676ab327decb9bae"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/index.css",
-      "md5": "92ef2b6eb5b7f747f8ae7df26a57947b"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/main.jsx",
-      "md5": "4be328cab78b5ae3c5a15d82d778f221"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/stage/Overlay.jsx",
-      "md5": "e55eb1ec6e7bd67cbacfd12bd209ade2"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/stage/RegionLayer.jsx",
-      "md5": "f886a811580af67deb8b94831fdcf10b"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/stage/SpriteItem.jsx",
-      "md5": "9d3b54aa16fca4053831354871e1ea96"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/stage/Stage.jsx",
-      "md5": "ef9c81cd0ebe3b4d938c664b8ecca87e"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/utils/diffExtract.js",
-      "md5": "87d2ffb255d66c4205567c26cf09ec2e"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/utils/exportScene.js",
-      "md5": "1d38aee9a71624d2f23018d1a61c38b1"
-    },
-    {
-      "path": "src/vendor/camp-builder/src/utils/spritePost.js",
-      "md5": "9862cd1482581f88baa928ef3ac4f668"
-    },
-    {
-      "path": "src/vendor/camp-builder/vite.config.js",
-      "md5": "d71d45e3e76fa2c8bb16db317a94f83e"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/index.html",
-      "md5": "4d957aa679905d3b940a0b137b9e7b98"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/package-lock.json",
-      "md5": "83cc18a5717b4b5d67fa5b197bfabe80"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/package.json",
-      "md5": "6033485732cd56421016bc51d498d2a3"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/compressClient.js",
-      "md5": "34bf8b4e25ddd289bd09ef4db84b36b9"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/compressWorker.js",
-      "md5": "17295d9f1a28704621f0a24c23e8bffc"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/depthClient.js",
-      "md5": "0185bfe06a39e93633fd8528dada116f"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/depthWorker.js",
-      "md5": "b9555cc3e90263d91b5072573f31a018"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/upscaleClient.js",
-      "md5": "e740f9cc6ce6ac2a82787a0219ef4416"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/upscaleWorker.js",
-      "md5": "aa8ab03f263a1bc84977d0950d59f849"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/engine/videoProcessor.js",
-      "md5": "bfbbed01efb25649903610deffa7a494"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/host-bridge.js",
-      "md5": "4b2be11f93b8da1691ff2b8a340d1375"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/main.js",
-      "md5": "11d7a7014f03790f2ee5b8afb3cd6003"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/styles/main.css",
-      "md5": "3c5a979a972fbf31e607f3488b0a105a"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/ui/app.js",
-      "md5": "587a8c9fe694444aca236d999de48443"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/ui/compressView.js",
-      "md5": "a4563ee40e8e2fe6d89d12eeaf47b404"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/src/ui/upscaleView.js",
-      "md5": "3f0fa71b84f339867d96024fa3423331"
-    },
-    {
-      "path": "src/vendor/depth-anything-web/vite.config.js",
-      "md5": "0482ff25c5dbbe07970b70d80d31b4cd"
-    },
-    {
       "path": "src/vendor/director-desk-web/assets/index-BPre99zN.js",
       "md5": "ca824c26f659083c731ad3353c33d047"
     },
@@ -2115,22 +1903,6 @@
       "md5": "55f1df0b539dcf6ed31ed03c1a09129b"
     },
     {
-      "path": "src/vendor/framepacker/.env.example",
-      "md5": "40ba4b4f7253048ff5223100677a2fa8"
-    },
-    {
-      "path": "src/vendor/framepacker/.gitignore",
-      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
-    },
-    {
-      "path": "src/vendor/framepacker/README.md",
-      "md5": "300fb3a7fa5d33669115f02c669452ba"
-    },
-    {
-      "path": "src/vendor/framepacker/bun.lock",
-      "md5": "814f3cf7c6e9b30332667dbdbe23a69a"
-    },
-    {
       "path": "src/vendor/framepacker/dist/assets/index-DPgGiPZE.css",
       "md5": "47d40781c35553461228b8a687001957"
     },
@@ -2141,114 +1913,6 @@
     {
       "path": "src/vendor/framepacker/dist/index.html",
       "md5": "d502d82a52ece5b063f7d183732de396"
-    },
-    {
-      "path": "src/vendor/framepacker/index.html",
-      "md5": "027fcc29a6a715a45d4bfaa6dcc3ad5c"
-    },
-    {
-      "path": "src/vendor/framepacker/metadata.json",
-      "md5": "b5768c0cb3ac00cf58d8e7ab65fa14ed"
-    },
-    {
-      "path": "src/vendor/framepacker/package.json",
-      "md5": "bb60285f4a9d334c3bab2f9c1ac01214"
-    },
-    {
-      "path": "src/vendor/framepacker/pnpm-lock.yaml",
-      "md5": "2ab5eea703663cd7d1794f6b179767d6"
-    },
-    {
-      "path": "src/vendor/framepacker/pnpm-workspace.yaml",
-      "md5": "12aade7f427577d7cfbfac36d952960f"
-    },
-    {
-      "path": "src/vendor/framepacker/scripts/smoke-gif-decode.mjs",
-      "md5": "32bde6f30d897087aad54f0218336017"
-    },
-    {
-      "path": "src/vendor/framepacker/src/App.tsx",
-      "md5": "fa6a04db70b2273063c8a35ea4ec4a89"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
-      "md5": "71b406fb09c7d17457a9adccaa639870"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
-      "md5": "1cdc7c6eb7fa3eac99e33399dfbe9f0f"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
-      "md5": "af1cbb9d8e8dc15d105d077055159978"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
-      "md5": "8dc44e042cfef41d192fec32084f6677"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/StepExport.tsx",
-      "md5": "ad2518e2ab90934a512705d54cdd8991"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
-      "md5": "c7f963c126653cb28141bd53a86240ef"
-    },
-    {
-      "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
-      "md5": "09f60a574f94d675b35827bb4c46946c"
-    },
-    {
-      "path": "src/vendor/framepacker/src/index.css",
-      "md5": "3168767f1d03f19c55c7fffa151ce541"
-    },
-    {
-      "path": "src/vendor/framepacker/src/main.tsx",
-      "md5": "c54bc4338b4552045d4ff81e948ad087"
-    },
-    {
-      "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
-      "md5": "3fc62c0ab054776b9e90a7ec96caa591"
-    },
-    {
-      "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
-      "md5": "5c2b5bc3b9b69eba57972f697bcaad47"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/core.test.ts",
-      "md5": "c6f083ed758cd5512ad91dc5f7efa0aa"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/gifDecode.ts",
-      "md5": "31df1398297efa5799896565d4ca9f0e"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/imageProcessing.ts",
-      "md5": "7f858fbcbbfbb64b9a169d767af375f4"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
-      "md5": "f5d1394c89010ed13b09b6284a8f63b0"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/similarity.ts",
-      "md5": "79759c9e9525466394fd83c24c19fa6b"
-    },
-    {
-      "path": "src/vendor/framepacker/src/utils/timecode.ts",
-      "md5": "8fc9b53f2bf992a5485f06f7cffa1cbc"
-    },
-    {
-      "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",
-      "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
-    },
-    {
-      "path": "src/vendor/framepacker/tsconfig.json",
-      "md5": "c9ce11f97b614219001b418db5fe4190"
-    },
-    {
-      "path": "src/vendor/framepacker/vite.config.ts",
-      "md5": "e8d27be178ec0290a611a2502d35de1d"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -2275,168 +1939,8 @@
       "md5": "2595d5178c480931a900ba7e68af305e"
     },
     {
-      "path": "src/vendor/gridstitch-studio/index.html",
-      "md5": "09eb1f3ed2fe2bc3374f5f4061ba7a17"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/package-lock.json",
-      "md5": "eb9b7f4dbf44bed3b920e38e1dbb86da"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/package.json",
-      "md5": "a411c5015ab96c689d8ddca0852adefa"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/App.tsx",
-      "md5": "7978e8a8c63aa7285e4025dfddd7b9cf"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/CanvasPreview.tsx",
-      "md5": "8b5f3c3cba86aafb550a1bfb31771a45"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/ContextMenu.tsx",
-      "md5": "c7c8abf44f5bc1006ef2f45edcdd2c94"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/CropModal.tsx",
-      "md5": "0a3740c28241197b34e1b1471b701b90"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/ExportModal.tsx",
-      "md5": "5a7e6e7b1dd05afe88f6268ad1d65303"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/EyedropperLoupe.tsx",
-      "md5": "d243596654274a3a8b0aa58e859a2eee"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/LeftSidebar.tsx",
-      "md5": "dee9f925ca0a852971cbfd4b46e0808a"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/PresetSaveModal.tsx",
-      "md5": "998a63829a869db3c55e0f8a902076e7"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/RightPanel.tsx",
-      "md5": "3e6ff7f51b932a03887dce9136157871"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/ShortcutsModal.tsx",
-      "md5": "2c6d546f7aa950c00bea42c61648ceaf"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/Toast.tsx",
-      "md5": "6baa482ae0a577be358dbf1ab77b7086"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/Toolbar.tsx",
-      "md5": "20057ac50ab14537ebb3884b5e5820db"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/components/VideoModal.tsx",
-      "md5": "2588ad7e623f3c9c95122be7cc5c2d1c"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/__tests__/engine.test.ts",
-      "md5": "f969484e5363adfeecfe789e2694084b"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/exportWorker.ts",
-      "md5": "b76182bde807d18de6eaee30cf53fbea"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/exporter.ts",
-      "md5": "5677ab05f38c46759045efef4251f1fc"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/fileLoader.ts",
-      "md5": "a6b85f233e944835c65231c79d92b6cd"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/imageOps.ts",
-      "md5": "a5dae31d87d4c6d03104dd80618536cb"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/index.ts",
-      "md5": "6e0715a7c695138f6f683c01c3415d11"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/layout.ts",
-      "md5": "3125aa62e3c2782799dc0abc14db79dc"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/previewCache.ts",
-      "md5": "e497a1b52ae3a6e9d2391620737e983a"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/videoExporter.ts",
-      "md5": "de597e908c331b2b51ed54062fdd7966"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/videoExtractor.ts",
-      "md5": "455ff078abc6ccc385ec514fe38d93da"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/engine/zip.ts",
-      "md5": "10e15b670f6e668f5ff300d77c3561fd"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/main.tsx",
-      "md5": "853d73011a9d767fda3ee86d25dd18b4"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/services/hostBridge.ts",
-      "md5": "f663ea730a36ab89a5820f83f7d27abc"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/store/presets.ts",
-      "md5": "209739cf7e805037264a5c86ccff6840"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/store/useAppStore.ts",
-      "md5": "89ee10ec42ef7deaa64936494ab20ec4"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/styles/theme.css",
-      "md5": "937e0e1dc6eae82b42881377e7175935"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/types.ts",
-      "md5": "9e94ee1b027f4e502317e7683776409b"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/src/vite-env.d.ts",
-      "md5": "0352474ba2918efe13895edbc3780d94"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/tsconfig.json",
-      "md5": "c7b1d42e866e843c845d40766997117e"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/tsconfig.node.json",
-      "md5": "b84a00cad3da1546ce9db508961f650b"
-    },
-    {
-      "path": "src/vendor/gridstitch-studio/vite.config.ts",
-      "md5": "b9f7ddf706bcc629e5a87a373b76b540"
-    },
-    {
       "path": "src/vendor/image-q.js",
       "md5": "fdb703ae39bf15c1932d2dceb1fd2420"
-    },
-    {
-      "path": "src/vendor/image-splitter/.gitignore",
-      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
-    },
-    {
-      "path": "src/vendor/image-splitter/README.md",
-      "md5": "5192da3a4fc2ec4c608c4abbe3126a17"
-    },
-    {
-      "path": "src/vendor/image-splitter/bun.lock",
-      "md5": "bb7a55838fdf50c2ce2534a3a852564d"
     },
     {
       "path": "src/vendor/image-splitter/dist/assets/aistudio/lightweight-web-editor_bd96fc4c.md",
@@ -2453,390 +1957,6 @@
     {
       "path": "src/vendor/image-splitter/dist/index.html",
       "md5": "8716ec0340f6c3e70844c129a9694a55"
-    },
-    {
-      "path": "src/vendor/image-splitter/index.html",
-      "md5": "efdbdbc164eb76de59635f126d162fab"
-    },
-    {
-      "path": "src/vendor/image-splitter/metadata.json",
-      "md5": "e9fa62fbe325192a2be36679f4af1f3f"
-    },
-    {
-      "path": "src/vendor/image-splitter/package-lock.json",
-      "md5": "0f2fb9c91025ff35f9e4a4de3756d5c5"
-    },
-    {
-      "path": "src/vendor/image-splitter/package.json",
-      "md5": "f439e9066d276f7757331c75c997d70b"
-    },
-    {
-      "path": "src/vendor/image-splitter/pnpm-lock.yaml",
-      "md5": "7f5a1d65d39b45f4424406e296381245"
-    },
-    {
-      "path": "src/vendor/image-splitter/pnpm-workspace.yaml",
-      "md5": "7bb23c19c0343fac40d375bacca550d0"
-    },
-    {
-      "path": "src/vendor/image-splitter/public/assets/aistudio/lightweight-web-editor_bd96fc4c.md",
-      "md5": "23fac1ffacb1ebc76a12906cec29f10a"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/App.tsx",
-      "md5": "570dce5ed82cc2efcb5655db2b17ae48"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/ai/aiClient.ts",
-      "md5": "bda22ff3d794bbdc1f42ed7912f36416"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/ai/parseAiWidgets.ts",
-      "md5": "9b7217b77cda9cbfe508e02fb5c4aec4"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/ai/useAiRecognition.ts",
-      "md5": "e745d73e8fb773fa2beb82710926ead0"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/contextMenuHandlers.ts",
-      "md5": "c2fafe31538759efc9eb5addca0e02b9"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/coordUtils.ts",
-      "md5": "136ddb853ea9f8d5c3ac77953115a624"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/cursorUtils.ts",
-      "md5": "2358fc03c7cad3f1fdf951972a97d1a9"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/dragHandlers.ts",
-      "md5": "2e29a70d67c7a299081925fecf7ee92f"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/pinchTracker.ts",
-      "md5": "7d551158ad0138d4360fa5dc276172e1"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.test.ts",
-      "md5": "42e1b28995360c108b5b1306bccd40fa"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.ts",
-      "md5": "4ed41c77621b9541e369d597c69e5f62"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polyRender.ts",
-      "md5": "d8b15e3b061709ed28e8a6f99aa4dae5"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.test.ts",
-      "md5": "80ae16fbf1fc767280ee5db259d4717c"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.ts",
-      "md5": "59468e145cd95e3330f46bebfa499a63"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/polygonEditing.ts",
-      "md5": "0e9a4c4e9659ba66766268b798150632"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/renderCanvas.ts",
-      "md5": "72fa5e19142a8341f2f1605c271c410c"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/useCanvasInteraction.ts",
-      "md5": "a4bfc877a47400d20132665450032860"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/canvas/usePenDraft.ts",
-      "md5": "04497412e7726edde29eba31281870da"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/CanvasBottomToolbar.tsx",
-      "md5": "83c16635dad2174c97001b0ceadc60ba"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/CanvasStage.tsx",
-      "md5": "da178e1dadcaac01cdd58a4af672f544"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/CanvasTopHud.tsx",
-      "md5": "09a78f6b309c7200ae6ef22210b65051"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/ConfirmDialog.tsx",
-      "md5": "23d9dacc5ad0d98deaeffe42710bed37"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/DetectParamsForm.tsx",
-      "md5": "8ccfcee0751917604838492c6ca5dcc7"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/ExportModal.tsx",
-      "md5": "814bf5d0e70d99bc6dce7158a08e2ba3"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/GridSplitSection.tsx",
-      "md5": "dbdadeedbc8285b4e76608be0dd2bab5"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/PropertyForm.tsx",
-      "md5": "aac27586bbbe2ee70aaf9722485c2919"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/RightPanel.tsx",
-      "md5": "1468f4b16e24619c0a9b849454333a50"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceContextMenu.tsx",
-      "md5": "94a8e6ce025e3e4e450a4d0eef4840fd"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceGroupHeader.tsx",
-      "md5": "53b4d8e2fb211e2c65c5272c75358329"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceGroupMenu.tsx",
-      "md5": "969fb91bba7640ac1fcb779a530eb0e0"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceList.tsx",
-      "md5": "494980a6b0a9f5c5947a1cfe1cc737d4"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceListToolbar.tsx",
-      "md5": "ff9e2329f20b0eadd2c47ca770757797"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceRow.tsx",
-      "md5": "3885f7c8de5b622bcd54184a11055d52"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SliceSelectionBar.tsx",
-      "md5": "8150827c4d38bf3ec787a7e028a431d5"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/SpritePreview.tsx",
-      "md5": "41d4cb72d119897fe1c19b277c196b99"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/StatusBar.tsx",
-      "md5": "3ef07c0238486839e6f3a927cdd6e2ab"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/TabBar.tsx",
-      "md5": "30e57030091566d6297f4f19a2df5be7"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/ToolParamsSection.tsx",
-      "md5": "d8b4cd89ff9ad86983242e35a1c4721a"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/TopBar.tsx",
-      "md5": "c33f18e4b2bcaae73339b269a562e46e"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/useRevealSelectedRow.ts",
-      "md5": "b1c814437c8b91a62af50740bd655823"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/components/useSliceListDnd.ts",
-      "md5": "167bbbb76b511d20188b7a9819db36f4"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/autoDetect.ts",
-      "md5": "2d24887ac177f3d641752c8e7aa9b190"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/cropImage.ts",
-      "md5": "b02d1d1ebbf6b4b60b5814e30c0d523f"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/editorLogic.test.ts",
-      "md5": "e77f827383b3750835d6772c94724cf0"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/gridSplit.ts",
-      "md5": "dffb8735ba58baf3badc0382a28e703e"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/outlineTrace.test.ts",
-      "md5": "f9aaa9991c1c46106093b33919f47b4d"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/outlineTrace.ts",
-      "md5": "e3d8255e68d94bc9c220bb71eabe87f9"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/secondaryCutout.ts",
-      "md5": "28e5e0c593582f56a7cc7227b376de7f"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/detect/workflowCutout.ts",
-      "md5": "8116eefaff58690fed2817d9b2b63280"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/export/exporter.ts",
-      "md5": "0199d479a0621ee23b8206d0c9e0a250"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/fileModel.ts",
-      "md5": "4510f139c77ac70164fecc168833def8"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/imageLoader.ts",
-      "md5": "197989968b49df994de7e2a93846a5f0"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/storage.ts",
-      "md5": "f309499148e978a8e90d49bc0ee7dc37"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useCutoutActions.ts",
-      "md5": "807f2601f2afc66d1a6c171784d312a6"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useEditorController.ts",
-      "md5": "3aff9d44665353eb5a55d30b5e5c1296"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useEditorKeyboard.ts",
-      "md5": "7ecff4239423449edd409fb3f159042c"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/usePanelLayout.ts",
-      "md5": "83522265e110c27573ff50a1ed512cad"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useSessionPersistence.ts",
-      "md5": "f172feaa3983af775a6ccbfa6c560c83"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useSliceGroupActions.ts",
-      "md5": "0c710e6119aab9f4b0ad9521f56a473d"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/files/useToolActions.ts",
-      "md5": "ef5cf9e5ef0e0b92b962f5bbc109300a"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/host/hostBridge.ts",
-      "md5": "d8c543191eaf63a3deee17b409f35961"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/index.css",
-      "md5": "e915e6e4f63936565ffba0a05010cfe4"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/main.tsx",
-      "md5": "9a12ef2736ec6f43cf5ab4cd680b213f"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/grouping.ts",
-      "md5": "770b01efd903083f87fb3c13f7b6cc7f"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/sliceGroups.test.ts",
-      "md5": "32b4ed098b9147439be9a14201983482"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/sliceGroups.ts",
-      "md5": "970eb26c4d6520ae2bcb024a9511eff9"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/sliceOps.ts",
-      "md5": "b93747923d9cfc3c1c42dc49faff89bd"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/sliceSubtract.ts",
-      "md5": "b6f20e23556f6b88dc6bbd16cb233fc3"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/slices/useThumbnails.ts",
-      "md5": "f547749f52e7ecd712d36b271ffcac97"
-    },
-    {
-      "path": "src/vendor/image-splitter/src/types/editor.ts",
-      "md5": "16ac718e4106567c6cbc5efb556ee76b"
-    },
-    {
-      "path": "src/vendor/image-splitter/tsconfig.json",
-      "md5": "74ae2884bd98f073dfd74e414e054adc"
-    },
-    {
-      "path": "src/vendor/image-splitter/vite.config.ts",
-      "md5": "1042b56861b5136be5114c1aef18e77f"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357280538_1535754a.png",
-      "md5": "5a6c2936864481723263eef41b1d9a58"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357287169_8fa02889.png",
-      "md5": "1e63e9512512f8ed14f86cd401273757"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795359016461_6def4d18.jpg",
-      "md5": "d2715f573494766fb7122394f6d4be95"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-dark-multitab.png",
-      "md5": "9073874422a56308557007d2d074fc70"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-initial.png",
-      "md5": "ea33f11aa551a6e7e05769eeba36da26"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-cutout-crop.png",
-      "md5": "1d318de630647f11e12a474cdb4de954"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-final-dark-reload.png",
-      "md5": "8aec53a9d725bdb19a45b0a57c83042a"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-initial.png",
-      "md5": "261402d64e7d05a7dade4c7578b9fe47"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-persisted-dark.png",
-      "md5": "7d4557ff2e33162dae97b85aed3b0746"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-2-blank-layer-draw-erase.png",
-      "md5": "18284a7ff070e8876bcba31b9fb73881"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-3-tabs-and-eyedropper.png",
-      "md5": "9c5730dac89a70807863d73a9675c41d"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-4-greenscreen-cutout.png",
-      "md5": "2eef32b8ce613b09662c7764370ca720"
-    },
-    {
-      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-final-verified.png",
-      "md5": "98007c83fdf794eb2ae5ccccd032f083"
-    },
-    {
-      "path": "src/vendor/litecanvas/.env.example",
-      "md5": "40ba4b4f7253048ff5223100677a2fa8"
-    },
-    {
-      "path": "src/vendor/litecanvas/.gitignore",
-      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
-    },
-    {
-      "path": "src/vendor/litecanvas/README.md",
-      "md5": "ac1b97e5490a483d26d92055f2163cd0"
-    },
-    {
-      "path": "src/vendor/litecanvas/bun.lock",
-      "md5": "c5dbf6b3dbc0eb04c29625588966314a"
     },
     {
       "path": "src/vendor/litecanvas/dist/assets/aistudio/________PRD_v1.0_c66f39a9.md",
@@ -2865,122 +1985,6 @@
     {
       "path": "src/vendor/litecanvas/dist/index.html",
       "md5": "590e2034436d32ed3fa4f2cfe0ce626a"
-    },
-    {
-      "path": "src/vendor/litecanvas/index.html",
-      "md5": "53c5341fd61e90454a613d8823a060cd"
-    },
-    {
-      "path": "src/vendor/litecanvas/metadata.json",
-      "md5": "8766231fb42be6f8e9b28e9bc8a29ea4"
-    },
-    {
-      "path": "src/vendor/litecanvas/package.json",
-      "md5": "a9e07d33682a6923ff98f81b35ca8bd9"
-    },
-    {
-      "path": "src/vendor/litecanvas/pnpm-lock.yaml",
-      "md5": "53b3ffe7b72c2f98954b424c2aa9b3f0"
-    },
-    {
-      "path": "src/vendor/litecanvas/pnpm-workspace.yaml",
-      "md5": "12aade7f427577d7cfbfac36d952960f"
-    },
-    {
-      "path": "src/vendor/litecanvas/public/assets/aistudio/________PRD_v1.0_c66f39a9.md",
-      "md5": "6597020ea92e97515dc760d5f904470a"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/App.tsx",
-      "md5": "27030a3b5534f544f74162ef9b473ed7"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/CanvasStage.tsx",
-      "md5": "6d65bab521c93f31def66b3fc7435319"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/CropApp.tsx",
-      "md5": "1c419bb08743b152b2577475cbfe955e"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/KeyboardManager.tsx",
-      "md5": "b1d38f8e341302dbdf02cf427f9fe67e"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/LeftToolbar.tsx",
-      "md5": "ee9641d60ad436d518cb791a88aa64f5"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/MaskPaintApp.tsx",
-      "md5": "1473c5b85d51105d80e5a3362b06b247"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/RightPanel.tsx",
-      "md5": "9a4597a37a307080d49b6165123d5a2d"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/components/TopBar.tsx",
-      "md5": "6584e320d52da07b77d7b884d5a1738a"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/index.css",
-      "md5": "e339f2a0eb3cf49e9d347b4e0e69fe01"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/main.tsx",
-      "md5": "aca71490eb3823be977afeb8b302bdfa"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/backgroundRemoval.ts",
-      "md5": "17c9ef462656ef452a98fa96ef1bd402"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/cropBridge.ts",
-      "md5": "fb4c79baacbae2dfa3ae2546b6e32d34"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/exportService.ts",
-      "md5": "26be8e398c0bc81a4c9dc90d838e54b3"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/hostBridge.ts",
-      "md5": "b8974a3812c8628e538f381b77245579"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/innerStroke.ts",
-      "md5": "d924290e21d0999df43e685d5a540fcc"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/services/maskBridge.ts",
-      "md5": "e2fbfd0facd87620caeae779f8a561b9"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/store/editorLogic.test.ts",
-      "md5": "b51890c0db58bc64ed5e766ebaa9dad1"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/store/editorStore.ts",
-      "md5": "93a2e8da2a4aa744057a939299d13c73"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/types/editor.ts",
-      "md5": "d9bfa187a3a1a5d9d6a26e10bee5dd9a"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/utils/geometry.ts",
-      "md5": "1da1c30b3a95618306726627de52fc1d"
-    },
-    {
-      "path": "src/vendor/litecanvas/src/utils/presets.ts",
-      "md5": "a6313e3d02e1c4a74fe1e96949ebf3e7"
-    },
-    {
-      "path": "src/vendor/litecanvas/tsconfig.json",
-      "md5": "c9ce11f97b614219001b418db5fe4190"
-    },
-    {
-      "path": "src/vendor/litecanvas/vite.config.ts",
-      "md5": "1689715692bb14a83ea337a19cccd55d"
     },
     {
       "path": "src/vendor/painterro.min.js",
@@ -3432,8 +2436,1006 @@
     },
     {
       "path": "README.md",
-      "md5": "2dec8293affbd3263f7381f698ee83c1"
+      "md5": "18455ac3a4673f6ccf2f914cf2b11808"
     }
   ],
-  "md5": "e95c74321b0fd6ac8da1aad6655e063c"
+  "development": [
+    {
+      "path": "src/vendor/camp-builder/.gitignore",
+      "md5": "85abde332532d157a35beb80b59bf3a2"
+    },
+    {
+      "path": "src/vendor/camp-builder/README.md",
+      "md5": "ceab6716ed17e278b3c17d7efe2a5e57"
+    },
+    {
+      "path": "src/vendor/camp-builder/index.html",
+      "md5": "ef6960bdba50fe462d2497583ed46c3b"
+    },
+    {
+      "path": "src/vendor/camp-builder/package-lock.json",
+      "md5": "8483cf8087260e42696f20860fbd876e"
+    },
+    {
+      "path": "src/vendor/camp-builder/package.json",
+      "md5": "3de60dff8698d6968ebc5e33e9ad56de"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/empty_map.png",
+      "md5": "9f8b028b0e68b976b18b2ec34f331347"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/ref.jpg",
+      "md5": "c7b4512e55a39c08a2b5c7ea573680e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/scene_full.png",
+      "md5": "863f5d870d36b0c78d10d1b951725602"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/campfire.png",
+      "md5": "079983bb26d6aa3f1af2267cd8c1d919"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/chest.png",
+      "md5": "811c7e75317af17174a50e2e9334c2e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/fence.png",
+      "md5": "a6833f0bfb5954dc8d289ac3dc19a699"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/mapboard.png",
+      "md5": "01716622b51a71d82b03b0be1da8f44b"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/petcare.png",
+      "md5": "f70127757e8ef145ecb4f1eb1b4817e9"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/shop.png",
+      "md5": "613928a2d5e6187ef1f38bf60eec7a6c"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/tent.png",
+      "md5": "60b25a6fde479fff390fb747417e59f6"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/weapons.png",
+      "md5": "b6e22fc39eb476276305550f361ea5a6"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/App.jsx",
+      "md5": "27bce4b6391961f51c74f32921234c32"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/GeneratePanel.jsx",
+      "md5": "e673a07eeee063d78f2711c538d5dfc8"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Inspector.jsx",
+      "md5": "128ce5972694e59e15ec492e96d2d59e"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Palette.jsx",
+      "md5": "2689b84f40eb4ed7d70bdfc9957e0af3"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/StatusBar.jsx",
+      "md5": "34dcf2b88275d5e60917d14c2ecbb71d"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/ToolDock.jsx",
+      "md5": "8eb8623b0df92fe43ff8542ab49c6c2f"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Toolbar.jsx",
+      "md5": "4f03e75a12d21b759cfbd153d26ac0fb"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/WorkspacePicker.jsx",
+      "md5": "97c5b8d1189bd13de03b65674faba4ce"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/defaultAssets.js",
+      "md5": "067a702bb730ca01bc5fbcc1df2a4ea3"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/host.js",
+      "md5": "25748712a93b4d00676ab327decb9bae"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/index.css",
+      "md5": "92ef2b6eb5b7f747f8ae7df26a57947b"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/main.jsx",
+      "md5": "4be328cab78b5ae3c5a15d82d778f221"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/Overlay.jsx",
+      "md5": "e55eb1ec6e7bd67cbacfd12bd209ade2"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/RegionLayer.jsx",
+      "md5": "f886a811580af67deb8b94831fdcf10b"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/SpriteItem.jsx",
+      "md5": "9d3b54aa16fca4053831354871e1ea96"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/Stage.jsx",
+      "md5": "ef9c81cd0ebe3b4d938c664b8ecca87e"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/diffExtract.js",
+      "md5": "87d2ffb255d66c4205567c26cf09ec2e"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/exportScene.js",
+      "md5": "1d38aee9a71624d2f23018d1a61c38b1"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/spritePost.js",
+      "md5": "9862cd1482581f88baa928ef3ac4f668"
+    },
+    {
+      "path": "src/vendor/camp-builder/vite.config.js",
+      "md5": "d71d45e3e76fa2c8bb16db317a94f83e"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/index.html",
+      "md5": "4d957aa679905d3b940a0b137b9e7b98"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/package-lock.json",
+      "md5": "83cc18a5717b4b5d67fa5b197bfabe80"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/package.json",
+      "md5": "6033485732cd56421016bc51d498d2a3"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/compressClient.js",
+      "md5": "34bf8b4e25ddd289bd09ef4db84b36b9"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/compressWorker.js",
+      "md5": "17295d9f1a28704621f0a24c23e8bffc"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/depthClient.js",
+      "md5": "0185bfe06a39e93633fd8528dada116f"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/depthWorker.js",
+      "md5": "b9555cc3e90263d91b5072573f31a018"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/upscaleClient.js",
+      "md5": "e740f9cc6ce6ac2a82787a0219ef4416"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/upscaleWorker.js",
+      "md5": "aa8ab03f263a1bc84977d0950d59f849"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/videoProcessor.js",
+      "md5": "bfbbed01efb25649903610deffa7a494"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/host-bridge.js",
+      "md5": "4b2be11f93b8da1691ff2b8a340d1375"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/main.js",
+      "md5": "11d7a7014f03790f2ee5b8afb3cd6003"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/styles/main.css",
+      "md5": "3c5a979a972fbf31e607f3488b0a105a"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/app.js",
+      "md5": "587a8c9fe694444aca236d999de48443"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/compressView.js",
+      "md5": "a4563ee40e8e2fe6d89d12eeaf47b404"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/upscaleView.js",
+      "md5": "3f0fa71b84f339867d96024fa3423331"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/vite.config.js",
+      "md5": "0482ff25c5dbbe07970b70d80d31b4cd"
+    },
+    {
+      "path": "src/vendor/framepacker/.env.example",
+      "md5": "40ba4b4f7253048ff5223100677a2fa8"
+    },
+    {
+      "path": "src/vendor/framepacker/.gitignore",
+      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
+    },
+    {
+      "path": "src/vendor/framepacker/README.md",
+      "md5": "300fb3a7fa5d33669115f02c669452ba"
+    },
+    {
+      "path": "src/vendor/framepacker/bun.lock",
+      "md5": "814f3cf7c6e9b30332667dbdbe23a69a"
+    },
+    {
+      "path": "src/vendor/framepacker/index.html",
+      "md5": "027fcc29a6a715a45d4bfaa6dcc3ad5c"
+    },
+    {
+      "path": "src/vendor/framepacker/metadata.json",
+      "md5": "b5768c0cb3ac00cf58d8e7ab65fa14ed"
+    },
+    {
+      "path": "src/vendor/framepacker/package.json",
+      "md5": "bb60285f4a9d334c3bab2f9c1ac01214"
+    },
+    {
+      "path": "src/vendor/framepacker/pnpm-lock.yaml",
+      "md5": "2ab5eea703663cd7d1794f6b179767d6"
+    },
+    {
+      "path": "src/vendor/framepacker/pnpm-workspace.yaml",
+      "md5": "12aade7f427577d7cfbfac36d952960f"
+    },
+    {
+      "path": "src/vendor/framepacker/scripts/smoke-gif-decode.mjs",
+      "md5": "32bde6f30d897087aad54f0218336017"
+    },
+    {
+      "path": "src/vendor/framepacker/src/App.tsx",
+      "md5": "fa6a04db70b2273063c8a35ea4ec4a89"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
+      "md5": "71b406fb09c7d17457a9adccaa639870"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
+      "md5": "1cdc7c6eb7fa3eac99e33399dfbe9f0f"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
+      "md5": "af1cbb9d8e8dc15d105d077055159978"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
+      "md5": "8dc44e042cfef41d192fec32084f6677"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepExport.tsx",
+      "md5": "ad2518e2ab90934a512705d54cdd8991"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
+      "md5": "c7f963c126653cb28141bd53a86240ef"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
+      "md5": "09f60a574f94d675b35827bb4c46946c"
+    },
+    {
+      "path": "src/vendor/framepacker/src/index.css",
+      "md5": "3168767f1d03f19c55c7fffa151ce541"
+    },
+    {
+      "path": "src/vendor/framepacker/src/main.tsx",
+      "md5": "c54bc4338b4552045d4ff81e948ad087"
+    },
+    {
+      "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
+      "md5": "3fc62c0ab054776b9e90a7ec96caa591"
+    },
+    {
+      "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
+      "md5": "5c2b5bc3b9b69eba57972f697bcaad47"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/core.test.ts",
+      "md5": "c6f083ed758cd5512ad91dc5f7efa0aa"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/gifDecode.ts",
+      "md5": "31df1398297efa5799896565d4ca9f0e"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/imageProcessing.ts",
+      "md5": "7f858fbcbbfbb64b9a169d767af375f4"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
+      "md5": "f5d1394c89010ed13b09b6284a8f63b0"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/similarity.ts",
+      "md5": "79759c9e9525466394fd83c24c19fa6b"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/timecode.ts",
+      "md5": "8fc9b53f2bf992a5485f06f7cffa1cbc"
+    },
+    {
+      "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",
+      "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
+    },
+    {
+      "path": "src/vendor/framepacker/tsconfig.json",
+      "md5": "c9ce11f97b614219001b418db5fe4190"
+    },
+    {
+      "path": "src/vendor/framepacker/vite.config.ts",
+      "md5": "e8d27be178ec0290a611a2502d35de1d"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/index.html",
+      "md5": "09eb1f3ed2fe2bc3374f5f4061ba7a17"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/package-lock.json",
+      "md5": "eb9b7f4dbf44bed3b920e38e1dbb86da"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/package.json",
+      "md5": "a411c5015ab96c689d8ddca0852adefa"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/App.tsx",
+      "md5": "7978e8a8c63aa7285e4025dfddd7b9cf"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/CanvasPreview.tsx",
+      "md5": "8b5f3c3cba86aafb550a1bfb31771a45"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ContextMenu.tsx",
+      "md5": "c7c8abf44f5bc1006ef2f45edcdd2c94"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/CropModal.tsx",
+      "md5": "0a3740c28241197b34e1b1471b701b90"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ExportModal.tsx",
+      "md5": "5a7e6e7b1dd05afe88f6268ad1d65303"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/EyedropperLoupe.tsx",
+      "md5": "d243596654274a3a8b0aa58e859a2eee"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/LeftSidebar.tsx",
+      "md5": "dee9f925ca0a852971cbfd4b46e0808a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/PresetSaveModal.tsx",
+      "md5": "998a63829a869db3c55e0f8a902076e7"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/RightPanel.tsx",
+      "md5": "3e6ff7f51b932a03887dce9136157871"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ShortcutsModal.tsx",
+      "md5": "2c6d546f7aa950c00bea42c61648ceaf"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/Toast.tsx",
+      "md5": "6baa482ae0a577be358dbf1ab77b7086"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/Toolbar.tsx",
+      "md5": "20057ac50ab14537ebb3884b5e5820db"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/VideoModal.tsx",
+      "md5": "2588ad7e623f3c9c95122be7cc5c2d1c"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/__tests__/engine.test.ts",
+      "md5": "f969484e5363adfeecfe789e2694084b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/exportWorker.ts",
+      "md5": "b76182bde807d18de6eaee30cf53fbea"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/exporter.ts",
+      "md5": "5677ab05f38c46759045efef4251f1fc"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/fileLoader.ts",
+      "md5": "a6b85f233e944835c65231c79d92b6cd"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/imageOps.ts",
+      "md5": "a5dae31d87d4c6d03104dd80618536cb"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/index.ts",
+      "md5": "6e0715a7c695138f6f683c01c3415d11"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/layout.ts",
+      "md5": "3125aa62e3c2782799dc0abc14db79dc"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/previewCache.ts",
+      "md5": "e497a1b52ae3a6e9d2391620737e983a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/videoExporter.ts",
+      "md5": "de597e908c331b2b51ed54062fdd7966"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/videoExtractor.ts",
+      "md5": "455ff078abc6ccc385ec514fe38d93da"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/zip.ts",
+      "md5": "10e15b670f6e668f5ff300d77c3561fd"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/main.tsx",
+      "md5": "853d73011a9d767fda3ee86d25dd18b4"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/services/hostBridge.ts",
+      "md5": "f663ea730a36ab89a5820f83f7d27abc"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/store/presets.ts",
+      "md5": "209739cf7e805037264a5c86ccff6840"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/store/useAppStore.ts",
+      "md5": "89ee10ec42ef7deaa64936494ab20ec4"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/styles/theme.css",
+      "md5": "937e0e1dc6eae82b42881377e7175935"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/types.ts",
+      "md5": "9e94ee1b027f4e502317e7683776409b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/vite-env.d.ts",
+      "md5": "0352474ba2918efe13895edbc3780d94"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/tsconfig.json",
+      "md5": "c7b1d42e866e843c845d40766997117e"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/tsconfig.node.json",
+      "md5": "b84a00cad3da1546ce9db508961f650b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/vite.config.ts",
+      "md5": "b9f7ddf706bcc629e5a87a373b76b540"
+    },
+    {
+      "path": "src/vendor/image-splitter/.gitignore",
+      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
+    },
+    {
+      "path": "src/vendor/image-splitter/README.md",
+      "md5": "5192da3a4fc2ec4c608c4abbe3126a17"
+    },
+    {
+      "path": "src/vendor/image-splitter/bun.lock",
+      "md5": "bb7a55838fdf50c2ce2534a3a852564d"
+    },
+    {
+      "path": "src/vendor/image-splitter/index.html",
+      "md5": "efdbdbc164eb76de59635f126d162fab"
+    },
+    {
+      "path": "src/vendor/image-splitter/metadata.json",
+      "md5": "e9fa62fbe325192a2be36679f4af1f3f"
+    },
+    {
+      "path": "src/vendor/image-splitter/package-lock.json",
+      "md5": "0f2fb9c91025ff35f9e4a4de3756d5c5"
+    },
+    {
+      "path": "src/vendor/image-splitter/package.json",
+      "md5": "f439e9066d276f7757331c75c997d70b"
+    },
+    {
+      "path": "src/vendor/image-splitter/pnpm-lock.yaml",
+      "md5": "7f5a1d65d39b45f4424406e296381245"
+    },
+    {
+      "path": "src/vendor/image-splitter/pnpm-workspace.yaml",
+      "md5": "7bb23c19c0343fac40d375bacca550d0"
+    },
+    {
+      "path": "src/vendor/image-splitter/public/assets/aistudio/lightweight-web-editor_bd96fc4c.md",
+      "md5": "23fac1ffacb1ebc76a12906cec29f10a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/App.tsx",
+      "md5": "570dce5ed82cc2efcb5655db2b17ae48"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/aiClient.ts",
+      "md5": "bda22ff3d794bbdc1f42ed7912f36416"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/parseAiWidgets.ts",
+      "md5": "9b7217b77cda9cbfe508e02fb5c4aec4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/useAiRecognition.ts",
+      "md5": "e745d73e8fb773fa2beb82710926ead0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/contextMenuHandlers.ts",
+      "md5": "c2fafe31538759efc9eb5addca0e02b9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/coordUtils.ts",
+      "md5": "136ddb853ea9f8d5c3ac77953115a624"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/cursorUtils.ts",
+      "md5": "2358fc03c7cad3f1fdf951972a97d1a9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/dragHandlers.ts",
+      "md5": "2e29a70d67c7a299081925fecf7ee92f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/pinchTracker.ts",
+      "md5": "7d551158ad0138d4360fa5dc276172e1"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.test.ts",
+      "md5": "42e1b28995360c108b5b1306bccd40fa"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.ts",
+      "md5": "4ed41c77621b9541e369d597c69e5f62"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyRender.ts",
+      "md5": "d8b15e3b061709ed28e8a6f99aa4dae5"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.test.ts",
+      "md5": "80ae16fbf1fc767280ee5db259d4717c"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.ts",
+      "md5": "59468e145cd95e3330f46bebfa499a63"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonEditing.ts",
+      "md5": "0e9a4c4e9659ba66766268b798150632"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/renderCanvas.ts",
+      "md5": "72fa5e19142a8341f2f1605c271c410c"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/useCanvasInteraction.ts",
+      "md5": "a4bfc877a47400d20132665450032860"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/usePenDraft.ts",
+      "md5": "04497412e7726edde29eba31281870da"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasBottomToolbar.tsx",
+      "md5": "83c16635dad2174c97001b0ceadc60ba"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasStage.tsx",
+      "md5": "da178e1dadcaac01cdd58a4af672f544"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasTopHud.tsx",
+      "md5": "09a78f6b309c7200ae6ef22210b65051"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ConfirmDialog.tsx",
+      "md5": "23d9dacc5ad0d98deaeffe42710bed37"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/DetectParamsForm.tsx",
+      "md5": "8ccfcee0751917604838492c6ca5dcc7"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ExportModal.tsx",
+      "md5": "814bf5d0e70d99bc6dce7158a08e2ba3"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/GridSplitSection.tsx",
+      "md5": "dbdadeedbc8285b4e76608be0dd2bab5"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/PropertyForm.tsx",
+      "md5": "aac27586bbbe2ee70aaf9722485c2919"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/RightPanel.tsx",
+      "md5": "1468f4b16e24619c0a9b849454333a50"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceContextMenu.tsx",
+      "md5": "94a8e6ce025e3e4e450a4d0eef4840fd"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceGroupHeader.tsx",
+      "md5": "53b4d8e2fb211e2c65c5272c75358329"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceGroupMenu.tsx",
+      "md5": "969fb91bba7640ac1fcb779a530eb0e0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceList.tsx",
+      "md5": "494980a6b0a9f5c5947a1cfe1cc737d4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceListToolbar.tsx",
+      "md5": "ff9e2329f20b0eadd2c47ca770757797"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceRow.tsx",
+      "md5": "3885f7c8de5b622bcd54184a11055d52"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceSelectionBar.tsx",
+      "md5": "8150827c4d38bf3ec787a7e028a431d5"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SpritePreview.tsx",
+      "md5": "41d4cb72d119897fe1c19b277c196b99"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/StatusBar.tsx",
+      "md5": "3ef07c0238486839e6f3a927cdd6e2ab"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/TabBar.tsx",
+      "md5": "30e57030091566d6297f4f19a2df5be7"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ToolParamsSection.tsx",
+      "md5": "d8b4cd89ff9ad86983242e35a1c4721a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/TopBar.tsx",
+      "md5": "c33f18e4b2bcaae73339b269a562e46e"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/useRevealSelectedRow.ts",
+      "md5": "b1c814437c8b91a62af50740bd655823"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/useSliceListDnd.ts",
+      "md5": "167bbbb76b511d20188b7a9819db36f4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/autoDetect.ts",
+      "md5": "2d24887ac177f3d641752c8e7aa9b190"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/cropImage.ts",
+      "md5": "b02d1d1ebbf6b4b60b5814e30c0d523f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/editorLogic.test.ts",
+      "md5": "e77f827383b3750835d6772c94724cf0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/gridSplit.ts",
+      "md5": "dffb8735ba58baf3badc0382a28e703e"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/outlineTrace.test.ts",
+      "md5": "f9aaa9991c1c46106093b33919f47b4d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/outlineTrace.ts",
+      "md5": "e3d8255e68d94bc9c220bb71eabe87f9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/secondaryCutout.ts",
+      "md5": "28e5e0c593582f56a7cc7227b376de7f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/workflowCutout.ts",
+      "md5": "8116eefaff58690fed2817d9b2b63280"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/export/exporter.ts",
+      "md5": "0199d479a0621ee23b8206d0c9e0a250"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/fileModel.ts",
+      "md5": "4510f139c77ac70164fecc168833def8"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/imageLoader.ts",
+      "md5": "197989968b49df994de7e2a93846a5f0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/storage.ts",
+      "md5": "f309499148e978a8e90d49bc0ee7dc37"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useCutoutActions.ts",
+      "md5": "807f2601f2afc66d1a6c171784d312a6"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useEditorController.ts",
+      "md5": "3aff9d44665353eb5a55d30b5e5c1296"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useEditorKeyboard.ts",
+      "md5": "7ecff4239423449edd409fb3f159042c"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/usePanelLayout.ts",
+      "md5": "83522265e110c27573ff50a1ed512cad"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useSessionPersistence.ts",
+      "md5": "f172feaa3983af775a6ccbfa6c560c83"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useSliceGroupActions.ts",
+      "md5": "0c710e6119aab9f4b0ad9521f56a473d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useToolActions.ts",
+      "md5": "ef5cf9e5ef0e0b92b962f5bbc109300a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/host/hostBridge.ts",
+      "md5": "d8c543191eaf63a3deee17b409f35961"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/index.css",
+      "md5": "e915e6e4f63936565ffba0a05010cfe4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/main.tsx",
+      "md5": "9a12ef2736ec6f43cf5ab4cd680b213f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/grouping.ts",
+      "md5": "770b01efd903083f87fb3c13f7b6cc7f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceGroups.test.ts",
+      "md5": "32b4ed098b9147439be9a14201983482"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceGroups.ts",
+      "md5": "970eb26c4d6520ae2bcb024a9511eff9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceOps.ts",
+      "md5": "b93747923d9cfc3c1c42dc49faff89bd"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceSubtract.ts",
+      "md5": "b6f20e23556f6b88dc6bbd16cb233fc3"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/useThumbnails.ts",
+      "md5": "f547749f52e7ecd712d36b271ffcac97"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/types/editor.ts",
+      "md5": "16ac718e4106567c6cbc5efb556ee76b"
+    },
+    {
+      "path": "src/vendor/image-splitter/tsconfig.json",
+      "md5": "74ae2884bd98f073dfd74e414e054adc"
+    },
+    {
+      "path": "src/vendor/image-splitter/vite.config.ts",
+      "md5": "1042b56861b5136be5114c1aef18e77f"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357280538_1535754a.png",
+      "md5": "5a6c2936864481723263eef41b1d9a58"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357287169_8fa02889.png",
+      "md5": "1e63e9512512f8ed14f86cd401273757"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795359016461_6def4d18.jpg",
+      "md5": "d2715f573494766fb7122394f6d4be95"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-dark-multitab.png",
+      "md5": "9073874422a56308557007d2d074fc70"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-initial.png",
+      "md5": "ea33f11aa551a6e7e05769eeba36da26"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-cutout-crop.png",
+      "md5": "1d318de630647f11e12a474cdb4de954"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-final-dark-reload.png",
+      "md5": "8aec53a9d725bdb19a45b0a57c83042a"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-initial.png",
+      "md5": "261402d64e7d05a7dade4c7578b9fe47"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-persisted-dark.png",
+      "md5": "7d4557ff2e33162dae97b85aed3b0746"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-2-blank-layer-draw-erase.png",
+      "md5": "18284a7ff070e8876bcba31b9fb73881"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-3-tabs-and-eyedropper.png",
+      "md5": "9c5730dac89a70807863d73a9675c41d"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-4-greenscreen-cutout.png",
+      "md5": "2eef32b8ce613b09662c7764370ca720"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-final-verified.png",
+      "md5": "98007c83fdf794eb2ae5ccccd032f083"
+    },
+    {
+      "path": "src/vendor/litecanvas/.env.example",
+      "md5": "40ba4b4f7253048ff5223100677a2fa8"
+    },
+    {
+      "path": "src/vendor/litecanvas/.gitignore",
+      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
+    },
+    {
+      "path": "src/vendor/litecanvas/README.md",
+      "md5": "ac1b97e5490a483d26d92055f2163cd0"
+    },
+    {
+      "path": "src/vendor/litecanvas/bun.lock",
+      "md5": "c5dbf6b3dbc0eb04c29625588966314a"
+    },
+    {
+      "path": "src/vendor/litecanvas/index.html",
+      "md5": "53c5341fd61e90454a613d8823a060cd"
+    },
+    {
+      "path": "src/vendor/litecanvas/metadata.json",
+      "md5": "8766231fb42be6f8e9b28e9bc8a29ea4"
+    },
+    {
+      "path": "src/vendor/litecanvas/package.json",
+      "md5": "a9e07d33682a6923ff98f81b35ca8bd9"
+    },
+    {
+      "path": "src/vendor/litecanvas/pnpm-lock.yaml",
+      "md5": "53b3ffe7b72c2f98954b424c2aa9b3f0"
+    },
+    {
+      "path": "src/vendor/litecanvas/pnpm-workspace.yaml",
+      "md5": "12aade7f427577d7cfbfac36d952960f"
+    },
+    {
+      "path": "src/vendor/litecanvas/public/assets/aistudio/________PRD_v1.0_c66f39a9.md",
+      "md5": "6597020ea92e97515dc760d5f904470a"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/App.tsx",
+      "md5": "27030a3b5534f544f74162ef9b473ed7"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/CanvasStage.tsx",
+      "md5": "6d65bab521c93f31def66b3fc7435319"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/CropApp.tsx",
+      "md5": "1c419bb08743b152b2577475cbfe955e"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/KeyboardManager.tsx",
+      "md5": "b1d38f8e341302dbdf02cf427f9fe67e"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/LeftToolbar.tsx",
+      "md5": "ee9641d60ad436d518cb791a88aa64f5"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/MaskPaintApp.tsx",
+      "md5": "1473c5b85d51105d80e5a3362b06b247"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/RightPanel.tsx",
+      "md5": "9a4597a37a307080d49b6165123d5a2d"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/TopBar.tsx",
+      "md5": "6584e320d52da07b77d7b884d5a1738a"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/index.css",
+      "md5": "e339f2a0eb3cf49e9d347b4e0e69fe01"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/main.tsx",
+      "md5": "aca71490eb3823be977afeb8b302bdfa"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/backgroundRemoval.ts",
+      "md5": "17c9ef462656ef452a98fa96ef1bd402"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/cropBridge.ts",
+      "md5": "fb4c79baacbae2dfa3ae2546b6e32d34"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/exportService.ts",
+      "md5": "26be8e398c0bc81a4c9dc90d838e54b3"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/hostBridge.ts",
+      "md5": "b8974a3812c8628e538f381b77245579"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/innerStroke.ts",
+      "md5": "d924290e21d0999df43e685d5a540fcc"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/maskBridge.ts",
+      "md5": "e2fbfd0facd87620caeae779f8a561b9"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/store/editorLogic.test.ts",
+      "md5": "b51890c0db58bc64ed5e766ebaa9dad1"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/store/editorStore.ts",
+      "md5": "93a2e8da2a4aa744057a939299d13c73"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/types/editor.ts",
+      "md5": "d9bfa187a3a1a5d9d6a26e10bee5dd9a"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/utils/geometry.ts",
+      "md5": "1da1c30b3a95618306726627de52fc1d"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/utils/presets.ts",
+      "md5": "a6313e3d02e1c4a74fe1e96949ebf3e7"
+    },
+    {
+      "path": "src/vendor/litecanvas/tsconfig.json",
+      "md5": "c9ce11f97b614219001b418db5fe4190"
+    },
+    {
+      "path": "src/vendor/litecanvas/vite.config.ts",
+      "md5": "1689715692bb14a83ea337a19cccd55d"
+    }
+  ],
+  "md5": "30204071696e8751cff8487d96fe7ab3"
 }

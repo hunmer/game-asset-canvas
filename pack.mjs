@@ -65,13 +65,30 @@ for (const field of ['icon', 'avatarUrl', 'backgroundUrl']) {
   }
 }
 
-const files = entries.map(({ name, data }) => ({ path: name, md5: md5Of(data) }));
-const md5 = md5Of(Buffer.from(files.map(f => f.md5).sort().join('')));
+// 独立 Vite 项目：dist 是运行产物，其余文件仅供开发版下载。
+const vendorDir = join(repoDir, 'src/vendor');
+const developmentRoots = existsSync(vendorDir)
+  ? readdirSync(vendorDir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && ['vite.config.ts', 'vite.config.js', 'vite.config.mjs', 'vite.config.mts']
+      .some(config => existsSync(join(vendorDir, entry.name, config))))
+    .map(entry => `src/vendor/${entry.name}/`)
+  : [];
+const files = [];
+const development = [];
+for (const { name, data } of entries) {
+  const root = developmentRoots.find(prefix => name.startsWith(prefix));
+  const list = root && !name.startsWith(`${root}dist/`) ? development : files;
+  list.push({ path: name, md5: md5Of(data) });
+}
+// 路径、内容或开发源码变化都更新整体 MD5。
+const md5 = md5Of(Buffer.from(JSON.stringify([...files, ...development].sort((a, b) => a.path.localeCompare(b.path)))));
 
 const app = { id: 'game-asset-canvas' };
 for (const key of KEEP_FIELDS) if (diskManifest[key] !== undefined) app[key] = diskManifest[key];
 app.files = files;
+if (development.length) app.development = development;
 app.md5 = md5;
 
 writeFileSync(join(repoDir, 'app.json'), JSON.stringify(app, null, 2), 'utf-8');
-console.log(`[pack] app.json (${files.length} files, ${JSON.stringify(app).length} bytes manifest)`);
+writeFileSync(join(repoDir, 'checksums.json'), JSON.stringify({ [app.id]: md5 }, null, 2) + '\n', 'utf-8');
+console.log(`[pack] app.json (${files.length} runtime files, ${development.length} development files, ${JSON.stringify(app).length} bytes manifest)`);
