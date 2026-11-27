@@ -10,7 +10,8 @@
 | editImage | 编辑图片 🖌️ | 调 edit_image 工作流（需上游图；#1/#2 参考图 mention） | 是 |
 | imageDisplay | 图片展示 🖼️ | 上传/URL/上游/历史均可入；有连入边时优先派生输入转发 | 是 |
 | imageProcess | 图像处理 🔧 | 旧单节点（兼容已有 canvas.json，新画布不再添加） | 是 |
-| ipGifSplit/ipGifMerge/ipSpriteSplit/ipSpriteMerge/ipPixelate/ipResizeNearest/ipInnerStroke/ipChromaKey/ipWhiteKey/ipComposeOverlay/ipEnhance/ipCompress | 12 个拆分节点 🔧 | 一个处理器 = 一个节点类型，共用 `ImageProcessNode` 组件；`ipSpriteMerge` 对外名「网格拼接」挂 `GridStitchDialog` | 是 |
+| ipGifSplit/ipGifMerge/ipSpriteSplit/ipSpriteMerge/ipPixelate/ipResizeNearest/ipInnerStroke/ipChromaKey/ipWhiteKey/ipComposeOverlay | 11 个拆分节点 🔧 | 一个处理器 = 一个节点类型，共用 `ImageProcessNode` 组件；`ipSpriteMerge` 对外名「网格拼接」挂 `GridStitchDialog` | 是 |
+| ipEnhance/ipCompress | 图片放大 🔼 / 图片压缩 🗜️ | 引擎节点（`DepthEngineNode`）：vendor/depth-anything-web iframe 本地推理（swin2SR 放大含云端工作流选项 / jsquash 压缩） | 是 |
 | imageEditor | 图片编辑 🎨 | Painterro 浏览器端画笔/文字/裁切/马赛克 | 是（单图） |
 | maskPaint | 蒙版绘制 🎭 | 浏览器端蒙版画笔（MaskPaintNode + MaskPaintDialog） | 是 |
 | pixelEditor | 像素编辑器 👾 | 本地 Pixelorama web（Godot 4.7 导出） | 是（多图） |
@@ -18,7 +19,7 @@
 | uiSplitter | 雪碧图拆分 🧩 | fabric 画布框选 + 自动检测切片，多图 | 是 |
 | bboxViewer | UI拆分 📦 | JSON bbox 可视化 + AI 分析 + 批量导出 | 是（单图） |
 | cutout | 抠图 ✂️ | 统一抠图节点，select 切 4 种 mode（whiteKey/chromaKey/workflow/rembg） | 是 |
-| depthExtract | 提取深度图 🏔️ | 调 workflow.depth-anything 插件批量提取单目深度图 | 是 |
+| depthExtract | 提取深度图 🏔️ | 引擎节点（`DepthEngineNode`）：vendor/depth-anything-web iframe 本地推理 Depth Anything V2（Small/Base/Large 模型可选），不再依赖 workflow.depth-anything 插件 | 是 |
 | directorDesk | 3D导演台 🎥 | iframe 加载 vendor/director-desk-web，截图经 postMessage 回传 | 否 |
 | workflowRunner | 执行工作流 ⚙️ | 选任意工作流 + 自定义 JSON 参数 → 执行 → 提取 URL 字段展示 | 否 |
 | promptReverse | 反推提示词 🔍 | agent_run + 多图 → 文本产出（NodeOutput 外置展示） | 是 |
@@ -107,7 +108,7 @@
 | grid-stitch.js | 网格拼接编辑态（gridStitchData 顺序表恢复） |
 | frame-selection.js / video-frame-extraction.js / video-crop.js | 帧选区 / ffmpeg 帧截取 / 归一化 cropRegion |
 | image-display-size.js | imageDisplay 尺寸自适应 |
-| depth.js | depth-anything 插件调用 |
+| depth-anything-bridge.js | vendor/depth-anything-web 隐藏 iframe 桥（daw:* 协议，depth/upscale/compress 本地推理，产出 uploadFile 转 http URL） |
 | spine-url.js / ui-splitter-helpers.js | Spine 资源 URL / 拆分器辅助 |
 | reskin/（9 个） | Spine 换肤管线（SAM 分割/atlas 预览/掩码重绘/组合构建/历史） |
 

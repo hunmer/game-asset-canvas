@@ -98,7 +98,6 @@ Agent（LLM function calling）调用，经 `ctx.requestClient` RPC 到浏览器
 | `workflow.ffmpeg` | `ffmpeg_extract_frames` / `ffmpeg_custom` / `ffmpeg_probe` | 视频帧截取（原分辨率无损 PNG）/ 自定义命令 / 探测；workspaceId 透传使产物落 mini-app data 目录 |
 | `workflow.sam` | `sam_segment_with_boxes` | Spine 换肤 SAM 分割 |
 | `workflow.rembg` | rembg 去背景 | 抠图 rembg mode / 换肤形状交集 |
-| `workflow.depth-anything` | 深度图提取 | depthExtract 节点 |
 
 ## 5. 宿主暴露的 UI/库（@flow-spaces/ui + bare import allowlist）
 

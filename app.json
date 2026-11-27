@@ -16,7 +16,6 @@
     "workflow.lumimatte",
     "workflow.sam",
     "workflow.ffmpeg",
-    "workflow.depth-anything",
     "workflow.audio-separator"
   ],
   "enableAgents": true,
@@ -24,7 +23,7 @@
   "files": [
     {
       "path": "manifest.json",
-      "md5": "172e8f7ddc7d46ef5098c4ec5b16e349"
+      "md5": "b6271183a85333d60fe4b962b6b82acd"
     },
     {
       "path": "src/CLAUDE.md",
@@ -324,7 +323,7 @@
     },
     {
       "path": "src/claude/module-responsibilities.md",
-      "md5": "57b5d0969a2ed87cb2f8fb65f218e865"
+      "md5": "88884aec1a72f75b20883aa6942b782b"
     },
     {
       "path": "src/claude/overview.md",
@@ -332,7 +331,7 @@
     },
     {
       "path": "src/claude/public-interfaces.md",
-      "md5": "e6029dbfb32321de9d5bcfeb79b1d64e"
+      "md5": "f61d496c69942e9978b9653b8d846c62"
     },
     {
       "path": "src/claude/testing-and-quality.md",
@@ -1012,7 +1011,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "52c0adfe3c80ce270ebd12cddfeba5b2"
+      "md5": "f48ec28a92c0d7dc7b7b87269ef3ad30"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -3437,5 +3436,5 @@
       "md5": "1689715692bb14a83ea337a19cccd55d"
     }
   ],
-  "md5": "30204071696e8751cff8487d96fe7ab3"
+  "md5": "c6875787e89896821a475a5bb354c944"
 }

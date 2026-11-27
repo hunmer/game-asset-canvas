@@ -10,7 +10,6 @@
     "workflow.lumimatte",
     "workflow.sam",
     "workflow.ffmpeg",
-    "workflow.depth-anything",
     "workflow.audio-separator"
   ],
   "agentPermissions": [
