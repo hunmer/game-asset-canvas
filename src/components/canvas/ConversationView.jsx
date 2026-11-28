@@ -44,7 +44,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
           followBottom.current = !away;
           setAwayFromBottom(away);
         }}>
-        <div className="mx-auto w-full max-w-4xl space-y-8 py-8">
+        <div className="mx-auto w-full max-w-4xl py-8" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
           {records.length === 0 && <div className="py-12 text-center text-sm text-muted-foreground">暂无执行记录，选择节点并在下方表单中运行。</div>}
           {records.map((record) => (
             <article key={record.id} className="rounded-2xl border border-border bg-card p-5">
@@ -74,9 +74,9 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
           ))}
         </div>
       </div>
-      <div className="shrink-0 border-t border-border bg-background px-5 pb-4 pt-3">
-        <div className="mx-auto w-full max-w-4xl">
-          <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground">
+      <div className="shrink-0 border-t border-border bg-background px-5 pb-4 pt-3" style={{ height: 360, maxHeight: '50%' }}>
+        <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col">
+          <div className="mb-2 flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
             <label htmlFor="conversation-node">{draftNode ? '待提交表单' : '当前编辑节点'}</label>
             <select id="conversation-node" value={selected?.id || ''} onChange={(event) => onSelect(event.target.value)}
               className="min-w-0 flex-1 rounded-md border border-border bg-card px-2 py-1.5 text-foreground">
@@ -85,7 +85,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
             </select>
             {awayFromBottom && <button type="button" onClick={scrollToBottom} className="inline-flex shrink-0 items-center gap-1 hover:text-foreground"><ArrowDown className="h-3 w-3" />回到底部</button>}
           </div>
-          <div className="conversation-editor max-h-[45vh] overflow-y-auto overscroll-contain rounded-2xl">
+          <div className="conversation-editor min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl">
             <NodePresentationContext.Provider value="conversation">
               <div className="conversation-form">
               {NodeComponent ? <NodeComponent key={selected.id} id={selected.id} type={selected.type} selected={false} data={{
@@ -95,7 +95,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
               </div>
             </NodePresentationContext.Provider>
           </div>
-          {draftNode && <button type="button" onClick={onSubmitDraft} className="mt-2 rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">提交到画布（不运行）</button>}
+          {draftNode && <button type="button" onClick={onSubmitDraft} className="mt-2 shrink-0 self-start rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">提交到画布（不运行）</button>}
         </div>
       </div>
     </div>

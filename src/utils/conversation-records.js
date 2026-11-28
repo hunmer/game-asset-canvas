@@ -1,7 +1,13 @@
-// History is workspace-wide; only show records belonging to nodes on this page.
+function recordTime(value) {
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric;
+  return typeof value === 'string' ? Date.parse(value) || 0 : 0;
+}
+
+// History is workspace-wide and newest-first; display this page oldest-first.
 export function conversationRecords(history, nodes) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
-  const records = history.flatMap((item) => {
+  const records = [...history].reverse().flatMap((item) => {
     const node = byId.get(item.nodeId) || byId.get(item.templateNodeId);
     return node ? [{ ...item, editorNodeId: node.id }] : [];
   });
@@ -31,8 +37,8 @@ export function conversationRecords(history, nodes) {
       });
     });
   }
-  return records.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0)
-    || String(a.id).localeCompare(String(b.id)));
+  // Stable sorting preserves chronological insertion order when timestamps tie.
+  return records.sort((a, b) => recordTime(a.createdAt) - recordTime(b.createdAt));
 }
 
 export function recordParams(item, currentParams = {}) {

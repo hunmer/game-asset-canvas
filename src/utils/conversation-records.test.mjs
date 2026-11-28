@@ -22,6 +22,19 @@ test('restores recorded form parameters without replacing historical input with 
   assert.deepEqual(recordParams({ nodeParams: snapshot }, { prompt: 'new', aspect: '1:1' }), snapshot);
 });
 
+test('accepts ISO dates and puts newest entries last when timestamps tie or are absent', () => {
+  const nodes = [{ id: 'a' }];
+  const history = [
+    { id: 'a-new', nodeId: 'a', createdAt: '2026-11-28T11:00:00Z' },
+    { id: 'z-old', nodeId: 'a', createdAt: '2026-11-28T10:00:00Z' },
+  ];
+  assert.deepEqual(conversationRecords(history, nodes).map((item) => item.id), ['z-old', 'a-new']);
+  for (const createdAt of [123, undefined]) {
+    assert.deepEqual(conversationRecords(history.map((item) => ({ ...item, createdAt })), nodes)
+      .map((item) => item.id), ['z-old', 'a-new']);
+  }
+});
+
 test('shows persisted local-tool versions and avoids duplicating generation history', () => {
   const nodes = [{ id: 'local', type: 'pixelFx', data: { versions: [
     { id: 'v1', createdAt: 10, params: { effectId: 'old' }, output: { images: ['old.png'] } },
