@@ -9,7 +9,7 @@ import {
   MIN_CARD_WIDTH, MIN_COLS, MAX_COLS,
 } from './constants';
 
-export default function AddNodeTab({ onAdd, onApply, onExecute }) {
+export default function AddNodeTab({ onAdd, onApply, onDragStartNode, onExecute }) {
   const [activeCat, setActiveCat] = useState('all');
   const [query, setQuery] = useState('');
   const scrollRef = useRef(null);
@@ -130,6 +130,7 @@ export default function AddNodeTab({ onAdd, onApply, onExecute }) {
                     onAdd={onAdd}
                     onExecute={onExecute}
                     onApply={onApply}
+                    onDragStartNode={onDragStartNode}
                   />
                 ))}
               </div>
@@ -147,10 +148,11 @@ export default function AddNodeTab({ onAdd, onApply, onExecute }) {
 }
 
 // 单个新增节点卡片：每卡自管 hover（取代全局 hoverType），交互逻辑不变。
-function AddNodeCard({ item, onAdd, onExecute, onApply }) {
+function AddNodeCard({ item, onAdd, onExecute, onApply, onDragStartNode }) {
   const [hovered, setHovered] = useState(false);
   const meta = NODE_META[item.type];
   const executable = EXECUTABLE_TYPES.has(item.type);
+  const canDrag = typeof onDragStartNode === 'function';
   return (
     <div
       className="relative flex flex-col gap-1 rounded-lg border border-border bg-background p-2.5 transition hover:border-primary/60 hover:shadow-sm"
@@ -180,15 +182,19 @@ function AddNodeCard({ item, onAdd, onExecute, onApply }) {
           <Zap className="h-3.5 w-3.5" />
         </button>
       )}
-      {/* 单击只切换底部待提交表单；显式 + 按钮仍可直接添加到画布。 */}
+      {/* 画布视图可点击或拖拽添加；聊天视图只切换待提交表单。 */}
       <button
         type="button"
-        draggable={false}
-        onDragStart={(event) => event.preventDefault()}
+        draggable={canDrag}
+        onDragStart={(event) => {
+          if (canDrag) onDragStartNode(item.type, event);
+          else event.preventDefault();
+        }}
         onClick={() => onApply?.(item.type)}
         aria-label={`使用${item.label}表单`}
-        title="应用到底部编辑表单，提交后创建节点"
+        title={canDrag ? '点击添加到画布，或拖拽到指定位置' : '应用到底部编辑表单，提交后创建节点'}
         className="flex flex-1 cursor-pointer flex-col items-center gap-1.5 pt-1 outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        style={{ cursor: canDrag ? 'grab' : 'pointer' }}
       >
         <span
           className="flex h-9 w-9 items-center justify-center rounded-md text-lg"

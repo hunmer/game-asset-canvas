@@ -65,7 +65,7 @@ const TAB_ITEMS = [
 export default function RightPanel({
   nodes, edges, groups, selectedNodeId,
   onSelectNode, onLocateNode, onDeleteNode,
-  onAdd, onApplyNode, onExecute,
+  onAdd, onApplyNode, onDragStartNode, onExecute,
   presets, onAddPreset, onDragStartPreset, onDeletePreset,
   history, onRemoveHistory, onClearHistory, onRestoreFromNodes, onUseImage,
   onInsertHistory, onDragStartHistory,
@@ -198,7 +198,7 @@ export default function RightPanel({
             style={{ borderRadius: FLOATING_RADIUS }}
           >
             <div hidden={currentTab !== 'add'} className="mt-0 min-h-0 flex-1 overflow-hidden bg-card">
-              <AddNodeTab onAdd={onAdd} onApply={onApplyNode} onExecute={onExecute} />
+              <AddNodeTab onAdd={onAdd} onApply={onApplyNode} onDragStartNode={onDragStartNode} onExecute={onExecute} />
             </div>
 
             <div hidden={currentTab !== 'presets'} className="mt-0 min-h-0 flex-1 overflow-hidden bg-card">

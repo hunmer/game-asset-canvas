@@ -2402,6 +2402,7 @@ export default function Canvas({ hostConfig }) {
             onLocateNode: crud.handleLocateNode,
             onDeleteNode: handleDeleteNodeWithHistoryCheck,
             onAdd: crud.handleAdd,
+            onDragStartNode: viewMode === 'canvas' ? crud.handleDragStartNode : undefined,
             onApplyNode: (type) => {
               if (viewMode === 'conversation') conversationDraft.choose(type);
               else crud.handleAdd(type);
