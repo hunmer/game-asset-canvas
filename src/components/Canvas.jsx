@@ -2402,7 +2402,10 @@ export default function Canvas({ hostConfig }) {
             onLocateNode: crud.handleLocateNode,
             onDeleteNode: handleDeleteNodeWithHistoryCheck,
             onAdd: crud.handleAdd,
-            onApplyNode: (type) => { conversationDraft.choose(type); setViewMode('conversation'); },
+            onApplyNode: (type) => {
+              if (viewMode === 'conversation') conversationDraft.choose(type);
+              else crud.handleAdd(type);
+            },
             onExecute: (type) => setExecuteState({ nodeType: type }),
             presets,
             onAddPreset: handleAddPreset,
