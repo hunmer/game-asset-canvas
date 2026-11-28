@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "d2a7a985a8339eaa33c8437c4d892f9f",
+  "md5": "f90260527ff812dcecafc51a975f0701",
   "files": [
     {
       "path": "manifest.json",
@@ -34,7 +34,7 @@
     },
     {
       "path": "src/Memory.md",
-      "md5": "457c6cedc2527459333ac6c0f0fd54fe"
+      "md5": "780cb7f39ea79dcb8069067a0aa83221"
     },
     {
       "path": "src/api/assets.js",
@@ -42,7 +42,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "f734027a0103bceab08b1aff37b741a5"
+      "md5": "1ae3961628e93cf691c36e93ebde74f0"
     },
     {
       "path": "src/api/helpers.js",
@@ -558,7 +558,7 @@
     },
     {
       "path": "src/components/LocalProgramSetup.test.mjs",
-      "md5": "5c1fa111a75b0a732a055da2af5672f7"
+      "md5": "155c863b3c74aff59205be554a19ca70"
     },
     {
       "path": "src/components/LpcCharacterDialog.jsx",
@@ -905,6 +905,10 @@
       "md5": "a3fef50e3623f60f933185dbe487ab8f"
     },
     {
+      "path": "src/components/nodes/PixelAtlasSearchNode.jsx",
+      "md5": "8d21e725a7f7d1c67b08d937795441da"
+    },
+    {
       "path": "src/components/nodes/PixelBuildingNode.jsx",
       "md5": "536db059d677aec3b61bbbe120b1c7a0"
     },
@@ -1062,7 +1066,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "3e546127f6e72818f99c067842ed595c"
+      "md5": "a266d8ec7d9d4ef7610dc387270f1053"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1197,6 +1201,18 @@
       "md5": "5e2f30b5196cdd46eb6c554a20bbc840"
     },
     {
+      "path": "src/python/pixel_atlas.py",
+      "md5": "cc2eb1f8b65a18742901cd060860a52d"
+    },
+    {
+      "path": "src/python/requirements.txt",
+      "md5": "27e4e33b4570e32c1266c3aebc873251"
+    },
+    {
+      "path": "src/python/test_pixel_atlas.py",
+      "md5": "39658151902d279ed33566fa3fc31b45"
+    },
+    {
       "path": "src/services/anime-denoise.js",
       "md5": "81c07cbf0cc554b4e53079b079a1b4d6"
     },
@@ -1217,6 +1233,10 @@
       "md5": "49da9c3e3340b356dec19350b6ea9be1"
     },
     {
+      "path": "src/services/pixel-atlas.js",
+      "md5": "d89215c622cf1bc1ea961972443cf5b6"
+    },
+    {
       "path": "src/services/sprite-stack.js",
       "md5": "989e8b17fc1026c6f3c57c12adb48efd"
     },
@@ -1229,12 +1249,16 @@
       "md5": "4343b550c5324102a4307b95403fa9ef"
     },
     {
+      "path": "src/services/tests/pixel-atlas.test.mjs",
+      "md5": "74bdc7f21c8baf1983a87f7993f6d5bc"
+    },
+    {
       "path": "src/services/tests/tessera-studio.test.mjs",
       "md5": "defb90b60aa83f3a95788f72597209b8"
     },
     {
       "path": "src/tools.js",
-      "md5": "e8a59d204841657451592c0977259b52"
+      "md5": "3f58d818d263e436f49f4119644f148b"
     },
     {
       "path": "src/utils/agent-rpc-groups.js",
@@ -1266,7 +1290,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "cd9213c81a0968d2ac4b3a69e957be59"
+      "md5": "9c3493f45b4ea81a28693016b80442ed"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1358,7 +1382,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "b2d21caf6c4c9f862e9d34d40172bbb6"
+      "md5": "dfb8fcab4322996c8eeeb5a1e6910f26"
     },
     {
       "path": "src/utils/conversation-records.js",

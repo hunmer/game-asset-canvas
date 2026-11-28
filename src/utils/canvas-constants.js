@@ -46,6 +46,7 @@ import TextNode from '../components/nodes/TextNode';
 import StoryboardNode from '../components/nodes/StoryboardNode';
 import AudioDisplayNode from '../components/nodes/AudioDisplayNode';
 import TesseraStudioNode from '../components/nodes/TesseraStudioNode';
+import PixelAtlasSearchNode from '../components/nodes/PixelAtlasSearchNode';
 import ImageDenoiseNode from '../components/nodes/ImageDenoiseNode';
 import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
 import { isGalleryNodeType } from './gallery-libraries';
@@ -77,6 +78,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.videoGenerator]: VideoGeneratorNode,
   [NODE_TYPES.imageCompare]: ImageCompareNode,
   [NODE_TYPES.pixelAtlasSearch]: TesseraStudioNode,
+  [NODE_TYPES.pixelIconSearch]: PixelAtlasSearchNode,
   [NODE_TYPES.imageDenoise]: ImageDenoiseNode,
   [NODE_TYPES.pixelBuilding]: PixelBuildingNode,
   [NODE_TYPES.pixelFx]: PixelFxNode,
@@ -134,6 +136,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.textToImage, category: 'generate' },
   { type: NODE_TYPES.editImage, category: 'generate' },
   { type: NODE_TYPES.pixelAtlasSearch, category: 'util' },
+  { type: NODE_TYPES.pixelIconSearch, category: 'util' },
   { type: NODE_TYPES.imageDenoise, category: 'image-process' },
   { type: NODE_TYPES.imageDisplay, category: 'util' },
   { type: NODE_TYPES.costumeGallery, category: 'util' },
@@ -190,6 +193,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.ipCompress]: { w: 300, h: 460 },
   [NODE_TYPES.depthExtract]: { w: 300, h: 460 },
   [NODE_TYPES.pixelAtlasSearch]: { w: 320, h: 520 },
+  [NODE_TYPES.pixelIconSearch]: { w: 360, h: 420 },
   [NODE_TYPES.imageDenoise]: { w: 380, h: 640 },
   [NODE_TYPES.pixelBuilding]: { w: 290, h: 190 },
   [NODE_TYPES.pixelFx]: { w: 290, h: 190 },
@@ -327,6 +331,10 @@ export function initialData(type) {
   }
   if (type === NODE_TYPES.pixelAtlasSearch) {
     // 像素工作室（Tessera）：无表单，产出由编辑器 iframe 导出追加
+    return { status: 'idle', output: { images: [] } };
+  }
+  if (type === NODE_TYPES.pixelIconSearch) {
+    // 像素图标搜索：无表单，图标库对话框内浏览/搜索/多选导出
     return { status: 'idle', output: { images: [] } };
   }
   if (type === NODE_TYPES.imageDenoise) {

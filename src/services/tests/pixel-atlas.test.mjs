@@ -24,8 +24,10 @@ function context(initial) {
 
 test('宿主 new Function 编译方式动态加载真实公共模块和三个兼容 handler', async () => {
   const { handlers } = await compile();
-  assert.deepEqual(Object.keys(handlers), ['pixel_atlas_status', 'pixel_atlas_install', 'pixel_atlas_search']);
+  assert.deepEqual(Object.keys(handlers), ['pixel_atlas_status', 'pixel_atlas_install', 'pixel_atlas_search', 'pixel_atlas_categories', 'pixel_atlas_browse']);
   assert.equal((await handlers.pixel_atlas_status({}, context())).status, 'unconfigured');
+  await assert.rejects(handlers.pixel_atlas_categories({}, context()), /尚未就绪/);
+  await assert.rejects(handlers.pixel_atlas_browse({ category: 'sword' }, context()), /尚未就绪/);
 });
 
 test('初始状态、重启中断、未就绪搜索及输入边界', async () => {
@@ -67,12 +69,14 @@ test('后台安装快速返回、并发去重、热重载复用任务且完成�
   } finally { release(); await (await service.program(ctx)).whenIdle(ctx); await rm(directory, { recursive: true, force: true }); }
 });
 
-test('安装失败落库并可重试，search 限100且请求经stdin传递', async () => {
+test('安装失败落库并可重试，search/browse/categories 限流且请求经stdin传递', async () => {
   const directory = await mkdtemp(path.join(tmpdir(), 'pixel-atlas-retry-'));
-  const ctx = context(); let fail = true; let request;
+  const ctx = context(); let fail = true; let request; let browseRequest; let categoryArgs;
   const service = await compile(async (_command, args, options = {}) => {
     if (fail) throw new Error('fixture install failure');
     if (args.includes('search')) { request = options.input; return JSON.stringify({ result: { results: [], total: 0, ...request } }); }
+    if (args.includes('categories')) { categoryArgs = args; return JSON.stringify({ result: { categories: [{ name: 'sword', count: 3 }], totalCategories: 1, totalIcons: 3 } }); }
+    if (args.includes('browse')) { browseRequest = options.input; return JSON.stringify({ result: { results: [{ index: 1 }], total: 1, ...options.input } }); }
     if (args.includes('validate')) return JSON.stringify({ result: { count: 3 } });
     if (args.includes('install') && args.includes('--directory')) return JSON.stringify({ result: { dataDir: directory, count: 3 } });
     return '';
@@ -84,9 +88,20 @@ test('安装失败落库并可重试，search 限100且请求经stdin传递', as
     await service.handlers.pixel_atlas_install({ installDir: directory }, ctx); await (await service.program(ctx)).whenIdle(ctx);
     assert.equal((await service.handlers.pixel_atlas_status({}, ctx)).status, 'ready');
     const output = await service.handlers.pixel_atlas_search({ keyword: '  sword; $(bad)  ', searchIn: 'subject', maxResults: 200 }, ctx);
-    assert.equal(output.maxResults, 100); assert.deepEqual(request, { keyword: 'sword; $(bad)', searchIn: 'subject', maxResults: 100 });
+    assert.equal(output.maxResults, 100); assert.deepEqual(request, { keyword: 'sword; $(bad)', searchIn: 'subject', maxResults: 100, offset: 0 });
     await assert.rejects(service.handlers.pixel_atlas_search({ keyword: 'a', searchIn: 'invalid' }, ctx), /searchIn/);
     await assert.rejects(service.handlers.pixel_atlas_search({ keyword: 'a', maxResults: -1 }, ctx), /正整数/);
+    // 分类清单：无 stdin 载荷，直接返回
+    const list = await service.handlers.pixel_atlas_categories({}, ctx);
+    assert.deepEqual(list, { categories: [{ name: 'sword', count: 3 }], totalCategories: 1, totalIcons: 3 });
+    assert.ok(categoryArgs.includes('categories') && categoryArgs.includes('--directory'));
+    // 分类浏览：category 修剪、limit 收敛到 100、offset 透传
+    const browseOutput = await service.handlers.pixel_atlas_browse({ category: '  sword  ', offset: 100, limit: 250 }, ctx);
+    assert.equal(browseOutput.category, 'sword'); assert.equal(browseOutput.offset, 100); assert.equal(browseOutput.limit, 100);
+    assert.deepEqual(browseRequest, { category: 'sword', offset: 100, limit: 100 });
+    await assert.rejects(service.handlers.pixel_atlas_browse({ category: '' }, ctx), /category/);
+    await assert.rejects(service.handlers.pixel_atlas_browse({ category: 'x', offset: -1 }, ctx), /offset/);
+    await assert.rejects(service.handlers.pixel_atlas_browse({ category: 'x', limit: 0 }, ctx), /limit/);
   } finally { await (await service.program(ctx)).whenIdle(ctx); await rm(directory, { recursive: true, force: true }); }
 });
 

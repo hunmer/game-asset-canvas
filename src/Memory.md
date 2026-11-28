@@ -28,3 +28,9 @@
 - 脚本错误走 **stderr + exit 1**（runProcess 拿 stderr 尾部当错误文案）；stdout 上所有行必须可 JSON.parse。
 - `emit()` 类辅助函数会自动包 `{stage,message,progress}`——**结果行绝不能过 emit()**，要裸 `print(json.dumps({"result": ...}))`。
 - **验证纪律**：本地 Python 安装脚本冒烟必须模拟 `parseResult`（或经真实 services invoke curl），单测 fakeRun 按协议模拟会掩盖脚本不合规；服务可 `curl POST /api/mini-apps/<id>/services/invoke {"name":"<handler>","payload":{}}` 独立调试。
+
+## 新增 service 文件的上线通路（2026-11-29）
+
+- `src/services/*.js` 的 chokidar 热重载只对**已注册文件**的改动生效；**新增/恢复 service 文件不会被自动发现**（touch 已有服务、重跑 pack.mjs files.json 都无效）——必须重启宿主 API。
+- 本机 flow-spaces API（3110，`tsx watch src/app.ts`）由 procm 管理（`dev:server`），`procm restart` 秒级完成，Vite(5173)/electron 不受影响。
+- 验证服务是否上线：`curl -X POST http://127.0.0.1:3110/api/mini-apps/game-asset-canvas/services/invoke -d '{"name":"<handler>","payload":{}}'`，报 "Service handler not found" = 未注册/未重启。

@@ -87,7 +87,7 @@ def extract(archive, destination):
 
 
 class Atlas:
-    def __init__(self, directory):
+    def __init__(self, directory, strict=True):
         import numpy as np
         self.np = np
         directory = Path(directory)
@@ -106,11 +106,12 @@ class Atlas:
             raise ValueError("caption/subject 数量与 tokens 不一致")
         if any(not isinstance(x, str) for x in self.captions) or any(not isinstance(x, str) for x in self.subjects):
             raise ValueError("caption/subject 必须是字符串列表")
-        # 按块扫描完整索引范围，避免只验证第一张后错误地进入 ready。
-        for start in range(0, count, 8192):
-            block = self.tokens[start:start + 8192]
-            if int(block.min()) < 0 or int(block.max()) >= len(self.palette):
-                raise ValueError("tokens 包含越界的调色板索引")
+        if strict:
+            # 按块扫描完整索引范围，避免只验证第一张后错误地进入 ready。
+            for start in range(0, count, 8192):
+                block = self.tokens[start:start + 8192]
+                if int(block.min()) < 0 or int(block.max()) >= len(self.palette):
+                    raise ValueError("tokens 包含越界的调色板索引")
         self.png(0)
 
     def close(self):
@@ -131,12 +132,14 @@ class Atlas:
         Image.fromarray(rgba).save(output, format="PNG")
         return "data:image/png;base64," + base64.b64encode(output.getvalue()).decode("ascii")
 
-    def search(self, keyword, search_in="both", max_results=50):
+    def search(self, keyword, search_in="both", max_results=50, offset=0):
         if search_in not in ("both", "caption", "subject"):
             raise ValueError("searchIn 必须为 both/caption/subject")
         keyword = keyword.strip()
         if not keyword or len(keyword) > 500:
             raise ValueError("关键词不能为空且不能超过 500 字符")
+        if not isinstance(offset, int) or offset < 0:
+            raise ValueError("offset 必须是非负整数")
         limit = max(1, min(100, int(max_results)))
         needle = keyword.casefold()
         results = []
@@ -145,10 +148,36 @@ class Atlas:
             match = ((search_in != "subject" and needle in caption.casefold()) or
                      (search_in != "caption" and needle in subject.casefold()))
             if match:
-                total += 1
-                if len(results) < limit:
+                if total >= offset and len(results) < limit:
                     results.append({"index": index, "caption": caption, "subject": subject, "url": self.png(index)})
-        return {"results": results, "total": total, "keyword": keyword, "searchIn": search_in, "maxResults": limit}
+                total += 1
+        return {"results": results, "total": total, "keyword": keyword, "searchIn": search_in, "maxResults": limit, "offset": offset}
+
+    def categories(self):
+        """subject 即类目：去重计数后按字母序（casefold）返回。"""
+        counts = {}
+        for subject in self.subjects:
+            counts[subject] = counts.get(subject, 0) + 1
+        names = sorted(counts, key=lambda name: (name.casefold(), name))
+        return {"categories": [{"name": name, "count": counts[name]} for name in names],
+                "totalCategories": len(names), "totalIcons": len(self.tokens)}
+
+    def browse(self, category, offset=0, limit=100):
+        """按类目（subject 精确匹配）分页浏览图标。"""
+        if not isinstance(category, str) or not category.strip():
+            raise ValueError("category 不能为空")
+        if not isinstance(offset, int) or offset < 0:
+            raise ValueError("offset 必须是非负整数")
+        size = max(1, min(100, int(limit)))
+        needle = category
+        results = []
+        total = 0
+        for index, subject in enumerate(self.subjects):
+            if subject == needle:
+                if total >= offset and len(results) < size:
+                    results.append({"index": index, "caption": self.captions[index], "subject": subject, "url": self.png(index)})
+                total += 1
+        return {"results": results, "total": total, "category": needle, "offset": offset, "limit": size}
 
 
 def install(directory):
@@ -172,18 +201,24 @@ def install(directory):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("install", "validate", "search"))
+    parser.add_argument("command", choices=("install", "validate", "search", "categories", "browse"))
     parser.add_argument("--directory", required=True)
     args = parser.parse_args()
     if args.command == "install":
         emit({"result": install(args.directory)})
-    else:
+    elif args.command == "validate":
         atlas = Atlas(args.directory)
-        if args.command == "validate":
-            emit({"result": {"count": len(atlas.tokens)}})
+        emit({"result": {"count": len(atlas.tokens)}})
+    elif args.command == "categories":
+        atlas = Atlas(args.directory, strict=False)
+        emit({"result": atlas.categories()})
+    else:
+        atlas = Atlas(args.directory, strict=False)
+        request = json.load(sys.stdin)
+        if args.command == "browse":
+            emit({"result": atlas.browse(request.get("category", ""), request.get("offset", 0), request.get("limit", 100))})
         else:
-            request = json.load(sys.stdin)
-            emit({"result": atlas.search(request.get("keyword", ""), request.get("searchIn", "both"), request.get("maxResults", 50))})
+            emit({"result": atlas.search(request.get("keyword", ""), request.get("searchIn", "both"), request.get("maxResults", 50), request.get("offset", 0))})
 
 
 if __name__ == "__main__":

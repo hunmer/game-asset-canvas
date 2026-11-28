@@ -9,6 +9,12 @@ ReactFlow 搭的「游戏资产生成画布」mini-app：节点化调用文生�
 
 ## 最近改动（2026-11-29）
 
+- **像素图标搜索恢复为独立节点 pixelIconSearch**（用户反馈 m00503：Tessera 是生成模型检索不了数据集，要求恢复旧搜索节点与像素工作室并存）：
+  - **恢复范围**：从 git `cd39f9f`（删除提交 d643c19 的父提交）checkout 回 `src/python/{pixel_atlas.py,requirements.txt,test_pixel_atlas.py}`、`src/services/pixel-atlas.js`、`src/services/tests/pixel-atlas.test.mjs`、`src/components/nodes/PixelAtlasSearchNode.jsx`。服务与 Python 脚本原样恢复（handler `pixel_atlas_status/install/search`、程序 id `pixel-atlas`、config `pixel-atlas.json`），**用户既有安装零迁移**：`/Users/Zhuanz/Documents/pixelAtlas` 的 1,409,404 张图标 venv+数据全在，status 轮询跑 validate 即 ready。
+  - **新类型键 `pixelIconSearch`**：`pixelAtlasSearch` 键已被 TesseraStudioNode 占用（旧画布兼容映射），恢复节点用新键注册——`utils/constants.js`（NODE_TYPES+NODE_META 🔎/#22c55e）、`utils/canvas-constants.js`（import/componentMap/ADD_NODE_ITEMS util/size 380×640/initialData 含 params）、`api/constants.js`（VALID_NODE_TYPES+NODE_LABELS）、`tools.js`（类型列表+Agent 描述）。节点组件唯一改动 `nodeType={NODE_TYPES.pixelIconSearch}`，表单/多选上传/设为输出逻辑原样。
+  - **测试**：`LocalProgramSetup.test.mjs` 新增第 4 测（恢复版节点：form 存在、not-ready 提交拦截、提交→`pixel_atlas_search` 参数、结果 grid、勾选→fetch mock→uploadFile→onUpdate、全选+导入画布分支），constants mock 补 `pixelIconSearch` 键；服务测试 `pixel-atlas.test.mjs` 6 项原样恢复全绿。
+  - **上线要点**：**新增 service 文件不会热加载**——touch 已有服务/重跑 pack.mjs 都不生效，需重启宿主 API（flow-spaces `dev:server` 是 procm 管理的 tsx watch，`procm restart` 即可，秒级）。重启后实测：`pixel_atlas_status` → ready 1409404 张；`pixel_atlas_search {keyword:"sword"}` → 真实命中（longsword/sword belt…）。pack.mjs 重跑（files.json 1196 项含恢复的 6 文件）。
+
 - **像素工作室节点（Tessera）替换像素图标搜索**（用户需求 m00001：克隆 HF Space `thejagstudio/tessera-pixel-studio` 到 `vendor/tessera-pixel-studio`，节点去掉搜索表单、底部按钮弹 iframe）：
   - **vendor 克隆**：`src/vendor/tessera-pixel-studio/`（app.py + tessera/ 8 py + ui/ 3 文件 + assets/，CC BY-NC 4.0，`.git` 已删）。UI 完整复用，唯一上游侵入：`ui/studio.js` 的 `exportPng` toBlob 回调首行插 `if (postPngToHost(blob, name)) return;` + 文件末尾追加 host bridge（standalone 时自动关闭；`tessera:` 前缀 postMessage 协议：父→子 `tessera:hello`，子→父 `tessera:ping`/`tessera:ready`（带 device）/`tessera:export` `{blob,name}`）。上游文件自带顶层 `return`（gradio js_on_load 包装），**不能用 node --check/esbuild 校验**——校验用「包函数 + node --check」法。
   - **安装**：`vendor/tessera-pixel-studio/host/prepare.py` + `host/requirements.txt`（torch 2.9.1/transformers 5.22.2/gradio 6.32.0 等）。install = urllib Range 断点续传下载 tessera-small-fp16.pt（91MB，事件进度 4-94，≥50MB 跳过）+ transformers 预缓存 CLIP `openai/clip-vit-base-patch32`（**app.py 启动强依赖文本编码器，不预缓存则首次启动要联网**；事件 95-99）；validate = 纯 stdlib stat（status() 每次轮询都会跑，必须秒回）。支持 `HF_ENDPOINT`/`TESSERA_MODEL_REPO`/`TESSERA_TEXT_ENCODER` 环境覆盖。模型只落 installDir/model/，**绝不进 src/**（pack.mjs 会带进 app 包）。
@@ -149,7 +155,14 @@ mini-app 根: packages/server/flow-spaces-data/mini-apps/game-asset-canvas/
 - 首次填写服务器本机安装绝对路径（可选 Python 命令），`tessera_studio_install` 复制 vendor 程序、建独立 venv（torch/transformers/gradio，~700MB）、下载 91MB tessera-small-fp16.pt 并预缓存 CLIP 文本编码器（磁盘共约 3GB）；`tessera_studio_status` 查询阶段/进度/错误，仅 ready 状态允许打开工作室。安装配置在 mini-app 内共享，跨工作区/节点复用。
 - 「打开像素工作室」弹 `TesseraStudioDialog`：iframe 加载 `tessera_studio_start` 启动的本地 Gradio 服务器（完整上游 UI：提示词文生 16×16、inpaint 补全、像素编辑器、Explore 画廊）。工室内任意下载入口（瓦片 ⤓/详情页 PNG/编辑器导出）经 `tessera:export` 回传 PNG Blob → 宿主 `uploadFile` → **追加**（dedupeUrls 去重）写 `output.images`，可连线下游。关闭对话框服务器保持运行（detached），重开秒连；宿主重启后按 `tessera-studio-server.json` + 健康检查 + 代码指纹复用孤儿，过期自动换新。
 - 服务实现 `services/tessera-studio.js`（status/install/start/stop 四 handler；start 为长驻进程管理，超出公共工厂短命子进程模型），部署源在 `src/vendor/tessera-pixel-studio/`（上游 HF Space 克隆），安装脚本 `host/prepare.py`。失败可在节点/对话框中重试；刷新页面后通过服务恢复状态。
-- 验证入口：`node --test src/services/tests/tessera-studio.test.mjs`（4 项）+ `node --test src/components/LocalProgramSetup.test.mjs`（3 项，第 3 项即本节点）。CPU 冷启动实测：pip 安装数分钟，模型加载 ~25s，生成 16×16 数秒级。
+- 验证入口：`node --test src/services/tests/tessera-studio.test.mjs`（4 项）+ `node --test src/components/LocalProgramSetup.test.mjs`（4 项，第 3 项即本节点）。CPU 冷启动实测：pip 安装数分钟，模型加载 ~25s，生成 16×16 数秒级。
+
+## 像素图标搜索（pixelIconSearch，恢复版 2026-11-29）
+
+- 本地数据集检索节点（与像素工作室并存：**搜索=检索既有图标库，工作室=生成新精灵**）。类型键 `pixelIconSearch`（`pixelAtlasSearch` 旧键已被 Tessera 工作室占用；此前用旧键保存的画布节点仍渲染为工作室）。入口在新增节点菜单工具分类；UI `components/nodes/PixelAtlasSearchNode.jsx`，注册五处同其他节点。
+- 服务 `services/pixel-atlas.js`（handler `pixel_atlas_status/install/search`，公共工厂 id `pixel-atlas`），部署源 `src/python/pixel_atlas.py`+`requirements.txt`（numpy/pillow）。首次安装下载约 259MB 数据（140 万张 16×16 图标，caption/subject 英文元数据），安装配置 `configs/pixel-atlas.json` 共享。
+- 节点表单：关键词（英文、不区分大小写）+ 搜索范围（both/caption/subject）+ 结果上限（≤100）；结果横滚 grid 多选（全选/清空）→ fetch dataURL → `uploadFile` → 「设为节点输出」（替换 `output.images`）或「输出并导入画布」。安装门禁同其他本地程序节点（LocalProgramSetup，`pixel_atlas_status/install`）。
+- 验证：`node --test src/services/tests/pixel-atlas.test.mjs`（6 项）+ `LocalProgramSetup.test.mjs` 第 4 测；真实链路 curl invoke 验证过（见最近改动条目）。
 
 ## 可复用本地 Python 程序安装
 
@@ -157,7 +170,7 @@ mini-app 根: packages/server/flow-spaces-data/mini-apps/game-asset-canvas/
 - 各节点只需添加薄 service，声明源码文件、安装参数、校验参数与结果转换；下载/解压等程序专属逻辑仍在各自 Python 脚本内。接入示例见 `services/lib/README.md`。
 - 公共前端 `components/LocalProgramSetup.jsx` 接收 `statusService`、`installService`、标题和说明，统一目录/Python 输入、进度、错误、重试与轮询。`onStatusChange` 回传状态，节点按 `status === 'ready'` 放行业务；安装请求发出时立即关闭业务入口。
 - 安装目录输入已改用宿主 `@flow-spaces/ui` 的 `FolderPicker`（手输 + Browse 目录浏览/新建/权限检查，走宿主 `/api/folder/browse`）；`typeof FolderPicker === 'function'` 不满足时回退旧文本输入，兼容未导出该组件的宿主。busy/禁用态用外层 `pointer-events-none opacity-60` 包裹。`LocalProgramSetup.test.mjs` 的 `@flow-spaces/ui` mock 已同步加 `FolderPicker`。
-- 现役使用者：`TesseraStudioNode`（tessera-studio，见「像素工作室」节）。接入新程序照抄：公共工厂 definition（sourceDir+files+install/validateArgs+结果转换）+ 薄 service + 节点内 LocalProgramSetup。files 清单可用 `tessera-studio.js` 的 `vendorFiles()` 递归 walk 思路免维护。
+- 现役使用者：`TesseraStudioNode`（tessera-studio，见「像素工作室」节）、`PixelAtlasSearchNode`（pixel-atlas，见「像素图标搜索」节）。接入新程序照抄：公共工厂 definition（sourceDir+files+install/validateArgs+结果转换）+ 薄 service + 节点内 LocalProgramSetup。files 清单可用 `tessera-studio.js` 的 `vendorFiles()` 递归 walk 思路免维护。
 - 顶层 service 仍可热重载；公共 `.cjs` 模块使用 Node 模块缓存，修改公共库后需重启服务端；前端刷新生效。
 - 验证：`node --test src/services/tests/*.test.mjs src/components/LocalProgramSetup.test.mjs`（12 项后端 + 3 项 UI），覆盖第二套程序隔离、同目录冲突、校验/重试、业务串行与前端状态门禁；不下载真实数据集。
 

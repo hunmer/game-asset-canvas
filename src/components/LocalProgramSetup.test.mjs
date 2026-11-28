@@ -25,6 +25,16 @@ function mount(file, props, api) {
         effects.push(() => { record.cleanup = effect(); });
       }
     },
+    useMemo(factory, dependencies) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (!previous || dependencies.some((value, i) => value !== previous.dependencies[i])) {
+        const record = { dependencies, value: factory() };
+        slots[index] = record;
+        return record.value;
+      }
+      return previous.value;
+    },
   };
   const jsx = (type, values) => ({ type, props: values });
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -33,11 +43,12 @@ function mount(file, props, api) {
   new Function('require', 'module', 'exports', 'window', 'setTimeout', 'clearTimeout', code)(name => {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
-    if (name === '@flow-spaces/ui') return { Download: 'download', Loader: 'loader', Search: 'search', FolderPicker: 'folder-picker', Sparkles: 'sparkles' };
+    if (name === '@flow-spaces/ui') return { Dialog: 'dialog', DialogContent: 'dialog-content', DialogHeader: 'dialog-header', DialogTitle: 'dialog-title', Download: 'download', Loader: 'loader', Search: 'search', FolderPicker: 'folder-picker', Sparkles: 'sparkles' };
     if (name.includes('NodeShell')) return { __esModule: true, default: 'shell' };
     if (name.includes('LocalProgramSetup')) return { __esModule: true, default: 'setup' };
     if (name.includes('TesseraStudioDialog')) return { __esModule: true, default: 'tessera-dialog' };
-    if (name.includes('utils/constants')) return { NODE_TYPES: { pixelAtlasSearch: 'pixelAtlasSearch' } };
+    if (name.includes('PixelAtlasLibraryDialog')) return { __esModule: true, default: 'atlas-library-dialog' };
+    if (name.includes('utils/constants')) return { NODE_TYPES: { pixelAtlasSearch: 'pixelAtlasSearch', pixelIconSearch: 'pixelIconSearch' } };
     if (name.includes('utils/workflow')) return { dedupeUrls: urls => [...new Set(urls)] };
     throw new Error(`未知依赖 ${name}`);
   }, module, module.exports, { AgentSpaces: api }, callback => { const id = ++timerId; timers.set(id, callback); return id; }, id => timers.delete(id));
@@ -148,5 +159,113 @@ test('像素工作室节点无表单：门禁保留，编辑器导出追加去�
   setup = all(view.render(), el => el.type === 'setup')[0];
   setup.props.onStatusChange({ status: 'installing' });
   assert.equal(button(view.render(), '👾 打开像素工作室').props.disabled, true);
+  view.unmount();
+});
+
+test('像素图标搜索节点无表单：门禁保留，图标库导出追加去重写入输出', async () => {
+  const updates = [];
+  const view = mount('./nodes/PixelAtlasSearchNode.jsx', {
+    id: 'node',
+    data: { output: { images: ['u1'] }, onUpdate: patch => updates.push(patch) },
+  }, { invokeService: async () => { throw new Error('节点本体不应触发服务调用'); } });
+  let tree = view.render();
+  // 节点本体无任何检索表单（浏览/搜索/多选全部在图标库对话框里）
+  assert.equal(all(tree, el => el.type === 'form' || el.type === 'input').length, 0);
+  assert.equal(all(tree, el => el.type === 'img').length, 1); // 旧输出 u1 仍在预览
+  assert.match(text(tree), /产出预览/);
+  const shell = all(tree, el => el.type === 'shell')[0];
+  assert.equal(shell.props.nodeType, 'pixelIconSearch');
+  assert.equal(shell.props.toolbarActions[0].label, '打开图标库');
+  assert.equal(shell.props.toolbarActions[0].disabled, true);
+  const setup = all(tree, el => el.type === 'setup')[0];
+  assert.equal(setup.props.statusService, 'pixel_atlas_status');
+  assert.equal(setup.props.installService, 'pixel_atlas_install');
+  setup.props.onStatusChange({ status: 'ready' });
+  tree = view.render();
+  const open = button(tree, '🔎 打开图标库');
+  assert.equal(open.props.disabled, false);
+  await open.props.onClick();
+  let dialog = all(view.render(), el => el.type === 'atlas-library-dialog')[0];
+  assert.equal(dialog.props.open, true);
+  // 图标库导出（url 去重 + 旧输出保留）
+  await dialog.props.onSave(['u2', 'u1']);
+  assert.deepEqual(updates, [{ status: 'done', output: { images: ['u1', 'u2'] }, error: undefined }]);
+  dialog = all(view.render(), el => el.type === 'atlas-library-dialog')[0];
+  await dialog.props.onClose();
+  assert.equal(all(view.render(), el => el.type === 'atlas-library-dialog')[0].props.open, false);
+  // 失去就绪态后按钮再次关闭
+  all(view.render(), el => el.type === 'setup')[0].props.onStatusChange({ status: 'installing' });
+  assert.equal(button(view.render(), '🔎 打开图标库').props.disabled, true);
+  view.unmount();
+});
+
+test('像素图标库对话框：分类浏览、关键词搜索、多选导出追加到输出', async () => {
+  const calls = [], saved = [];
+  let closed = false;
+  const api = {
+    invokeService: async (name, input) => {
+      calls.push([name, input]);
+      if (name === 'pixel_atlas_categories') return { categories: [
+        { name: 'arrow', count: 2 },
+        { name: 'sword', count: 3 },
+      ], totalCategories: 2, totalIcons: 5 };
+      if (name === 'pixel_atlas_browse') return { results: [
+        { index: 11, url: 'http://local/11.png', caption: 'iron sword', subject: 'sword' },
+        { index: 12, url: 'http://local/12.png', caption: 'gold sword', subject: 'sword' },
+      ], total: 2, category: input.category, offset: input.offset };
+      if (name === 'pixel_atlas_search') return { results: [
+        { index: 21, url: 'http://local/21.png', caption: 'arrow icon', subject: 'arrow' },
+      ], total: 1 };
+      throw new Error(`意外服务调用 ${name}`);
+    },
+    uploadFile: async file => ({ url: `up-${file.name}` }),
+  };
+  const view = mount('./PixelAtlasLibraryDialog.jsx', { open: true, onSave: urls => saved.push(urls), onClose: () => { closed = true; } }, api);
+  view.render();
+  // 打开即加载分类并自动浏览首个分类
+  await tick(); await tick();
+  assert.deepEqual(calls, [
+    ['pixel_atlas_categories', {}],
+    ['pixel_atlas_browse', { category: 'arrow', offset: 0, limit: 100 }],
+  ]);
+  let tree = view.render();
+  assert.equal(all(tree, el => el.type === 'img').length, 2);
+  assert.match(text(tree), /arrow/);
+  // 左侧切到 sword 分类
+  const sword = all(tree, el => el.type === 'button' && el.props.title === 'sword（3 张）')[0];
+  await sword.props.onClick();
+  await tick();
+  assert.deepEqual(calls.at(-1), ['pixel_atlas_browse', { category: 'sword', offset: 0, limit: 100 }]);
+  tree = view.render();
+  // 勾选第 1 个图标 → 导出按钮亮起
+  const tiles = all(tree, el => el.type === 'button' && el.props['aria-pressed'] !== undefined);
+  await tiles[0].props.onClick();
+  tree = view.render();
+  const exportButton = all(tree, el => el.type === 'button' && text(el).includes('导出到输出'))[0];
+  assert.equal(exportButton.props.disabled, false);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ blob: async () => new Blob(['png']) });
+  try {
+    await exportButton.props.onClick();
+    assert.deepEqual(saved, [['up-pixel-atlas-11.png']]);
+    assert.match(text(view.render()), /已导出 1 张/);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  // 顶部搜索：提交关键词后右侧切换为搜索结果
+  const input = all(view.render(), el => el.type === 'input')[0];
+  input.props.onChange({ target: { value: 'arrow' } });
+  await all(view.render(), el => el.type === 'form')[0].props.onSubmit({ preventDefault() {} });
+  await tick();
+  assert.deepEqual(calls.at(-1), ['pixel_atlas_search', { keyword: 'arrow', searchIn: 'both', maxResults: 100, offset: 0 }]);
+  tree = view.render();
+  assert.equal(all(tree, el => el.type === 'img').length, 1);
+  assert.match(text(tree), /搜索「arrow」/);
+  // 结果不足一页时分页按钮禁用
+  const pager = all(tree, el => el.type === 'button' && text(el) === '›')[0];
+  assert.equal(pager.props.disabled, true);
+  // 关闭对话框
+  all(tree, el => el.type === 'dialog')[0].props.onOpenChange(false);
+  assert.equal(closed, true);
   view.unmount();
 });

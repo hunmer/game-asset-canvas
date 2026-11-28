@@ -35,7 +35,27 @@ async function search(input, ctx) {
   if (!['both', 'caption', 'subject'].includes(searchIn)) throw new Error('searchIn 必须为 both/caption/subject');
   const requested = input?.maxResults ?? 50;
   if (!Number.isInteger(requested) || requested < 1) throw new Error('maxResults 必须是正整数');
+  const offset = input?.offset ?? 0;
+  if (!Number.isInteger(offset) || offset < 0) throw new Error('offset 必须是非负整数');
   return instance.runReady(ctx, async ({ config, paths, run, parseResult }) => parseResult(await run(paths.python,
-    [paths.script, 'search', '--directory', config.dataDir], { input: { keyword, searchIn, maxResults: Math.min(100, requested) } })));
+    [paths.script, 'search', '--directory', config.dataDir], { input: { keyword, searchIn, maxResults: Math.min(100, requested), offset } })));
 }
-export default { pixel_atlas_status: status, pixel_atlas_install: install, pixel_atlas_search: search };
+async function categories(input, ctx) {
+  const instance = await program(ctx);
+  if ((await instance.status({}, ctx)).status !== 'ready') throw new Error('像素图标数据尚未就绪，请先完成安装');
+  return instance.runReady(ctx, async ({ config, paths, run, parseResult }) => parseResult(await run(paths.python,
+    [paths.script, 'categories', '--directory', config.dataDir], { input: {} })));
+}
+async function browse(input, ctx) {
+  const instance = await program(ctx);
+  if ((await instance.status({}, ctx)).status !== 'ready') throw new Error('像素图标数据尚未就绪，请先完成安装');
+  const category = typeof input?.category === 'string' ? input.category.trim() : '';
+  if (!category || category.length > 200) throw new Error('category 不能为空且不能超过 200 字符');
+  const offset = input?.offset ?? 0;
+  if (!Number.isInteger(offset) || offset < 0) throw new Error('offset 必须是非负整数');
+  const limit = input?.limit ?? 100;
+  if (!Number.isInteger(limit) || limit < 1) throw new Error('limit 必须是正整数');
+  return instance.runReady(ctx, async ({ config, paths, run, parseResult }) => parseResult(await run(paths.python,
+    [paths.script, 'browse', '--directory', config.dataDir], { input: { category, offset, limit: Math.min(100, limit) } })));
+}
+export default { pixel_atlas_status: status, pixel_atlas_install: install, pixel_atlas_search: search, pixel_atlas_categories: categories, pixel_atlas_browse: browse };
