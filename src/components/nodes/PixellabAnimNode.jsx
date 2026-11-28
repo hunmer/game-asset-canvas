@@ -8,7 +8,7 @@ import { NODE_TYPES } from '../../utils/constants';
  * （pixellab.ai "Template Motion" 复刻，见 utils/pixellab-anim.js）。
  *
  * 节点本体不带表单：提供「打开动作预览」按钮，在对话框里加载
- * 49 个 mannequin 骨骼动作 × 8 朝向的预览页。
+ * 85 个 mannequin 骨骼动作 × 8 朝向的预览页。
  * 对话框内「导入到画布」会上传导出产物并写入节点产出：
  *   视频 → data.output.videos；序列帧/精灵图 → data.output.images。
  * NodeShell 自动渲染产出（NodeShell.jsx:134-136），下游节点可连线消费。
@@ -40,7 +40,7 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
       sourceHandle
     >
       <p className="text-[10px] leading-snug text-muted-foreground">
-        49 个 mannequin 骨骼动作 × 8 朝向（2400+ 帧），分类筛选 + 8fps 循环播放 + 帧滑块，可导出视频/帧序列/精灵表并导入为节点产出
+        85 个 mannequin 骨骼动作 × 8 朝向（9700+ 帧），分类筛选 + 8fps 循环播放 + 帧滑块；单个/批量导出视频、帧序列、精灵表并导入为节点产出
       </p>
 
       <button

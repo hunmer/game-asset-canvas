@@ -51,10 +51,11 @@
       var angle = document.getElementById("free-rotation-angle");
       if (angle) angle.textContent = state.rotation + "°";
       renderFrame();
+      notifySelection(); // 视图参数变化也上报（父页面持久化）
     });
     makeNumEditable(document.getElementById("free-rotation-angle"), {
       min: 0, max: 359,
-      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); }
+      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); notifySelection(); }
     });
     ui.cameraHeightSlider = document.getElementById("camera-height-slider");
     if (ui.cameraHeightSlider) ui.cameraHeightSlider.addEventListener("input", function () {
@@ -63,10 +64,11 @@
       if (v) v.textContent = state.cameraHeight + "°";
       if (state.anim) frameCamera(state.anim);
       renderFrame();
+      notifySelection(); // 视图参数变化也上报（父页面持久化）
     });
     makeNumEditable(document.getElementById("camera-height-value"), {
       min: -45, max: 45,
-      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); }
+      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); notifySelection(); }
     });
     var lightSlider = document.getElementById("light-slider");
     if (lightSlider) lightSlider.addEventListener("input", function () {

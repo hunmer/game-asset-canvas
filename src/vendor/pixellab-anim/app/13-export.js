@@ -80,6 +80,35 @@
     fr.onload = function () { cb(fr.result); };
     fr.readAsDataURL(blob);
   }
+  function dataUrlToU8(dataUrl) {
+    var b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+    var bin = atob(b64);
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  // 批量收尾：下载 → 全部文件打成一个 zip（绕开浏览器多文件下载拦截）；导入 → 合并成一条 postMessage（画布端一次拿到全部产物）
+  function deliverBatch() {
+    var c = batchCollect;
+    batchCollect = null;
+    if (!c || !c.files.length) return;
+    if (c.mode === "import") {
+      parent.postMessage({ type: "pixellab-anim:export", payload: {
+        kind: c.kind, label: batchSummary(), batch: true, motions: c.count, files: c.files
+      } }, "*");
+      return;
+    }
+    try {
+      if (!window.fflate || !window.fflate.zipSync) throw new Error("fflate unavailable");
+      var zip = {};
+      for (var i = 0; i < c.files.length; i++) zip[c.files[i].name] = dataUrlToU8(c.files[i].dataUrl);
+      var blob = new Blob([window.fflate.zipSync(zip)], { type: "application/zip" });
+      downloadBlob(blob, "pixellab-anim-batch-" + c.count + ".zip");
+    } catch (e) {
+      console.error("[PixellabBatchZip]", e);
+      alert(T().exportError + e.message);
+    }
+  }
   function postExport(kind, files, extra) {
     var payload = {
       kind: kind,
@@ -105,7 +134,12 @@
     rec.onstop = function () {
       var blob = new Blob(chunks, { type: "video/webm" });
       var name = state.animId + "." + state.dir + ".webm";
-      if (mode === "import") {
+      if (batchCollect) {
+        blobToDataUrl(blob, function (dataUrl) {
+          batchCollect.files.push({ name: name, dataUrl: dataUrl, mime: "video/webm" });
+          finishExport(was);
+        });
+      } else if (mode === "import") {
         blobToDataUrl(blob, function (dataUrl) {
           postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }]);
           finishExport(was);
@@ -145,6 +179,11 @@
       }
       setProgress(T().exporting + " " + i + " / " + frames.length);
       if (i < frames.length) { setTimeout(step, 0); return; }
+      if (batchCollect) { // 批量：全部帧并入收集器，末尾统一交付
+        for (var j = 0; j < files.length; j++) batchCollect.files.push(files[j]);
+        finishExport(was);
+        return;
+      }
       if (mode === "import") {
         postExport("frames", files, { frameCount: frames.length });
       } else {
@@ -195,7 +234,12 @@
       var prefix = state.animId + "." + state.dir;
       var pngUrl = sheet.toDataURL("image/png");
       var jsonUrl = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
-      if (mode === "import") {
+      if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
+        batchCollect.files.push(
+          { name: prefix + ".spritesheet.png", dataUrl: pngUrl, mime: "image/png" },
+          { name: prefix + ".spritesheet.json", dataUrl: jsonUrl, mime: "application/json" }
+        );
+      } else if (mode === "import") {
         var grid = { columns: cols, rows: rows, frameWidth: W, frameHeight: H, frames: frames.length, fps: 8 };
         postExport("sheet", [
           { name: prefix + ".spritesheet.png", dataUrl: pngUrl, mime: "image/png" },
@@ -249,7 +293,12 @@
       var prefix = state.animId + "." + count + "-directions.frame_" + (saved.frame + 1);
       var png = sheet.toDataURL("image/png");
       var json = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
-      if (mode === "import") {
+      if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
+        batchCollect.files.push(
+          { name: prefix + ".png", dataUrl: png, mime: "image/png" },
+          { name: prefix + ".json", dataUrl: json, mime: "application/json" }
+        );
+      } else if (mode === "import") {
         // 复用 kind "sheet"：画布端同样取 png 建 image 产出；grid 附带网格信息。
         postExport("sheet", [
           { name: prefix + ".png", dataUrl: png, mime: "image/png" },
@@ -279,6 +328,7 @@
   var batchList = [];        // [{id, dir}]：加入队列时的动作与方向
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
+  var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
   function batchMeta(id) {
     for (var i = 0; i < DATA.meta.length; i++) if (DATA.meta[i].value === id) return DATA.meta[i];
     return null;
@@ -297,14 +347,19 @@
       var m = batchMeta(item.id);
       var label = m ? m.label : item.id;
       var el = document.createElement("div");
-      el.className = "batch-item" + (item.id === state.animId ? " on" : "");
+      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir ? " on" : "");
       el.dataset.testid = "batch-item";
-      el.title = label + " · " + tDir(item.dir);
+      el.title = label + " · " + tDir(item.dir) + " · " + T().batchClickTip;
       var thumb = DATA.thumbs && DATA.thumbs[item.id];
       el.innerHTML = (thumb
         ? '<img src="' + thumb + '" alt="" draggable="false">'
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
+      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该动作（加入时朝向）
+        if (batchActive) return;
+        loadAnim(item.id, item.dir);
+        renderBatchBar();
+      });
       el.querySelector(".batch-x").addEventListener("click", function (e) {
         e.stopPropagation();
         if (batchActive) return;
@@ -374,6 +429,7 @@
     if (!list.length) { alert(T().missingDirections + skipped.join("、")); resumeAfterExport(was); return; }
     if (skipped.length) alert(T().batchSkipAlert.replace("{n}", skipped.length) + skipped.join("、"));
     batchActive = true;
+    batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
     renderBatchBar(); // 禁用队列按钮
     var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
       animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
@@ -397,6 +453,7 @@
         if (ui.playBtn) ui.playBtn.classList.toggle("paused", !state.playing);
         hideProgress();
         modalEl().classList.remove("show");
+        deliverBatch(); // 统一交付：下载→一个 zip；导入→合并一条消息（全部 N 个动作的产物）
         renderBatchBar();
         return;
       }

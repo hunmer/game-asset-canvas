@@ -18,8 +18,23 @@
       if (hasOpt) { ratioSelect.value = savedRatio; state.stageRatio = parseFloat(savedRatio) || 1; }
     }
     var first = DATA.meta[0];
-    loadAnim(first.value, "south");
-    document.querySelector(".motion-btn[data-testid='anim-type-" + first.value + "']").classList.add("active");
+    // URL 参数恢复上次选择（宿主重开对话框时经 buildPixellabAnimUrl(selection) 传入）：
+    // anim=动作id dir=朝向 rot=自由旋转(0-359) cam=相机高度(-45..45)；非法值静默回退默认
+    var boot = { anim: first.value, dir: "south", rot: 0, cam: 0 };
+    try {
+      var q = new URLSearchParams(location.search);
+      var qa = q.get("anim"), qd = q.get("dir"), qr = q.get("rot"), qc = q.get("cam");
+      if (qa && DATA.meta.some(function (m) { return m.value === qa; })) boot.anim = qa;
+      if (qd && DIRECTIONS.some(function (d) { return d[0] === qd; })) boot.dir = qd;
+      if (qr !== null && qr !== "" && isFinite(parseFloat(qr))) boot.rot = Math.max(0, Math.min(359, Math.round(parseFloat(qr))));
+      if (qc !== null && qc !== "" && isFinite(parseFloat(qc))) boot.cam = Math.max(-45, Math.min(45, Math.round(parseFloat(qc))));
+    } catch (e) { /* URLSearchParams 不可用时用默认值 */ }
+    state.rotation = boot.rot; state.cameraHeight = boot.cam; // 先置视图参数，loadAnim 的 frameCamera/renderFrame 即按此取景
+    if (ui.rotationSlider) ui.rotationSlider.value = String(boot.rot);
+    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(boot.cam);
+    var _fa = document.getElementById("free-rotation-angle"); if (_fa) _fa.textContent = boot.rot + "°";
+    var _cv = document.getElementById("camera-height-value"); if (_cv) _cv.textContent = boot.cam + "°";
+    if (!loadAnim(boot.anim, boot.dir)) loadAnim(first.value, "south"); // loadAnim 内部已同步列表/方向/队列高亮
     applyStageRatio();
     requestAnimationFrame(applyStageRatio); // 布局稳定后二次校正
     // 调试钩子：外部验证用

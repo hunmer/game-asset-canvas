@@ -162,6 +162,7 @@ export function SelectValue({ children, className }) {
 
 export function SelectContent({ children, className }) {
   const ctx = useContext(SelectContext);
+  const contentRef = useRef(null);
   const [rect, setRect] = useState(null);
   useEffect(() => {
     if (ctx?.open && ctx.triggerNode) {
@@ -175,6 +176,8 @@ export function SelectContent({ children, className }) {
     if (!ctx?.open) return undefined;
     const onPointerDown = (event) => {
       if (event.target instanceof Node && ctx.triggerNode?.contains(event.target)) return;
+      // 选项列表（portal 挂在 body）内的点击交给 SelectItem 的 onClick，不能当作 outside 关闭。
+      if (contentRef.current && event.target instanceof Node && contentRef.current.contains(event.target)) return;
       ctx.close();
     };
     const onKey = (event) => { if (event.key === 'Escape') ctx.close(); };
@@ -189,6 +192,7 @@ export function SelectContent({ children, className }) {
   if (!ctx?.open || !rect) return null;
   return createPortal(
     <div
+      ref={contentRef}
       role="listbox"
       style={{ position: 'fixed', top: `${rect.bottom + 4}px`, left: `${rect.left}px`, minWidth: `${Math.max(rect.width, 120)}px` }}
       className={cn(
@@ -381,6 +385,7 @@ export function DropdownMenuTrigger({ render, children, ...rest }) {
 
 export function DropdownMenuContent({ children, className, align = 'start' }) {
   const ctx = useContext(MenuContext);
+  const contentRef = useRef(null);
   const [rect, setRect] = useState(null);
   useEffect(() => {
     if (ctx?.open && ctx.triggerNode) setRect(ctx.triggerNode.getBoundingClientRect());
@@ -391,6 +396,9 @@ export function DropdownMenuContent({ children, className, align = 'start' }) {
     if (!ctx?.open) return undefined;
     const onPointerDown = (event) => {
       if (event.target instanceof Node && ctx.triggerNode?.contains(event.target)) return;
+      // 菜单内容（portal 挂在 body）内的点击交给 item 的 onClick，不能当作 outside 关闭，
+      // 否则内容先卸载、click 永远到不了 item。
+      if (contentRef.current && event.target instanceof Node && contentRef.current.contains(event.target)) return;
       ctx.close();
     };
     const onKey = (event) => { if (event.key === 'Escape') ctx.close(); };
@@ -407,7 +415,12 @@ export function DropdownMenuContent({ children, className, align = 'start' }) {
   if (align === 'end') style.right = `${window.innerWidth - rect.right}px`;
   else style.left = `${rect.left}px`;
   return createPortal(
-    <div role="menu" style={style} className={cn('z-50 min-w-32 rounded-md border border-border bg-popover py-1 shadow-lg shadow-primary/10', className)}>
+    <div
+      ref={contentRef}
+      role="menu"
+      style={style}
+      className={cn('z-50 min-w-32 rounded-md border border-border bg-popover py-1 shadow-lg shadow-primary/10', className)}
+    >
       {children}
     </div>,
     document.body,

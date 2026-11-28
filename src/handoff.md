@@ -9,6 +9,7 @@ ReactFlow 搭的「游戏资产生成画布」mini-app：节点化调用文生�
 
 ## 最近改动（2026-11-29）
 
+- **PixellabAnim 批量导出修复「始终只有一张」+ 队列缩略图加大**（用户反馈 m00505）：两条路径都改「末尾统一交付」——下载侧播放器把全部产物 fflate zipSync 打成 `pixellab-anim-batch-<N>.zip` 一个文件（绕开浏览器对 iframe 多文件自动下载的拦截，逐文件 a.click() 在真实 Chrome 只落第一个）；导入侧合并成一条 `pixellab-anim:export` 消息（`batch:true, motions:N, files:[全部]`）。React 端 `PixellabAnimDialog.jsx` sheet/video 分支从"取第一个文件"改为上传全部（单个导出行为不变），节点一次 onSave 拿到 N 张（`PixellabAnimNode.handleSave` 按字段以本次导出为准的替换语义不变）。header 队列缩略图 34→48px（小屏 28→38px）。85 动作文案更正（`49 个`→`85 个`，帧数 9760）：`tools.js`/`utils/pixellab-anim.js`/`PixellabAnimNode.jsx`/`PixellabAnimDialog.jsx`。playwright 16/16 过（zip 内容解包校验、合并消息、单个导出回归）。
 - **骨骼编辑器整体迁移为 vendor 独立应用**（用户需求：独立 Vite+React 项目、蓝白配色、导出三件套同时导出视频、Spine 依赖移出宿主）：
   - **新应用 `vendor/spine-editor/`**（Vite+React 19 + Tailwind v4 蓝白主题 + lucide-react；构建 `npx vite build --base=./`，测试 `node --test 'src/**/*.test.js'` 74 个全绿）。`src/App.jsx` 是原 SpineEditorDialog 完整移植（姿态/播放、骨骼拖拽/移动/旋转、撤销重做、录制、截图/视频/三件套 ZIP 导出、AI 换肤+插槽+历史全套）；`src/ui/kit.jsx` 本地 UI 组件替代 `@flow-spaces/ui` 子集；`src/bridge.js` 实现 `spine:` 前缀 postMessage RPC + `window.AgentSpaces` shim（上传/工作流/插件工具/服务调用/配置订阅全走宿主）；换肤管线 `src/reskin/`、编辑核心 `src/core/`、loader/exporter、SpinePanels/ReskinPanel/SpineCompareViewer 全部迁入；pixi/pixi-spine 运行时放 `public/vendor/`（相对路径 fetch，dev 与 dist 都可用），JSZip 走 npm。
   - **宿主只剩 iframe 壳**：`components/SpineEditorDialog.jsx` 重写为薄壳（camp-builder 模式），`spine:init` 下发 assets/换肤状态/设置，`spine:invoke` 通用 RPC（uploadFile/fetchUrl/callPluginTool/invokeService/generateImages/runWorkflow/runCutout——runCutout 宿主侧注入 runWorkflowFn）、`spine:mask-paint-request` 复用宿主 MaskPaintDialog、`spine:save-image/save-video/save-spine` 回写节点输出。`SpineEditorNode.jsx` 新增 `onExportSpine`（三件套上传后写 `data.uploadedAssets` + `output.images`，编辑器保持打开）。
@@ -50,6 +51,7 @@ ReactFlow 搭的「游戏资产生成画布」mini-app：节点化调用文生�
 - 注册 6 处与 pixelAtlasSearch 同集：`utils/constants.js`（NODE_TYPES/IMAGE_RECEIVER_NODE_TYPES/NODE_META/IMAGE_TAGS）、`utils/canvas-constants.js`（组件/菜单/尺寸 380×640/initialData 含 params.preset/down/l0）、`api/constants.js`、`tools.js`。无 PARAMS_SCHEMA/buildNodeExecution（agent 可建可连不可跑，同 pixelAtlasSearch 先例）。
 - `pack.mjs` SKIP 新增 `examples`（上游 16MB demo 图）+ `__pycache__`/`venv`/`outputs` + 精确路径 `vendor/gpt-anime-denoise/models`（模型安装时下载，勿伤 `director-desk-web/models` 静态资产）。
 - 测试：`node --test src/services/canvas.test.js` 15/15；全量 utils+services+api 178 pass/8 fail，stash 对照证明 8 个失败（`@dagrejs/dagre` 等宿主依赖未装）为预存基线。安装首次约 1-2GB（PyTorch+spandrel）+ RealESRGAN 18MB。
+- 坑（TDZ 崩组件，2026-11-29 修）：`adn:export` 首版把 `exportOne`（const useCallback）声明在 message 监听 `useEffect` 之后，而该 effect 的 deps 数组 `[... , exportOne]` 渲染期求值 → `ReferenceError: Cannot access 'exportOne' before initialization`，AnimeDenoiseDialog 首帧即白屏（React 树整个卸载）。修复：`exportedRef/exportingRef/exportOne` 块上移到该 effect 之前（现 133-161 行，带注释防回归）。教训：**deps 数组在渲染期求值**——回调体里的晚引用没事（闭包运行时才解引用），deps 里的早引用必崩；新增 hook 依赖谁就把谁声明在前面。
 
 ## 关键路径
 

@@ -36,26 +36,26 @@
   #batch-queue::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
   #batch-list { display: flex; align-items: center; gap: 7px; }
   .batch-item {
-    position: relative; flex: none; width: 34px; height: 34px; border-radius: 6px;
+    position: relative; flex: none; width: 48px; height: 48px; border-radius: 7px; cursor: pointer;
     border: 1px solid var(--line2); background: rgba(255,255,255,0.03);
     display: flex; align-items: center; justify-content: center;
   }
-  .batch-item img { width: 100%; height: 100%; object-fit: contain; border-radius: 5px; display: block; pointer-events: none; }
+  .batch-item img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; pointer-events: none; }
   .batch-item.on { border-color: rgba(79, 209, 197, 0.5); background: var(--teal-bg); }
   .batch-item.flash { animation: batch-flash 0.6s ease; }
-  @keyframes batch-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.45); } }
+  @keyframes batch-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.45); } }
   .batch-x {
-    position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; padding: 0;
+    position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; padding: 0;
     border-radius: 50%; border: 1px solid var(--line); background: #2d3748; color: var(--text);
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     opacity: 0; transition: opacity .12s;
   }
   .batch-item:hover .batch-x, .batch-x:focus-visible { opacity: 1; }
   .batch-x:hover { background: #e53e3e; border-color: #fc8181; }
-  .batch-x svg { width: 8px; height: 8px; display: block; }
+  .batch-x svg { width: 10px; height: 10px; display: block; }
   .batch-add { border-style: dashed; color: var(--dim); background: transparent; cursor: pointer; padding: 0; font-family: inherit; }
   .batch-add:hover { color: var(--teal-text); border-color: var(--teal-line); background: var(--teal-bg); }
-  .batch-add svg { width: 14px; height: 14px; }
+  .batch-add svg { width: 18px; height: 18px; }
   .hdr-actions { display: flex; gap: 8px; align-items: center; }
   .hdr-btn {
     display: inline-flex; align-items: center; gap: 6px;
@@ -255,8 +255,9 @@
     .motion-btn { font-size: 12px; padding: 4px 8px; }
     .motion-thumb { width: 36px; height: 36px; }
     .motion-desc { font-size: 10.5px; }
-    .batch-item { width: 28px; height: 28px; }
-    .batch-x { width: 14px; height: 14px; top: -6px; right: -6px; }
+    .batch-item { width: 38px; height: 38px; }
+    .batch-x { width: 16px; height: 16px; top: -7px; right: -7px; }
+    .batch-add svg { width: 14px; height: 14px; }
     #batch-list { gap: 6px; }
   }
   @media (max-width: 560px) {

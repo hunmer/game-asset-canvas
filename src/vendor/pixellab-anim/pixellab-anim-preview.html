@@ -36,26 +36,26 @@
   #batch-queue::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
   #batch-list { display: flex; align-items: center; gap: 7px; }
   .batch-item {
-    position: relative; flex: none; width: 34px; height: 34px; border-radius: 6px;
+    position: relative; flex: none; width: 48px; height: 48px; border-radius: 7px; cursor: pointer;
     border: 1px solid var(--line2); background: rgba(255,255,255,0.03);
     display: flex; align-items: center; justify-content: center;
   }
-  .batch-item img { width: 100%; height: 100%; object-fit: contain; border-radius: 5px; display: block; pointer-events: none; }
+  .batch-item img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; pointer-events: none; }
   .batch-item.on { border-color: rgba(79, 209, 197, 0.5); background: var(--teal-bg); }
   .batch-item.flash { animation: batch-flash 0.6s ease; }
-  @keyframes batch-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.45); } }
+  @keyframes batch-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.45); } }
   .batch-x {
-    position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; padding: 0;
+    position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; padding: 0;
     border-radius: 50%; border: 1px solid var(--line); background: #2d3748; color: var(--text);
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     opacity: 0; transition: opacity .12s;
   }
   .batch-item:hover .batch-x, .batch-x:focus-visible { opacity: 1; }
   .batch-x:hover { background: #e53e3e; border-color: #fc8181; }
-  .batch-x svg { width: 8px; height: 8px; display: block; }
+  .batch-x svg { width: 10px; height: 10px; display: block; }
   .batch-add { border-style: dashed; color: var(--dim); background: transparent; cursor: pointer; padding: 0; font-family: inherit; }
   .batch-add:hover { color: var(--teal-text); border-color: var(--teal-line); background: var(--teal-bg); }
-  .batch-add svg { width: 14px; height: 14px; }
+  .batch-add svg { width: 18px; height: 18px; }
   .hdr-actions { display: flex; gap: 8px; align-items: center; }
   .hdr-btn {
     display: inline-flex; align-items: center; gap: 6px;
@@ -255,8 +255,9 @@
     .motion-btn { font-size: 12px; padding: 4px 8px; }
     .motion-thumb { width: 36px; height: 36px; }
     .motion-desc { font-size: 10.5px; }
-    .batch-item { width: 28px; height: 28px; }
-    .batch-x { width: 14px; height: 14px; top: -6px; right: -6px; }
+    .batch-item { width: 38px; height: 38px; }
+    .batch-x { width: 16px; height: 16px; top: -7px; right: -7px; }
+    .batch-add svg { width: 14px; height: 14px; }
     #batch-list { gap: 6px; }
   }
   @media (max-width: 560px) {
@@ -4516,6 +4517,7 @@ version 0.6.9
     renderFrame();
     restartTimer();
     updateAnimDesc(); // 右侧预览区同步当前动作描述（09-list.js 定义，同 IIFE 内提升）
+    renderBatchBar(); // header 队列高亮同步当前动作（13-export.js 定义，同 IIFE 内提升；列表不存在时自守卫）
     return true;
   }
   function renderFrame() {
@@ -4587,7 +4589,7 @@ version 0.6.9
       favEmpty: "暂无收藏：点击动作右侧的星标即可收藏", favAria: "收藏",
       exportBtn: "导出", langBtn: "EN",
       dlgTitle: "导出动画", dlgClose: "取消",
-      batchExportBtn: "导出全部", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除",
+      batchExportBtn: "导出全部", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除", batchClickTip: "点击切换到该动作",
       dlgTitleBatch: "批量导出动画", batchCountUnit: "个动作", batchSkipAlert: "以下 {n} 个动作缺少所需方向数据，将被跳过：",
       videoTtl: "导出视频", videoDsc: "WebM 格式 · 当前动作连续播放 2 个循环",
       framesTtl: "导出序列帧", framesDsc: "全部帧逐张导出 PNG 图片",
@@ -4595,11 +4597,11 @@ version 0.6.9
       specialTitle: "特殊导出 · 1:1 方向精灵图",
       fourTtl: "导出四方向精灵图", fourDsc: "当前帧 · 2×2 网格（南/东/北/西）· 每格 512×512 · 附坐标 JSON",
       eightTtl: "导出八方向精灵图", eightDsc: "当前帧 · 3×3 网格（八方向，中心留空）· 每格 512×512 · 附坐标 JSON",
-      videoDscB: "WebM · 为列表中每个动作各录制一段 2 循环视频",
-      framesDscB: "列表中每个动作的全部帧逐张导出 PNG 图片",
-      sheetDscB: "列表中每个动作各平铺一张透明 PNG 网格 + 帧坐标 JSON",
-      fourDscB: "中间帧 · 每个动作各一张 2×2 方向图 · 每格 512×512 · 附坐标 JSON",
-      eightDscB: "中间帧 · 每个动作各一张 3×3 方向图 · 每格 512×512 · 附坐标 JSON",
+      videoDscB: "列表中每个动作各录一段 2 循环 WebM · 下载合并为一个 zip / 导入合并为多条视频产出",
+      framesDscB: "列表中每个动作的全部帧 PNG · 下载合并为一个 zip / 导入合并为多张图片产出",
+      sheetDscB: "列表中每个动作各一张透明 PNG 网格 + 帧 JSON · 下载合并为一个 zip / 导入 N 张图片",
+      fourDscB: "中间帧 · 每个动作一张 2×2 方向图 · 512×512 + JSON · 下载一个 zip / 导入 N 张",
+      eightDscB: "中间帧 · 每个动作一张 3×3 方向图 · 512×512 + JSON · 下载一个 zip / 导入 N 张",
       missingDirections: "当前动作缺少方向数据：", exportError: "方向图导出失败：",
       downloadBtn: "下载", importBtn: "导入到画布",
       resetEditBtn: "重置", editReset: "已恢复原始姿势",
@@ -4626,7 +4628,7 @@ version 0.6.9
       favEmpty: "No favorites yet — click the star next to a motion to add one", favAria: "Favorite",
       exportBtn: "Export", langBtn: "中文",
       dlgTitle: "Export animation", dlgClose: "Cancel",
-      batchExportBtn: "Export all", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list",
+      batchExportBtn: "Export all", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list", batchClickTip: "Click to switch to this motion",
       dlgTitleBatch: "Batch export animations", batchCountUnit: "motions", batchSkipAlert: "{n} motions lack the required direction data and will be skipped: ",
       videoTtl: "Export video", videoDsc: "WebM · plays the current motion for 2 loops",
       framesTtl: "Export frames", framesDsc: "All frames as separate PNG images",
@@ -4634,11 +4636,11 @@ version 0.6.9
       specialTitle: "Special export · 1:1 direction sprites",
       fourTtl: "Export 4-direction sheet", fourDsc: "Current frame · 2×2 grid (S/E/N/W) · 512×512 per cell + JSON",
       eightTtl: "Export 8-direction sheet", eightDsc: "Current frame · 3×3 grid (8 dirs, center empty) · 512×512 per cell + JSON",
-      videoDscB: "WebM · one 2-loop video per motion in the list",
-      framesDscB: "All frames of every motion in the list as separate PNGs",
-      sheetDscB: "One transparent PNG grid + frame JSON per motion in the list",
-      fourDscB: "Mid frame · one 2×2 direction sheet per motion · 512×512 cells + JSON",
-      eightDscB: "Mid frame · one 3×3 direction sheet per motion · 512×512 cells + JSON",
+      videoDscB: "One 2-loop WebM per motion · single zip download / imported as multiple video outputs",
+      framesDscB: "All frames of every motion as PNGs · single zip download / imported as multiple images",
+      sheetDscB: "One PNG grid + frame JSON per motion · single zip download / imported as N images",
+      fourDscB: "Mid frame · one 2×2 sheet per motion · 512×512 + JSON · one zip / N images",
+      eightDscB: "Mid frame · one 3×3 sheet per motion · 512×512 + JSON · one zip / N images",
       missingDirections: "Missing direction data for this motion: ", exportError: "Direction sheet export failed: ",
       downloadBtn: "Download", importBtn: "Import to canvas",
       resetEditBtn: "Reset", editReset: "Pose restored",
@@ -5325,6 +5327,35 @@ version 0.6.9
     fr.onload = function () { cb(fr.result); };
     fr.readAsDataURL(blob);
   }
+  function dataUrlToU8(dataUrl) {
+    var b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+    var bin = atob(b64);
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  // 批量收尾：下载 → 全部文件打成一个 zip（绕开浏览器多文件下载拦截）；导入 → 合并成一条 postMessage（画布端一次拿到全部产物）
+  function deliverBatch() {
+    var c = batchCollect;
+    batchCollect = null;
+    if (!c || !c.files.length) return;
+    if (c.mode === "import") {
+      parent.postMessage({ type: "pixellab-anim:export", payload: {
+        kind: c.kind, label: batchSummary(), batch: true, motions: c.count, files: c.files
+      } }, "*");
+      return;
+    }
+    try {
+      if (!window.fflate || !window.fflate.zipSync) throw new Error("fflate unavailable");
+      var zip = {};
+      for (var i = 0; i < c.files.length; i++) zip[c.files[i].name] = dataUrlToU8(c.files[i].dataUrl);
+      var blob = new Blob([window.fflate.zipSync(zip)], { type: "application/zip" });
+      downloadBlob(blob, "pixellab-anim-batch-" + c.count + ".zip");
+    } catch (e) {
+      console.error("[PixellabBatchZip]", e);
+      alert(T().exportError + e.message);
+    }
+  }
   function postExport(kind, files, extra) {
     var payload = {
       kind: kind,
@@ -5350,7 +5381,12 @@ version 0.6.9
     rec.onstop = function () {
       var blob = new Blob(chunks, { type: "video/webm" });
       var name = state.animId + "." + state.dir + ".webm";
-      if (mode === "import") {
+      if (batchCollect) {
+        blobToDataUrl(blob, function (dataUrl) {
+          batchCollect.files.push({ name: name, dataUrl: dataUrl, mime: "video/webm" });
+          finishExport(was);
+        });
+      } else if (mode === "import") {
         blobToDataUrl(blob, function (dataUrl) {
           postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }]);
           finishExport(was);
@@ -5390,6 +5426,11 @@ version 0.6.9
       }
       setProgress(T().exporting + " " + i + " / " + frames.length);
       if (i < frames.length) { setTimeout(step, 0); return; }
+      if (batchCollect) { // 批量：全部帧并入收集器，末尾统一交付
+        for (var j = 0; j < files.length; j++) batchCollect.files.push(files[j]);
+        finishExport(was);
+        return;
+      }
       if (mode === "import") {
         postExport("frames", files, { frameCount: frames.length });
       } else {
@@ -5440,7 +5481,12 @@ version 0.6.9
       var prefix = state.animId + "." + state.dir;
       var pngUrl = sheet.toDataURL("image/png");
       var jsonUrl = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
-      if (mode === "import") {
+      if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
+        batchCollect.files.push(
+          { name: prefix + ".spritesheet.png", dataUrl: pngUrl, mime: "image/png" },
+          { name: prefix + ".spritesheet.json", dataUrl: jsonUrl, mime: "application/json" }
+        );
+      } else if (mode === "import") {
         var grid = { columns: cols, rows: rows, frameWidth: W, frameHeight: H, frames: frames.length, fps: 8 };
         postExport("sheet", [
           { name: prefix + ".spritesheet.png", dataUrl: pngUrl, mime: "image/png" },
@@ -5494,7 +5540,12 @@ version 0.6.9
       var prefix = state.animId + "." + count + "-directions.frame_" + (saved.frame + 1);
       var png = sheet.toDataURL("image/png");
       var json = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
-      if (mode === "import") {
+      if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
+        batchCollect.files.push(
+          { name: prefix + ".png", dataUrl: png, mime: "image/png" },
+          { name: prefix + ".json", dataUrl: json, mime: "application/json" }
+        );
+      } else if (mode === "import") {
         // 复用 kind "sheet"：画布端同样取 png 建 image 产出；grid 附带网格信息。
         postExport("sheet", [
           { name: prefix + ".png", dataUrl: png, mime: "image/png" },
@@ -5524,6 +5575,7 @@ version 0.6.9
   var batchList = [];        // [{id, dir}]：加入队列时的动作与方向
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
+  var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
   function batchMeta(id) {
     for (var i = 0; i < DATA.meta.length; i++) if (DATA.meta[i].value === id) return DATA.meta[i];
     return null;
@@ -5542,14 +5594,19 @@ version 0.6.9
       var m = batchMeta(item.id);
       var label = m ? m.label : item.id;
       var el = document.createElement("div");
-      el.className = "batch-item" + (item.id === state.animId ? " on" : "");
+      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir ? " on" : "");
       el.dataset.testid = "batch-item";
-      el.title = label + " · " + tDir(item.dir);
+      el.title = label + " · " + tDir(item.dir) + " · " + T().batchClickTip;
       var thumb = DATA.thumbs && DATA.thumbs[item.id];
       el.innerHTML = (thumb
         ? '<img src="' + thumb + '" alt="" draggable="false">'
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
+      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该动作（加入时朝向）
+        if (batchActive) return;
+        loadAnim(item.id, item.dir);
+        renderBatchBar();
+      });
       el.querySelector(".batch-x").addEventListener("click", function (e) {
         e.stopPropagation();
         if (batchActive) return;
@@ -5619,6 +5676,7 @@ version 0.6.9
     if (!list.length) { alert(T().missingDirections + skipped.join("、")); resumeAfterExport(was); return; }
     if (skipped.length) alert(T().batchSkipAlert.replace("{n}", skipped.length) + skipped.join("、"));
     batchActive = true;
+    batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
     renderBatchBar(); // 禁用队列按钮
     var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
       animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
@@ -5642,6 +5700,7 @@ version 0.6.9
         if (ui.playBtn) ui.playBtn.classList.toggle("paused", !state.playing);
         hideProgress();
         modalEl().classList.remove("show");
+        deliverBatch(); // 统一交付：下载→一个 zip；导入→合并一条消息（全部 N 个动作的产物）
         renderBatchBar();
         return;
       }

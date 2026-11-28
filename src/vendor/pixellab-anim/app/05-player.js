@@ -25,7 +25,41 @@
     renderFrame();
     restartTimer();
     updateAnimDesc(); // 右侧预览区同步当前动作描述（09-list.js 定义，同 IIFE 内提升）
+    renderBatchBar(); // header 队列高亮同步当前动作（13-export.js 定义，同 IIFE 内提升；列表不存在时自守卫）
+    syncActiveClasses(); // 左侧动作列表 / 方向按钮高亮同步（队列点击、URL 恢复等非列表点击路径也会走到这里）
+    notifySelection(); // 嵌入宿主时上报当前选择（父页面持久化到节点，重开对话框恢复）
     return true;
+  }
+
+  // ---------- 选择上报与高亮同步（宿主持久化协议：pixellab-anim:selection）----------
+  function notifySelection() {
+    if (window.parent === window) return; // 独立预览（file:// 或本地打开）无父页面，不发
+    try {
+      var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+      window.parent.postMessage({
+        type: "pixellab-anim:selection",
+        payload: {
+          animId: state.animId, dir: state.dir, label: m ? m.label : state.animId,
+          rotation: state.rotation || 0, cameraHeight: state.cameraHeight || 0
+        }
+      }, "*");
+    } catch (e) { /* 上报失败不影响播放 */ }
+  }
+
+  function syncActiveClasses() {
+    if (!state.animId) return;
+    var btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    if (!btn) { // 当前分类页看不到该动作（如队列点击/URL 恢复切换了动作）：切到所属分类页再高亮
+      var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+      var cat = m && CAT_TABS.indexOf(m.category) >= 0 ? m.category : "All";
+      if (typeof activeCat !== "undefined" && activeCat !== cat) { activeCat = cat; buildTabs(); buildList(); }
+      btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    }
+    document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
+    if (btn) btn.classList.add("active");
+    document.querySelectorAll(".dir-btn").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.dir === state.dir);
+    });
   }
   function renderFrame() {
     if (!state.anim || !rig) return;

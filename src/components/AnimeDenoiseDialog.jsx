@@ -130,6 +130,36 @@ export default function AnimeDenoiseDialog({ open, inputImages, params, onSave, 
     }
   }, [inputs, postToEditor]);
 
+  // 编辑器内「导出到节点」按钮：单张即时上传并追加到节点输出（同名图片会复用已上传地址，避免重复上传）
+  // 注意：必须声明在下方 message 监听 useEffect 之前——该 effect 的依赖数组引用了 exportOne，
+  // 若放在其后会在渲染期触发 TDZ ReferenceError（Cannot access 'exportOne' before initialization）。
+  const exportedRef = useRef(new Map());
+  const exportingRef = useRef(false);
+  const exportOne = useCallback(async (name, dataUrl) => {
+    if (exportingRef.current) { setStatusMsg('正在导出，请稍候…'); return; }
+    exportingRef.current = true;
+    setStartError('');
+    try {
+      const AS = window.AgentSpaces;
+      if (!AS?.uploadFile) throw new Error('上传能力不可用');
+      let url = exportedRef.current.get(name);
+      if (!url) {
+        const blob = await (await fetch(dataUrl)).blob();
+        const fileName = name.endsWith('.png') ? name : `${name}.png`;
+        const uploaded = await AS.uploadFile(new File([blob], fileName, { type: 'image/png' }));
+        url = uploaded?.url || uploaded?.httpPath;
+        if (!url) throw new Error('图片上传未返回地址，请重试');
+        exportedRef.current.set(name, url);
+      }
+      onSaveRef.current?.({ images: [url], append: true });
+      setStatusMsg(`已导出「${name}」到节点输出`);
+    } catch (err) {
+      setStartError(err?.message || String(err));
+    } finally {
+      exportingRef.current = false;
+    }
+  }, []);
+
   // 全局 message 监听（编辑器 origin 与启动 URL 一致才接受）
   useEffect(() => {
     if (!open) return;
@@ -177,34 +207,6 @@ export default function AnimeDenoiseDialog({ open, inputImages, params, onSave, 
     const timer = setTimeout(() => { if (!readyRef.current) postToEditor('adn:hello', { params: { down: Number(params?.down) || 60, l0: Number(params?.l0) || 0.001 } }); }, 5000);
     return () => clearTimeout(timer);
   }, [open, serverUrl, params, postToEditor]);
-
-  // 编辑器内「导出到节点」按钮：单张即时上传并追加到节点输出（同名图片会复用已上传地址，避免重复上传）
-  const exportedRef = useRef(new Map());
-  const exportingRef = useRef(false);
-  const exportOne = useCallback(async (name, dataUrl) => {
-    if (exportingRef.current) { setStatusMsg('正在导出，请稍候…'); return; }
-    exportingRef.current = true;
-    setStartError('');
-    try {
-      const AS = window.AgentSpaces;
-      if (!AS?.uploadFile) throw new Error('上传能力不可用');
-      let url = exportedRef.current.get(name);
-      if (!url) {
-        const blob = await (await fetch(dataUrl)).blob();
-        const fileName = name.endsWith('.png') ? name : `${name}.png`;
-        const uploaded = await AS.uploadFile(new File([blob], fileName, { type: 'image/png' }));
-        url = uploaded?.url || uploaded?.httpPath;
-        if (!url) throw new Error('图片上传未返回地址，请重试');
-        exportedRef.current.set(name, url);
-      }
-      onSaveRef.current?.({ images: [url], append: true });
-      setStatusMsg(`已导出「${name}」到节点输出`);
-    } catch (err) {
-      setStartError(err?.message || String(err));
-    } finally {
-      exportingRef.current = false;
-    }
-  }, []);
 
   const importResults = useCallback(async () => {
     if (!resultsRef.current.size || importing) return;

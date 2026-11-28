@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "938be8143dc04ac2bdd94afd4a57ed63",
+  "md5": "d136c106c52b0fc6516670068f7980d0",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "src/CLAUDE.md",
-      "md5": "3b8482248628c78e782b200ec6eccff1"
+      "md5": "25a7153e2474e8a94c2a84a7b5c17c05"
     },
     {
       "path": "src/Memory.md",
@@ -318,15 +318,15 @@
     },
     {
       "path": "src/claude/data-model.md",
-      "md5": "bda951cd20c7c9a52d7f5f92335072bd"
+      "md5": "164f0e67d99543d4e06a03ead967fbba"
     },
     {
       "path": "src/claude/dependencies-and-config.md",
-      "md5": "7d29a38393ddafb160878665dd4cb29d"
+      "md5": "657bdb1939cd66c721d88bbc2c15d4de"
     },
     {
       "path": "src/claude/entrypoints.md",
-      "md5": "92604f754ebdf0f4762b8323042ea3d3"
+      "md5": "707251114d0a4fff354759aced080029"
     },
     {
       "path": "src/claude/faq.md",
@@ -334,15 +334,15 @@
     },
     {
       "path": "src/claude/file-map.md",
-      "md5": "e2f304bc46e2aa3bab1eb648c2914192"
+      "md5": "179be0d527da59ee302660cdce642596"
     },
     {
       "path": "src/claude/module-responsibilities.md",
-      "md5": "7c5368a05669bbb2268831e20ed27455"
+      "md5": "fab7ae5a62a8dd504414a138409a7351"
     },
     {
       "path": "src/claude/overview.md",
-      "md5": "cdfbba370f7bf24d2e1b37cf21520813"
+      "md5": "395cac895b4a0b8a62bb1fab5f6bc3c5"
     },
     {
       "path": "src/claude/public-interfaces.md",
@@ -350,11 +350,11 @@
     },
     {
       "path": "src/claude/testing-and-quality.md",
-      "md5": "6e07ba21d0e5e368150cd69ddc5586ad"
+      "md5": "c8ce5eaf47a6691e37fea204b4971fb1"
     },
     {
       "path": "src/components/AnimeDenoiseDialog.jsx",
-      "md5": "e1d9cd44d38a0d656a24ca335e82c382"
+      "md5": "95665162d16b315be472cba4d75dc842"
     },
     {
       "path": "src/components/AssetLibrary.jsx",
@@ -586,7 +586,7 @@
     },
     {
       "path": "src/components/PixellabAnimDialog.jsx",
-      "md5": "430b8f55a8d6feb258b1b299eec5547f"
+      "md5": "6a3179c7ef6143fd3662ebb0af34b006"
     },
     {
       "path": "src/components/PromptOptimizeDialog.jsx",
@@ -610,7 +610,7 @@
     },
     {
       "path": "src/components/SpineEditorDialog.jsx",
-      "md5": "52cce809b46863587cdf01fb481f93ed"
+      "md5": "62a398f7c2477c8e8297df75255304bb"
     },
     {
       "path": "src/components/SpineEditorDialog.test.js",
@@ -1034,7 +1034,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "a1ac78ae1081b7f1ec8a74174c1a2770"
+      "md5": "2b758a5c05b1603a16c268aa631cefbb"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -3722,7 +3722,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
-      "md5": "7a28b0979d477c44a58dc30cb03cf2e4"
+      "md5": "6d5e79e01d1282bc1b19b20152146ac9"
     },
     {
       "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
@@ -3750,7 +3750,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/13-export.js",
-      "md5": "1937005aa308036de348fee2b8ec6b61"
+      "md5": "67e4c557f38d47422b84a7b5027eeab2"
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
@@ -3826,7 +3826,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/template.html",
-      "md5": "236e952a7c6c9c762837b011fd552484"
+      "md5": "f9141d6e3805e5fd7fbe31a96bfd6e28"
     },
     {
       "path": "src/vendor/pixellab-anim/thumbs/archery-shot.png",
@@ -4329,12 +4329,12 @@
       "md5": "6e295b92ed9b6aa435b6930eade73f16"
     },
     {
-      "path": "src/vendor/spine-editor/dist/assets/index-BEgd21xn.js",
-      "md5": "f0a3e2f5679a05514ded1e918375f9bf"
-    },
-    {
       "path": "src/vendor/spine-editor/dist/assets/index-Cm2SNwdV.css",
       "md5": "c238217b3a6a80142a53ee1ec819d391"
+    },
+    {
+      "path": "src/vendor/spine-editor/dist/assets/index-UgxTUWIH.js",
+      "md5": "c0ecab59323ff053f147f8a09fd0b682"
     },
     {
       "path": "src/vendor/spine-editor/dist/data/GroupType.json",
@@ -4354,7 +4354,7 @@
     },
     {
       "path": "src/vendor/spine-editor/dist/index.html",
-      "md5": "88664c494d11b446f59c3006e9de08b4"
+      "md5": "b8a0b454503364e87df561291d30d842"
     },
     {
       "path": "src/vendor/spine-editor/dist/vendor/pixi-7.3.3.min.js",
@@ -5676,7 +5676,7 @@
     },
     {
       "path": "src/vendor/spine-editor/src/ui/kit.jsx",
-      "md5": "647b7c566445c06d891b9c1278a70a45"
+      "md5": "e5b95f21e36039497efe812e1b973a26"
     },
     {
       "path": "src/vendor/spine-editor/src/utils/canvas-gallery.js",

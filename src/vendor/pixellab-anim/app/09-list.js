@@ -118,6 +118,7 @@
       var on = avail.indexOf(d[0]) >= 0;
       var b = document.createElement("button");
       b.className = "dir-btn" + (state.dir === d[0] ? " active" : "");
+      b.dataset.dir = d[0]; // loadAnim 的高亮同步按此属性定位（不依赖文案语言）
       b.disabled = !on;
       b.textContent = tDir(d[0]);
       if (on) b.addEventListener("click", function () {

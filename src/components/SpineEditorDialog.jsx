@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
 import MaskPaintDialog from './MaskPaintDialog';
 import useSettings from '../hooks/useSettings';
-import useCanvasGallery from '../utils/canvas-gallery';
+import { useCanvasGallery } from '../utils/canvas-gallery';
 import { generateImages, runWorkflow } from '../utils/workflow';
 import { runCutout } from '../utils/cutout';
 import { onAnyConfigChanged } from '../utils/storage';
