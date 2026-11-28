@@ -40,6 +40,7 @@ import { generateImageResources, normalizeImageUrls } from '../utils/workflow';
 import { WORKFLOWS } from '../utils/constants';
 import useCanvasAgentRpc, { buildNodeExecution } from '../hooks/useCanvasAgentRpc';
 import useDecoratedNodes from '../hooks/useDecoratedNodes';
+import useConversationDraft from '../hooks/useConversationDraft';
 import useNodePresets from '../hooks/useNodePresets';
 import useCharacterLibrary from '../hooks/useCharacterLibrary';
 import useStoryboardOperations from '../hooks/useStoryboardOperations';
@@ -47,7 +48,7 @@ import usePromptLibrary from '../hooks/usePromptLibrary';
 
 import { IMAGE_TAGS, NODE_TYPES, NODE_META } from '../utils/constants';
 import {
-  DEFAULT_SIZE, NODE_COMPONENTS, NODE_PARAMS_SCHEMA, dedupeTags, NODE_PRESET_MIME,
+  DEFAULT_SIZE, NODE_COMPONENTS, NODE_PARAMS_SCHEMA, dedupeTags, NODE_PRESET_MIME, initialData,
 } from '../utils/canvas-constants';
 import { genId } from '../utils/canvas-id';
 import { copyNodes, pasteNodes } from '../utils/clipboard';
@@ -68,6 +69,7 @@ import { findGroupInputAtPoint } from '../utils/group-input-connection';
 import { CanvasGalleryContextProvider } from '../utils/canvas-gallery';
 import { createOutputAssetItems, createOutputResourceId, removeEmptyOutputVersions, removeOutputAssetItems, removeOutputVersionImages, updateOutputVersion } from '../utils/output-resources';
 import { COMPACT_NODE_ZOOM_THRESHOLD } from './nodes/compact-node';
+import { recordParams } from '../utils/conversation-records';
 
 const EDGE_LINE_STYLES = ['solid', 'dashed'];
 
@@ -109,7 +111,7 @@ export default function Canvas({ hostConfig }) {
   } = useCanvasState(activeId);
   // 落地策略由 directory 驱动：设了则产图落到工作区目录，否则落 data（详见 useWorkflow/generateImages）
   const runWorkflow = useWorkflow(activeWorkspace?.directory);
-  const { history, addHistory, removeHistory, clearHistory } = useGenerationHistory(activeId);
+  const { history, addHistory: persistHistory, removeHistory, clearHistory } = useGenerationHistory(activeId);
   const characterLibrary = useCharacterLibrary(activeId);
   // 提示词库（只读）：角色设定图快捷生成时按 id 解析「三视图/八向图」提示词文本
   const { mergedPrompts } = usePromptLibrary();
@@ -135,6 +137,13 @@ export default function Canvas({ hostConfig }) {
 
   // —— 本组件局部 state ——
   const [selectedId, setSelectedId] = useState(null);
+  const viewMode = settings.canvasViewMode === 'conversation' ? 'conversation' : 'canvas';
+  const setViewMode = useCallback((mode) => {
+    saveSettings({ canvasViewMode: mode }).catch((error) => {
+      toast.error(`保存视图模式失败：${error?.message || error}`);
+    });
+  }, [saveSettings]);
+  const clearConversationDraftRef = useRef(() => {});
   // 跨节点图片选中状态（单击选中 / ctrl 多选 / 双击预览，选中后顶部浮出 ImageSelectionToolbar）
   const imageSelection = useImageSelection();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -190,6 +199,32 @@ export default function Canvas({ hostConfig }) {
   const reservedBatchNodeIdsRef = useRef(new Set());
   nodesRef.current = nodes;
   edgesRef.current = edges;
+
+  const addHistory = useCallback((item) => {
+    const source = nodesRef.current.find((node) => node.id === (item.templateNodeId || item.nodeId));
+    return persistHistory({
+      ...item,
+      pageId: activePageId,
+      nodeParams: item.nodeParams || source?.data?.params,
+      nodeInputs: item.nodeInputs || { images: source?.data?.images, audios: source?.data?.audios, videos: source?.data?.videos },
+    });
+  }, [activePageId, persistHistory]);
+
+  const selectConversationNode = useCallback((nodeId) => {
+    setSelectedId(nodeId);
+    setNodes((current) => current.map((node) => ({ ...node, selected: node.id === nodeId })));
+  }, [setNodes]);
+
+  const editConversationRecord = useCallback((record) => {
+    const node = nodesRef.current.find((item) => item.id === record.editorNodeId);
+    if (!node || node.data?.status === 'running' || node.data?.loading) {
+      toast.warning('请等待节点执行完成后再编辑');
+      return;
+    }
+    clearConversationDraftRef.current();
+    updateNodeData(node.id, { ...(record.nodeInputs || {}), params: recordParams(record, node.data?.params) });
+    selectConversationNode(node.id);
+  }, [selectConversationNode, updateNodeData]);
 
   useEffect(() => {
     const subscribe = window.AgentSpaces?.subscribeTaskEvents;
@@ -798,12 +833,14 @@ export default function Canvas({ hostConfig }) {
   const handleScopedGenerate = useCallback((nodeId, nodeType, options) => (
     handleGenerate(nodeId, nodeType, {
       ...options,
+      nodeSnapshot: options?.nodeSnapshot || nodesRef.current.find((node) => node.id === nodeId)?.data,
       executionTarget: groupExecution.getExecutionTargetForNode(nodeId),
     })
   ), [groupExecution.getExecutionTargetForNode, handleGenerate]);
   const handleScopedGenerateMedia = useCallback((nodeId, nodeType, kind, options) => (
     handleGenerateMedia(nodeId, nodeType, kind, {
       ...options,
+      nodeSnapshot: options?.nodeSnapshot || nodesRef.current.find((node) => node.id === nodeId)?.data,
       executionTarget: groupExecution.getExecutionTargetForNode(nodeId),
     })
   ), [groupExecution.getExecutionTargetForNode, handleGenerateMedia]);
@@ -1864,6 +1901,13 @@ export default function Canvas({ hostConfig }) {
     getLastParams, saveLastParams,
   ]);
 
+  const conversationDraft = useConversationDraft({
+    scope: `${activeId}:${activePageId}`, settings, callbacks: nodeCallbacks,
+    createNodeAt: crud.createNodeAt, initialData, getLastParams, onSelect: selectConversationNode,
+    characters: characterLibrary.characters,
+  });
+  clearConversationDraftRef.current = conversationDraft.clear;
+
   // —— Agent RPC（WS message 监听，ref 持有最新值只订阅一次）——
   // 放在 handleGenerate/handleGenerateMedia 解构之后（TDZ：执行回调需先声明）。
   const focusCanvasNodes = useCallback((nodeIds) => {
@@ -2175,6 +2219,8 @@ export default function Canvas({ hostConfig }) {
           panelLayout={panelLayout}
           onPanelLayoutChange={handlePanelLayoutChange}
           toolbarProps={{
+            viewMode,
+            onToggleView: () => setViewMode(viewMode === 'canvas' ? 'conversation' : 'canvas'),
             onClear: crud.handleClear,
             onAutoLayout: crud.handleAutoLayout,
             onExport: crud.handleExport,
@@ -2279,10 +2325,20 @@ export default function Canvas({ hostConfig }) {
             connectionLineStyle,
             onSelectionChange: selection.onSelectionChange,
             onNodesDelete,
-            deleteKeyCode: (groupOps.selectedGroupId || groupOps.deleteGroupId) ? null : deleteKeyCode,
+            deleteKeyCode: (viewMode === 'conversation' || groupOps.selectedGroupId || groupOps.deleteGroupId) ? null : deleteKeyCode,
             nodeTypes,
             snapToGrid: snapEnabled,
             fitView: !hasSavedViewport,
+          }}
+          conversationProps={{
+            history,
+            nodes: renderedNodes,
+            nodeTypes,
+            selectedId,
+            draftNode: conversationDraft.node,
+            onSubmitDraft: conversationDraft.submit,
+            onSelect: (id) => { conversationDraft.clear(); selectConversationNode(id); },
+            onEditRecord: editConversationRecord,
           }}
           backgroundVariant={backgroundVariant}
           alignmentProps={{ guides: alignment.guides, viewport }}
@@ -2346,7 +2402,7 @@ export default function Canvas({ hostConfig }) {
             onLocateNode: crud.handleLocateNode,
             onDeleteNode: handleDeleteNodeWithHistoryCheck,
             onAdd: crud.handleAdd,
-            onDragStartNode: crud.handleDragStartNode,
+            onApplyNode: (type) => { conversationDraft.choose(type); setViewMode('conversation'); },
             onExecute: (type) => setExecuteState({ nodeType: type }),
             presets,
             onAddPreset: handleAddPreset,

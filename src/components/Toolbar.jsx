@@ -24,6 +24,8 @@ import {
   Redo2,
   ScrollArea,
   Undo2,
+  MessageSquare,
+  LayoutGrid,
   toast,
 } from '@flow-spaces/ui';
 import { TOOLBAR_RADIUS, TOOLBAR_SHADOW } from './floatingStyles';
@@ -48,6 +50,7 @@ export default function Toolbar({
   onSelectAll, onInvertSelect, onClearSelection,
   operationHistory, onUndo, onRedo, canUndo, canRedo, onOpenVersions,
   downloadQueueSlot, queueSlot, workspaceSlot,
+  viewMode = 'canvas', onToggleView,
 }) {
   // 素材库/工作区 导出/导入中状态：控制对应菜单项禁用 + 文案切换。
   const [exporting, setExporting] = useState(false);
@@ -335,6 +338,16 @@ export default function Toolbar({
       <input {...importImagesPicker.inputProps} />
 
       <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition hover:border-primary hover:text-foreground"
+          onClick={onToggleView}
+          title={viewMode === 'canvas' ? '切换到聊天视图' : '切换到画布视图'}
+          aria-label={viewMode === 'canvas' ? '切换到聊天视图' : '切换到画布视图'}
+          aria-pressed={viewMode === 'conversation'}
+        >
+          {viewMode === 'canvas' ? <MessageSquare className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+        </button>
         {downloadQueueSlot}
         {queueSlot}
         <Popover>

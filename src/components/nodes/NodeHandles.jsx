@@ -1,5 +1,6 @@
 import { Position } from '@xyflow/react';
 import FloatingHandle from './FloatingHandle';
+import { useNodePresentation } from './NodePresentationContext';
 
 const HANDLE_OFFSET = 18;
 const INPUT_COLOR = '#3b82f6';
@@ -15,6 +16,8 @@ export default function NodeHandles({
   // 顶部 handle 默认悬在顶边上方 18px；带上方名称徽标的节点可上移避开徽标
   targetTopOffset = -HANDLE_OFFSET,
 }) {
+  const presentation = useNodePresentation();
+  if (presentation === 'conversation') return null;
   return (
     <>
       {targetLeft && (

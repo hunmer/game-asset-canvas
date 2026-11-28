@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
 import GalleryLibraryDialog from '../GalleryLibraryDialog';
-import { GALLERY_LIBRARIES } from '../../data/gallery';
+import { GALLERY_LIBRARIES } from '../../utils/gallery-libraries';
 import { NODE_TYPES } from '../../utils/constants';
 
 /**

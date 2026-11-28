@@ -59,7 +59,7 @@ export default function useNodeExecutions({
   // input.count > 1 时按 count 重复调用工作流（runWithConcurrency 限并发），图片合并。
   // 支持取消：并行订阅 workflow:started 拿 executionId，取消时 stopWorkflow 真中断引擎。
   const handleGenerate = useCallback(async (
-    nodeId, nodeType, { workflowId, input, executionTarget = null },
+    nodeId, nodeType, { workflowId, input, executionTarget = null, nodeSnapshot },
   ) => {
     const requestNodeId = executionTarget?.nodeId || nodeId;
     const update = (patch) => (executionTarget
@@ -118,6 +118,9 @@ export default function useNodeExecutions({
         templateNodeId: nodeId,
         executionTarget,
         nodeType,
+        nodeParams: nodeSnapshot?.params,
+        nodeInputs: nodeSnapshot ? { images: nodeSnapshot.images, audios: nodeSnapshot.audios, videos: nodeSnapshot.videos } : undefined,
+        input,
         prompt: input?.prompt || '',
         model: input?.model || '',
         images: urls,
@@ -149,7 +152,7 @@ export default function useNodeExecutions({
   // count > 1 时按 count 并发调用，产出合并为 audios/videos 数组（媒体单值 audio/video 保留兼容：取首项）。
   // 支持取消：并行订阅 workflow:started 拿 executionId，取消时 stopWorkflow 真中断引擎。
   const handleGenerateMedia = useCallback(async (
-    nodeId, nodeType, kind, { workflowId, input, executionTarget = null },
+    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot },
   ) => {
     const requestNodeId = executionTarget?.nodeId || nodeId;
     const update = (patch) => (executionTarget
@@ -215,6 +218,9 @@ export default function useNodeExecutions({
         templateNodeId: nodeId,
         executionTarget,
         nodeType,
+        nodeParams: nodeSnapshot?.params,
+        nodeInputs: nodeSnapshot ? { images: nodeSnapshot.images, audios: nodeSnapshot.audios, videos: nodeSnapshot.videos } : undefined,
+        input,
         prompt: input?.prompt || '',
         model: input?.model || '',
         images: urls,

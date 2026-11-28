@@ -15,6 +15,7 @@ import VideoResult from './VideoResult';
 import EditableNodeTitle from './EditableNodeTitle';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
+import { NodeFormCard, useNodePresentation } from './NodePresentationContext';
 
 const STATUS_TEXT = {
   idle: '',
@@ -115,7 +116,14 @@ function isNodeFooterAction(child) {
  * @param {boolean} [props.sourceHandle] 是否显示输出 Handle（底部）
  * @param {React.ReactNode} props.children 节点正文
  */
-export default function NodeShell({
+export default function NodeShell(props) {
+  const presentation = useNodePresentation();
+  return presentation === 'conversation'
+    ? <NodeFormCard {...props} />
+    : <CanvasNodeShell {...props} />;
+}
+
+function CanvasNodeShell({
   id, nodeType, data, selected, resizable = true,
   targetHandle, sourceHandle, children, toolbarActions, onRun,
 }) {

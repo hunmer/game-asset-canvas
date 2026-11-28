@@ -49,7 +49,7 @@ import StoryboardNode from '../components/nodes/StoryboardNode';
 import AudioDisplayNode from '../components/nodes/AudioDisplayNode';
 import PixelAtlasSearchNode from '../components/nodes/PixelAtlasSearchNode';
 import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
-import { isGalleryNodeType } from '../data/gallery';
+import { isGalleryNodeType } from './gallery-libraries';
 
 // 节点类型 -> 渲染组件
 export const NODE_COMPONENTS = {

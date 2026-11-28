@@ -6,6 +6,7 @@ import {
 } from '@flow-spaces/ui';
 
 import Toolbar from '../Toolbar';
+import ConversationView from './ConversationView';
 import CanvasPagesSidebar from './CanvasPagesSidebar';
 import RightPanel from '../RightPanel';
 import ConnectionLine from '../ConnectionLine';
@@ -53,6 +54,7 @@ export default function CanvasWorkspace({
   imageSelectionMenuProps,
   dropNodeMenuProps,
   rightPanelProps,
+  conversationProps,
   children,
 }) {
   return (
@@ -93,6 +95,8 @@ export default function CanvasWorkspace({
             downloadQueueSlot={<DownloadQueuePopover {...downloadQueueProps} />}
             queueSlot={<ExecutionQueuePopover {...queueProps} />}
           />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className={toolbarProps.viewMode === 'conversation' ? 'pointer-events-none absolute inset-0 invisible' : 'relative flex min-h-0 flex-1 flex-col'} aria-hidden={toolbarProps.viewMode === 'conversation'}>
           <CanvasContextMenu
             triggerElement={<div className="relative min-h-0 flex-1 p-3" {...canvasContainerProps} />}
             {...canvasContextMenuProps}
@@ -149,6 +153,9 @@ export default function CanvasWorkspace({
             <ImageSelectionToolbar {...imageSelectionMenuProps} />
             <DropNodeMenu {...dropNodeMenuProps} />
           </CanvasContextMenu>
+          </div>
+          {toolbarProps.viewMode === 'conversation' && <ConversationView key={`${activeId}:${pageSidebarProps.activePageId}`} {...conversationProps} />}
+          </div>
         </div>
       </ResizablePanel>
 

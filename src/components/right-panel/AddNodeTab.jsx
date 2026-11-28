@@ -1,5 +1,5 @@
-// 新增节点 tab：可点击添加、可拖拽到画布；可执行节点 hover 右上角 ⚡ 直接执行。
-// 顶部搜索框（支持拼音/首字母，右侧挂「选择节点」下拉直接添加）+ 分类筛选 + 列表按分组展示（每组标题 + 计数 + 卡片网格，按容器宽度自适应列数）。
+// 新增节点 tab：单击切换底部待提交表单，禁止拖拽；+ 显式添加到画布，⚡ 直接执行。
+// 搜索框、类型选择器和分类筛选共用节点清单。
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollArea, Plus, SearchSelect, Zap } from '@flow-spaces/ui';
 import { NODE_META } from '../../utils/constants';
@@ -9,7 +9,7 @@ import {
   MIN_CARD_WIDTH, MIN_COLS, MAX_COLS,
 } from './constants';
 
-export default function AddNodeTab({ onAdd, onDragStartNode, onExecute }) {
+export default function AddNodeTab({ onAdd, onApply, onExecute }) {
   const [activeCat, setActiveCat] = useState('all');
   const [query, setQuery] = useState('');
   const scrollRef = useRef(null);
@@ -70,8 +70,7 @@ export default function AddNodeTab({ onAdd, onDragStartNode, onExecute }) {
 
   return (
     <div ref={scrollRef} className="flex h-full min-h-0 flex-col">
-      {/* 卡片区域搜索：用于筛选下方可拖拽节点列表；右侧挂 Combobox（按分组浏览节点，
-          输入名称/类型/拼音关键字后可直接添加）。触发按钮覆写为与搜索框同高（h-7/text-xs）。 */}
+      {/* 卡片和类型选择器都只切换底部待提交表单。 */}
       <SearchBar
         value={query}
         onChange={setQuery}
@@ -79,7 +78,7 @@ export default function AddNodeTab({ onAdd, onDragStartNode, onExecute }) {
         right={
           <SearchSelect
             value=""
-            onChange={(type) => onAdd?.(type)}
+            onChange={(type) => onApply?.(type)}
             options={pickerOptions}
             placeholder="选择节点"
             searchPlaceholder="搜索节点（支持拼音）"
@@ -130,7 +129,7 @@ export default function AddNodeTab({ onAdd, onDragStartNode, onExecute }) {
                     item={it}
                     onAdd={onAdd}
                     onExecute={onExecute}
-                    onDragStartNode={onDragStartNode}
+                    onApply={onApply}
                   />
                 ))}
               </div>
@@ -148,7 +147,7 @@ export default function AddNodeTab({ onAdd, onDragStartNode, onExecute }) {
 }
 
 // 单个新增节点卡片：每卡自管 hover（取代全局 hoverType），交互逻辑不变。
-function AddNodeCard({ item, onAdd, onExecute, onDragStartNode }) {
+function AddNodeCard({ item, onAdd, onExecute, onApply }) {
   const [hovered, setHovered] = useState(false);
   const meta = NODE_META[item.type];
   const executable = EXECUTABLE_TYPES.has(item.type);
@@ -181,11 +180,15 @@ function AddNodeCard({ item, onAdd, onExecute, onDragStartNode }) {
           <Zap className="h-3.5 w-3.5" />
         </button>
       )}
-      {/* 主体：拖拽手柄，点击不加节点 */}
-      <div
-        draggable
-        onDragStart={(e) => onDragStartNode?.(item.type, e)}
-        className="flex flex-1 cursor-grab flex-col items-center gap-1.5 pt-1 outline-none active:cursor-grabbing"
+      {/* 单击只切换底部待提交表单；显式 + 按钮仍可直接添加到画布。 */}
+      <button
+        type="button"
+        draggable={false}
+        onDragStart={(event) => event.preventDefault()}
+        onClick={() => onApply?.(item.type)}
+        aria-label={`使用${item.label}表单`}
+        title="应用到底部编辑表单，提交后创建节点"
+        className="flex flex-1 cursor-pointer flex-col items-center gap-1.5 pt-1 outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <span
           className="flex h-9 w-9 items-center justify-center rounded-md text-lg"
@@ -194,7 +197,7 @@ function AddNodeCard({ item, onAdd, onExecute, onDragStartNode }) {
           {meta.icon}
         </span>
         <span className="text-center text-xs font-medium leading-tight">{item.label}</span>
-      </div>
+      </button>
     </div>
   );
 }

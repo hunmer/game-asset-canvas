@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS = {
   // 执行队列同时运行的任务数
   executionConcurrency: 3,
   // 画布样式
+  canvasViewMode: 'canvas',
   bgVariant: 'dots',
   snapGrid: true,
   // 生成记录 tab 视图模式：'list'(卡片列表) | 'masonry'(图片瀑布流)
