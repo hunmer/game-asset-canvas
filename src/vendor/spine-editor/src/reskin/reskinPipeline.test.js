@@ -88,7 +88,7 @@ test('resolveReskinnedImage reports a newly generated image before segmentation'
   const { __testResolveReskinnedImage: resolveReskinnedImage } = loadPipeline({
     generateImages: async (_workflowId, input) => {
       generatedInput = input;
-      return ['https://example.com/generated.png'];
+      return { urls: ['https://example.com/generated.png'] };
     },
   });
   const previousWindow = globalThis.window;

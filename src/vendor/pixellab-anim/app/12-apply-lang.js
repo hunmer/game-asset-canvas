@@ -3,6 +3,9 @@
   function applyLang() {
     document.getElementById("lang-btn").textContent = T().langBtn;
     document.getElementById("export-btn-label").textContent = T().exportBtn;
+    var batchLbl = document.getElementById("batch-export-btn-label");
+    if (batchLbl) batchLbl.textContent = T().batchExportBtn;
+    renderBatchBar(); // 队列缩略图 title/删除提示随语言刷新
     var impLbl = document.getElementById("import-btn-label");
     if (impLbl) impLbl.textContent = T().importFileBtn;
     document.getElementById("dir-lbl").textContent = T().dirLbl;
@@ -10,11 +13,9 @@
     document.getElementById("dlg-title").textContent = T().dlgTitle;
     document.getElementById("dlg-close").textContent = T().dlgClose;
     document.getElementById("opt-video-ttl").textContent = T().videoTtl;
-    document.getElementById("opt-video-dsc").textContent = T().videoDsc;
     document.getElementById("opt-frames-ttl").textContent = T().framesTtl;
-    document.getElementById("opt-frames-dsc").textContent = T().framesDsc;
     document.getElementById("opt-sheet-ttl").textContent = T().sheetTtl;
-    document.getElementById("opt-sheet-dsc").textContent = T().sheetDsc;
+    updateExportDialogTexts(); // 标题与描述按 单个/批量 模式取文案
     document.querySelectorAll(".opt-act-btn .dl-lbl").forEach(function (el) { el.textContent = T().downloadBtn; });
     document.querySelectorAll(".opt-act-btn .im-lbl").forEach(function (el) { el.textContent = T().importBtn; });
     var camLbl = document.getElementById("camera-height-label");
@@ -39,12 +40,8 @@
     if (spTitle) spTitle.textContent = T().specialTitle;
     var fourTtl = document.getElementById("opt-four-ttl");
     if (fourTtl) fourTtl.textContent = T().fourTtl;
-    var fourDsc = document.getElementById("opt-four-dsc");
-    if (fourDsc) fourDsc.textContent = T().fourDsc;
     var eightTtl = document.getElementById("opt-eight-ttl");
     if (eightTtl) eightTtl.textContent = T().eightTtl;
-    var eightDsc = document.getElementById("opt-eight-dsc");
-    if (eightDsc) eightDsc.textContent = T().eightDsc;
     buildJointPanel();
     buildTabs(); buildDirs(); buildList();
   }

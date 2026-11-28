@@ -1,29 +1,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Badge, Button, ChevronDown, Columns2, Dialog, DialogContent, DialogHeader, DialogTitle,
+  ChevronDown, Columns2, MoreVertical, Paintbrush, Trash2, WandSparkles,
+} from 'lucide-react';
+import {
+  Badge, Button, Dialog, DialogContent, DialogHeader, DialogTitle,
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  Input, Label, Loader, Paintbrush, ScrollArea,
-  MoreVertical,
+  Input, Label, Loader, ScrollArea,
   ReactCompareSlider, ReactCompareSliderImage,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Trash2, WandSparkles,
-} from '@flow-spaces/ui';
-import { runReskin, runInpaintParts, DEFAULT_EROSION } from '../utils/reskin/reskinPipeline';
-import { parseAtlas, safeFilename } from '../utils/reskin/atlasReader';
-import { cropRegionRotated, drawToCanvas, loadImage } from '../utils/reskin/canvasUtils';
-import { buildPreviewAtlas } from '../utils/reskin/previewAtlas';
+  Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
+} from '../ui/kit.jsx';
+import { runReskin, runInpaintParts, DEFAULT_EROSION } from '../reskin/reskinPipeline';
+import { parseAtlas, safeFilename } from '../reskin/atlasReader';
+import { cropRegionRotated, drawToCanvas, loadImage } from '../reskin/canvasUtils';
+import { buildPreviewAtlas } from '../reskin/previewAtlas';
 import {
   collectSlotReferenceParts, resolveSlotTargetRegionNames, selectApplicablePartResults,
-} from '../utils/reskin/slotReference';
+} from '../reskin/slotReference';
 import { DEFAULT_EDIT_IMAGE_MODELS } from '../utils/settings';
 import {
   getSpineAssetsSignature,
   normalizeReskinEditorData,
-} from '../utils/reskin/reskinEditorData';
+} from '../reskin/reskinEditorData';
 import useSpineReskinHistory from '../hooks/useSpineReskinHistory';
-import { hasReskinLogImageOutput } from '../utils/reskin/reskinLogData';
+import { hasReskinLogImageOutput } from '../reskin/reskinLogData';
 import { useCanvasGallery } from '../utils/canvas-gallery';
-import { resolveReskinComparison } from '../utils/reskin/reskinHistoryData';
+import { resolveReskinComparison } from '../reskin/reskinHistoryData';
 import SpineCompareViewer from './SpineCompareViewer';
 
 const RESKIN_MODEL_STORAGE_KEY = 'spine-editor:processing-model';
@@ -994,7 +996,7 @@ function ReskinCompareDialog({ item, originalAssets, onClose }) {
   const comparison = resolveReskinComparison(item, originalAssets);
   return (
     <Dialog open={!!item} onOpenChange={(open) => { if (!open) onClose?.(); }}>
-      <DialogContent className="flex h-[82vh] max-h-[92vh] !w-[80vw] !max-w-[80vw] flex-col gap-0 overflow-hidden p-0">
+      <DialogContent className="flex h-[82vh] max-h-[92vh] w-[80vw]! max-w-[80vw]! flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 border-b border-border px-4 py-3 pr-12">
           <DialogTitle className="text-sm">生成记录对比 · {item?.name || ''}</DialogTitle>
         </DialogHeader>

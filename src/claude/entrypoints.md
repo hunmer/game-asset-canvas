@@ -54,7 +54,7 @@ Canvas 渲染门控：!activeId || !loaded → 显示「加载中…」（避免
 useWorkflow(directory) / useGenerationHistory / useSettings / useExecutionQueue / usePanelLayout
 useLastParams / useNodePresets / useImageOutputs / useImageSelection
 useNodeCrud / useNodeExecutions / useSelectionClipboard / useGroupOperations / useGroupExecution
-useStoryboardOperations / useCharacterLibrary / useAssetLibrary / useSpineReskinHistory
+useStoryboardOperations / useCharacterLibrary / useAssetLibrary
 useAlignmentGuides / useCanvasDragAutoPan / useViewportActivation
    ↓ nodeCallbacks useMemo（decoratedNodes 依赖的回调聚合）
 useCanvasAgentRpc（订阅一次 WS；必须在 nodeCallbacks 之后，TDZ）

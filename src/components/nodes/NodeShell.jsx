@@ -9,7 +9,6 @@ import { NODE_META, NODE_TYPES } from '../../utils/constants';
 import { downloadImages } from '../../utils/export';
 import useViewportActivation from '../../hooks/useViewportActivation';
 import ImageResult from './ImageResult';
-import SpinePreviewViewer from './SpinePreviewViewer';
 import NodeOutput from './NodeOutput';
 import VideoResult from './VideoResult';
 import EditableNodeTitle from './EditableNodeTitle';
@@ -148,10 +147,7 @@ function CanvasNodeShell({
   const outputImages = data?.output?.images?.length ? data.output.images : (data?.images || []);
   const previewImages = data?.output?.images || [];
   const previewVideos = Array.isArray(data?.output?.videos) ? data.output.videos.filter(Boolean) : [];
-  // spineDisplay 的产出是 spineAssets（三件套），非 images，需单独判断
-  const hasSpineAssets = nodeType === NODE_TYPES.spineDisplay
-    && !!(data?.spineAssets?.skel && data?.spineAssets?.atlas && data?.spineAssets?.png);
-  const canPreviewOutput = previewImages.length > 0 || previewVideos.length > 0 || hasSpineAssets || status === 'running';
+  const canPreviewOutput = previewImages.length > 0 || previewVideos.length > 0 || status === 'running';
   const outputPreviewEnabled = data?.outputPreviewMode === true && canPreviewOutput;
   const onUpdate = data?.onUpdate;
   // 产出卡片 props（预览分支与正常分支共用）：图片/回调/版本/状态
@@ -496,17 +492,9 @@ function CanvasNodeShell({
                 </div>
               </div>
             ) : viewportActivated ? (
-              hasSpineAssets ? (
-                <SpinePreviewViewer
-                  spineAssets={data?.spineAssets}
-                  params={data?.params}
-                  onHeightChange={reportOutputPreviewHeight}
-                />
-              ) : (
-                <>
-                  <ImageResult nodeId={id} images={previewImages} resources={data?.output?.resources || []} preview onImageLoad={reportOutputPreviewHeight} />
-                </>
-              )
+              <>
+                <ImageResult nodeId={id} images={previewImages} resources={data?.output?.resources || []} preview onImageLoad={reportOutputPreviewHeight} />
+              </>
             ) : null}
           </div>
         </div>

@@ -171,9 +171,18 @@ export default function ImageDenoiseNode({ id, data, selected }) {
   };
 
   const handleDialogSave = useCallback((payload) => {
+    // append 模式（编辑器内「导出到节点」单张导出）：追加到现有输出，按 url 去重，不关闭编辑器
+    if (payload?.append) {
+      const urls = payload.images || [];
+      if (!urls.length) return;
+      const existing = data.output?.images || [];
+      const merged = existing.concat(urls.filter((u) => !existing.includes(u)));
+      onUpdate?.({ status: 'done', output: { images: merged }, error: undefined });
+      return;
+    }
     onUpdate?.({ status: 'done', output: { images: payload?.images || [] }, error: undefined });
     setEditorOpen(false);
-  }, [onUpdate]);
+  }, [onUpdate, data.output]);
 
   const fileUploadValue = uploadedImages.map((url, i) => ({
     id: `up-${i}-${url.slice(-12)}`,

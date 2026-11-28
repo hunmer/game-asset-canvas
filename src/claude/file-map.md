@@ -41,7 +41,7 @@ src/
 - 工作区：`WorkspaceSwitcher` / `CreateWorkspaceDialog`（创建/重命名+数据目录）/ `DeleteWorkspacesDialog`
 - 大对话框：`UiSplitterDialog` / `GridStitchDialog` / `BBoxViewerDialog` / `PixelEditorDialog` / `PhotopeaDialog` / `DirectorDeskDialog` / `CutoutDialog` / `ImageEditorDialog` / `MaskPaintDialog` / `PromptOptimizeDialog` / `PromptPickerDialog` / `StoryboardGenerationDialog` / `ConnectionTargetDialog` / `SpineEditorDialog` / `ExportImagesDialog` / `AssetLibraryPickerDialog` / `GroupConfirmDialog` / `DeleteGroupDialog` / `BatchRunConfirmDialog`
 - 通用件：`FileUpload` / `ImageHoverCard` / `FrameSequencePlayer` / `GridAnimationPreview` / `AutoResizeTextarea` / `BorderBeam` / `ConnectionLine` / `AssetLibrary`
-- Spine 宿主 UI：`SpineEditorDialog` / `SpineCompareViewer` / `ReskinPanel`（+ SpinePanels.test）
+- Spine：`SpineEditorDialog`（iframe 壳，RPC 转发）+ `MaskPaintDialog`（蒙版绘制，仍被壳复用）
 
 ## src/components/canvas/（16 个）
 
@@ -49,9 +49,9 @@ src/
 
 ## src/components/nodes/（43 个）
 
-外壳/通用：`NodeShell` / `EditableNodeTitle` / `FloatingHandle` / `NodeDialogContext` / `NodeOutput` / `ImageResult` / `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor` / `CountAndConcurrency` / `FramePlayer` / `SpinePreviewViewer` / `compact-node`
+外壳/通用：`NodeShell` / `EditableNodeTitle` / `FloatingHandle` / `NodeDialogContext` / `NodeOutput` / `ImageResult` / `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor` / `CountAndConcurrency` / `FramePlayer` / `compact-node`
 
-业务节点：Text / Storyboard / TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / SpineDisplay / Note
+业务节点：Text / Storyboard / TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / Note
 
 ## src/components/right-panel/（8 个）+ ui-splitter/（10 个）
 
@@ -62,7 +62,7 @@ src/
 
 见 module-responsibilities.md「hooks」表。
 
-## src/utils/（约 50 顶层 + image-ops/ 11 + reskin/ 9）
+## src/utils/（约 50 顶层 + image-ops/ 11；reskin 已迁移）
 
 见 module-responsibilities.md「utils」表（核心/画布交互/节点功能/reskin 四组）。
 
@@ -73,13 +73,13 @@ services/
   canvas.js                  # 服务端单写者（31 handler，chokidar 热重载）
 ```
 
-## src/spine/（编辑核心，非 React）
+## vendor/spine-editor/（Spine 骨骼编辑器独立 Vite+React 应用）
 
-`runtime.js` / `loaders`（3.8/4.2 版本路由）/ `core`（骨骼/gizmo）/ `exporters`（PoseExporter）/ `components` / `data` / `test`（8 个 node:test）
+`src/{App,main,bridge,runtime,workflow,cutout}.js(x)` + `core/` + `loaders/` + `exporters/` + `reskin/` + `components/` + `hooks/` + `ui/kit.jsx` + `utils/` + `test`（node --test）；`public/vendor/` pixi/pixi-spine dist + `public/data/` 角色库；构建产物 `dist/`（pack.mjs 白名单放行 dist/data）
 
 ## src/vendor/
 
-`fabric.min.js` / `painterro.min.js` / `browser-image-compression.js` / `jszip.js` / `gifenc.js` / `gifuct-js.js` / `image-q.js` / `img-comparison-slider.js` / `pixelorama-web/`（~45MB Godot 导出）/ `director-desk-web/`（3D 导演台构建产物）/ `spine/`（PixiJS/pixi-spine/JSZip 固定版本 dist）/ `fast-image-sequence/`（历史遗留，已不引用）
+`fabric.min.js` / `painterro.min.js` / `browser-image-compression.js` / `jszip-3.10.1.min.js`（宿主 utils/jszip-runtime.js 用）/ `gifenc.js` / `gifuct-js.js` / `image-q.js` / `img-comparison-slider.js` / `pixelorama-web/`（~45MB Godot 导出）/ `director-desk-web/`（3D 导演台构建产物）/ `spine-editor/`（骨骼编辑器 Vite 应用，pixi 运行时在其 public/vendor）/ `fast-image-sequence/`（历史遗留，已不引用）
 
 ## configs/（运行时数据）
 
@@ -114,4 +114,4 @@ configs/
 | 改服务端单写者 | `src/services/canvas.js`（热重载） |
 | 改宿主能力/白名单 | `packages/web/.../use-mini-app-host-api.tsx` + `react-renderer.tsx` + `ui-exports.ts`（**需重启 web**） |
 | 改分镜 | `StoryboardNode` + `StoryboardGenerationDialog` + `hooks/useStoryboardOperations` + `utils/storyboard*.js` |
-| 改 Spine | `src/spine/`（核心）+ `components/Spine*Dialog`（宿主 UI）+ `utils/reskin/`（换肤）+ `vendor/spine/` |
+| 改 Spine | `vendor/spine-editor/src/`（编辑器本体）+ `components/SpineEditorDialog.jsx`（宿主 iframe 壳/协议）|

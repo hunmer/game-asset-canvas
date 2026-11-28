@@ -2,7 +2,7 @@
 
 ## 测试框架
 
-**node:test 内置测试运行器**（无 jest/vitest，无 package.json）。约 62 个 `*.test.js` 分布在 src 各目录（utils 29+、components 15+、spine/test 8、services 1、api 1），另有项目根 `tests/` 3 个 `.test.mjs`。
+**node:test 内置测试运行器**（无 jest/vitest，无 package.json）。约 54 个 `*.test.js` 分布在 src 各目录（utils/components/services/api；spine 与 reskin 测试已随编辑器迁入 vendor/spine-editor，应用内 `node --test 'src/**/*.test.js'` 跑 74 个），另有项目根 `tests/` 3 个 `.test.mjs`。
 
 ```bash
 # 单文件
@@ -48,7 +48,7 @@ node -e "require('@babel/standalone').transform(require('fs').readFileSync('文�
 | config 初次读取空 | 各 use*Config hook | 三重读取 `getConfig + onConfigReady + onAnyConfigChanged` |
 | TDZ | 多处 useCallback | 被依赖的 const/useCallback 先声明 |
 | lucide-react 直接 import | 任意组件 | 从 `@flow-spaces/ui` 命名导入 |
-| Spine gizmo 坐标错位 | src/spine | 只用 `localTransform`，worldTransform 会重复应用父容器 fit/zoom |
+| Spine gizmo 坐标错位 | vendor/spine-editor/src/core | 只用 `localTransform`，worldTransform 会重复应用父容器 fit/zoom |
 | 边颜色/标签写入持久化 | decorateEdgesForSelection | 颜色是展示态；label 只随选中/hover，均不写入 edges |
 | 网格拼接/Splitter 共享 CutoutSettings | ui-splitter | 修改时保留拆分器普通模式常驻吸色入口 |
 

@@ -144,11 +144,8 @@ export default function useDecoratedNodes({
         }
       }
       const preview = outputPreviewState?.[nd.id];
-      // spineDisplay 的产出是 spineAssets（三件套），非 images，需单独判断
-      const hasSpineOutput = nd.type === NODE_TYPES.spineDisplay
-        && !!(data?.spineAssets?.skel && data?.spineAssets?.atlas && data?.spineAssets?.png);
       const previewEnabled = data?.outputPreviewMode === true
-        && (data?.output?.images?.length > 0 || hasSpineOutput || data?.status === 'running');
+        && (data?.output?.images?.length > 0 || data?.status === 'running');
       const previewHeight = previewEnabled ? preview?.height : null;
       return {
         ...nd,

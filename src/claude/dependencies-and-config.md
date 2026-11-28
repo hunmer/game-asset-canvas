@@ -39,10 +39,9 @@
 | `jszip.js` | - | - | `loadVendor` + Blob URL dynamic import | ZIP 打包 |
 | `gifenc.js` / `gifuct-js.js` / `image-q.js` | - | - | 同上 | GIF 编解码 + Wu 量化 |
 | `img-comparison-slider.js` | - | - | `(0,eval)` 注册 customElement | 图片对比节点 |
-| `spine/pixi-7.3.3.min.js` | 7.3.3 | 444KB | `(0,eval)` 挂 `window.PIXI` | Spine 渲染 |
-| `spine/pixi-spine-3.8-4.0.6.js` | 4.0.6 | 145KB | `(0,eval)` 挂 `PIXI.spine` | Spine 3.8 解析/渲染 |
-| `spine/spine-pixi-v7-4.2.119.min.js` | 4.2.119 | 190KB | 按 JSON 版本懒加载 IIFE，缓存独立 namespace | Spine 4.2 JSON 解析/渲染 |
-| `spine/jszip-3.10.1.min.js` | 3.10.1 | 95KB | `(0,eval)` 挂 `window.JSZip` | Spine 三件套 ZIP |
+| `jszip-3.10.1.min.js` | 3.10.1 | 95KB | UMD 包裹 `(0,eval)` 挂 `window.JSZip`（utils/jszip-runtime.js） | 画布导出/PixelFx ZIP |
+
+Spine 渲染运行时（pixi 7.3.3 / pixi-spine 3.8-4.0.6 / spine-pixi 4.2.119）已随骨骼编辑器迁入 `vendor/spine-editor/` 应用（public/vendor + 相对路径 fetch），宿主不再加载。
 | `pixelorama-web/` | Godot 4.7 导出 | ~45MB | iframe（含 index.pck 12MB + index.wasm 37MB + service worker） | 像素编辑器节点 |
 | `director-desk-web/` | storyai-3d-director-desk 构建 | - | iframe + postMessage（director-desk-ready/captures-sent/panorama） | 3D 导演台节点 |
 | `fast-image-sequence/` | 历史遗留 dist | - | 已不引用（播放由 FrameSequencePlayer.jsx 直接完成） | - |

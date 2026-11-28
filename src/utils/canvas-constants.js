@@ -38,7 +38,6 @@ import PixelLighterNode from '../components/nodes/PixelLighterNode';
 import SpriteStackNode from '../components/nodes/SpriteStackNode';
 import WorkflowRunnerNode, { PARAMS_SCHEMA as WORKFLOW_RUNNER_PARAMS } from '../components/nodes/WorkflowRunnerNode';
 import SpineEditorNode from '../components/nodes/SpineEditorNode';
-import SpineDisplayNode from '../components/nodes/SpineDisplayNode';
 import VideoDisplayNode from '../components/nodes/VideoDisplayNode';
 import FrameEditorNode from '../components/nodes/FrameEditorNode';
 import MaskPaintNode from '../components/nodes/MaskPaintNode';
@@ -93,7 +92,6 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.spriteStack]: SpriteStackNode,
   [NODE_TYPES.workflowRunner]: WorkflowRunnerNode,
   [NODE_TYPES.spineEditor]: SpineEditorNode,
-  [NODE_TYPES.spineDisplay]: SpineDisplayNode,
   [NODE_TYPES.videoDisplay]: VideoDisplayNode,
   [NODE_TYPES.audioDisplay]: AudioDisplayNode,
   // 6 个图库节点共用一个泛化组件（由 node type 查 GALLERY_LIBRARIES 决定数据源）
@@ -104,7 +102,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.depthGallery]: GalleryLibraryNode,
   [NODE_TYPES.animeGallery]: GalleryLibraryNode,
   [NODE_TYPES.uiPrototype]: UiPrototypeNode,
-  // 视频编辑器节点已下线：组件/对话框删除，存量节点迁移为 videoDisplay（useCanvasState LEGACY 映射）
+  // 视频编辑器节点已彻底移除（无迁移兼容；旧画布残留 videoEditor 按未知类型渲染 ReactFlow 默认节点）
   [NODE_TYPES.frameEditor]: FrameEditorNode,
   [NODE_TYPES.maskPaint]: MaskPaintNode,
   [NODE_TYPES.note]: NoteNode,
@@ -173,7 +171,6 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.maskPaint, category: 'edit' },
   { type: NODE_TYPES.workflowRunner, category: 'util' },
   { type: NODE_TYPES.spineEditor, category: 'edit' },
-  { type: NODE_TYPES.spineDisplay, category: 'edit' },
   { type: NODE_TYPES.videoDisplay, category: 'media' },
   { type: NODE_TYPES.frameEditor, category: 'media' },
   { type: NODE_TYPES.note, category: 'util' },
@@ -209,7 +206,6 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.spriteStack]: { w: 320, h: 560 },
   [NODE_TYPES.workflowRunner]: { w: 320, h: 340 },
   [NODE_TYPES.spineEditor]: { w: 300, h: 260 },
-  [NODE_TYPES.spineDisplay]: { w: 320, h: 360 },
   [NODE_TYPES.videoDisplay]: { w: 320, h: 240 },
   [NODE_TYPES.audioDisplay]: { w: 320, h: 160 },
   [NODE_TYPES.frameEditor]: { w: 300, h: 320 },
@@ -460,16 +456,6 @@ export function initialData(type) {
       uploadedAssets: null,
       // 导出的姿势 JSON（文本，供下游或查看）
       exportedPose: null,
-    };
-  }
-  if (type === NODE_TYPES.spineDisplay) {
-    // Spine 展示节点：上传三件套 → 节点内 PIXI 预览（只读）
-    // spineAssets 是输出（下游 spineEditor 消费 data.spineAssets，非 output.images）
-    return {
-      status: 'idle',
-      // 上传/上游注入的三件套 http URL：{ skel, atlas, png, name }
-      spineAssets: null,
-      params: { animation: '', skin: '', playbackSpeed: 1, playing: true },
     };
   }
   if (type === NODE_TYPES.videoGenerator) {

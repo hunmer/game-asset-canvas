@@ -4,47 +4,62 @@ import test from 'node:test';
 
 const source = fs.readFileSync(new URL('./SpineEditorDialog.jsx', import.meta.url), 'utf8');
 
-test('viewer initialization depends on the asset URL signature, not the assets object identity', () => {
-  assert.match(source, /getSpineAssetsSignature/);
-  assert.match(source, /\[open, assetsSignature, canvasElement, loadAssets, touchRevision\]/);
-  assert.doesNotMatch(source, /\[open, assets, canvasElement, loadAssets, touchRevision\]/);
+test('shell is an iframe loader: no PIXI/spine runtime imports remain on the host', () => {
+  assert.match(source, /<iframe/);
+  assert.match(source, /vendor\/spine-editor\/dist\/index\.html/);
+  assert.doesNotMatch(source, /from ['"]\.\.\/spine\//);
+  assert.doesNotMatch(source, /loadSpineRuntime/);
+  assert.doesNotMatch(source, /SpineEditorApp/);
+  assert.doesNotMatch(source, /ReskinPanel/);
 });
 
-test('right sidebar exposes embedded reskin logs and binary mask repaint', () => {
-  assert.match(source, /<TabsTrigger value="logs"/);
-  assert.match(source, /<ReskinLogsPanel/);
+test('shell builds the app URL from the project id in srcFileUrl', () => {
+  assert.ok(source.includes('/api/mini-apps/'));
+  assert.ok(source.includes('vendor/spine-editor'));
+});
+
+test('shell forwards spine:ready with an init payload carrying assets and reskin state', () => {
+  assert.match(source, /postToIframe\('spine:init', \{/);
+  assert.match(source, /reskinEditorData: initData \|\| null/);
+  assert.match(source, /reskinLogs: initLogs \|\| null/);
+  assert.match(source, /editImageWorkflowId/);
+  assert.match(source, /imageEnchanterWorkflowId/);
+  assert.match(source, /editImageModels/);
+});
+
+test('shell answers generic spine:invoke RPC requests with a response', () => {
+  assert.match(source, /spine:invoke-response/);
+  assert.match(source, /invokeHandlersRef\.current\[method\]/);
+  for (const method of ['uploadFile', 'fetchUrl', 'callPluginTool', 'invokeService', 'generateImages', 'runWorkflow', 'runCutout', 'reskinComplete', 'maskPaint', 'openGallery']) {
+    assert.ok(source.includes(`${method}: async`), `missing RPC handler: ${method}`);
+  }
+});
+
+test('runCutout RPC injects the host runWorkflowFn before delegating', () => {
+  assert.match(source, /runCutout\(mode, inputUrls, modeParams \|\| \{\}, \{ \.\.\.\(ctx \|\| \{\}\), runWorkflowFn: runWorkflow \}\)/);
+});
+
+test('shell maps editor exports onto node callbacks (image/video/spine trio)', () => {
+  assert.match(source, /callbacksRef\.current\.onSave\?\.\(\[p\.url\]\)/);
+  assert.match(source, /callbacksRef\.current\.onExportVideo\?\.\(p\.url\)/);
+  assert.match(source, /callbacksRef\.current\.onExportSpine\?\.\(/);
+  assert.match(source, /callbacksRef\.current\.onReskinComplete\?\.\(reskinAssets\)/);
+});
+
+test('shell persists reskin state and forwards host config changes to the iframe', () => {
+  assert.match(source, /onReskinDataChange\?\.\(p\.reskinEditorData\)/);
+  assert.match(source, /onReskinLogsChange\?\.\(p\.reskinLogs\)/);
+  assert.match(source, /onAnyConfigChanged/);
+  assert.match(source, /spine:config-changed/);
+});
+
+test('mask repaint reuses the host MaskPaintDialog in binary-mask mode', () => {
   assert.match(source, /mode="binary-mask"/);
-  assert.match(source, /repaintRegionMask/);
-  assert.match(source, /callbacksRef\.current\.onReskinComplete/);
-  assert.match(source, /restoreReskinLogs\(initialReskinLogs, assetsSignature\)/);
-  assert.match(source, /onReskinLogsChange\?\.\(persisted\)/);
+  assert.match(source, /maskPaintResolveRef/);
+  assert.match(source, /蒙版绘制已取消/);
 });
 
-test('reskin panel receives the current animation for scoped part replacement', () => {
-  assert.match(source, /currentAnimation=\{animation\}/);
-  assert.match(source, /cutoutWorkflowId=\{canvasSettings\.imageEnchanterWorkflowId\}/);
-});
-
-test('right sidebar is resizable and the log tab has no icon', () => {
-  assert.match(source, /<ResizablePanelGroup direction="horizontal"/);
-  assert.match(source, /<ResizableHandle withHandle/);
-  assert.match(source, /id="spine-right-panel"/);
-  assert.doesNotMatch(source, /<ScrollText/);
-});
-
-test('toolbar exposes an explicit bone drag toggle limited to pose mode', () => {
-  assert.match(source, /aria-pressed=\{boneDragEnabled\}/);
-  assert.match(source, /开启骨骼拖拽/);
-  assert.match(source, /setBoneDragEnabled\(enabled && mode === 'pose'\)/);
-  assert.match(source, /disabled=\{!spine \|\| mode !== 'pose' \|\| recording\}/);
-});
-
-test('viewer body selection activates the bone tree and exposes nearby quick actions', () => {
-  assert.match(source, /if \(boneValue\) setLeftTab\('bones'\)/);
-  assert.match(source, /ref=\{boneActionsRef\}/);
-  assert.match(source, /aria-label="切换移动骨骼模式"/);
-  assert.match(source, /aria-label="切换自由旋转模式"/);
-  assert.match(source, /activateBoneManipulationMode\('move'\)/);
-  assert.match(source, /activateBoneManipulationMode\('rotate'\)/);
-  assert.match(source, /gizmo\.flashBoneGroup\(boneValue\)/);
+test('shell keeps same-origin message filtering', () => {
+  assert.match(source, /event\.origin !== window\.location\.origin/);
+  assert.match(source, /msg\.type\.startsWith\('spine:'\)/);
 });

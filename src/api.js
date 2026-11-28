@@ -47,7 +47,6 @@ const VALID_NODE_TYPES = [
   'spriteStack',   // 精灵堆叠（四视图→透明旋转视频）
   'workflowRunner',// 执行工作流（通用）
   'spineEditor',   // 骨骼编辑器
-  'spineDisplay',  // Spine 展示
   'videoDisplay',  // 视频展示
   'audioDisplay',  // 音频展示
   'frameEditor',   // 帧编辑器（FrameStudio 视频转序列帧）
@@ -89,7 +88,6 @@ const NODE_LABELS = {
   spriteStack: '精灵堆叠',
   workflowRunner: '执行工作流',
   spineEditor: '骨骼编辑器',
-  spineDisplay: 'Spine展示',
   videoDisplay: '视频展示',
   audioDisplay: '音频展示',
   frameEditor: '帧编辑器',

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  /* 蓝白主题（骨骼编辑器独立应用） */
+  --color-background: #f2f6fc;
+  --color-foreground: #1c2b4a;
+  --color-card: #ffffff;
+  --color-card-foreground: #1c2b4a;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #1c2b4a;
+  --color-primary: #2563eb;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e2ecfa;
+  --color-secondary-foreground: #2c4a7c;
+  --color-muted: #e8eef8;
+  --color-muted-foreground: #5b6b85;
+  --color-accent: #eaf1fd;
+  --color-accent-foreground: #1d4ed8;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #cfdfef;
+  --color-input: #cfdfef;
+  --color-ring: #93b8f7;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 原生 range 滑条：蓝白主题轻量适配（SpineTransformPanel SliderField 用） */
+.slider-sm {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+.slider-sm::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+.slider-sm::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-primary);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(37 99 235 / 0.35);
+  cursor: pointer;
+}
+.slider-sm::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-border);
+}
+.slider-sm::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-primary);
+  background: #fff;
+  cursor: pointer;
+}
+
+/* 细滚动条（ScrollArea / SelectContent / 蒙版列表等） */
+.ui-scroll-area::-webkit-scrollbar,
+[data-scroll-container]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.ui-scroll-area::-webkit-scrollbar-thumb,
+[data-scroll-container]::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+.ui-scroll-area::-webkit-scrollbar-thumb:hover,
+[data-scroll-container]::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+.ui-scroll-area::-webkit-scrollbar-track,
+[data-scroll-container]::-webkit-scrollbar-track {
+  background: transparent;
+}

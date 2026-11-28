@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Loader 
  *   - iframe→父 `adn:ready`：{ down, l0 } 编辑器已挂载
  *   - 父→iframe `adn:open`：{ images: [dataUrl...], names? } 注入输入图（编辑器自动入队去噪）
  *   - iframe→父 `adn:saved`：{ name, dataUrl, saved } 每张去噪结果自动保存时回传
+ *   - iframe→父 `adn:export`：{ name, dataUrl } 编辑器内「导出到节点」按钮——单张即时上传并追加到节点输出
  *   - iframe→父 `adn:error`：{ message }
  *
  * 跨域（127.0.0.1:7865 vs 宿主 origin）：denoise_app.py 的 CSP 已放行
@@ -72,6 +73,7 @@ export default function AnimeDenoiseDialog({ open, inputImages, params, onSave, 
     readyRef.current = false;
     injectedKeyRef.current = '';
     resultsRef.current = new Map();
+    exportedRef.current = new Map();
     setServerUrl(''); setStarting(true); setStartError(''); setReady(false);
     setResultCount(0); setStatusMsg('正在启动图片去噪编辑器（首次需加载模型，可能要一会儿）…');
     (async () => {
@@ -148,13 +150,18 @@ export default function AnimeDenoiseDialog({ open, inputImages, params, onSave, 
           setResultCount(resultsRef.current.size);
           setStatusMsg(`已收到 ${resultsRef.current.size} 张去噪结果（可在编辑器里继续微调后重新保存）`);
         }
+      } else if (msg.type === 'adn:export') {
+        // 编辑器底部「导出到节点」按钮：单张即时上传并追加到节点输出
+        if (typeof payload.name === 'string' && typeof payload.dataUrl === 'string' && payload.dataUrl.startsWith('data:image/')) {
+          exportOne(payload.name, payload.dataUrl);
+        }
       } else if (msg.type === 'adn:error') {
         setStartError(payload.message || '编辑器通信失败');
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [open, serverUrl, injectImages]);
+  }, [open, serverUrl, injectImages, exportOne]);
 
   // iframe 加载完成后握手
   const handleIframeLoad = useCallback(() => {
@@ -170,6 +177,34 @@ export default function AnimeDenoiseDialog({ open, inputImages, params, onSave, 
     const timer = setTimeout(() => { if (!readyRef.current) postToEditor('adn:hello', { params: { down: Number(params?.down) || 60, l0: Number(params?.l0) || 0.001 } }); }, 5000);
     return () => clearTimeout(timer);
   }, [open, serverUrl, params, postToEditor]);
+
+  // 编辑器内「导出到节点」按钮：单张即时上传并追加到节点输出（同名图片会复用已上传地址，避免重复上传）
+  const exportedRef = useRef(new Map());
+  const exportingRef = useRef(false);
+  const exportOne = useCallback(async (name, dataUrl) => {
+    if (exportingRef.current) { setStatusMsg('正在导出，请稍候…'); return; }
+    exportingRef.current = true;
+    setStartError('');
+    try {
+      const AS = window.AgentSpaces;
+      if (!AS?.uploadFile) throw new Error('上传能力不可用');
+      let url = exportedRef.current.get(name);
+      if (!url) {
+        const blob = await (await fetch(dataUrl)).blob();
+        const fileName = name.endsWith('.png') ? name : `${name}.png`;
+        const uploaded = await AS.uploadFile(new File([blob], fileName, { type: 'image/png' }));
+        url = uploaded?.url || uploaded?.httpPath;
+        if (!url) throw new Error('图片上传未返回地址，请重试');
+        exportedRef.current.set(name, url);
+      }
+      onSaveRef.current?.({ images: [url], append: true });
+      setStatusMsg(`已导出「${name}」到节点输出`);
+    } catch (err) {
+      setStartError(err?.message || String(err));
+    } finally {
+      exportingRef.current = false;
+    }
+  }, []);
 
   const importResults = useCallback(async () => {
     if (!resultsRef.current.size || importing) return;

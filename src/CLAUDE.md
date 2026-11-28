@@ -1,8 +1,8 @@
 # 游戏资产生成画布 (game-asset-canvas)
 
-Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个节点化的游戏资产生成画布：38 种节点调工作流（文生图/编辑/抠图/放大/语音/视频/深度图/任意工作流）或跑本地图像算法，外加浏览器端编辑器（Painterro/Pixelorama/Photopea/蒙版/Spine 骨骼/3D 导演台）与分镜创作子域；节点间连线传图片/视频/音频/文本产物，支持多工作区隔离 + 复制粘贴/属性粘贴 + 分组多实例执行 + 执行队列 + 画布版本 + Agent RPC 操控画布。
+Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个节点化的游戏资产生成画布：37 种节点调工作流（文生图/编辑/抠图/放大/语音/视频/深度图/任意工作流）或跑本地图像算法，外加浏览器端编辑器（Painterro/Pixelorama/Photopea/蒙版/Spine 骨骼/3D 导演台）与分镜创作子域；节点间连线传图片/视频/音频/文本产物，支持多工作区隔离 + 复制粘贴/属性粘贴 + 分组多实例执行 + 执行队列 + 画布版本 + Agent RPC 操控画布。
 
-项目**无 package.json、无构建步骤**，所有运行时依赖经宿主 allowlist（`@xyflow/react` / `@dagrejs/dagre` / `@flow-spaces/ui`）或本地 vendor / CDN 加载。源码三层结构：Canvas.jsx 只做编排，业务逻辑在 hooks（26 个），纯函数/单例在 utils，展示子组件在 components/canvas；编辑器子域独立目录（`src/spine/`、`ui-splitter/`、`utils/reskin/`）。
+项目**无 package.json、无构建步骤**，所有运行时依赖经宿主 allowlist（`@xyflow/react` / `@dagrejs/dagre` / `@flow-spaces/ui`）或本地 vendor / CDN 加载。源码三层结构：Canvas.jsx 只做编排，业务逻辑在 hooks（26 个），纯函数/单例在 utils，展示子组件在 components/canvas；编辑器子域独立目录（`ui-splitter/`；Spine 骨骼编辑器已整体迁至 `vendor/spine-editor/` 独立 Vite+React 应用，宿主只留 iframe 壳）。
 
 > **本文件是轻量索引**，细节在 `claude/*.md`；逐轮改动与最新坑点查 `src/handoff.md`（活文档，优先级更高）；跨轮经验教训与硬规则见 `src/Memory.md`（改 vendor / 复用上游编辑器前必读）。
 
@@ -24,7 +24,7 @@ Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个节点化的�
 |------|------|---------|
 | [架构总览](claude/overview.md) | 在宿主中的位置、源码结构、核心数据流、关键设计取舍 | 首次了解项目时 |
 | [开发约定](claude/conventions.md) | 改动生效规则、ReactFlow/数据派生/执行/Agent RPC/UI-CSS 约定、安全边界 | 改代码前必读 |
-| [模块职责](claude/module-responsibilities.md) | 38 种节点类型、26 个 hooks、utils 四组、components、services、spine 子域 | 找某模块在哪实现 |
+| [模块职责](claude/module-responsibilities.md) | 37 种节点类型、26 个 hooks、utils 四组、components、services、vendor 应用（Spine 编辑器等） | 找某模块在哪实现 |
 | [入口与启动](claude/entrypoints.md) | manifest 注册、Canvas 启动流程、工作区切换重载、Chat 插槽、RPC 启动 | 调启动问题/理解初始化 |
 | [对外接口](claude/public-interfaces.md) | Agent 画布 API（~27 handler）、RPC 13 case、服务端 31 handler、宿主 API、插件工具、工作流契约 | 改 Agent 能力/service handler 时 |
 | [依赖与配置](claude/dependencies-and-config.md) | 宿主暴露的库、vendor/CDN 库、configs/ 数据布局、settings 全字段、工作区 directory | 加新依赖/改配置时 |
@@ -41,32 +41,32 @@ graph TD
     A[index.jsx 入口] --> B[Canvas.jsx 编排层]
     B --> C[hooks 26个]
     B --> D[components/canvas 16个]
-    B --> E[components/nodes 43个]
+    B --> E[components/nodes 42个]
     B --> RP[right-panel 8个 + agent-chat 插槽]
-    C --> F[utils ~50顶层 + image-ops + reskin]
-    B --> K[Spine 宿主 UI]
-    K --> L[src/spine 编辑核心]
-    L --> M[vendor/spine 本地 dist]
+    C --> F[utils ~50顶层 + image-ops]
+    B --> K[SpineEditorDialog iframe 壳]
+    K --> S[vendor/spine-editor Vite+React 应用 dist]
     B --> H[services/canvas.js 单写者 31 handler]
     I[api.js + api/ + tools.js] -.RPC 13 case.-> J[useCanvasAgentRpc]
     J --> C
 ```
 
-- **components/**（顶层 ~45 + canvas 16 + nodes 43 + right-panel 8 + ui-splitter 10）：UI 展示与对话框
+- **components/**（顶层 ~45 + canvas 16 + nodes 42 + right-panel 8 + ui-splitter 10）：UI 展示与对话框（含 SpineEditorDialog iframe 壳、MaskPaintDialog）
 - **hooks/**（26）：业务逻辑，自带 state/effect
-- **utils/**（~50 顶层 + 11 image-ops + 9 reskin）：纯函数/常量/单例
+- **utils/**（~50 顶层 + 11 image-ops + jszip-runtime）：纯函数/常量/单例
 - **services/**（1）+ **api/ api.js tools.js**：服务端单写者 + Agent 对外接口
-- **spine/**：Spine 编辑核心（非 React），宿主 UI 在 components/Spine*
+- **vendor/spine-editor/**：Spine 骨骼编辑器独立 Vite+React 应用（pixi/pixi-spine/jszip/换肤管线全在其中，蓝白配色，iframe 加载；构建 `npx vite build --base=./`）
 
 ## 扫描状态
 
+- **扫描状态（2026-11-29 增量更新）**：spineDisplay 节点已移除（37 种节点）；src/spine、utils/reskin、ReskinPanel/SpineCompareViewer 等已迁至 vendor/spine-editor 应用；Spine 运行时（pixi/pixi-spine）与 jszip 运行时随应用分发（jszip 宿主侧入口 utils/jszip-runtime.js）。
 - **更新时间**：2026-08-28
 - **已扫描**：src 全部源码结构（297 个 JS/JSX，不含 vendor；含 ~62 个 node:test）；定点核对 6 个权威源（constants/settings/api/services/manifest/handoff）
 - **跳过**：vendor/（二进制）、assets/、chat/、data/、configs/ 内容值、根目录历史交接文档
 - **覆盖率**：目录结构与常量/接口 100%；组件内部实现按 handoff.md 提炼，未逐文件细读
 - **建议下一步深挖**：
   - 精确节点组件实现：定点读 `components/nodes/<具体>.jsx`
-  - 精确算法实现：`utils/image-ops/`、`utils/reskin/`
+  - 精确算法实现：`utils/image-ops/`、`vendor/spine-editor/src/reskin/`
   - 改宿主层：`packages/web/src/components/mini-apps/react-renderer.tsx` + `ui-exports.ts` + `use-mini-app-host-api.tsx`
 
 ## 产出状态更新约定（2026-08-28）

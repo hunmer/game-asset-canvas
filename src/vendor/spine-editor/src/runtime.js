@@ -1,4 +1,17 @@
-const VENDOR_BASE = 'vendor/spine/';
+/**
+ * Spine 本地运行时加载（骨骼编辑器独立应用版）。
+ *
+ * 与宿主版（game-asset-canvas src/spine/runtime.js，经 AS.srcFileUrl 加载）的区别：
+ * 运行时 dist 文件已随本应用打包到 public/vendor/，直接相对路径 fetch 求值，
+ * 不再依赖宿主 AgentSpaces API。
+ *
+ * 加载策略保持与原版一致：
+ * - pixi + pixi-spine(3.8) 全局求值 → window.PIXI
+ * - spine-pixi 4.2 在 Function 作用域求值并捕获返回值，避免污染 window.spine
+ * - jszip 直接用 npm 依赖（不再 eval vendored UMD）
+ */
+
+const VENDOR_BASE = 'vendor/';
 
 const RUNTIME_FILES = [
   'pixi-7.3.3.min.js',
@@ -8,27 +21,18 @@ const RUNTIME_FILES = [
 let runtimePromise = null;
 let spine42Promise = null;
 let spine42Runtime = null;
-let jszipPromise = null;
 
 async function fetchVendor(fileName) {
-  const AS = window.AgentSpaces;
-  if (!AS?.srcFileUrl) {
-    throw new Error('宿主未提供 srcFileUrl，无法加载 Spine 本地运行时');
-  }
-  const response = await fetch(AS.srcFileUrl(`${VENDOR_BASE}${fileName}`));
+  // 相对路径：dev 与 dist（--base=./）下均相对 document.baseURI 解析
+  const response = await fetch(`${VENDOR_BASE}${fileName}`);
   if (!response.ok) {
     throw new Error(`Spine vendor 加载失败 (${response.status}): ${fileName}`);
   }
   return response.text();
 }
 
-async function evalGlobalVendor(fileName, wrapUmd = false) {
+async function evalGlobalVendor(fileName) {
   const code = await fetchVendor(fileName);
-  if (wrapUmd) {
-    const wrapped = `(function(exports,module,define){${code}\n}).call(globalThis,undefined,undefined,undefined)`;
-    (0, eval)(wrapped);
-    return;
-  }
   (0, eval)(code);
 }
 
@@ -74,7 +78,6 @@ export async function loadSpine42Runtime() {
       const previousRequire = window.require;
       try {
         const loaded = await evalSpine42Vendor('spine-pixi-v7-4.2.119.min.js');
-        console.debug('[SpineEditor] Spine 4.2 runtime exports:', loaded ? Object.keys(loaded).slice(0, 12) : []);
         if (!loaded?.Spine || !loaded?.SkeletonJson || !loaded?.SpineTexture) {
           throw new Error('Spine 4.2 本地运行时初始化失败');
         }
@@ -91,22 +94,6 @@ export async function loadSpine42Runtime() {
     });
   }
   return spine42Promise;
-}
-
-export async function getJSZip() {
-  if (window.JSZip) return window.JSZip;
-  if (!jszipPromise) {
-    jszipPromise = evalGlobalVendor('jszip-3.10.1.min.js', true)
-      .then(() => {
-        if (!window.JSZip) throw new Error('JSZip 本地运行时初始化失败');
-        return window.JSZip;
-      })
-      .catch((error) => {
-        jszipPromise = null;
-        throw error;
-      });
-  }
-  return jszipPromise;
 }
 
 export const PIXI = new Proxy({}, {

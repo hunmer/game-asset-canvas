@@ -392,19 +392,7 @@ function normalizeCanvasEdgeIds(state) {
 // ipSpriteSplit（Sheet 拆分）也已下线，迁移为 imageSplitter（默认精灵图模式，行为等价旧节点）。
 // 旧节点 data 里的 bboxData/splitData 是各自编辑器快照，新编辑器不识别，迁移时丢弃。
 const LEGACY_SPLITTER_TYPES = { uiSplitter: 'imageSplitter', bboxViewer: 'imageSplitter', ipSpriteSplit: 'imageSplitter' };
-// 视频编辑器节点已下线：存量节点迁移为 videoDisplay（保留用户上传视频与标题，
-// 丢弃编辑器专属数据：帧/动画组/截帧参数/精灵图布局等 videoDisplay 不识别的字段）。
-const LEGACY_VIDEO_EDITOR_DROP_KEYS = new Set([
-  'frames', 'framesDir', 'frameSelection', 'framePreviewFps', 'animGroups', 'videoInfo',
-  'params', 'sheetLayout', 'upstreamOrder', 'output', 'status',
-]);
 function migrateLegacyNodeType(node) {
-  if (node?.type === 'videoEditor') {
-    const data = Object.fromEntries(
-      Object.entries(node.data || {}).filter(([key]) => !LEGACY_VIDEO_EDITOR_DROP_KEYS.has(key)),
-    );
-    return { ...node, type: 'videoDisplay', data };
-  }
   const nextType = LEGACY_SPLITTER_TYPES[node?.type];
   if (!nextType) return node;
   const { bboxData, splitData, ...restData } = node.data || {};

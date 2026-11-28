@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
 import { buildPixelFxEditorUrl } from '../utils/pixelfx-editor';
-import { getJSZip } from '../spine/runtime';
+import { getJSZip } from '../utils/jszip-runtime';
 
 /**
  * 像素特效编辑器对话框：iframe（同源路径段 URL）加载 vendor

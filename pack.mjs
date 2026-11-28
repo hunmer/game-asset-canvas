@@ -27,6 +27,8 @@ const KEEP_FIELDS = [
 
 // ---- Folder walk（跳过运行时数据/依赖/构建产物） ----
 // examples：上游 demo 图（gpt-anime-denoise 16MB，运行时不需要）；__pycache__/venv/outputs：Python 运行产物
+// data：运行时数据目录（src/data、根 data 205M）不进安装包；但 vendor 应用的 dist/data
+// 是随构建产物发布的静态资产（如 spine-editor 的角色库 mainData.json），必须保留。
 const SKIP_NAMES = new Set(['node_modules', '.git', '.DS_Store', 'spritesheets', 'data', 'configs', 'tmp', 'app.zip', 'app.json', 'files.json', 'examples', '__pycache__', 'venv', 'outputs']);
 // 按相对路径精确跳过的运行时目录（walk 从 src/ 起，不带 src/ 前缀；不误伤 director-desk-web/models 等静态资产）
 const SKIP_DIR_PATHS = new Set(['vendor/gpt-anime-denoise/models']);
@@ -34,7 +36,8 @@ function walkFiles(root) {
   const out = [];
   (function walk(dir, prefix) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (SKIP_NAMES.has(entry.name)) continue;
+      const isPublishedVendorData = entry.isDirectory() && entry.name === 'data' && /^vendor\/[^/]+\/dist\//.test(`${prefix}/`);
+      if (SKIP_NAMES.has(entry.name) && !isPublishedVendorData) continue;
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
       if (entry.isDirectory() && SKIP_DIR_PATHS.has(rel)) continue;
       const full = join(dir, entry.name);

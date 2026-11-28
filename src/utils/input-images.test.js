@@ -457,17 +457,28 @@ test('disabled text edges restore manual variables and hide output token values'
   assert.deepEqual(computeInputTexts(nodes, edges).get('target'), { prompt: '手动角色 $$上游.style$$' });
 });
 
-test('disabled Spine edges do not forward assets and retain an empty derived input', () => {
+test('Spine assets forward from editor uploads and pass through chained receivers', () => {
   const assets = { skel: 'a.skel', atlas: 'a.atlas', png: 'a.png' };
   const nodes = [
-    { id: 'source', type: NODE_TYPES.spineDisplay, data: { spineAssets: assets } },
-    { id: 'display', type: NODE_TYPES.spineDisplay, data: {} },
+    // 源：骨骼编辑器自身上传（data.uploadedAssets，spineDisplay 节点已移除）
+    { id: 'source', type: NODE_TYPES.spineEditor, data: { uploadedAssets: assets } },
+    { id: 'mid', type: NODE_TYPES.spineEditor, data: {} },
     { id: 'target', type: NODE_TYPES.spineEditor, data: {} },
   ];
-  const edges = [{ ...edge('source', 'display'), data: { enabled: false } }, edge('display', 'target')];
+  const edges = [{ ...edge('source', 'mid'), data: { enabled: false } }, edge('mid', 'target')];
   const result = computeInputSpineAssets(nodes, edges);
-  assert.equal(result.get('display').spineAssets, null);
+  assert.equal(result.get('mid').spineAssets, null);
   assert.equal(result.get('target').spineAssets, null);
+  // 边禁用恢复后：mid 接收 source 的上传，target 接收 mid 的透传
   edges[0].data.enabled = true;
-  assert.deepEqual(computeInputSpineAssets(nodes, edges).get('target').spineAssets, assets);
+  const forwarded = computeInputSpineAssets(nodes, edges);
+  assert.deepEqual(forwarded.get('mid').spineAssets, assets);
+  assert.deepEqual(forwarded.get('target').spineAssets, assets);
+  // 换肤产物（data.reskinAssets）同样可作为源
+  const nodes2 = [
+    { id: 'reskinned', type: NODE_TYPES.spineEditor, data: { reskinAssets: { ...assets, skel: 'r.skel' } } },
+    { id: 'sink', type: NODE_TYPES.spineEditor, data: {} },
+  ];
+  assert.deepEqual(computeInputSpineAssets(nodes2, [edge('reskinned', 'sink')]).get('sink').spineAssets,
+    { ...assets, skel: 'r.skel' });
 });

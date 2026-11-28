@@ -1,6 +1,6 @@
 # 模块职责
 
-## 节点类型清单（utils/constants.js NODE_TYPES，38 个）
+## 节点类型清单（utils/constants.js NODE_TYPES，37 个）
 
 | type | label | 说明 | 是否 receiver |
 |------|-------|------|--------------|
@@ -28,8 +28,7 @@
 | videoGenerator | 生成视频 🎬 | 调 video_generator 工作流，`<video>` 产出 | 是（参考图） |
 | videoDisplay | 视频展示 🎬 | 上传/播放/转发视频；连入边时优先派生输入 | 是 |
 | imageCompare | 图片对比 🔀 | img-comparison-slider 双图滑块 | 是 |
-| spineEditor | 骨骼编辑器 🦴 | Spine 骨骼摆姿/录制/换肤（iframe + PixiJS） | 是 |
-| spineDisplay | Spine展示 🦴 | Spine 运行时展示 | 是 |
+| spineEditor | 骨骼编辑器 🦴 | Spine 摆姿/录制/换肤，独立 Vite+React 应用 iframe 加载；导出截图/视频/三件套 | 是 |
 | note | 便签 📝 | 纯文本备注，不参与工作流，无 Handle | 否 |
 
 > 「分组」不是节点类型，是 `groups` 数据（WorkflowGroupOverlay 渲染，与 nodes/edges 平级）。
@@ -58,14 +57,13 @@
 | useAssetLibrary | 素材库（按工作区隔离） |
 | useCharacterLibrary | 分镜角色库（storyboard-characters.json，按工作区隔离） |
 | useStoryboardOperations | AI 拆镜、分镜媒体生成、场景输出写回 |
-| useSpineReskinHistory | Spine 换肤生成记录（configs/spine-reskin-history.json） |
 | useViewportActivation | 节点首次进入视窗后永久激活正文，离屏不卸载已加载图片 |
 | useAlignmentGuides | 单节点拖拽网格吸附后的辅助线对齐（6px 阈值，多选不介入） |
 | useCanvasDragAutoPan | 文件/图片拖拽靠近画布 72px 边缘热区时自动平移（受控 setViewport） |
 | useLastParams(workspaceId) | 每工作区每节点类型「上次提交参数」（last-params.json，建节点时合并） |
 | useNodePresets | 节点预设库（全局 node-presets.json，选中子图模板跨工作区复用） |
 
-## utils 纯函数/单例（src/utils/，约 50 个顶层 + image-ops/ + reskin/）
+## utils 纯函数/单例（src/utils/，约 50 个顶层 + image-ops/；reskin/ 已迁至 vendor/spine-editor）
 
 ### 核心
 | 文件 | 职责 |
@@ -107,8 +105,7 @@
 | grid-stitch.js | 网格拼接编辑态（gridStitchData 顺序表恢复） |
 | image-display-size.js | imageDisplay 尺寸自适应 |
 | depth-anything-bridge.js | vendor/depth-anything-web 隐藏 iframe 桥（daw:* 协议，depth/upscale/compress 本地推理，产出 uploadFile 转 http URL） |
-| spine-url.js / ui-splitter-helpers.js | Spine 资源 URL / 拆分器辅助 |
-| reskin/（9 个） | Spine 换肤管线（SAM 分割/atlas 预览/掩码重绘/组合构建/历史） |
+| jszip-runtime.js / ui-splitter-helpers.js | 宿主侧 JSZip UMD 加载 / 拆分器辅助 |
 
 ### image-ops（src/utils/image-ops/，11 个）
 `index.js` PROCESSORS 注册表 + runProcessor 统一入口；`cdn.js` vendor/CDN 加载封装；`io.js` canvas I/O；`imageDataOps.js` 纯 ImageData 操作；`spriteSheet.js` Sheet 拆分/合成/网格拼接；`sprite-splitter.js`；`pixelate.js`（降采样+Wu 量化）；`matte.js`（chromaKey/whiteKey/erodeAlpha）；`stroke.js`（resizeNearest/innerStroke/crop）；`compose.js`（多图层合成）。（gif 拆帧/合成处理器与 `gif.js` 已于 2026-11-23 下线，GIF 拆帧由帧编辑器 framepacker 承接；`chroma-key` 处理器保留供 cutout 节点。）
@@ -133,8 +130,8 @@
 `CanvasWorkspace`（主视图装配）/ `CanvasOverlayDialogs`（弹窗层聚合）/ `CanvasContextMenu` / `DropNodeMenu` / `AddNodeMenuItems` / `ImageSelectionMenuItems` / `ImageSelectionToolbar` / `MultiSelectToolbar` / `AlignmentGuides` / `FloatingEdge` + `floating-edge-utils` / `GroupOverlays` / `GroupMiniMap` / `GroupExecutionToolbar`（运行所有/停止所有）/ `GroupRunSelectionDialog`（run 缩略图多选）/ `GroupOutputBindingDialog`
 
 ### nodes 子目录（43 个）
-- 外壳与通用：`NodeShell`（header/状态/NodeResizer/EditableNodeTitle）/ `NodeHandles`（双输入双输出与颜色）/ `NodeHoverMenu`（hover 右下角操作菜单）/ `EditableNodeTitle`（data.title 原位编辑）/ `FloatingHandle` / `NodeDialogContext` / `NodeOutput`（文本/媒体外置输出）/ `ImageResult`（产出网格+分组折叠+缩略图+occurrenceKeys）/ `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor`（Tiptap 变量高亮）/ `CountAndConcurrency` / `FramePlayer` / `SpinePreviewViewer` / `compact-node`
-- 业务节点：TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / SpineDisplay / Storyboard / Text / Note
+- 外壳与通用：`NodeShell`（header/状态/NodeResizer/EditableNodeTitle）/ `NodeHandles`（双输入双输出与颜色）/ `NodeHoverMenu`（hover 右下角操作菜单）/ `EditableNodeTitle`（data.title 原位编辑）/ `FloatingHandle` / `NodeDialogContext` / `NodeOutput`（文本/媒体外置输出）/ `ImageResult`（产出网格+分组折叠+缩略图+occurrenceKeys）/ `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor`（Tiptap 变量高亮）/ `CountAndConcurrency` / `FramePlayer` / `compact-node`
+- 业务节点：TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / Storyboard / Text / Note
 
 ### ui-splitter 子目录（10 个）
 Sheet 拆分编辑器：`SplitterToolbar` / `CutoutSettings`（与网格拼接共享）/ `InputImageList` / `SplitResultPanel` / `bindSplitterFabricEvents` / `splitterKeyboard` / `useSplitterCrop` / `useSplitterGrid` / `useSplitterSave` / `useSplitterSlices`
@@ -148,9 +145,9 @@ Sheet 拆分编辑器：`SplitterToolbar` / `CutoutSettings`（与网格拼接�
 - `api.js`（1210 行）：Agent 画布 API 约 27 个 handler（节点/边/画布版本/编排/执行/素材库），经 `ctx.requestClient` RPC 到浏览器；`api/`（assets/constants/helpers）为 asset 类 handler 拆分。
 - `tools.js`：Agent 工具元数据（description/inputSchema），`NODE_TYPE_ENUM`/`NODE_TYPE_DESC` 引用 constants（节点即文档，不内联枚举值）。
 
-## spine 子域（src/spine/）
+## Spine 骨骼编辑器（vendor/spine-editor/ 独立应用）
 
-独立编辑核心（非 React）：`loaders`（3.8/4.2 runtime 按版本路由）/ `core`（骨骼/gizmo，本地变换）/ `exporters`（PoseExporter）/ `components` / `data`；React 宿主 UI 在 `components/SpineEditorDialog.jsx` + `SpinePanels.jsx` + `ReskinPanel.jsx`；本地 dist 在 `vendor/spine/`。
+独立 Vite+React 应用（蓝白配色，Tailwind v4）：`src/core`（SpineEditorApp/骨骼/gizmo/录制）+ `loaders`（3.8/4.2 runtime 按版本路由）+ `exporters` + `reskin/`（换肤管线全套）+ `components`（SpinePanels/ReskinPanel/SpineCompareViewer）+ `ui/kit.jsx`（本地 UI 组件替代 @flow-spaces/ui 子集）+ `bridge.js`（spine: 前缀 postMessage RPC + AgentSpaces shim）；运行时（pixi/pixi-spine）与角色库 data 随 dist 分发。宿主侧 `components/SpineEditorDialog.jsx` 只是 iframe 壳（RPC 转发 uploadFile/工作流/蒙版绘制/相册/配置订阅），构建 `npx vite build --base=./`。
 
 ## context（src/context/）
 

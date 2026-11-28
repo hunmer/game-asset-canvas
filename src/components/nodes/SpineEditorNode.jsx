@@ -7,17 +7,19 @@ import UploadSection from './UploadSection';
 
 /**
  * 骨骼编辑器节点：上传 .skel/.atlas/.png 三件套（持久化 http URL），
- * 点击「打开骨骼编辑器」后在 mini-app 对话框内直接加载本地 PixiJS+pixi-spine dist，
- * 资源经 fetch→dataUrl 注入编辑核心。
+ * 点击「打开骨骼编辑器」后在对话框内 iframe 加载 vendor/spine-editor 独立应用
+ * （Vite+React 构建 dist，PixiJS/pixi-spine/换肤管线均在 app 内，经 postMessage 桥通信）。
  *
- * 编辑器内导出（截图 PNG / Spine 文件包）直接回传节点：
- * - 截图/Spine 文件经 uploadFile 转 http URL → data.output.images（下游可连线）
+ * 编辑器内导出直接回传节点：
+ * - 截图 / 三件套 / AI 换肤产物经 uploadFile 转 http URL → data.output.images（下游可连线）
+ * - 录制视频 → output.videos
+ * - 三件套导出 → data.uploadedAssets（节点资产即更新为编辑后版本）
  *
  * 源码由宿主 renderer 即时编译，刷新即生效。
  */
 export default function SpineEditorNode({ id, data, selected }) {
   const uploadedAssets = data?.uploadedAssets || null; // { skel, atlas, png, name }
-  // 上游注入的 spineAssets（自身未上传时复用，实现 spineDisplay → spineEditor 联动）
+  // 上游注入的 spineAssets（自身未上传时复用，实现上游编辑器 → 本编辑器联动）
   const upstreamAssets = data?.source === 'upstream' ? data?.spineAssets : null;
   const effectiveAssets = uploadedAssets || upstreamAssets;
   const reskinEditorData = data?.reskinEditorData || null;
@@ -104,6 +106,18 @@ export default function SpineEditorNode({ id, data, selected }) {
 
   const handleReskinLogsChange = useCallback((next) => {
     onUpdate?.({ reskinLogs: next });
+  }, [onUpdate]);
+
+  // 三件套导出到画布：编辑器内已把 .skel/.atlas/.png 上传为 http URL，
+  // 直接写入节点资产（节点即持有编辑后版本）并输出贴图供下游连线
+  const handleExportSpine = useCallback(({ name, skel, atlas, png }) => {
+    if (!skel || !atlas || !png) return;
+    onUpdate?.({
+      status: 'done',
+      uploadedAssets: { skel, atlas, png, name: name || 'spine' },
+      output: { images: [png] },
+      error: undefined,
+    });
   }, [onUpdate]);
 
   // AI 换肤完成回调：把新三件套上传并回填节点产出
@@ -243,6 +257,7 @@ export default function SpineEditorNode({ id, data, selected }) {
         assets={canOpen ? effectiveAssets : null}
         onSave={handleSave}
         onExportVideo={handleExportVideo}
+        onExportSpine={handleExportSpine}
         onReskinComplete={handleReskinComplete}
         initialReskinData={reskinEditorData}
         onReskinDataChange={handleReskinEditorDataChange}

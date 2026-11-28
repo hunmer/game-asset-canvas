@@ -1,0 +1,26 @@
+{
+  "name": "spine-editor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "骨骼编辑器（Spine Bone Editor）：PixiJS + pixi-spine 的 Spine 骨骼姿势/动画编辑、AI 换肤、录屏。宿主为 game-asset-canvas 的 spineEditor 节点（dist + iframe + postMessage）。独立运行时也可直接打开（无宿主桥时降级为本地编辑器）。",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test 'src/**/*.test.js'"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^0.475.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@babel/standalone": "^8.1.4",
+    "@tailwindcss/vite": "^4.1.4",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.4",
+    "vite": "^6.3.5"
+  }
+}

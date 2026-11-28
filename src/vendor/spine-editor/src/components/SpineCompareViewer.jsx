@@ -1,24 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader } from '@flow-spaces/ui';
-import { SpineEditorApp } from '../spine/core/SpineEditorApp';
-import { getSkins, loadSpine } from '../spine/loaders/SpineLoader';
-import { loadSpineRuntime } from '../spine/runtime';
-
-async function urlToDataUrl(url) {
-  if (!url) throw new Error('Spine 对比资源 URL 为空');
-  if (url.startsWith('data:')) return url;
-  const AS = window.AgentSpaces;
-  const requestUrl = AS?.proxyImageUrl ? AS.proxyImageUrl(url) : url;
-  const response = await fetch(requestUrl);
-  if (!response.ok) throw new Error(`Spine 对比资源加载失败 (${response.status})`);
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Spine 对比资源转换失败'));
-    reader.readAsDataURL(blob);
-  });
-}
+import { Loader } from '../ui/kit.jsx';
+import { SpineEditorApp } from '../core/SpineEditorApp';
+import { getSkins, loadSpine } from '../loaders/SpineLoader';
+import { loadSpineRuntime } from '../runtime';
+import urlToDataUrl from '../utils/spine-url';
 
 export default function SpineCompareViewer({ assets, label }) {
   const hostRef = useRef(null);

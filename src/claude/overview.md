@@ -2,7 +2,7 @@
 
 ## 一句话定位
 
-Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个**节点化的游戏资产生成画布**：38 种节点调工作流（文生图/编辑/抠图/放大/语音/视频/深度图/任意工作流）或跑本地图像算法（GIF/像素化/网格拼接），外加浏览器端编辑器（Painterro/Pixelorama/Photopea/蒙版/Spine 骨骼/3D 导演台）与分镜创作子域；节点间连线传图片/视频/音频/文本产物，支持多工作区隔离 + 复制粘贴/属性粘贴 + 分组 overlay/多实例执行 + 执行队列 + 画布版本 + Agent RPC 操控画布。
+Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个**节点化的游戏资产生成画布**：37 种节点调工作流（文生图/编辑/抠图/放大/语音/视频/深度图/任意工作流）或跑本地图像算法（GIF/像素化/网格拼接），外加浏览器端编辑器（Painterro/Pixelorama/Photopea/蒙版/Spine 骨骼/3D 导演台）与分镜创作子域；节点间连线传图片/视频/音频/文本产物，支持多工作区隔离 + 复制粘贴/属性粘贴 + 分组 overlay/多实例执行 + 执行队列 + 画布版本 + Agent RPC 操控画布。
 
 ## 在宿主中的位置
 
@@ -38,18 +38,17 @@ src/
     ui-splitter/            # Sheet 拆分编辑器子域
   hooks/                    # 业务逻辑 hooks（26 个，见 module-responsibilities.md）
   context/                  # ImageSelectionContext（跨节点图片多选）
-  utils/                    # 纯函数/常量/单例（~50 顶层 + image-ops/ + reskin/）
+  utils/                    # 纯函数/常量/单例（~50 顶层 + image-ops/）
     constants.js            # 单一数据源：NODE_TYPES/NODE_META/各 OPTIONS 枚举/WORKFLOWS
     canvas-constants.js     # Canvas 依赖聚合点（NODE_COMPONENTS/ADD_NODE_ITEMS/NODE_PARAMS_SCHEMA）
     workflow.js             # 工作流调用 + 产图落地（data 目录 / 工作区数据目录）
     storyboard*.js          # 分镜子域（解析/handle/生成参数兼容）
     output-resources.js     # 输出资源协议（images+resources/thumb/groupName）
     image-ops/              # 本地图像算法（ImageData 出入参）
-    reskin/                 # Spine 换肤管线
   services/
     canvas.js               # 服务端单写者：31 个 handler（画布/历史/版本/角色/换肤/工作区/素材库）
-  spine/                    # Spine 编辑核心（非 React：loaders/core/exporters）
-  vendor/                   # 本地大资源（Pixelorama ~45MB + director-desk + spine dist + UMD 库）
+  vendor/spine-editor/      # Spine 骨骼编辑器独立 Vite+React 应用（iframe 加载）
+  vendor/                   # 本地大资源（Pixelorama ~45MB + director-desk + spine-editor 应用 + UMD 库）
   assets/                   # 静态资源
 ```
 
@@ -85,7 +84,7 @@ Agent 通路：`api.js handler → ctx.requestClient → mini-app-client-rpc.ts 
 7. **原图与缩略图分离**：协议保持 `images: string[]`，并行 `resources[{url,thumb,groupName,label}]` 只服务展示；旧数据回退 `thumb || url`，补缩略图走调试菜单（不重写 images 协议）。
 8. **工作区数据目录单写非双写**：directory 设了产图只落一份文件（`{historyId}/{index}.ext`）+ localFileUrl；历史子目录 id 与 addHistory 共用，天然可追溯。
 9. **分组多实例 = 模板 + 执行身份冻结**：每个 run 用稳定 `nodeIds[templateNodeId]` + `executionTarget` 定向写回，画布 nodes 是当前 run 的实时视图。
-10. **编辑器子域独立目录**：Spine（src/spine/ + vendor/spine/）、Sheet 拆分（ui-splitter/）、换肤管线（utils/reskin/）自成体系，React 宿主只做 Dialog 壳。
+10. **编辑器子域独立**：Spine 骨骼编辑器整体在 `vendor/spine-editor/` 独立 Vite+React 应用（iframe + spine: postMessage RPC），宿主只留 `SpineEditorDialog` 壳；Sheet 拆分（ui-splitter/）自成体系。
 
 ## 运行时形态
 

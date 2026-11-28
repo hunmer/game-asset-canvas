@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Badge, Button, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff,
-  FlipHorizontal2, FlipVertical2, Input, Label, RotateCcw, ScrollArea,
-  Search, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@flow-spaces/ui';
+  ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff,
+  FlipHorizontal2, FlipVertical2, RotateCcw, Search,
+} from 'lucide-react';
+import {
+  Badge, Button, Input, Label, ScrollArea,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '../ui/kit.jsx';
 import { getBoneTree } from '../loaders/SpineLoader.js';
 
 const LIBRARY_BASE = 'https://cdn.jsdelivr.net/gh/FrankoFPM/Spine-Viewer-Web@gh-pages/assets/';
@@ -19,9 +22,8 @@ export function SpineAssetLibrary({ disabled, onSelect }) {
 
   useEffect(() => {
     let cancelled = false;
-    const AS = window.AgentSpaces;
-    if (!AS?.srcFileUrl) return undefined;
-    fetch(AS.srcFileUrl('spine/data/mainData.json'))
+    // 应用内置数据（public/data/mainData.json，构建产物相对路径）
+    fetch('data/mainData.json')
       .then((response) => {
         if (!response.ok) throw new Error(`角色库加载失败 (${response.status})`);
         return response.json();

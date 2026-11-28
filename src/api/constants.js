@@ -5,7 +5,7 @@ export const VALID_NODE_TYPES = [
   'promptReverse', 'textToVoice', 'videoGenerator', 'imageCompare',
   'depthExtract', 'pixelBuilding', 'pixelFx', 'lpcCharacter', 'pixellabAnim', 'pixelAtlasSearch', 'directorDesk', 'photopea', 'liteCanvas', 'pixelLighter', 'spriteStack', 'workflowRunner', 'spineEditor',
   'imageDenoise',
-  'spineDisplay', 'videoDisplay', 'audioDisplay', 'frameEditor', 'maskPaint', 'costumeGallery', 'costumeAnimeGallery', 'portraitGallery', 'poseGallery', 'depthGallery', 'animeGallery', 'uiPrototype', 'note',
+  'videoDisplay', 'audioDisplay', 'frameEditor', 'maskPaint', 'costumeGallery', 'costumeAnimeGallery', 'portraitGallery', 'poseGallery', 'depthGallery', 'animeGallery', 'uiPrototype', 'note',
 ];
 
 export const NODE_LABELS = {
@@ -17,6 +17,6 @@ export const NODE_LABELS = {
   videoGenerator: '生成视频', imageCompare: '图片对比', depthExtract: '提取深度图',
   pixelAtlasSearch: '像素图标搜索', imageDenoise: '图片去噪', pixelBuilding: '建筑素材生成', pixelFx: '像素特效', lpcCharacter: '角色素材生成', pixellabAnim: '动作模板预览',
   directorDesk: '3D导演台', photopea: '在线PS', liteCanvas: '图片编辑器', pixelLighter: '像素打光', spriteStack: '精灵堆叠', workflowRunner: '执行工作流', spineEditor: '骨骼编辑器',
-  spineDisplay: 'Spine展示', videoDisplay: '视频展示', audioDisplay: '音频展示', frameEditor: '帧编辑器',
+  videoDisplay: '视频展示', audioDisplay: '音频展示', frameEditor: '帧编辑器',
   maskPaint: '蒙版绘制', costumeGallery: '服装库', costumeAnimeGallery: '动画服装库', portraitGallery: '脸型库', poseGallery: '姿势库', depthGallery: '深度库', animeGallery: '二次元库', uiPrototype: 'UI原型绘制', note: '便签',
 };

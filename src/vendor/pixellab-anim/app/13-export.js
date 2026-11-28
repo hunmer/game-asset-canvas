@@ -35,20 +35,37 @@
     var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
     return (m ? m.label : state.animId) + " · " + tDir(state.dir) + (state.rotation ? " " + state.rotation + "°" : "");
   }
+  // ---------- 批量导出循环的续接钩子：单个导出完成（含异步收尾）后调用 notifyExportDone ----------
+  var exportDoneCb = null;
+  function notifyExportDone() {
+    if (!exportDoneCb) return;
+    var cb = exportDoneCb;
+    exportDoneCb = null;
+    cb();
+  }
+  function videoMime() {
+    var mimes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    return (window.MediaRecorder && mimes.filter(function (m) { return MediaRecorder.isTypeSupported(m); }))[0] || null;
+  }
   function openExport() {
-    if (!state.anim || exporting) return;
+    if (!state.anim || exporting || batchActive) return;
+    dialogBatch = false;
+    updateExportDialogTexts();
     document.getElementById("dlg-sub").textContent = currentLabel();
     hideProgress();
     modalEl().classList.add("show");
   }
-  function closeExport() { if (!exporting) modalEl().classList.remove("show"); }
+  function closeExport() { if (!exporting && !batchActive) modalEl().classList.remove("show"); }
 
   function finishExport(was) {
     state.frame = 0; renderFrame();
     exporting = false;
-    hideProgress();
-    modalEl().classList.remove("show");
-    resumeAfterExport(was);
+    if (!batchActive) { // 批量模式下不关对话框、不恢复播放，交给循环继续下一项
+      hideProgress();
+      modalEl().classList.remove("show");
+      resumeAfterExport(was);
+    }
+    notifyExportDone();
   }
   function downloadDataUrl(dataUrl, name) {
     var a = document.createElement("a");
@@ -77,8 +94,7 @@
 
   function exportVideo(mode) {
     if (exporting || !state.anim) return;
-    var mimes = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-    var mime = window.MediaRecorder && mimes.filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+    var mime = videoMime();
     if (!mime) { alert(T().errNoRecorder); return; }
     exporting = true;
     var was = pauseForExport();
@@ -243,7 +259,7 @@
         downloadDataUrl(png, prefix + ".png");
         setTimeout(function () { downloadDataUrl(json, prefix + ".json"); }, 200);
       }
-      modalEl().classList.remove("show");
+      if (!batchActive) modalEl().classList.remove("show");
     } catch (e) {
       console.error("[PixellabDirectionExport]", e);
       alert(T().exportError + e.message);
@@ -254,8 +270,151 @@
       camera.copy(savedCamera);
       renderFrame();
       exporting = false;
-      resumeAfterExport(was);
+      if (!batchActive) resumeAfterExport(was);
+      notifyExportDone();
     }
+  }
+
+  // ---------- 批量导出（header 左侧缩略图队列：+ 添加当前动作，hover 右上角×删除，>1 时显示「导出全部」）----------
+  var batchList = [];        // [{id, dir}]：加入队列时的动作与方向
+  var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
+  var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
+  function batchMeta(id) {
+    for (var i = 0; i < DATA.meta.length; i++) if (DATA.meta[i].value === id) return DATA.meta[i];
+    return null;
+  }
+  function batchSummary() {
+    var names = batchList.map(function (it) { var m = batchMeta(it.id); return m ? m.label : it.id; });
+    var txt = names.join("、");
+    if (txt.length > 42) txt = txt.slice(0, 42) + "…";
+    return batchList.length + " " + T().batchCountUnit + "：" + txt;
+  }
+  function renderBatchBar() {
+    var listEl = document.getElementById("batch-list");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    batchList.forEach(function (item, i) {
+      var m = batchMeta(item.id);
+      var label = m ? m.label : item.id;
+      var el = document.createElement("div");
+      el.className = "batch-item" + (item.id === state.animId ? " on" : "");
+      el.dataset.testid = "batch-item";
+      el.title = label + " · " + tDir(item.dir);
+      var thumb = DATA.thumbs && DATA.thumbs[item.id];
+      el.innerHTML = (thumb
+        ? '<img src="' + thumb + '" alt="" draggable="false">'
+        : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
+        '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
+      el.querySelector(".batch-x").addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (batchActive) return;
+        batchList.splice(i, 1);
+        renderBatchBar();
+      });
+      listEl.appendChild(el);
+    });
+    // 列表最后一项固定是加号占位：点击把当前动作加入队列
+    var add = document.createElement("button");
+    add.className = "batch-item batch-add";
+    add.type = "button";
+    add.dataset.testid = "batch-add";
+    add.title = T().batchAddTip;
+    add.setAttribute("aria-label", T().batchAddTip);
+    add.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
+    add.addEventListener("click", function () {
+      if (batchActive || !state.animId) return;
+      for (var j = 0; j < batchList.length; j++) {
+        if (batchList[j].id === state.animId && batchList[j].dir === state.dir) { // 重复添加：闪一下已有项
+          var exist = listEl.children[j];
+          if (exist) { exist.classList.remove("flash"); void exist.offsetWidth; exist.classList.add("flash"); }
+          return;
+        }
+      }
+      batchList.push({ id: state.animId, dir: state.dir });
+      renderBatchBar();
+    });
+    listEl.appendChild(add);
+    var be = document.getElementById("batch-export-btn");
+    if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; } // 数量超 1 才显示
+  }
+  function updateExportDialogTexts() {
+    var t = T();
+    document.getElementById("dlg-title").textContent = dialogBatch ? t.dlgTitleBatch : t.dlgTitle;
+    document.getElementById("opt-video-dsc").textContent = dialogBatch ? t.videoDscB : t.videoDsc;
+    document.getElementById("opt-frames-dsc").textContent = dialogBatch ? t.framesDscB : t.framesDsc;
+    document.getElementById("opt-sheet-dsc").textContent = dialogBatch ? t.sheetDscB : t.sheetDsc;
+    document.getElementById("opt-four-dsc").textContent = dialogBatch ? t.fourDscB : t.fourDsc;
+    document.getElementById("opt-eight-dsc").textContent = dialogBatch ? t.eightDscB : t.eightDsc;
+  }
+  function openBatchExport() {
+    if (exporting || batchActive || !batchList.length) return;
+    dialogBatch = true;
+    updateExportDialogTexts();
+    document.getElementById("dlg-sub").textContent = batchSummary();
+    hideProgress();
+    modalEl().classList.add("show");
+  }
+  function runBatch(kind, mode) {
+    if (exporting || batchActive || !batchList.length) return;
+    var was = pauseForExport();
+    // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
+    var needDirs = null;
+    if (kind === "four") needDirs = ["south", "east", "north", "west"];
+    else if (kind === "eight") needDirs = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
+    var list = batchList.slice(), skipped = [];
+    if (needDirs) {
+      list = list.filter(function (it) {
+        var ok = true;
+        for (var d = 0; d < needDirs.length; d++) if (!DATA.anims[animKey(it.id, needDirs[d])]) { ok = false; break; }
+        if (!ok) { var m = batchMeta(it.id); skipped.push(m ? m.label : it.id); }
+        return ok;
+      });
+    }
+    if (kind === "video" && !videoMime()) { alert(T().errNoRecorder); resumeAfterExport(was); return; }
+    if (!list.length) { alert(T().missingDirections + skipped.join("、")); resumeAfterExport(was); return; }
+    if (skipped.length) alert(T().batchSkipAlert.replace("{n}", skipped.length) + skipped.join("、"));
+    batchActive = true;
+    renderBatchBar(); // 禁用队列按钮
+    var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
+      animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
+      rotation: state.rotation, cameraHeight: state.cameraHeight,
+      playing: was, standing: state.standing, editJoints: state.editJoints
+    };
+    var sub = document.getElementById("dlg-sub");
+    var i = 0;
+    modalEl().classList.add("show");
+    (function next() {
+      if (i >= list.length) { // 全部完成：恢复导出前状态
+        batchActive = false;
+        dialogBatch = false;
+        state.playing = saved.playing; state.standing = saved.standing;
+        loadAnim(saved.animId, saved.dir); // 内部含 frameCamera+renderFrame+restartTimer+updateAnimDesc
+        state.frame = saved.frame; state.rotation = saved.rotation;
+        state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
+        if (ui.rotationSlider) ui.rotationSlider.value = String(state.rotation || 0);
+        if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(state.cameraHeight || 0);
+        if (state.anim) { frameCamera(state.anim); renderFrame(); }
+        if (ui.playBtn) ui.playBtn.classList.toggle("paused", !state.playing);
+        hideProgress();
+        modalEl().classList.remove("show");
+        renderBatchBar();
+        return;
+      }
+      var item = list[i]; i++;
+      if (!loadAnim(item.id, item.dir)) { next(); return; }
+      pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
+      if (sub) sub.textContent = batchSummary() + " · " + i + " / " + list.length;
+      if (kind === "four" || kind === "eight") {
+        var n = state.anim.f.length;
+        state.frame = Math.floor((n - 1) / 2); // 批量方向图取中间帧（与缩略图一致）
+      }
+      exportDoneCb = next; // 单项导出完成后续接下一项
+      if (kind === "video") exportVideo(mode);
+      else if (kind === "frames") exportFrames(mode);
+      else if (kind === "sheet") exportSpriteSheet(mode);
+      else if (kind === "four") exportDirectionSheet(4, mode);
+      else exportDirectionSheet(8, mode);
+    })();
   }
 
   function buildHeader() {
@@ -264,6 +423,8 @@
       applyLang();
     });
     document.getElementById("export-btn").addEventListener("click", openExport);
+    document.getElementById("batch-export-btn").addEventListener("click", openBatchExport);
+    renderBatchBar(); // 初始渲染（空队列也显示加号占位）
     document.getElementById("dlg-close").addEventListener("click", closeExport);
     modalEl().addEventListener("click", function (e) { if (e.target === modalEl()) closeExport(); });
     // 非嵌入环境（独立打开）隐藏「导入到画布」按钮
@@ -272,28 +433,25 @@
       var imBtn = document.getElementById("opt-" + k + "-im");
       if (imBtn && !embedded) imBtn.style.display = "none";
     });
-    // 整行点击 = 下载（保留原交互）；行内按钮各自处理
-    document.getElementById("opt-video").addEventListener("click", function () { exportVideo("download"); });
-    document.getElementById("opt-frames").addEventListener("click", function () { exportFrames("download"); });
-    document.getElementById("opt-sheet").addEventListener("click", function () { exportSpriteSheet("download"); });
-    document.getElementById("opt-four").addEventListener("click", function () { exportDirectionSheet(4, "download"); });
-    document.getElementById("opt-eight").addEventListener("click", function () { exportDirectionSheet(8, "download"); });
-    ["video", "frames", "sheet"].forEach(function (k) {
-      var dl = document.getElementById("opt-" + k + "-dl");
-      var im = document.getElementById("opt-" + k + "-im");
-      if (dl) dl.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "download"); });
-      if (im) im.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "import"); });
-    });
-    [["four", 4], ["eight", 8]].forEach(function (pair) {
-      var dl = document.getElementById("opt-" + pair[0] + "-dl");
-      var im = document.getElementById("opt-" + pair[0] + "-im");
-      if (dl) dl.addEventListener("click", function (e) { e.stopPropagation(); exportDirectionSheet(pair[1], "download"); });
-      if (im) im.addEventListener("click", function (e) { e.stopPropagation(); exportDirectionSheet(pair[1], "import"); });
-    });
-    function doExport(k, mode) {
+    // 整行点击 = 下载（保留原交互）；行内按钮各自处理。对话框处于批量模式时操作作用于整个队列
+    function doExport(k, mode, count) {
+      if (dialogBatch) { runBatch(k, mode); return; }
       if (k === "video") exportVideo(mode);
       else if (k === "frames") exportFrames(mode);
-      else exportSpriteSheet(mode);
+      else if (k === "sheet") exportSpriteSheet(mode);
+      else exportDirectionSheet(count, mode);
     }
+    document.getElementById("opt-video").addEventListener("click", function () { doExport("video", "download", 0); });
+    document.getElementById("opt-frames").addEventListener("click", function () { doExport("frames", "download", 0); });
+    document.getElementById("opt-sheet").addEventListener("click", function () { doExport("sheet", "download", 0); });
+    document.getElementById("opt-four").addEventListener("click", function () { doExport("four", "download", 4); });
+    document.getElementById("opt-eight").addEventListener("click", function () { doExport("eight", "download", 8); });
+    [["video", 0], ["frames", 0], ["sheet", 0], ["four", 4], ["eight", 8]].forEach(function (pair) {
+      var k = pair[0], count = pair[1];
+      var dl = document.getElementById("opt-" + k + "-dl");
+      var im = document.getElementById("opt-" + k + "-im");
+      if (dl) dl.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "download", count); });
+      if (im) im.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "import", count); });
+    });
   }
 

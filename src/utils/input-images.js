@@ -481,23 +481,28 @@ export function computeInputAudios(nodes, edges) {
  * 计算 Spine 三件套的派生转发（与 computeInputImages/computeInputVideos 对称的第三套）。
  *
  * spineAssets 是一个对象 { skel, atlas, png, name }，非数组。
- * - 源产出：spineDisplay/spineEditor 的 data.spineAssets（三件套 URL）
- * - 接收器：spineDisplay（透传，可串联预览）/ spineEditor（自动填充三件套）
+ * - 源产出：任意持有完整三件套的节点。按优先级读 data.spineAssets（历史持久化/
+ *   旧 spineDisplay 残留）、data.uploadedAssets（骨骼编辑器自身上传）、
+ *   data.reskinAssets（骨骼编辑器 AI 换肤产物）
+ * - 接收器：spineEditor（自动填充三件套，且作为链路透传节点继续向下游转发；
+ *   spineDisplay 节点已移除）
  *
  * @param {Array} nodes
  * @param {Array} edges
  * @returns {Map<string, {spineAssets: object|null, isDisplay: boolean}>} nodeId -> 派生输入
  */
 export function computeInputSpineAssets(nodes, edges) {
-  const SPINE_RECEIVER_TYPES = new Set([NODE_TYPES.spineDisplay, NODE_TYPES.spineEditor]);
-  const SPINE_PASSTHROUGH_TYPES = new Set([NODE_TYPES.spineDisplay]);
+  const SPINE_RECEIVER_TYPES = new Set([NODE_TYPES.spineEditor]);
 
   // 取某节点「作为 source 时应给出的 spineAssets」
+  const completeAssets = (a) => (a?.skel && a?.atlas && a?.png ? a : null);
   const sourceSpineAssets = (node, derivedByNode) => {
     const sd = node.data || {};
-    if (sd.spineAssets?.skel && sd.spineAssets?.atlas && sd.spineAssets?.png) return sd.spineAssets;
-    if (!SPINE_PASSTHROUGH_TYPES.has(node.type)) return null;
-    return derivedByNode.get(node.id) || null;
+    return completeAssets(sd.spineAssets)
+      || completeAssets(sd.uploadedAssets)
+      || completeAssets(sd.reskinAssets)
+      || derivedByNode.get(node.id)
+      || null;
   };
 
   const incomingByTarget = new Map();
@@ -529,7 +534,7 @@ export function computeInputSpineAssets(nodes, edges) {
       const prev = derived.get(node.id);
       if (!map.has(node.id) || assetsKey(prev) !== assetsKey(upstreamAssets)) {
         derived.set(node.id, upstreamAssets);
-        map.set(node.id, { spineAssets: upstreamAssets, isDisplay: node.type === NODE_TYPES.spineDisplay });
+        map.set(node.id, { spineAssets: upstreamAssets, isDisplay: false });
         changed = true;
       }
     }

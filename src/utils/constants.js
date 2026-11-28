@@ -75,15 +75,16 @@ export const NODE_TYPES = {
   spriteStack: 'spriteStack',
   // 执行工作流节点：选工作流 + 自定义 JSON 参数 → 执行 → 提取 URL 字段展示到 gallery
   workflowRunner: 'workflowRunner',
-  // 骨骼编辑器节点：mini-app 直接加载本地 PixiJS/pixi-spine dist，
-  // 支持 Spine 资源(.skel/.atlas/.png)的姿势编辑、动画预览、换肤和导出。
+  // 骨骼编辑器节点：iframe 加载 vendor/spine-editor 独立应用（Vite+React dist），
+  // 编辑核心（PixiJS/pixi-spine/换肤管线）在 app 内，支持姿势编辑、动画预览、
+  // 换肤、截图/视频/三件套导出（postMessage 桥回传节点）。
   spineEditor: 'spineEditor',
-  // Spine 展示节点：只读预览（动画播放/切换/皮肤切换），输出 spineAssets 供 spineEditor 消费
-  spineDisplay: 'spineDisplay',
+  // （Spine 展示节点已移除：骨骼编辑器可直接导出三件套+视频，下游经 spineAssets 连线消费；
+  //   旧画布残留 spineDisplay 按未知类型处理）
   // 视频展示节点：展示/上传视频，支持连线接收上游视频产出（对标 imageDisplay）
   videoDisplay: 'videoDisplay',
   audioDisplay: 'audioDisplay',
-  // （视频编辑器节点已下线：组件/对话框删除，存量节点迁移为 videoDisplay）
+  // （视频编辑器节点已彻底移除：无迁移兼容，旧画布残留 videoEditor 按未知类型处理）
   // 帧编辑器节点：iframe 加载 vendor/framepacker（FrameStudio），浏览器本地视频转序列帧
   frameEditor: 'frameEditor',
   // 蒙版绘制节点：fabric 画笔/套索/矩形选区，产出黑白蒙版图供下游 edit_image 等消费
@@ -420,7 +421,6 @@ export const NODE_META = {
   [NODE_TYPES.spriteStack]: { label: '精灵堆叠', subtitle: '四视图转假3D旋转视频', icon: '📦', color: '#8b5cf6' },
   [NODE_TYPES.workflowRunner]: { label: '执行工作流', subtitle: '运行自定义工作流', icon: '⚙️', color: '#0ea5e9' },
   [NODE_TYPES.spineEditor]: { label: '骨骼编辑器', subtitle: '编辑 Spine 动画', icon: '🦴', color: '#8b5cf6' },
-  [NODE_TYPES.spineDisplay]: { label: 'Spine展示', subtitle: '预览 Spine 动画', icon: '🦴', color: '#8b5cf6' },
   [NODE_TYPES.videoDisplay]: { label: '视频展示', subtitle: '展示与传递视频素材', icon: '🎬', color: '#ec4899' },
   [NODE_TYPES.audioDisplay]: { label: '音频展示', subtitle: '展示与传递音频素材', icon: '🔊', color: '#0891b2' },
   [NODE_TYPES.frameEditor]: { label: '帧编辑器', subtitle: '视频转序列帧（FrameStudio）', icon: '🎬', color: '#0ea5e9' },

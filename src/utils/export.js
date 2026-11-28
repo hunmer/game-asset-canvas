@@ -1,5 +1,5 @@
 import { NODE_META } from './constants';
-import { getJSZip } from '../spine/runtime';
+import { getJSZip } from './jszip-runtime';
 
 const CANVAS_FORMAT = 'game-asset-canvas';
 
@@ -340,7 +340,7 @@ function dedupeName(base, ext, used) {
 
 /**
  * 导出当前工作区素材库为 zip：每个分类一个文件夹，内含原图文件。
- * 复用 spine/runtime 的 getJSZip（vendor/spine/jszip-3.10.1.min.js，(0,eval) 全局求值）。
+ * 复用 utils/jszip-runtime 的 getJSZip（vendor/jszip-3.10.1.min.js，(0,eval) 全局求值）。
  *
  * 文件名提取：asset.name 可能是错的（入库时 url.split('/').pop() 残留），优先用
  * extractFileNameFromUrl(asset.url) 从 url query 重新解析真实文件名，asset.name 仅兜底。

@@ -337,7 +337,7 @@ interface SpineReskinHistoryItem {
 }
 ```
 
-记录由 `useSpineReskinHistory` 使用 `getConfig/onConfigReady/onConfigChanged` 订阅，多预览实例自动同步。
+记录由骨骼编辑器应用内的 `useSpineReskinHistory`（经 iframe RPC 订阅 config 变更）读写，多预览实例自动同步。
 
 ## 设置（Settings）
 
