@@ -54,7 +54,8 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
   ];
   const selected = draftNode || nodes.find((node) => node.id === selectedId) || nodes.find((node) => node.selected) || nodes.at(-1);
   const NodeComponent = selected && nodeTypes[selected.type];
-  // 横向卡片墙：列优先填充、行数随视口高度自适应，滚动跟随最右列（最新记录）。
+  // 横向瀑布流卡片墙（参考 flow-spaces masonry 的自适应卡片理念）：卡片高度随内容自适应、
+  // 顶部对齐、超高时在行槽内滚动兜底；行数随视口高度自适应，滚动跟随最右列（最新记录）。
   const scroller = useRef(null);
   const followLatest = useRef(true);
   const [awayFromLatest, setAwayFromLatest] = useState(false);
@@ -114,7 +115,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
               return (
                 <article
                   key={record.id}
-                  className="relative flex min-h-0 flex-col rounded-xl border border-border bg-card p-3"
+                  className="relative flex min-h-[170px] max-h-full flex-col self-start rounded-xl border border-border bg-card p-3"
                   onMouseEnter={() => setHoveredRecordId(record.id)}
                   onMouseLeave={() => setHoveredRecordId((current) => (current === record.id ? null : current))}
                 >
@@ -150,7 +151,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
               );
             })}
             {queuedNodes.map((node) => (
-              <div key={node.id} className="flex flex-col justify-center rounded-xl border border-border p-3 text-sm text-muted-foreground" role="status">
+              <div key={node.id} className="flex min-h-[170px] max-h-full flex-col self-start justify-center rounded-xl border border-border p-3 text-sm text-muted-foreground" role="status">
                 {NODE_META[node.type]?.label} · {node.data?.status === 'error' ? node.data.error || '执行失败' : node.data?.status === 'running' || node.data?.queueStatus === 'running' ? '正在执行…' : '排队中…'}
               </div>
             ))}
@@ -167,7 +168,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
       )}
       <div
         className="absolute bottom-4 right-4 z-50 flex w-[400px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl"
-        style={{ height: 440, maxHeight: '70%' }}
+        style={{ minHeight: 220, maxHeight: '70%' }}
       >
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground">
           <label htmlFor="conversation-node" className="shrink-0">{draftNode ? '待提交表单' : '当前编辑节点'}</label>
