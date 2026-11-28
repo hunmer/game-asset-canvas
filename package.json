@@ -6,6 +6,7 @@
   "description": "Flow Spaces mini-app: game asset canvas",
   "scripts": {
     "pack": "node pack.mjs",
-    "build": "node pack.mjs"
+    "build": "node pack.mjs",
+    "build:vendor": "node scripts/build-vendor.mjs"
   }
 }

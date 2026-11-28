@@ -1,2 +1,4 @@
+# pnpm 12+ 的构建脚本白名单（原 package.json 的 pnpm.onlyBuiltDependencies 已不被读取）。
+# esbuild 需 postinstall 安装平台二进制，vite build 必需。
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
