@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "26fa66f7a6a6d993f53b5ff82c82e1a8",
+  "md5": "d2a7a985a8339eaa33c8437c4d892f9f",
   "files": [
     {
       "path": "manifest.json",
@@ -34,7 +34,7 @@
     },
     {
       "path": "src/Memory.md",
-      "md5": "a3897cecf3412f7f0bd2a65ff7c28135"
+      "md5": "457c6cedc2527459333ac6c0f0fd54fe"
     },
     {
       "path": "src/api/assets.js",
@@ -1062,7 +1062,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "f9cfabcb63ce1bbc21785a6c71afe04c"
+      "md5": "3e546127f6e72818f99c067842ed595c"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -4718,7 +4718,7 @@
     },
     {
       "path": "src/vendor/tessera-pixel-studio/host/prepare.py",
-      "md5": "a18f2058059afc57b0527918d02bc2b6"
+      "md5": "39b249c346ffba267eedff7805003bc3"
     },
     {
       "path": "src/vendor/tessera-pixel-studio/host/requirements.txt",

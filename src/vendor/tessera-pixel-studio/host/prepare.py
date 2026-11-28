@@ -14,7 +14,9 @@ This helper adds only the local-install plumbing required by the game-asset-canv
         - stdlib-only fast check that the checkpoint exists and is plausibly sized
 
 While working, the install path emits JSON progress events ({"stage", "message",
-"progress"}) on stdout and finishes with a single JSON result line. All third-party
+"progress"}) on stdout and finishes with a single JSON result line shaped
+{"result": {...}} (the host's parseResult only accepts that wrapper). Errors go
+to stderr with a non-zero exit code so the host surfaces the message. All third-party
 progress output (tqdm, pip) goes to stderr, keeping stdout parseable. The validate
 path deliberately imports nothing beyond the stdlib — it runs on every status poll.
 """
@@ -45,7 +47,8 @@ def emit(message: str, progress=None) -> None:
 
 
 def fail(message: str) -> None:
-    print(json.dumps({"error": message}, ensure_ascii=False), flush=True)
+    # 错误走 stderr + 非零退出码：宿主 runProcess 以 stderr 尾部作为错误文案上报。
+    print(message, file=sys.stderr, flush=True)
     raise SystemExit(1)
 
 
@@ -141,7 +144,9 @@ def cache_text_encoder() -> None:
 def cmd_install(directory: Path) -> None:
     size = download_model(model_path(directory))
     cache_text_encoder()
-    print(json.dumps({"modelPath": str(model_path(directory)), "modelBytes": size}), flush=True)
+    # 宿主协议：进度事件用 emit()（{"stage","message","progress"}）；最终结果行必须是
+    # 顶层 {"result": {...}}（parseResult 只认该包装），不能用 emit 包裹。
+    print(json.dumps({"result": {"modelPath": str(model_path(directory)), "modelBytes": size}}, ensure_ascii=False), flush=True)
 
 
 def cmd_validate(directory: Path) -> None:
@@ -151,7 +156,7 @@ def cmd_validate(directory: Path) -> None:
     size = target.stat().st_size
     if size < MIN_MODEL_BYTES:
         fail(f"模型大小异常（{size} 字节），请重新安装")
-    print(json.dumps({"modelBytes": size}), flush=True)
+    print(json.dumps({"result": {"modelBytes": size}}, ensure_ascii=False), flush=True)
 
 
 def main() -> None:

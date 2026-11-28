@@ -21,3 +21,10 @@
 - **长驻服务器 ≠ local-python-program.cjs**：公共工厂只做短命子进程（runProcess 4MB/超时杀）；gradio 服务器要自管 spawn——detached+unref（宿主退出存活）+ stdout 正则拿实际 URL + 轮询健康（fetch / 查标记）+ 持久化 `{port,installDir,pid,fingerprint}` 到 configs 供重启后孤儿复用；**代码指纹**（源码 hash）不一致即视为重装过期、杀掉重启。进程内 Map（installDir→starting Promise）去重并发启动。
 - **坑**：① spawn ENOENT 只发 `error` 事件不发 `exit`，不监听 error 则启动轮询空转到超时；② 动态 `await import('node:path')` 的 join 是异步，混进 spawn 参数会收 Promise 直接 TypeError；③ gradio `js_on_load` 脚本自带顶层 `return`，node --check/esbuild 会假报错——校验前先包一层 function；④ CLIP 类 `from_pretrained` 在 app 启动时联网，安装期必须预缓存（prepare.py），且别设 HF_HUB_OFFLINE 断安装。
 - 上游 JS 桥接仍走「export 函数 1 行分流 + 文件末尾 bridge」最小侵入模式；tessera 的 4 变体共用同一提示词名，导出**不做同名 URL 复用**（会丢变体），只按 URL 去重。
+
+## local-python-program 输出协议（2026-11-29 用户实测踩坑）
+
+- 宿主 `parseResult` 只认 **顶层 `{"result": {...}}`** 的最终行：`events.findLast(e => e.result !== undefined)?.result`。裸 `{"modelBytes":...}` 收尾 = 「Python 未返回有效结果」（进度事件全正常、99% 后才炸，极难肉眼看出来）。
+- 脚本错误走 **stderr + exit 1**（runProcess 拿 stderr 尾部当错误文案）；stdout 上所有行必须可 JSON.parse。
+- `emit()` 类辅助函数会自动包 `{stage,message,progress}`——**结果行绝不能过 emit()**，要裸 `print(json.dumps({"result": ...}))`。
+- **验证纪律**：本地 Python 安装脚本冒烟必须模拟 `parseResult`（或经真实 services invoke curl），单测 fakeRun 按协议模拟会掩盖脚本不合规；服务可 `curl POST /api/mini-apps/<id>/services/invoke {"name":"<handler>","payload":{}}` 独立调试。
