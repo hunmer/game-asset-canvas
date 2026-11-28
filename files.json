@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "d136c106c52b0fc6516670068f7980d0",
+  "md5": "f8b2260a26e8386c1efeb8cc52f7fe86",
   "files": [
     {
       "path": "manifest.json",
@@ -538,7 +538,7 @@
     },
     {
       "path": "src/components/LpcCharacterDialog.jsx",
-      "md5": "49c2313f835b8ca6eef547fbb17cc30e"
+      "md5": "3f67a7e766e299bb418cb990c4f364ad"
     },
     {
       "path": "src/components/MaskPaintDialog.jsx",
@@ -586,7 +586,7 @@
     },
     {
       "path": "src/components/PixellabAnimDialog.jsx",
-      "md5": "6a3179c7ef6143fd3662ebb0af34b006"
+      "md5": "a0c8227c20856b5b03bc0953b181fbb6"
     },
     {
       "path": "src/components/PromptOptimizeDialog.jsx",
@@ -898,7 +898,7 @@
     },
     {
       "path": "src/components/nodes/PixellabAnimNode.jsx",
-      "md5": "9ccf371b3d79665d9480a6c6a31d8c93"
+      "md5": "bcbc7925ac5f456b0775f34d08997a66"
     },
     {
       "path": "src/components/nodes/PromptLibraryField.jsx",
@@ -1034,7 +1034,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "2b758a5c05b1603a16c268aa631cefbb"
+      "md5": "c766cd50bdc925026e68629a58d6756c"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1218,7 +1218,7 @@
     },
     {
       "path": "src/tools.js",
-      "md5": "fd59a8d08f089be8ecf4b61fbeafe880"
+      "md5": "987e69c0a0463a659571a8cda7d467eb"
     },
     {
       "path": "src/utils/agent-rpc-groups.js",
@@ -1566,7 +1566,7 @@
     },
     {
       "path": "src/utils/pixellab-anim.js",
-      "md5": "3085d2367a6d15181f377738f18320c1"
+      "md5": "3f50b75c38ec271b9702385041b277e0"
     },
     {
       "path": "src/utils/processing-controllers.js",
@@ -1638,11 +1638,99 @@
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/BUILD-NOTES.md",
-      "md5": "31663473d314bf286b398102d45f4bf3"
+      "md5": "11c78f33f740bdbb4b9765e7fa458ad2"
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/LICENSE",
       "md5": "d32239bcb673463ab874e80d47fae504"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-counts.js",
+      "md5": "f5f3ea7438ec1e0cb49f5827caf0da3f"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-arms.js",
+      "md5": "5e9edeb9aa5fe6af4dbc7e57ce4c4089"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-backpack.js",
+      "md5": "cdf0f288912c793910a32291d6052af4"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-beards.js",
+      "md5": "3fedea187ff745961e7f9a05879b27af"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-body.js",
+      "md5": "ef8cdffa39c10aba4109639f9331c22d"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-cape.js",
+      "md5": "a64c17f5610c431da4e6af31a4a18519"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-dress.js",
+      "md5": "fc40f02df6b82f8371573be73f0e3946"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-eyes.js",
+      "md5": "c206872da574d53a367f11d03d922f4c"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-facial.js",
+      "md5": "ec1ce09c60e8a6df0bc8b52ec3b5dd0e"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-feet.js",
+      "md5": "ee8a9b977f6496a1f005902ba81d411c"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-hair.js",
+      "md5": "cb3115bf66a6b27b84595f6c9fc1e0dc"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-hat.js",
+      "md5": "e267b5e1c68de17929457449e2a7a86a"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-head.js",
+      "md5": "5f97cb147bfb814867fd21dfd471c625"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-legs.js",
+      "md5": "5856f448625dfc21ccb5d364bedcce3f"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-neck.js",
+      "md5": "58ab32794b407609a562952874977d88"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-quiver.js",
+      "md5": "33ce0ecd22678fe44fb23ab2566c7633"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-shadow.js",
+      "md5": "f5cddea5f2a5ca71593574c0c7a1852b"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-shield.js",
+      "md5": "2786b8e0cd1d03fd49cadc8cd0468eb1"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-shoulders.js",
+      "md5": "6a42977af3986f087adf4f0143192db4"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-tools.js",
+      "md5": "20787017689d3f62081916517c4cd9a0"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-torso.js",
+      "md5": "5642602973247b1c66c4923854118fc6"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/file-list-weapon.js",
+      "md5": "a4105d062bb3241d180ae582ce6e8f98"
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/item-metadata-Dsv7kCpD.js",
@@ -1666,7 +1754,11 @@
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/index.html",
-      "md5": "b4a58b2b04b62fc7797c7b09c837bb3a"
+      "md5": "e98972829ae3170eeb0d7674f00f2549"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/tools/scan-files.mjs",
+      "md5": "4243105707b0256df0679fbb564bb451"
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/tools/scan-variants.mjs",
@@ -1730,7 +1822,7 @@
     },
     {
       "path": "src/vendor/camp-builder/dist/index.html",
-      "md5": "4df5300f4c8e1b898dc3f7e6c142e196"
+      "md5": "40f83d196aafdb2ee886139340410a32"
     },
     {
       "path": "src/vendor/depth-anything-web/dist/assets/compressWorker-BiOyBmxn.js",
@@ -1798,7 +1890,7 @@
     },
     {
       "path": "src/vendor/depth-anything-web/dist/index.html",
-      "md5": "5f9b2117c7326c7d9af2e35b52d518b4"
+      "md5": "38d42cab3f1c5f9a56b00465de3cfd8b"
     },
     {
       "path": "src/vendor/depth-anything-web/dist/ort/ort-wasm-simd-threaded.jsep.mjs",
@@ -1845,16 +1937,20 @@
       "md5": "55f1df0b539dcf6ed31ed03c1a09129b"
     },
     {
+      "path": "src/vendor/framepacker/dist/assets/gifuct-js-CkCGsDdZ.js",
+      "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
+    },
+    {
       "path": "src/vendor/framepacker/dist/assets/index-DPgGiPZE.css",
       "md5": "47d40781c35553461228b8a687001957"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-RiCmBm-X.js",
-      "md5": "a7bc0aeab3b0a23e5b6f7c1f81e0b4e8"
+      "path": "src/vendor/framepacker/dist/assets/index-wDLNyfXT.js",
+      "md5": "f459cd698e39fb76031c4a57572e54ab"
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "d502d82a52ece5b063f7d183732de396"
+      "md5": "7eff0953f9d378831835fd7cb5aa2f94"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -1930,7 +2026,7 @@
     },
     {
       "path": "src/vendor/gridstitch-studio/dist/index.html",
-      "md5": "005b2abeff11274390ae51bd5581e7b3"
+      "md5": "2595d5178c480931a900ba7e68af305e"
     },
     {
       "path": "src/vendor/image-q.js",
@@ -1961,12 +2057,12 @@
       "md5": "6597020ea92e97515dc760d5f904470a"
     },
     {
-      "path": "src/vendor/litecanvas/dist/assets/index-BH3ZWPow.js",
-      "md5": "e27b3c1ab927579002da50d81e50e775"
+      "path": "src/vendor/litecanvas/dist/assets/index-Ck7nfpLd.js",
+      "md5": "a59b79412683590a0420e8b40a56c30f"
     },
     {
-      "path": "src/vendor/litecanvas/dist/assets/index-D4dr7pwr.css",
-      "md5": "da91e4763233d24bcb9f991a98828ebc"
+      "path": "src/vendor/litecanvas/dist/assets/index-DxzgYFX7.css",
+      "md5": "8a11997aabb6fd9c9ad3affcd84a224e"
     },
     {
       "path": "src/vendor/litecanvas/dist/assets/rolldown-runtime-XKyaHtl9.js",
@@ -1982,11 +2078,71 @@
     },
     {
       "path": "src/vendor/litecanvas/dist/index.html",
-      "md5": "590e2034436d32ed3fa4f2cfe0ce626a"
+      "md5": "2829556938594583a3ff75a14a82d2dd"
     },
     {
       "path": "src/vendor/painterro.min.js",
       "md5": "198ca96f59be84c859a8c3eb22c610bb"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/LICENSE",
+      "md5": "0aa5fddea40476631ddc06cf2c43049a"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/README.md",
+      "md5": "bf5855eed18336755bad9dab4a725de9"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/README_en.md",
+      "md5": "b858d0de42cae260d25742e6b7db8887"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/css/app.css",
+      "md5": "51434d79a6f918ccd8c4e8c65cb22576"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/index.html",
+      "md5": "93d35b5c4d8b2b62f870f1f89f00a440"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/app.js",
+      "md5": "404f07c0caf2ee7093dbd88746a89cb0"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/atlases.js",
+      "md5": "b5cc071b7a4db0af93155edc99aa61b1"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/catalog.js",
+      "md5": "91d8048ad1a867386dc2fb05249e8d18"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/geometry.js",
+      "md5": "16be6a589e48e1680ba826030a3bf42c"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/godot.js",
+      "md5": "b9ea94992d37f4cdeb03a8730924ac54"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/materials.js",
+      "md5": "a73c8c2e5ba30cd5b25426bf4566ed30"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/pngmeta.js",
+      "md5": "d8fb5098799daf6f79246db3cb535019"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/renderer.js",
+      "md5": "01491bb846c12e90d5314fd465754c75"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/util.js",
+      "md5": "0e29e2c72bfdf92f4d5dfa434eb91aa6"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/js/view.js",
+      "md5": "1d85ac8e4c3b98930999c9d49a4addb9"
     },
     {
       "path": "src/vendor/pixel-art-lighter/README.md",
@@ -2083,6 +2239,94 @@
     {
       "path": "src/vendor/pixelfx-studio/docs/CATALOG.md",
       "md5": "7cb4338b55894cd63541557f7316d448"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/assets/index-DI8F0QBc.css",
+      "md5": "19d98b478e192a5c146145234546335a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/assets/index-r28yZrhq.js",
+      "md5": "85e2b75826fa405b402318908754b1b4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/fonts/PatchPixel-Regular.woff2",
+      "md5": "6679001bdfaadfc160ac82f04af6346b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/index.html",
+      "md5": "fad87c7af87faf5732791b6e08194163"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/arcane-storm.js",
+      "md5": "fc6843134ac7b262b7d1517a731de23c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/aura-burst.js",
+      "md5": "bf5e66474e1a11c592d752d763d7e0f2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/prism-beam.js",
+      "md5": "320efc63a69610d1014def84a77366a8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/void-thunder-cast.js",
+      "md5": "18f57654802290cb11a5b3618686d2d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/blossom/sakura-burst.js",
+      "md5": "cc05455945fda455534c2b8e974da97e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/categories.json",
+      "md5": "6b79fb9372767586be091aaddf354c8c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cosmic/star-vortex.js",
+      "md5": "3db383649005a2dbd18b6d7a769a598a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cyber/neon-pulse.js",
+      "md5": "19c248d7e3fea2522891e5d128dd627b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cyber/pixel-prism.js",
+      "md5": "6a81e4e7b8ce61d9a1d9750583c9a341"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/energy/plasma-barrage.js",
+      "md5": "fd603014c3090a0393c5bbdcb3cd9fbc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/energy/plasma-helix.js",
+      "md5": "638c56a9c25c95b4aa9f0ad3800089a5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/blazing-blade.js",
+      "md5": "d799abf8d2f110d87d6da9bfb0ad9e6c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/burning-shot.js",
+      "md5": "ce09a8e88ee8d5846929f7ff51846d77"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/crimson-cannon.js",
+      "md5": "fecd2480de059c84f431d0b44faab80f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/inferno-pillar.js",
+      "md5": "8c1a6412f53bfabd7e72b9b24c8acd9d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/magma-slam.js",
+      "md5": "5fb4c6fee4ee7f3291afbe3824403989"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/rocket-barrage.js",
+      "md5": "c9d11a612e7fc72a1b0aa0f71d024ac7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/wind/emerald-tempest.js",
+      "md5": "1f537ee891551d03db0f07b789a8c72b"
     },
     {
       "path": "src/vendor/pixelfx-studio/editor/index.html",
@@ -3694,7 +3938,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/README.md",
-      "md5": "fb34e0c3923c5513e441c563dc6bba0c"
+      "md5": "adee977877ca27f20f9d1a9e7239c63e"
     },
     {
       "path": "src/vendor/pixellab-anim/app/00-context.js",
@@ -3718,11 +3962,11 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/05-player.js",
-      "md5": "b772babc0894399a858d5e8c190698cf"
+      "md5": "6b3c37abea2ff83ff0d670ec810536be"
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
-      "md5": "6d5e79e01d1282bc1b19b20152146ac9"
+      "md5": "0b475f6dd1f5c2baa63a88a8f6323e36"
     },
     {
       "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
@@ -3734,7 +3978,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/09-list.js",
-      "md5": "c9aa8f54e490a6454f5e140cf7bf97ab"
+      "md5": "f1438bbce37d3305f8113843ba4d420c"
     },
     {
       "path": "src/vendor/pixellab-anim/app/10-import.js",
@@ -3742,7 +3986,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/11-controls.js",
-      "md5": "25d9aa2a0396fa55eb08ee6489040fa4"
+      "md5": "c67adbac3d6e43da978a034baed2ae49"
     },
     {
       "path": "src/vendor/pixellab-anim/app/12-apply-lang.js",
@@ -3750,11 +3994,11 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/13-export.js",
-      "md5": "67e4c557f38d47422b84a7b5027eeab2"
+      "md5": "0a82625da77a058ce016c3d05a5a5d9d"
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
-      "md5": "b5ffaa820a931d77b73aa5de80909915"
+      "md5": "fe583e0681e06e5f9575b64f94ffe72c"
     },
     {
       "path": "src/vendor/pixellab-anim/build.cjs",
@@ -3774,11 +4018,11 @@
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
-      "md5": "92a63f94f7842507071055dcaeadf060"
+      "md5": "eb41eb0f8b6f13b61fd311b7f9acb2a5"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.md",
-      "md5": "f85c61e8ba243e4a57dcd6e8a01e9deb"
+      "md5": "16f8edc15e737bcbfe33a8a7b400c253"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.standalone.md",
@@ -3826,7 +4070,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/template.html",
-      "md5": "f9141d6e3805e5fd7fbe31a96bfd6e28"
+      "md5": "3b6471558b5c74f22a20b03d25b035c9"
     },
     {
       "path": "src/vendor/pixellab-anim/thumbs/archery-shot.png",
@@ -5677,6 +5921,10 @@
     {
       "path": "src/vendor/spine-editor/src/ui/kit.jsx",
       "md5": "e5b95f21e36039497efe812e1b973a26"
+    },
+    {
+      "path": "src/vendor/spine-editor/src/ui/kit.test.js",
+      "md5": "5cc69174bf30e21f7af0bedd1e94cb37"
     },
     {
       "path": "src/vendor/spine-editor/src/utils/canvas-gallery.js",

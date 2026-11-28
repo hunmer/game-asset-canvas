@@ -131,7 +131,7 @@ export default function LpcCharacterDialog({ open, onSave, onClose }) {
         </div>
 
         <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-          左侧挑选身体/头发/衣服/武器等部件，右侧实时预览；点下载区的「 导出到画布」→ 完整 spritesheet 回传为节点产出 · 可连线下游
+          左侧挑选身体/头发/衣服/武器等部件，右侧实时预览；点下载区的「 导出到画布」→ 完整 spritesheet 回传为节点产出 · 可连线下游 · 素材库已迁移至数据目录 data/lpc-spritesheets/（工坊顶栏「📦 素材库」可下载/修复缺失分类）
         </div>
       </DialogContent>
     </Dialog>

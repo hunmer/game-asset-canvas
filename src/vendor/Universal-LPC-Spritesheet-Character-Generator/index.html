@@ -129,6 +129,32 @@
     #randomPanel .ft label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
     #presetName { width: 88px; }
     #presetSel { max-width: 110px; }
+
+    /* 素材库下载面板 */
+    #dlPanel { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 60; }
+    #dlPanel.show { display: flex; }
+    #dlPanel .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; width: min(660px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+    #dlPanel .hd { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    #dlPanel .hd .sub { color: var(--muted); font-size: 11px; font-weight: 400; }
+    #dlPanel .hd .x { margin-left: auto; cursor: pointer; background: none; border: none; color: var(--muted); font-size: 14px; }
+    #dlPanel .warnbox { margin: 10px 14px 0; padding: 8px 10px; border: 1px solid #7f1d1d; background: rgba(127,29,29,.15); color: #fca5a5; border-radius: 8px; font-size: 12px; }
+    #dlPanel .bd { overflow: auto; padding: 4px 14px; }
+    #dlPanel .row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px dashed var(--border); }
+    #dlPanel .row:last-child { border-bottom: none; }
+    #dlPanel .row .n { flex: 1; min-width: 72px; }
+    #dlPanel .row .cnt { color: var(--muted); font-size: 11px; min-width: 70px; text-align: right; }
+    #dlPanel .row .st { width: 190px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    #dlPanel .row .st.ok { color: var(--green); }
+    #dlPanel .row .st.warn { color: var(--accent); }
+    #dlPanel .row .st.err { color: var(--red); }
+    #dlPanel .row .st .bar { display: none; height: 4px; background: rgba(0,0,0,.4); border-radius: 2px; overflow: hidden; }
+    #dlPanel .row .st .bar i { display: block; height: 100%; width: 0; background: var(--accent2); transition: width .3s; }
+    #dlPanel .row button { font-size: 12px; padding: 2px 10px; min-width: 88px; }
+    #dlPanel .row button.act2 { min-width: 0; display: none; }
+    #dlPanel .row button.act2.show { display: inline-block; }
+    #dlPanel .ft { padding: 8px 14px; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+    #dlPanel .ft label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+    #dlPanel .ft .hint { color: var(--muted); font-size: 11px; flex-basis: 100%; }
     #toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: #000c; border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; font-size: 12px; display: none; }
   </style>
 </head>
@@ -141,6 +167,7 @@
     <button id="playBtn" title="播放 / 暂停">⏸</button>
     <span id="status">加载中…</span>
     <button id="importBtn" title="把当前角色合成图加入底部列表" style="margin-left:auto">📥 导入到列表</button>
+    <button id="libBtn" title="素材库：把分类 PNG 批量下载到数据目录（本地加速 + 可离线）">📦 素材库</button>
   </div>
 
   <div id="actions">
@@ -184,6 +211,7 @@
   </div>
 
   <div id="randomPanel"></div>
+  <div id="dlPanel"></div>
   <div id="toast"></div>
 
   <script type="module">
@@ -192,6 +220,7 @@
     import { t as layerMod } from './assets/layers-metadata-BtQjEo6A.js';
     import { paletteMetadata } from './assets/palette-metadata-BXTIzKrQ.js';
     import { VARIANTS } from './assets/variants-map.js';
+    import { FILE_COUNTS, PROBE_FILES, SPRITESHEETS_SHA } from './assets/file-counts.js';
 
     const ITEMS = itemMod.itemMetadata;
     const LAYERS = layerMod.itemLayers;
@@ -329,17 +358,50 @@
     }
 
     // ===== PNG 加载与合成 =====
-    const imgCache = new Map();
-    function loadPng(url) {
-      let p = imgCache.get(url);
+    const imgCache = new Map();       // 键 = 逻辑路径（'spritesheets/…'），值为 Promise<Image|null>
+    // 宿主 API：向上（含 window.parent 链）查找 AgentSpaces（Flow Spaces 画布内同源可用）
+    function getAS() {
+      if (getAS._v) return getAS._v;
+      let found = null;
+      try {
+        let w = window;
+        for (let i = 0; i < 6 && w; i++) {
+          if (w.AgentSpaces && typeof w.AgentSpaces.saveDataFile === 'function' && typeof w.AgentSpaces.dataFileUrl === 'function') { found = w.AgentSpaces; break; }
+          if (w.parent === w) break;
+          w = w.parent;
+        }
+      } catch (e) { /* 跨域父级：视为无宿主 API */ }
+      if (found) getAS._v = found;
+      return found;
+    }
+    // 分类本地存在性：'yes' | 'no'（未探测 = undefined）；由 probeAll 填充
+    const presence = new Map();
+    function loadImg(url) {
+      return new Promise((res) => {
+        const img = new Image();
+        // 统一匿名跨域加载：GitHub raw 带 ACAO:*；同源请求带 crossOrigin 属性无副作用
+        // （canvas 因此始终不被污染，toDataURL 导出可用）
+        img.crossOrigin = 'anonymous';
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = url;
+      });
+    }
+    // 逻辑路径（'spritesheets/<cat>/…'）→ ① 数据目录（宿主 miniapp API）② GitHub raw（pin SHA）
+    function loadPng(logicalUrl) {
+      let p = imgCache.get(logicalUrl);
       if (p === undefined) {
-        p = new Promise((res) => {
-          const img = new Image();
-          img.onload = () => res(img);
-          img.onerror = () => res(null);
-          img.src = url;
-        });
-        imgCache.set(url, p);
+        p = (async () => {
+          const rel = logicalUrl.replace(/^spritesheets\//, '');
+          const cat = rel.split('/')[0];
+          const AS = getAS();
+          if (AS && presence.get(cat) !== 'no') {
+            const img = await loadImg(AS.dataFileUrl('lpc-spritesheets/' + rel));
+            if (img) return img;
+          }
+          return await loadImg(rawUrl(rel));
+        })();
+        imgCache.set(logicalUrl, p);
       }
       return p;
     }
@@ -1001,12 +1063,275 @@
       }
     };
 
+    // ===== 素材库：分类 PNG 批量下载到数据目录 =====
+    // spritesheets 物理资产已迁至 Flow Spaces 数据目录 data/lpc-spritesheets/（.gitignore 忽略、
+    // 不进 files.json 安装清单）。此处提供：
+    //   · 「📦 素材库」对话框：21 分类清单 + 本地存在探测 + 并行下载（GitHub raw pin SHA）
+    //   · 下载经宿主 miniapp API（window.parent.AgentSpaces.saveDataFile）落盘数据目录
+    //   · 进度记录 localStorage，显示状态以数据目录 HEAD 探测为准
+    const DATA_ROOT = 'lpc-spritesheets/';
+    const GH_RAW_BASE = 'https://raw.githubusercontent.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator/' + SPRITESHEETS_SHA + '/spritesheets/';
+    const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
+    function rawUrl(rel) { return GH_RAW_BASE + encodePath(rel); }
+
+    const DL_ZH = { body: '身体', head: '头部', hair: '发型', facial: '面部', eyes: '眼睛', hat: '帽子', torso: '上衣', dress: '连衣裙', legs: '裤装', feet: '鞋子', arms: '手臂', shoulders: '肩甲', cape: '披风', backpack: '背包', quiver: '箭袋', weapon: '武器', tools: '工具', shield: '盾牌', beards: '胡须', neck: '颈部', shadow: '阴影' };
+    const DL_STATE_KEY = 'lpc_dl_state_v1';
+    const DL_CONC_KEY = 'lpc_dl_conc_v1';
+    const dlState = (() => { try { return JSON.parse(localStorage.getItem(DL_STATE_KEY)) || {}; } catch (e) { return {}; } })();
+    const dlCats = Object.keys(FILE_COUNTS).sort((a, b) => (DL_ZH[a] || a).localeCompare(DL_ZH[b] || b, 'zh'));
+    const dlFailed = {};          // cat → 失败文件数组（可重试）
+    const pendingRetry = {};      // cat → 本次运行的文件子集（重试失败用）
+    let dlRun = null;             // { cat, abort, files, subset }
+    let dlQueue = [];
+    const fmtN = (n) => (n || 0).toLocaleString('zh-Hans');
+    const fmtBytes = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1024).toFixed(0) + ' KB');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function dlConc() { const n = parseInt(localStorage.getItem(DL_CONC_KEY) || '12', 10); return Math.min(32, Math.max(2, n || 12)); }
+    function refreshStatus() { $('status').textContent = '就绪'; updateSourceStatus(); }
+    function updateSourceStatus() {
+      if (dlRun) return;                                    // 下载中由进度文案接管
+      const s = $('status');
+      if (!s.textContent.startsWith('就绪')) return;
+      const AS = getAS();
+      if (!AS) { s.textContent = '就绪 · 在线预览（GitHub 源）'; return; }
+      const yes = dlCats.filter((c) => presence.get(c) === 'yes').length;
+      s.textContent = yes === 0 ? '就绪 · 素材源：GitHub 在线（点「📦 素材库」可下载到本地）'
+        : yes === dlCats.length ? '就绪 · 素材源：本地数据目录'
+        : `就绪 · 素材源：本地 ${yes}/${dlCats.length} 分类`;
+    }
+
+    // —— 行状态推导（探测 > localStorage 记录）——
+    function dlRowState(cat) {
+      if (dlRun && dlRun.cat === cat) return 'downloading';
+      if (dlQueue.includes(cat)) return 'queued';
+      const rec = dlState[cat];
+      const local = presence.get(cat);
+      if (local === 'yes') {
+        if (rec && !rec.complete && rec.count < (FILE_COUNTS[cat] || rec.total || Infinity)) return 'partial';
+        return 'local';
+      }
+      if (rec && local === 'no') return 'stale';       // 有记录、数据目录缺 → 需重新下载
+      if (rec) return 'recorded';                       // 有记录、未探测（检查中）
+      return 'none';
+    }
+    function dlRowEls(cat) {
+      const p = $('dlPanel');
+      if (!p.classList.contains('show')) return null;
+      const row = p.querySelector('.row[data-cat="' + cat + '"]');
+      if (!row) return null;
+      return { st: row.querySelector('.st'), act: row.querySelector('button.act'), act2: row.querySelector('button.act2') };
+    }
+    function updateDlRow(cat) {
+      const els = dlRowEls(cat);
+      if (!els) return;
+      const st = dlRowState(cat);
+      const rec = dlState[cat] || {};
+      let txt = '未下载', cls = '';
+      if (st === 'downloading') txt = '下载中…';
+      else if (st === 'queued') txt = '… 排队中';
+      else if (st === 'local') { txt = '✓ 已在本地'; cls = 'ok'; }
+      else if (st === 'recorded') txt = '… 检查中';
+      else if (st === 'stale') { txt = '⚠ 数据目录缺失'; cls = 'warn'; }
+      else if (st === 'partial') { txt = `⏸ 部分 ${fmtN(rec.count)}/${fmtN(FILE_COUNTS[cat] || rec.total)}`; cls = 'warn'; }
+      else if (dlFailed[cat]) { txt = `⚠ ${fmtN(dlFailed[cat].length)} 个失败`; cls = 'err'; }
+      els.st.className = 'st ' + cls;
+      els.st.querySelector('.txt').textContent = txt;
+      els.st.querySelector('.bar').style.display = st === 'downloading' ? 'block' : 'none';
+      // 主按钮
+      const labels = {
+        downloading: '⏹ 停止', queued: '✕ 取消', local: '⟳ 重新下载',
+        partial: '⬇ 继续补全', none: '⬇ 下载', stale: '⬇ 重新下载', recorded: '⬇ 下载',
+      };
+      els.act.textContent = labels[st] || '⬇ 下载';
+      els.act.disabled = !getAS();
+      els.act.onclick = () => {
+        if (st === 'downloading') { if (dlRun) dlRun.abort = true; }
+        else if (st === 'queued') { dlQueue = dlQueue.filter((c) => c !== cat); updateDlRow(cat); }
+        else enqueueDl(cat);
+      };
+      // 次按钮：存在失败清单时显示「重试失败」
+      const f = dlFailed[cat];
+      if (f && f.length && st !== 'downloading' && st !== 'queued') {
+        els.act2.textContent = `↻ 重试 ${fmtN(f.length)}`;
+        els.act2.classList.add('show');
+        els.act2.disabled = !getAS();
+        els.act2.onclick = () => enqueueDl(cat, f);
+      } else {
+        els.act2.classList.remove('show');
+        els.act2.onclick = null;
+      }
+    }
+
+    // —— 存在性探测（HEAD 数据目录探测文件；对话框打开 / 初始化时触发）——
+    let probeBusy = false;
+    async function probeAll(force) {
+      const AS = getAS();
+      if (!AS || probeBusy) return;
+      probeBusy = true;
+      await Promise.all(dlCats.map(async (cat) => {
+        const probe = PROBE_FILES && PROBE_FILES[cat];
+        if (!probe) return;
+        if (presence.has(cat) && !force) return;
+        try {
+          const r = await fetch(AS.dataFileUrl(DATA_ROOT + probe), { method: 'HEAD' });
+          presence.set(cat, r.ok ? 'yes' : 'no');
+        } catch (e) { /* 保留未知态 */ }
+        updateDlRow(cat);
+      }));
+      probeBusy = false;
+      updateSourceStatus();
+    }
+
+    // —— 进度刷新（行内 + 顶栏 #status）——
+    function setRowProgress(cat, o) {
+      const els = dlRowEls(cat);
+      const pct = o.total ? Math.floor(((o.done + o.failed) / o.total) * 100) : 0;
+      const speed = o.secs > 0.5 ? ' · ' + fmtBytes(o.bytes / o.secs) + '/s' : '';
+      const txt = `${fmtN(o.done + o.failed)} / ${fmtN(o.total)} · ${pct}%${o.failed ? ' · 失败' + o.failed : ''}${speed}`;
+      if (els) {
+        els.st.querySelector('.txt').textContent = txt;
+        const i = els.st.querySelector('.bar i');
+        if (i) i.style.width = pct + '%';
+      }
+      if (dlRun && dlRun.cat === cat) $('status').textContent = `📥 ${DL_ZH[cat] || cat} ${pct}%（${fmtN(o.done + o.failed)}/${fmtN(o.total)}）`;
+    }
+
+    // —— 对话框渲染 ——
+    function renderDlPanel() {
+      const p = $('dlPanel');
+      const AS = getAS();
+      const closePanel = () => { p.classList.remove('show'); p.innerHTML = ''; };
+      let html = '<div class="card">'
+        + '<div class="hd">📦 素材库<span class="sub">spritesheets 分类 → 本地数据目录</span><span class="x" title="关闭">✕</span></div>';
+      if (!AS) html += '<div class="warnbox">⚠ 未检测到宿主 API（window.AgentSpaces）——请从 Flow Spaces 画布内打开本工坊。当前仅在线预览（GitHub 源），无法下载到数据目录。</div>';
+      html += '<div class="bd">';
+      for (const cat of dlCats) {
+        html += `<div class="row" data-cat="${cat}"><span class="n">${DL_ZH[cat] || cat}</span>`
+          + `<span class="cnt">${fmtN(FILE_COUNTS[cat] || 0)} 张</span>`
+          + `<span class="st"><span class="txt"></span><span class="bar"><i></i></span></span>`
+          + `<button class="act"></button><button class="act2"></button></div>`;
+      }
+      html += '</div><div class="ft">'
+        + '<button class="primary" id="dlAllBtn">⬇ 下载全部未完成</button>'
+        + '<button id="dlStopAllBtn">⏹ 全部停止</button>'
+        + '<label>并发 <select id="dlConcSel">' + [4, 8, 12, 16, 24, 32].map((n) => `<option${n === dlConc() ? ' selected' : ''}>${n}</option>`).join('') + '</select></label>'
+        + '<button id="dlCloseBtn">关闭</button>'
+        + `<span class="hint">保存于数据目录 data/${DATA_ROOT} · 源：GitHub 上游 pin ${SPRITESHEETS_SHA.slice(0, 7)}（与本地字节一致）· 关闭本对话框不中断下载，但请勿关闭工坊窗口 · 未下载分类仍可在线预览</span>`
+        + '</div></div>';
+      p.innerHTML = html;
+      p.classList.add('show');
+      p.querySelector('.hd .x').onclick = closePanel;
+      p.querySelector('#dlCloseBtn').onclick = closePanel;
+      p.querySelector('#dlConcSel').onchange = (e) => { try { localStorage.setItem(DL_CONC_KEY, String(e.target.value)); } catch (err) {} };
+      p.querySelector('#dlAllBtn').onclick = () => {
+        for (const cat of dlCats) {
+          if (dlRowState(cat) === 'local') continue;
+          if (dlRun && dlRun.cat === cat) continue;
+          if (!dlQueue.includes(cat)) dlQueue.push(cat);
+        }
+        for (const cat of dlCats) updateDlRow(cat);
+        pumpDl();
+      };
+      p.querySelector('#dlStopAllBtn').onclick = () => { dlQueue = []; if (dlRun) dlRun.abort = true; };
+      for (const cat of dlCats) updateDlRow(cat);
+    }
+
+    // —— 下载引擎：分类间串行（队列），分类内并行（N 并发 worker）——
+    function enqueueDl(cat, files) {
+      if (!getAS()) { toast('宿主 API 不可用，无法下载到数据目录'); return; }
+      if (dlRun && dlRun.cat === cat) return;
+      if (!dlQueue.includes(cat)) dlQueue.push(cat);
+      if (files && files.length) pendingRetry[cat] = files;
+      for (const c of dlCats) updateDlRow(c);
+      pumpDl();
+    }
+    async function pumpDl() {
+      if (dlRun) return;
+      while (dlQueue.length) {
+        const cat = dlQueue.shift();
+        const subset = !!(pendingRetry[cat] && pendingRetry[cat].length);
+        dlRun = { cat, abort: false, files: subset ? pendingRetry[cat] : null, subset };
+        delete pendingRetry[cat];
+        delete dlFailed[cat];
+        renderDlPanel();
+        try {
+          await runCategory(cat, dlRun);
+        } catch (e) {
+          console.error(e);
+          toast('下载异常：' + (e && e.message));
+        }
+        dlRun = null;
+        for (const c of dlCats) updateDlRow(c);
+      }
+      refreshStatus();
+    }
+    async function runCategory(cat, run) {
+      const AS = getAS();
+      if (!AS) { toast('宿主 API 不可用'); return; }
+      let files = run.files;
+      if (!files) {
+        try { files = run.files = (await import('./assets/file-list-' + cat + '.js')).FILES; }
+        catch (e) { toast('读取分类清单失败：' + cat); return; }
+      }
+      const total = files.length;
+      let done = 0, failed = 0, bytes = 0, idx = 0;
+      const failures = [];
+      const t0 = performance.now();
+      const workers = Array.from({ length: dlConc() }, () => (async () => {
+        while (!run.abort) {
+          const i = idx++;
+          if (i >= total) return;
+          const file = files[i];
+          let ok = false;
+          for (let attempt = 0; attempt < 3 && !ok && !run.abort; attempt++) {
+            try {
+              if (attempt) await sleep(500 * attempt);
+              const resp = await fetch(rawUrl(file), { mode: 'cors' });
+              if (!resp.ok) throw new Error('HTTP ' + resp.status);
+              const buf = await resp.arrayBuffer();
+              bytes += buf.byteLength;
+              await AS.saveDataFile(DATA_ROOT + file, buf);
+              ok = true;
+            } catch (e) { /* 交给下次重试 */ }
+          }
+          if (ok) done++; else { failed++; failures.push(file); }
+          if (((done + failed) & 15) === 0 || done + failed === total) {
+            setRowProgress(cat, { done, failed, total, bytes, secs: (performance.now() - t0) / 1000 });
+          }
+        }
+      })());
+      await Promise.all(workers);
+      if (failures.length) dlFailed[cat] = failures; else delete dlFailed[cat];
+      if (done > 0 || (!failed && total === 0)) presence.set(cat, 'yes');
+      // 记录进度（无论完成 / 中止 / 部分失败）
+      const prevCount = run.subset ? ((dlState[cat] && dlState[cat].count) || 0) : 0;
+      const count = prevCount + done;
+      const complete = count > 0 && count >= (FILE_COUNTS[cat] || count) && !run.abort && !failures.length;
+      dlState[cat] = { count, total: FILE_COUNTS[cat] || total, complete, ts: Date.now() };
+      try { localStorage.setItem(DL_STATE_KEY, JSON.stringify(dlState)); } catch (e) {}
+      if (complete) {
+        imgCache.clear(); recolorCache.clear();
+        await rebuildPreview(); renderList();
+        toast(`✅ ${DL_ZH[cat] || cat} 分类已完整（${fmtN(count)} 张）`);
+      } else if (run.abort) {
+        toast(`已停止 ${DL_ZH[cat] || cat}：完成 ${fmtN(done)}，剩 ${fmtN(Math.max(0, total - done - failed))}`);
+      } else if (failures.length) {
+        toast(`⚠ ${DL_ZH[cat] || cat}：${fmtN(failures.length)} 张失败，可重试`);
+      }
+      setRowProgress(cat, { done, failed, total, bytes, secs: (performance.now() - t0) / 1000 });
+      if (complete) updateDlRow(cat);
+    }
+
+    $('libBtn').onclick = () => { renderDlPanel(); probeAll(true); };
+
     // ===== 初始化 =====
     (async () => {
       try {
         renderCrumb(); renderList(); renderChips();
         await rebuildPreview();
-        $('status').textContent = '就绪';
+        refreshStatus();
+        probeAll();
         post('lpc-workshop:ready', { width: previewCanvas ? previewCanvas.width : 0, height: previewCanvas ? previewCanvas.height : 0 });
       } catch (err) {
         console.error(err);
