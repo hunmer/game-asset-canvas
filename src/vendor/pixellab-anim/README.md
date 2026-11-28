@@ -2,16 +2,21 @@
 
 ## 交付物
 
-- **`pixellab-anim-preview.html`**（约 2.1 MB，单文件）—— 双击即可在浏览器打开，零依赖、无需联网。
+- **`pixellab-anim-preview.html`**（约 5.8 MB，单文件）—— 双击即可在浏览器打开，零依赖、无需联网。
   完整复刻 https://www.pixellab.ai/create-character/06ebaee5-.../add-animation 页面
   "Template motion" 区域的动作选择与播放体验。
 
 ## 复刻内容
 
-- **49 个 mannequin 动作**（Skeleton v3 引擎全部动作），含 label / category / group 元数据，
-  分组与原站一致：Walking 19 / Running 3 / Idle 2 / Jumping 4 / Punching 3 / Kicking 5 / Reactions 2 + 11 个散动作
+- **85 个 mannequin 动作**（49 个官方 API 动作 + 36 个自制动作），含 label / category / group / description 元数据，
+  官方动作分组与原站一致（Walking / Running / Idle / Jumping / Punching / Kicking / Reactions 等），
+  自制动作归入 Custom 组（Emotes / Celebration / Weapons / BattleStates / Explore）
+- **85 条中文动作描述**（`motions-meta.json` 的 `description` 字段）：左侧列表项两行截断展示，
+  右侧预览区同步显示当前动作名与完整描述
+- **85 张动作缩略图**（`thumbs/<动作id>.png`，中间帧 south 视角渲染，由 `gen-thumbs.cjs` 无头生成后内嵌）：
+  左侧动作列表每项 44×44 缩略图展示，主体取景大小一致
 - **8 个朝向**：South / South-East / East / North-East / North / North-West / West / South-West
-  （49 动作 × 8 方向 = 392 份骨架数据，共 2400+ 帧）
+  （85 动作 × 8 方向 = 680 份骨架数据，2400+ 帧）
 - **分类筛选**：All / Movement / Combat / Interactions
 - **播放器**：8 fps 循环播放（125 ms/帧，与源站一致）、播放/暂停、帧滑块、帧号 x/y
 - **3D 渲染**：算法逐行照搬源站 bundle（chunk 2515 模块 33765）：
@@ -41,10 +46,12 @@ Authorization: Bearer <JWT>
 | 路径 | 说明 |
 |---|---|
 | `pixellab-anim-preview.html` | 最终单文件交付物 |
-| `data/*.json` | 392 份原始 API 响应（`<motion>.json`=south，`<motion>.<dir>.json`=其他方向） |
-| `motions-meta.json` | 49 个动作的 value/label/category/group 元数据（源自 bundle 解析） |
+| `data/*.json` | 680 份骨架数据（`<motion>.json`=south，`<motion>.<dir>.json`=其他方向） |
+| `motions-meta.json` | 85 个动作的 value/label/category/group/description 元数据（官方源自 bundle 解析，description 为中文动作描述） |
+| `thumbs/*.png` | 85 张动作缩略图（中间帧渲染，gen-thumbs.cjs 生成，build.cjs 内嵌） |
 | `mannequin.fbx` | 站点预览身体模型（原样下载） |
 | `app/*.js` + `template.html` + `build.cjs` + `vendor/` | 复刻页源码与构建脚本（`app/` 为原 app.js 按功能拆分的 15 个片段，build.cjs 按文件名顺序拼回单一 IIFE；three r128 + FBXLoader 内嵌） |
+| `gen-thumbs.cjs` | 缩略图无头批量生成（playwright + 本机 Chrome，`NODE_PATH=<全局node_modules> node gen-thumbs.cjs`） |
 | `ego-scripts/` | 抓取/验证脚本（ego-browser） |
 | `js/` | 逆向用的站点 bundle |
 

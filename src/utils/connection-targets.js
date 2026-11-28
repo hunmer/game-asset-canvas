@@ -39,7 +39,6 @@ const TEXT_OUTPUT_NODE_TYPES = new Set([
 const VIDEO_OUTPUT_NODE_TYPES = new Set([
   NODE_TYPES.videoGenerator,
   NODE_TYPES.videoDisplay,
-  NODE_TYPES.videoEditor,
 ]);
 
 const AUDIO_OUTPUT_NODE_TYPES = new Set([
@@ -52,7 +51,6 @@ const AUDIO_OUTPUT_NODE_TYPES = new Set([
 const VIDEO_INPUT_NODE_TYPES = new Set([
   NODE_TYPES.videoDisplay,
   NODE_TYPES.videoGenerator,
-  NODE_TYPES.videoEditor,
   NODE_TYPES.frameEditor,
 ]);
 

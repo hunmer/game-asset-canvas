@@ -38,7 +38,18 @@
       b.className = "motion-btn" + (state.animId === m.value ? " active" : "");
       b.dataset.testid = "anim-type-" + m.value;
       b.disabled = !has;
-      b.innerHTML = '<span class="motion-name">' + escapeHtml(m.label) + '</span>' +
+      var thumbSrc = (DATA.thumbs && DATA.thumbs[m.value]) || null;
+      var thumbHtml = thumbSrc
+        ? '<span class="motion-thumb"><img src="' + thumbSrc + '" alt="" draggable="false"></span>'
+        : '<span class="motion-thumb thumb-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg></span>';
+      var descHtml = m.description
+        ? '<span class="motion-desc">' + escapeHtml(m.description) + '</span>'
+        : '<span class="motion-desc motion-desc-empty"></span>';
+      b.innerHTML = thumbHtml +
+        '<span class="motion-info">' +
+          '<span class="motion-name">' + escapeHtml(m.label) + '</span>' +
+          descHtml +
+        '</span>' +
         '<span class="fav-star' + (favs[m.value] ? " on" : "") + '" role="button" tabindex="0" aria-label="' + escapeHtml(T().favAria) + '">' + STAR_SVG + '</span>';
       if (has) b.addEventListener("click", function () {
         loadAnim(m.value, state.dir);
@@ -137,5 +148,16 @@
     return s.replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  // ---------- 右侧预览区：当前动作描述（loadAnim 末尾调用，函数声明在同 IIFE 内提升可用）----------
+  function updateAnimDesc() {
+    var box = document.getElementById("anim-desc");
+    if (!box) return;
+    var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+    if (!m || !m.description) { box.hidden = true; box.textContent = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="anim-desc-name">' + escapeHtml(m.label) + '</div>' +
+      '<div class="anim-desc-text">' + escapeHtml(m.description) + '</div>';
   }
 

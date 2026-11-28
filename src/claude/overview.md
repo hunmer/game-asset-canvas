@@ -64,7 +64,6 @@ computeInputImages / computeInputVideos / computeInputAudios / computeInputTexts
    —— 同步派生 data.imageResources（仅缩略展示）；文本按 edge.inputTarget/inputVariable 派生到 data.textInputValues
    ↓
 decoratedNodes (useDecoratedNodes) —— 注入 onUpdate/onGenerate/onGenerateMedia/onProcess*/onCutout 等回调
-   —— videoEditor 上游视频去重合并（非覆盖）
    ↓
 <ReactFlow nodes={decoratedNodes} .../>
    ↓

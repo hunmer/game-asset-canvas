@@ -163,7 +163,7 @@ console.log("self-check done");
 
 ## 6. 接回播放器（仅用户要求预览时）
 
-8 份 JSON 拷入 `vendor/pixellab-anim/data/`；在 `motions-meta.json` 追加 `{"value":"<id>","label":"<显示名>","category":"Custom","group":"Custom"}`；`node build.cjs` 后刷新 `pixellab-anim-preview.html` 验证（8 方向各切一遍、循环无跳变）。
+8 份 JSON 拷入 `vendor/pixellab-anim/data/`；在 `motions-meta.json` 追加 `{"value":"<id>","label":"<显示名>","category":"Custom","group":"Custom","description":"中文动作描述"}`；`node build.cjs`；再用 `NODE_PATH=<全局node_modules> node gen-thumbs.cjs --only=<id> && node build.cjs` 生成并内嵌缩略图；刷新 `pixellab-anim-preview.html` 验证（8 方向各切一遍、循环无跳变、缩略图/描述显示正常）。
 
 ## 7. 交付前自查
 

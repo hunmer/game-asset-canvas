@@ -32,7 +32,7 @@ function mount(file, props, api) {
   new Function('require', 'module', 'exports', 'window', 'setTimeout', 'clearTimeout', code)(name => {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
-    if (name === '@flow-spaces/ui') return { Download: 'download', Loader: 'loader', Search: 'search' };
+    if (name === '@flow-spaces/ui') return { Download: 'download', Loader: 'loader', Search: 'search', FolderPicker: 'folder-picker' };
     if (name.includes('NodeShell')) return { __esModule: true, default: 'shell' };
     if (name.includes('LocalProgramSetup')) return { __esModule: true, default: 'setup' };
     if (name.includes('utils/constants')) return { NODE_TYPES: { pixelAtlasSearch: 'pixelAtlasSearch' } };

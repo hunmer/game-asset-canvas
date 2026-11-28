@@ -39,7 +39,7 @@ src/
 - 编排：`Canvas.jsx`
 - 面板/弹层：`Toolbar` / `RightPanel`（→ right-panel/）/ `SettingsDialog` / `ExecutionQueuePopover` / `DownloadQueuePopover` / `NodeFormDialog` / `NodeExecuteDialog` / `PastePropertiesDialog` / `CanvasVersionPanel`
 - 工作区：`WorkspaceSwitcher` / `CreateWorkspaceDialog`（创建/重命名+数据目录）/ `DeleteWorkspacesDialog`
-- 大对话框：`UiSplitterDialog` / `GridStitchDialog` / `BBoxViewerDialog` / `PixelEditorDialog` / `PhotopeaDialog` / `DirectorDeskDialog` / `VideoEditorDialog` / `CutoutDialog` / `ImageEditorDialog` / `MaskPaintDialog` / `PromptOptimizeDialog` / `PromptPickerDialog` / `StoryboardGenerationDialog` / `ConnectionTargetDialog` / `SpineEditorDialog` / `ExportImagesDialog` / `AssetLibraryPickerDialog` / `GroupConfirmDialog` / `DeleteGroupDialog` / `BatchRunConfirmDialog`
+- 大对话框：`UiSplitterDialog` / `GridStitchDialog` / `BBoxViewerDialog` / `PixelEditorDialog` / `PhotopeaDialog` / `DirectorDeskDialog` / `CutoutDialog` / `ImageEditorDialog` / `MaskPaintDialog` / `PromptOptimizeDialog` / `PromptPickerDialog` / `StoryboardGenerationDialog` / `ConnectionTargetDialog` / `SpineEditorDialog` / `ExportImagesDialog` / `AssetLibraryPickerDialog` / `GroupConfirmDialog` / `DeleteGroupDialog` / `BatchRunConfirmDialog`
 - 通用件：`FileUpload` / `ImageHoverCard` / `FrameSequencePlayer` / `GridAnimationPreview` / `AutoResizeTextarea` / `BorderBeam` / `ConnectionLine` / `AssetLibrary`
 - Spine 宿主 UI：`SpineEditorDialog` / `SpineCompareViewer` / `ReskinPanel`（+ SpinePanels.test）
 
@@ -51,7 +51,7 @@ src/
 
 外壳/通用：`NodeShell` / `EditableNodeTitle` / `FloatingHandle` / `NodeDialogContext` / `NodeOutput` / `ImageResult` / `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor` / `CountAndConcurrency` / `FramePlayer` / `SpinePreviewViewer` / `compact-node`
 
-业务节点：Text / Storyboard / TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / VideoEditor / ImageCompare / SpineEditor / SpineDisplay / Note
+业务节点：Text / Storyboard / TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / SpineDisplay / Note
 
 ## src/components/right-panel/（8 个）+ ui-splitter/（10 个）
 
@@ -114,5 +114,4 @@ configs/
 | 改服务端单写者 | `src/services/canvas.js`（热重载） |
 | 改宿主能力/白名单 | `packages/web/.../use-mini-app-host-api.tsx` + `react-renderer.tsx` + `ui-exports.ts`（**需重启 web**） |
 | 改分镜 | `StoryboardNode` + `StoryboardGenerationDialog` + `hooks/useStoryboardOperations` + `utils/storyboard*.js` |
-| 改视频编辑器 | `VideoEditorNode` + `VideoEditorDialog` + `FrameSequencePlayer` + `utils/frame-selection/video-*/grid-stitch` |
 | 改 Spine | `src/spine/`（核心）+ `components/Spine*Dialog`（宿主 UI）+ `utils/reskin/`（换肤）+ `vendor/spine/` |

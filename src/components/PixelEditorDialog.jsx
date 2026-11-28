@@ -192,7 +192,7 @@ export default function PixelEditorDialog({ open, frames, createMode = 'multi', 
         className="gap-0 p-0 overflow-hidden flex flex-col w-[92vw] max-w-[92vw] sm:max-w-none"
         style={{ width: '92vw', maxWidth: '92vw', maxHeight: '94vh', height: '94vh' }}
       >
-        <DialogHeader className="px-4 py-3 border-b border-border !gap-0">
+        <DialogHeader className="px-4 py-3 pr-12 border-b border-border !gap-0">
           <div className="flex items-center justify-between gap-3">
             <DialogTitle>👾 像素编辑器（Pixelorama）</DialogTitle>
             <div className="flex flex-wrap items-center gap-2 text-xs">

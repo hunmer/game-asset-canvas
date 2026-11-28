@@ -40,7 +40,6 @@ import WorkflowRunnerNode, { PARAMS_SCHEMA as WORKFLOW_RUNNER_PARAMS } from '../
 import SpineEditorNode from '../components/nodes/SpineEditorNode';
 import SpineDisplayNode from '../components/nodes/SpineDisplayNode';
 import VideoDisplayNode from '../components/nodes/VideoDisplayNode';
-import VideoEditorNode from '../components/nodes/VideoEditorNode';
 import FrameEditorNode from '../components/nodes/FrameEditorNode';
 import MaskPaintNode from '../components/nodes/MaskPaintNode';
 import NoteNode from '../components/nodes/NoteNode';
@@ -48,6 +47,7 @@ import TextNode from '../components/nodes/TextNode';
 import StoryboardNode from '../components/nodes/StoryboardNode';
 import AudioDisplayNode from '../components/nodes/AudioDisplayNode';
 import PixelAtlasSearchNode from '../components/nodes/PixelAtlasSearchNode';
+import ImageDenoiseNode from '../components/nodes/ImageDenoiseNode';
 import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
 import { isGalleryNodeType } from './gallery-libraries';
 
@@ -78,6 +78,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.videoGenerator]: VideoGeneratorNode,
   [NODE_TYPES.imageCompare]: ImageCompareNode,
   [NODE_TYPES.pixelAtlasSearch]: PixelAtlasSearchNode,
+  [NODE_TYPES.imageDenoise]: ImageDenoiseNode,
   [NODE_TYPES.pixelBuilding]: PixelBuildingNode,
   [NODE_TYPES.pixelFx]: PixelFxNode,
   [NODE_TYPES.lpcCharacter]: LpcCharacterNode,
@@ -103,7 +104,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.depthGallery]: GalleryLibraryNode,
   [NODE_TYPES.animeGallery]: GalleryLibraryNode,
   [NODE_TYPES.uiPrototype]: UiPrototypeNode,
-  [NODE_TYPES.videoEditor]: VideoEditorNode,
+  // 视频编辑器节点已下线：组件/对话框删除，存量节点迁移为 videoDisplay（useCanvasState LEGACY 映射）
   [NODE_TYPES.frameEditor]: FrameEditorNode,
   [NODE_TYPES.maskPaint]: MaskPaintNode,
   [NODE_TYPES.note]: NoteNode,
@@ -135,6 +136,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.textToImage, category: 'generate' },
   { type: NODE_TYPES.editImage, category: 'generate' },
   { type: NODE_TYPES.pixelAtlasSearch, category: 'util' },
+  { type: NODE_TYPES.imageDenoise, category: 'image-process' },
   { type: NODE_TYPES.imageDisplay, category: 'util' },
   { type: NODE_TYPES.costumeGallery, category: 'util' },
   { type: NODE_TYPES.costumeAnimeGallery, category: 'util' },
@@ -173,7 +175,6 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.spineEditor, category: 'edit' },
   { type: NODE_TYPES.spineDisplay, category: 'edit' },
   { type: NODE_TYPES.videoDisplay, category: 'media' },
-  { type: NODE_TYPES.videoEditor, category: 'media' },
   { type: NODE_TYPES.frameEditor, category: 'media' },
   { type: NODE_TYPES.note, category: 'util' },
 ];
@@ -192,6 +193,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.ipCompress]: { w: 300, h: 460 },
   [NODE_TYPES.depthExtract]: { w: 300, h: 460 },
   [NODE_TYPES.pixelAtlasSearch]: { w: 380, h: 640 },
+  [NODE_TYPES.imageDenoise]: { w: 380, h: 640 },
   [NODE_TYPES.pixelBuilding]: { w: 290, h: 190 },
   [NODE_TYPES.pixelFx]: { w: 290, h: 190 },
   [NODE_TYPES.lpcCharacter]: { w: 290, h: 190 },
@@ -210,7 +212,6 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.spineDisplay]: { w: 320, h: 360 },
   [NODE_TYPES.videoDisplay]: { w: 320, h: 240 },
   [NODE_TYPES.audioDisplay]: { w: 320, h: 160 },
-  [NODE_TYPES.videoEditor]: { w: 360, h: 280 },
   [NODE_TYPES.frameEditor]: { w: 300, h: 320 },
   [NODE_TYPES.maskPaint]: { w: 300, h: 240 },
   [NODE_TYPES.costumeGallery]: { w: 300, h: 340 },
@@ -271,23 +272,6 @@ export function initialData(type) {
   if (type === NODE_TYPES.imageDisplay) return { images: [], source: '' };
   if (type === NODE_TYPES.videoDisplay) return { videos: [], source: '' };
   if (type === NODE_TYPES.audioDisplay) return { audios: [], source: '' };
-  if (type === NODE_TYPES.videoEditor) {
-    // 视频编辑器：多视频输入 + ffmpeg 截帧 + 动画组（起止帧循环播放）
-    return {
-      status: 'idle',
-      videos: [],
-      upstreamOrder: [],
-      frames: [],
-      framesDir: '',
-      frameSelection: null,
-      framePreviewFps: 10,
-      animGroups: [],
-      videoInfo: null,
-      params: { mode: 'count', count: 8, fps: 1, interval: 2, secondsInterval: 1, cropEnabled: false, cropRegion: null },
-      sheetLayout: { rows: 1, cols: 4 },
-      output: { video: null, images: [] },
-    };
-  }
   if (type === NODE_TYPES.frameEditor) {
     // 帧编辑器（FrameStudio）：对话框入口 + 导出到节点产出
     // （图片 → output.images，视频 → output.videos，归档等其它文件 → exportFiles）
@@ -347,6 +331,10 @@ export function initialData(type) {
   }
   if (type === NODE_TYPES.pixelAtlasSearch) {
     return { status: 'idle', output: { images: [] }, params: { keyword: '', searchIn: 'both', maxResults: 50 } };
+  }
+  if (type === NODE_TYPES.imageDenoise) {
+    // 图片去噪节点：uploadedImages 持久化用户上传；images/upstreamOrder 由上游派生
+    return { status: 'idle', output: { images: [] }, uploadedImages: [], upstreamOrder: [], params: { preset: 'recommended', down: 60, l0: 0.001 } };
   }
   if (type === NODE_TYPES.pixelBuilding) {
     // 建筑素材生成节点：本地参数化像素建筑（风格/类型/种子/视角），产出多方向俯视图

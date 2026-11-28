@@ -69,7 +69,7 @@ test('reverse-prompt nodes use text targets while image products keep upload tar
 });
 
 test('media display nodes expose media-specific connection targets', () => {
-  assert.deepEqual(getConnectionTargets(NODE_TYPES.videoDisplay, NODE_TYPES.videoEditor), {
+  assert.deepEqual(getConnectionTargets(NODE_TYPES.videoDisplay, NODE_TYPES.frameEditor), {
     inputType: CONNECTION_INPUT_TYPES.video,
     targets: [{ id: 'videos', label: '输入视频', description: '作为节点的视频输入' }],
   });
@@ -89,7 +89,7 @@ test('explicit storyboard asset types only expose compatible target inputs', () 
     { inputType: CONNECTION_INPUT_TYPES.image, targets: getFileUploadTargets(NODE_TYPES.videoGenerator) },
   );
   assert.deepEqual(
-    getConnectionTargets(NODE_TYPES.storyboard, NODE_TYPES.videoEditor, [], CONNECTION_INPUT_TYPES.video),
+    getConnectionTargets(NODE_TYPES.storyboard, NODE_TYPES.frameEditor, [], CONNECTION_INPUT_TYPES.video),
     {
       inputType: CONNECTION_INPUT_TYPES.video,
       targets: [{ id: 'videos', label: '输入视频', description: '作为节点的视频输入' }],
@@ -167,8 +167,8 @@ test('text and media candidates follow the same input-type matrix', () => {
   assert.deepEqual(textCandidates.map((candidate) => candidate.id), ['writer']);
   assert.equal(textCandidates[0].inputType, CONNECTION_INPUT_TYPES.text);
   assert.ok(textCandidates[0].textPreview.includes('让 {角色}'));
-  // videoEditor 只认视频产出；audioDisplay 不在其输入矩阵内
-  const videoCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.videoEditor);
+  // frameEditor 只认视频产出；audioDisplay 不在其输入矩阵内
+  const videoCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.frameEditor);
   assert.deepEqual(videoCandidates.map((candidate) => candidate.id), ['clip']);
   assert.equal(videoCandidates[0].count, 1);
   // audioDisplay 输入位在 audioDisplay 类型上

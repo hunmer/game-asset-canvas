@@ -50,7 +50,6 @@ const VALID_NODE_TYPES = [
   'spineDisplay',  // Spine 展示
   'videoDisplay',  // 视频展示
   'audioDisplay',  // 音频展示
-  'videoEditor',   // 视频编辑器
   'frameEditor',   // 帧编辑器（FrameStudio 视频转序列帧）
   'maskPaint',     // 蒙版绘制（fabric 画笔/套索/矩形）
   'costumeGallery',// 服装库（分类浏览参考图，多选输出/导入画布）
@@ -93,7 +92,6 @@ const NODE_LABELS = {
   spineDisplay: 'Spine展示',
   videoDisplay: '视频展示',
   audioDisplay: '音频展示',
-  videoEditor: '视频编辑器',
   frameEditor: '帧编辑器',
   note: '便签',
   maskPaint: '蒙版绘制',

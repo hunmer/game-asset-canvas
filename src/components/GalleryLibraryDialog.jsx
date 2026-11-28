@@ -85,21 +85,11 @@ export default function GalleryLibraryDialog({
         className="flex flex-col gap-0 overflow-hidden p-0"
         style={{ width: '76vw', maxWidth: '76vw', maxHeight: '86vh', height: '86vh' }}
       >
-        <DialogHeader className="flex-row items-center justify-between border-b border-border px-4 py-3">
+        <DialogHeader className="flex-row items-center justify-between border-b border-border px-4 py-3 pr-12">
           <DialogTitle className="text-sm">
             {library.TITLE}（{library.COUNT} 张）
           </DialogTitle>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">已选 {selectedIds.length} 张</span>
-            <button
-              type="button"
-              title="关闭"
-              onClick={handleClose}
-              className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <span className="text-xs text-muted-foreground">已选 {selectedIds.length} 张</span>
         </DialogHeader>
 
         {/* 工具行：分类 chips + 搜索 */}

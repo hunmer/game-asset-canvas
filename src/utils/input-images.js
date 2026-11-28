@@ -192,7 +192,7 @@ export function computeInputImages(nodes, edges) {
         if (!isEdgeEnabled(e)) continue;
         const src = byId.get(e.source);
         if (!src) continue;
-        // 显式视频/音频/文本边不参与图片派生（双产出节点如 videoEditor 连出的视频边不应混入其 output.images）
+        // 显式视频/音频/文本边不参与图片派生（视频边只喂视频输入位，不混入图片派生）
         if (e.data?.inputType && e.data?.inputType !== CONNECTION_INPUT_TYPES.image) continue;
         const targetId = resolveFileUploadTarget(node.type, e.data?.inputTarget);
         if (!upstreamByTarget[targetId]) upstreamByTarget[targetId] = [];
@@ -375,8 +375,8 @@ function joinUniqueText(values = []) {
 export function computeInputVideos(nodes, edges) {
   // frameEditor / videoGenerator 是生成类接收器（非透传）：上游视频仅作输入，不回传为自身产出
   // （深度图节点已改走本地引擎，只处理图片，不再是视频接收器）
-  const VIDEO_RECEIVER_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoGenerator, NODE_TYPES.videoEditor, NODE_TYPES.frameEditor]);
-  const VIDEO_PASSTHROUGH_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoEditor]);
+  const VIDEO_RECEIVER_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoGenerator, NODE_TYPES.frameEditor]);
+  const VIDEO_PASSTHROUGH_TYPES = new Set([NODE_TYPES.videoDisplay]);
 
   // 取某节点「作为 source 时应给出的产出视频」
   const sourceVideos = (node, derivedByNode) => {
@@ -387,12 +387,7 @@ export function computeInputVideos(nodes, edges) {
     if (outVideos.length) return outVideos;
     if (!VIDEO_PASSTHROUGH_TYPES.has(node.type)) return [];
     const derived = derivedByNode.get(node.id);
-    const own = Array.isArray(sd.videos) ? sd.videos : [];
-    if (derived === undefined) return own;
-    // videoEditor 的节点语义是保留用户上传并合并上游；videoDisplay 则完全透传上游。
-    return node.type === NODE_TYPES.videoEditor
-      ? Array.from(new Set([...own, ...derived]))
-      : derived;
+    return derived === undefined ? (Array.isArray(sd.videos) ? sd.videos : []) : derived;
   };
 
   const incomingByTarget = new Map();

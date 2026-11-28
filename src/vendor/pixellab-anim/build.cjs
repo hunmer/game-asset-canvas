@@ -39,6 +39,18 @@ for (const f of files) {
 }
 console.log("anims:", Object.keys(anims).length, "labels:", labels.length);
 
+// 1.5 缩略图（gen-thumbs.cjs 产物：<动作id>.png，中间帧渲染，缺目录则跳过=列表显示占位图标）
+const thumbs = {};
+const thumbsDir = path.join(ROOT, "thumbs");
+if (fs.existsSync(thumbsDir)) {
+  for (const f of fs.readdirSync(thumbsDir).sort()) {
+    if (!f.endsWith(".png")) continue;
+    thumbs[f.replace(/\.png$/, "")] = "data:image/png;base64," +
+      fs.readFileSync(path.join(thumbsDir, f)).toString("base64");
+  }
+}
+console.log("thumbs:", Object.keys(thumbs).length);
+
 // 2. 读取组件
 const tpl = fs.readFileSync(path.join(ROOT, "template.html"), "utf8");
 const three = fs.readFileSync(path.join(ROOT, "vendor/three.min.js"), "utf8");
@@ -55,7 +67,7 @@ const app = fs.readdirSync(appDir)
 const fbxB64 = fs.readFileSync(path.join(ROOT, "mannequin.fbx")).toString("base64");
 
 // 3. 拼装
-const dataScript = "window.__ANIM_DATA=" + JSON.stringify({ labels, meta, anims }) + ";";
+const dataScript = "window.__ANIM_DATA=" + JSON.stringify({ labels, meta, anims, thumbs }) + ";";
 const fbxScript = "window.__FBX_B64=" + JSON.stringify(fbxB64) + ";";
 
 let html = tpl

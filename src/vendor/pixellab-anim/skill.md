@@ -37,12 +37,14 @@ rotY(p, θ°): x' = x·cosθ + z·sinθ；z' = -x·sinθ + z·cosθ；y 不变
 ```
 写生成器（参考 synth-motions.mjs）
   → 产出 data/<id>.json ×8
-  → motions-meta.json 注册 {value, label, category:"Custom", group:"Custom"}
-  → node build.js
-  → 刷新 pixellab-anim-preview.html，在「自制」tab 里看到新动作
+  → motions-meta.json 注册 {value, label, category:"Custom", group:"Custom", description:"中文动作描述（一两句，说明姿态/发力/节奏）"}
+  → node build.cjs
+  → NODE_PATH=<全局node_modules> node gen-thumbs.cjs --only=<id>   # 生成缩略图
+  → node build.cjs                                                  # 再内嵌缩略图
+  → 刷新 pixellab-anim-preview.html，在「自制」tab 里看到新动作（含缩略图与描述）
 ```
 
-`build.js` 会把 `data/*.json` + `motions-meta.json` + `mannequin.fbx`（base64）+ vendor 全部内嵌进单文件 HTML。meta 里已存在的动作**不会被生成器自动更新 category**（去重跳过），改分类要手动编辑 `motions-meta.json`。
+`build.cjs` 会把 `data/*.json` + `motions-meta.json` + `mannequin.fbx`（base64）+ vendor + `thumbs/*.png`（dataURL）全部内嵌进单文件 HTML。meta 里已存在的动作**不会被生成器自动更新 category**（去重跳过），改分类要手动编辑 `motions-meta.json`。缩略图用播放器内置的 `window.__captureThumb(id, frameIdx?, size?)` 钩子截取中间帧（south 视角、按当前帧取景保证主体大小一致）；忘跑 gen-thumbs 时列表该项显示人形占位图标。
 
 ## 3. 生成器骨架（最小可用模板）
 
@@ -111,8 +113,10 @@ const nod = mk(24,(fr,f)=>{
 |---|---|
 | `pixellab-anim-preview.html` | 最终交付物（全部数据已内嵌） |
 | `app/*.js` + `template.html` + `vendor/` | 播放器源码（原 app.js 按功能拆分的拼接片段，build.cjs 按文件名顺序拼回；three.js r128 + FBXLoader + fflate） |
-| `build.cjs` | 把 data + meta + fbx + vendor + app/ 片段内嵌成单文件 HTML |
-| `data/*.json` | 54 动作 ×8 方向源数据（49 官方 API 抓取 + 5 自制生成） |
-| `motions-meta.json` | 动作注册表（value/label/category/group） |
+| `build.cjs` | 把 data + meta + fbx + vendor + app/ 片段 + thumbs 内嵌成单文件 HTML |
+| `data/*.json` | 85 动作 ×8 方向源数据（49 官方 API 抓取 + 36 自制生成） |
+| `motions-meta.json` | 动作注册表（value/label/category/group/description 中文描述） |
+| `thumbs/*.png` | 85 张动作缩略图（中间帧渲染，gen-thumbs.cjs 生成） |
+| `gen-thumbs.cjs` | playwright 无头批量截取缩略图（复用页面 __captureThumb 钩子） |
 | `synth-wave.mjs` / `synth-motions.mjs` | 自制动作生成器（本文的完整示例） |
 | `mannequin.fbx` | 替身模型（build 内嵌用） |

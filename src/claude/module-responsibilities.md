@@ -27,7 +27,6 @@
 | audioDisplay | 音频展示 🔊 | 上传/播放/转发音频，带输入输出 Handle | 否 |
 | videoGenerator | 生成视频 🎬 | 调 video_generator 工作流，`<video>` 产出 | 是（参考图） |
 | videoDisplay | 视频展示 🎬 | 上传/播放/转发视频；连入边时优先派生输入 | 是 |
-| videoEditor | 视频编辑器 🎞️ | 双播放器/帧选区/动画组/精灵图导出；ffmpeg 截帧；上游视频去重合并非覆盖 | 是 |
 | imageCompare | 图片对比 🔀 | img-comparison-slider 双图滑块 | 是 |
 | spineEditor | 骨骼编辑器 🦴 | Spine 骨骼摆姿/录制/换肤（iframe + PixiJS） | 是 |
 | spineDisplay | Spine展示 🦴 | Spine 运行时展示 | 是 |
@@ -55,7 +54,7 @@
 | useNodeCrud | 节点 CRUD + 定位/布局/导出 + 尺寸自适应 + 表单提交 |
 | useNodeExecutions | 工作流/媒体/本地算法/抠图/反推提示词执行回调（共用 processingControllers 取消） |
 | useCanvasAgentRpc | Agent WS RPC 入口（ref 持有最新值，effect 只订阅一次；13 个 case） |
-| useDecoratedNodes | 节点 data 注入回调（videoEditor 上游视频去重合并；imageResources 派生） |
+| useDecoratedNodes | 节点 data 注入回调（imageResources 派生） |
 | useAssetLibrary | 素材库（按工作区隔离） |
 | useCharacterLibrary | 分镜角色库（storyboard-characters.json，按工作区隔离） |
 | useStoryboardOperations | AI 拆镜、分镜媒体生成、场景输出写回 |
@@ -106,7 +105,6 @@
 | node-preset.js | 节点预设序列化/反序列化（子图模板） |
 | output-resources.js | 输出资源协议（images+resources 增删改查、groupName/label 分组） |
 | grid-stitch.js | 网格拼接编辑态（gridStitchData 顺序表恢复） |
-| frame-selection.js / video-frame-extraction.js / video-crop.js | 帧选区 / ffmpeg 帧截取 / 归一化 cropRegion |
 | image-display-size.js | imageDisplay 尺寸自适应 |
 | depth-anything-bridge.js | vendor/depth-anything-web 隐藏 iframe 桥（daw:* 协议，depth/upscale/compress 本地推理，产出 uploadFile 转 http URL） |
 | spine-url.js / ui-splitter-helpers.js | Spine 资源 URL / 拆分器辅助 |
@@ -128,7 +126,7 @@
 - `GroupConfirmDialog.jsx` / `DeleteGroupDialog.jsx` / `BatchRunConfirmDialog.jsx`：分组/批量确认
 - `CreateWorkspaceDialog.jsx`（创建/重命名双模式，含数据保存目录 FolderPicker）/ `WorkspaceSwitcher.jsx` / `DeleteWorkspacesDialog.jsx`
 - `CanvasVersionPanel.jsx`：画布版本快照面板
-- 大对话框：`UiSplitterDialog`（雪碧图拆分）/ `GridStitchDialog`（网格拼接）/ `BBoxViewerDialog`（UI 拆分）/ `PixelEditorDialog`（Pixelorama）/ `PhotopeaDialog` / `DirectorDeskDialog`（3D 导演台）/ `VideoEditorDialog`（视频编辑）/ `CutoutDialog` / `ImageEditorDialog`（Painterro）/ `MaskPaintDialog`（蒙版+取色）/ `PromptOptimizeDialog` / `PromptPickerDialog` / `StoryboardGenerationDialog`（分镜四 Tab 参数）/ `ConnectionTargetDialog`（多素材连接选素材）/ `SpineEditorDialog` / `ExportImagesDialog` / `AssetLibraryPickerDialog`
+- 大对话框：`UiSplitterDialog`（雪碧图拆分）/ `GridStitchDialog`（网格拼接）/ `BBoxViewerDialog`（UI 拆分）/ `PixelEditorDialog`（Pixelorama）/ `PhotopeaDialog` / `DirectorDeskDialog`（3D 导演台）/ `CutoutDialog` / `ImageEditorDialog`（Painterro）/ `MaskPaintDialog`（蒙版+取色）/ `PromptOptimizeDialog` / `PromptPickerDialog` / `StoryboardGenerationDialog`（分镜四 Tab 参数）/ `ConnectionTargetDialog`（多素材连接选素材）/ `SpineEditorDialog` / `ExportImagesDialog` / `AssetLibraryPickerDialog`
 - 通用件：`FileUpload.jsx`（缩略图网格 + Gallery 预览 + 排序 + onEditItem）/ `ImageHoverCard.jsx` / `FrameSequencePlayer.jsx` / `GridAnimationPreview.jsx` / `AutoResizeTextarea.jsx` / `BorderBeam.jsx`
 
 ### canvas 子目录（16 个）
@@ -136,7 +134,7 @@
 
 ### nodes 子目录（43 个）
 - 外壳与通用：`NodeShell`（header/状态/NodeResizer/EditableNodeTitle）/ `NodeHandles`（双输入双输出与颜色）/ `NodeHoverMenu`（hover 右下角操作菜单）/ `EditableNodeTitle`（data.title 原位编辑）/ `FloatingHandle` / `NodeDialogContext` / `NodeOutput`（文本/媒体外置输出）/ `ImageResult`（产出网格+分组折叠+缩略图+occurrenceKeys）/ `UpstreamImageList` / `UploadSection` / `ParamField` / `PickedPromptBadge` / `TextResult` / `TextVariableEditor`（Tiptap 变量高亮）/ `CountAndConcurrency` / `FramePlayer` / `SpinePreviewViewer` / `compact-node`
-- 业务节点：TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / VideoEditor / ImageCompare / SpineEditor / SpineDisplay / Storyboard / Text / Note
+- 业务节点：TextToImage / EditImage / ImageDisplay / ImageProcess（12 个 ip* 共用）/ ImageEditor / MaskPaint / PixelEditor / Photopea / UiSplitter / BBoxViewer / Cutout / DepthExtract / DirectorDesk / WorkflowRunner / PromptReverse / TextToVoice / AudioDisplay / VideoGenerator / VideoDisplay / ImageCompare / SpineEditor / SpineDisplay / Storyboard / Text / Note
 
 ### ui-splitter 子目录（10 个）
 Sheet 拆分编辑器：`SplitterToolbar` / `CutoutSettings`（与网格拼接共享）/ `InputImageList` / `SplitResultPanel` / `bindSplitterFabricEvents` / `splitterKeyboard` / `useSplitterCrop` / `useSplitterGrid` / `useSplitterSave` / `useSplitterSlices`

@@ -206,7 +206,7 @@ export default function NodeFormDialog({
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 pr-6">
             <span>{meta.icon} {meta.label}</span>
             <button
               type="button"

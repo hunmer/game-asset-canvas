@@ -369,8 +369,8 @@ export default function ImageSplitterDialog({ open, inputImages, defaultAssetMod
         style={{ width: '92vw', maxWidth: '92vw', maxHeight: '94vh', height: '94vh' }}
       >
         <DialogHeader className="px-4 py-3 border-b border-border !gap-0">
-          {/* pr-10：给 DialogContent 右上角绝对定位的关闭按钮（end-2 top-2 + ~32px 宽）让位，避免与导出按钮重叠 */}
-          <div className="flex items-center justify-between gap-3 pr-10">
+          {/* pr-12：给 DialogContent 右上角绝对定位的关闭按钮（end-2 top-2 + size-9=36px，占据右侧 8–44px）让位，避免与导出按钮重叠 */}
+          <div className="flex items-center justify-between gap-3 pr-12">
             <DialogTitle>图片拆分器</DialogTitle>
             <button
               type="button"

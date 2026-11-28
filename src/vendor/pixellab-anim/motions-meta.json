@@ -3,510 +3,595 @@
     "value": "walk",
     "label": "Walk",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "基础行走循环，双臂自然前后摆动，步伐匀速交替前进"
   },
   {
     "value": "walk-1",
     "label": "Walk (Alt 1)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体一，摆臂幅度与步频节奏与标准版略有差异"
   },
   {
     "value": "walk-2",
     "label": "Walk (Alt 2)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体二，步幅与重心起伏风格不同"
   },
   {
     "value": "walking",
     "label": "Walking",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "自然行走循环，重心随步伐轻微起伏，姿态放松"
   },
   {
     "value": "walking-2",
     "label": "Walking (Alt 1)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，手臂摆动与躯干联动略有变化"
   },
   {
     "value": "walking-3",
     "label": "Walking (Alt 2)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，步伐节奏与肩部摆幅不同"
   },
   {
     "value": "walking-4",
     "label": "Walking (Alt 3)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，步幅与手肘弯曲角度不同"
   },
   {
     "value": "walking-5",
     "label": "Walking (Alt 4)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，摆臂轨迹与重心起伏风格不同"
   },
   {
     "value": "walking-6",
     "label": "Walking (Alt 5)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，步伐频率与躯干倾斜略有差异"
   },
   {
     "value": "walking-7",
     "label": "Walking (Alt 6)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，手臂摆幅与落脚节奏不同"
   },
   {
     "value": "walking-8",
     "label": "Walking (Alt 7)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，步态细节与肩线起伏变化"
   },
   {
     "value": "walking-9",
     "label": "Walking (Alt 8)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，整体节奏与摆臂风格不同"
   },
   {
     "value": "walking-10",
     "label": "Walking (Alt 9)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "行走循环变体，步幅跨度与重心转移方式不同"
   },
   {
     "value": "walking-4-frames",
     "label": "Walking (4 frames)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "四帧简化行走循环，适合低帧率像素风格动画"
   },
   {
     "value": "walking-6-frames",
     "label": "Walking (6 frames)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "六帧简化行走循环，帧数与流畅度折中"
   },
   {
     "value": "walking-8-frames",
     "label": "Walking (8 frames)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "八帧行走循环，步伐细节比简版更完整"
   },
   {
     "value": "running-4-frames",
     "label": "Running (4 frames)",
     "category": "Movement",
-    "group": "Running"
+    "group": "Running",
+    "description": "四帧简化奔跑循环，适合低帧率像素风格动画"
   },
   {
     "value": "running-6-frames",
     "label": "Running (6 frames)",
     "category": "Movement",
-    "group": "Running"
+    "group": "Running",
+    "description": "六帧简化奔跑循环，帧数与流畅度折中"
   },
   {
     "value": "running-8-frames",
     "label": "Running (8 frames)",
     "category": "Movement",
-    "group": "Running"
+    "group": "Running",
+    "description": "八帧标准奔跑循环，双臂大幅摆动身体前倾"
   },
   {
     "value": "running-slide",
     "label": "Slide (beta)",
     "category": "Movement",
-    "group": null
+    "group": null,
+    "description": "奔跑滑铲动作，俯身前滑单腿前伸贴地缓冲"
   },
   {
     "value": "crouched-walking",
     "label": "Crouched Walking",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "蹲行动作，保持低姿态半蹲弯腰缓步前行"
   },
   {
     "value": "crouching",
     "label": "Crouching",
     "category": "Movement",
-    "group": null
+    "group": null,
+    "description": "下蹲动作，原地屈膝俯身进入半蹲姿态"
   },
   {
     "value": "sad-walk",
     "label": "Sad Walk (beta)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "沮丧行走，垂头含胸步伐拖沓，情绪低落"
   },
   {
     "value": "scary-walk",
     "label": "Scary Walk (beta)",
     "category": "Movement",
-    "group": "Walking"
+    "group": "Walking",
+    "description": "怪异行走，僵硬不自然的步伐与躯干扭动，适合恐怖风格角色"
   },
   {
     "value": "breathing-idle",
     "label": "Breathing Idle",
     "category": "Movement",
-    "group": "Idle"
+    "group": "Idle",
+    "description": "待机呼吸动作，自然站立并随呼吸轻微起伏"
   },
   {
     "value": "fight-stance-idle-8-frames",
     "label": "Fight Stance Idle (8 frames)",
     "category": "Movement",
-    "group": "Idle"
+    "group": "Idle",
+    "description": "战斗待机动作，双手抬起护于胸前，双脚错步并轻微晃动"
   },
   {
     "value": "backflip",
     "label": "Backflip (beta)",
     "category": "Movement",
-    "group": null
+    "group": null,
+    "description": "后空翻动作，腾空后仰翻转一周后落地站稳"
   },
   {
     "value": "front-flip",
     "label": "Front Flip (beta)",
     "category": "Movement",
-    "group": null
+    "group": null,
+    "description": "前空翻动作，腾空前倾翻转一周后落地站稳"
   },
   {
     "value": "getting-up",
     "label": "Getting Up (beta)",
     "category": "Movement",
-    "group": null
+    "group": null,
+    "description": "起身动作，从倒地姿态撑地翻身爬起恢复站立"
   },
   {
     "value": "jumping-1",
     "label": "Jumping (Alt 1)",
     "category": "Movement",
-    "group": "Jumping"
+    "group": "Jumping",
+    "description": "原地跳跃变体一，屈膝蓄力起跳后落地缓冲"
   },
   {
     "value": "jumping-2",
     "label": "Jumping (Alt 2)",
     "category": "Movement",
-    "group": "Jumping"
+    "group": "Jumping",
+    "description": "原地跳跃变体二，起跳姿态与摆臂方式略有不同"
   },
   {
     "value": "running-jump",
     "label": "Running Jump",
     "category": "Movement",
-    "group": "Jumping"
+    "group": "Jumping",
+    "description": "助跑跳跃动作，奔跑中单脚起跳腾空前跃"
   },
   {
     "value": "two-footed-jump",
     "label": "Two-Footed Jump",
     "category": "Movement",
-    "group": "Jumping"
+    "group": "Jumping",
+    "description": "双脚原地跳，屈膝蓄力后双脚同时起跳落地缓冲"
   },
   {
     "value": "cross-punch",
     "label": "Cross Punch (beta)",
     "category": "Combat",
-    "group": "Punching"
+    "group": "Punching",
+    "description": "后手重拳动作，转胯送肩打出直拳后收回防御"
   },
   {
     "value": "lead-jab",
     "label": "Lead Jab (beta)",
     "category": "Combat",
-    "group": "Punching"
+    "group": "Punching",
+    "description": "前手刺拳动作，快速打出直拳试探后收回防御"
   },
   {
     "value": "surprise-uppercut",
     "label": "Surprise Uppercut (beta)",
     "category": "Combat",
-    "group": "Punching"
+    "group": "Punching",
+    "description": "上勾拳动作，沉身蓄力后由下向上勾拳重击"
   },
   {
     "value": "hurricane-kick",
     "label": "Hurricane Kick (beta)",
     "category": "Combat",
-    "group": "Kicking"
+    "group": "Kicking",
+    "description": "旋风踢动作，腾空旋转身体横向踢腿连击"
   },
   {
     "value": "roundhouse-kick",
     "label": "Roundhouse Kick (beta)",
     "category": "Combat",
-    "group": "Kicking"
+    "group": "Kicking",
+    "description": "横扫踢动作，支撑腿转动另一腿横向高位踢出后收回"
   },
   {
     "value": "high-kick",
     "label": "High Kick (beta)",
     "category": "Combat",
-    "group": "Kicking"
+    "group": "Kicking",
+    "description": "高踢腿动作，直腿向正前方高位踢出后收回"
   },
   {
     "value": "flying-kick",
     "label": "Flying Kick (beta)",
     "category": "Combat",
-    "group": "Kicking"
+    "group": "Kicking",
+    "description": "飞踢动作，腾空跃起前踢踢击目标后落地缓冲"
   },
   {
     "value": "leg-sweep",
     "label": "Leg Sweep (beta)",
     "category": "Combat",
-    "group": "Kicking"
+    "group": "Kicking",
+    "description": "扫堂腿动作，俯身低姿态贴地横扫对手下盘"
   },
   {
     "value": "fireball",
     "label": "Fireball (beta)",
     "category": "Combat",
-    "group": null
+    "group": null,
+    "description": "发波动作，双掌于腰侧蓄力后向前推出能量弹"
   },
   {
     "value": "taking-punch",
     "label": "Taking Punch (beta)",
     "category": "Combat",
-    "group": "Reactions"
+    "group": "Reactions",
+    "description": "受击动作，受拳冲击后仰踉跄后恢复站姿"
   },
   {
     "value": "falling-back-death",
     "label": "Falling Back Death (beta)",
     "category": "Combat",
-    "group": "Reactions"
+    "group": "Reactions",
+    "description": "倒地死亡动作，受创后仰倒地瘫倒不起"
   },
   {
     "value": "drinking",
     "label": "Drinking (beta)",
     "category": "Interactions",
-    "group": null
+    "group": null,
+    "description": "空手喝水姿态，空手抬起一只手至嘴边做出微微仰头饮用手势后放下"
   },
   {
     "value": "picking-up",
     "label": "Picking Up (beta)",
     "category": "Interactions",
-    "group": null
+    "group": null,
+    "description": "拾取动作，俯身弯腰从地面拾起物品后直起站好"
   },
   {
     "value": "pull-heavy-object",
     "label": "Pull Object",
     "category": "Interactions",
-    "group": null
+    "group": null,
+    "description": "拉拽重物动作，身体后倾双手空抓向前发力拉动"
   },
   {
     "value": "pushing",
     "label": "Push Object",
     "category": "Interactions",
-    "group": null
+    "group": null,
+    "description": "空手推姿动作，双臂向前伸直空手平推"
   },
   {
     "value": "throw-object",
     "label": "Throw Object (beta)",
     "category": "Interactions",
-    "group": null
+    "group": null,
+    "description": "投掷动作，侧身转体挥臂将手中物体奋力掷出"
   },
   {
     "value": "wave-hello",
     "label": "Wave Hello",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "挥手问候动作，抬起右臂至肩侧弯肘摆手，躯干轻微反相摇摆"
   },
   {
     "value": "head-shake",
     "label": "Head Shake",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "摇头动作，头部绕颈左右摇动渐入渐出，表达否定"
   },
   {
     "value": "bow",
     "label": "Bow",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "鞠躬动作，躯干前倾深鞠两次后直起恢复站姿"
   },
   {
     "value": "cheer-jump",
     "label": "Cheer Jump",
     "category": "Custom",
-    "group": "Celebration"
+    "group": "Celebration",
+    "description": "欢呼跳动作，下蹲蓄力后双臂高举过头 V 姿跳跃庆祝"
   },
   {
     "value": "taichi-cloud-hands",
     "label": "Taichi Cloud Hands",
     "category": "Custom",
-    "group": "Celebration"
+    "group": "Celebration",
+    "description": "太极云手动作，双腕体前反相画斜圆，重心缓慢左右移动"
   },
   {
     "value": "archery-shot",
     "label": "Archery Shot",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "射箭动作，侧身虚握弓箭拉弦瞄准后放箭收势"
   },
   {
     "value": "spin-jump-cheer",
     "label": "Spin Jump Cheer",
     "category": "Custom",
-    "group": "Celebration"
+    "group": "Celebration",
+    "description": "转体欢呼跳动作，原地转体一周伴随举臂小跳庆祝"
   },
   {
     "value": "spear-thrust-combo",
     "label": "Spear Thrust Combo",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "长枪连刺动作，双手虚握长枪连续突刺多次"
   },
   {
     "value": "machete-slash",
     "label": "Machete Slash",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "挥砍动作，单手虚握砍刀斜向大力挥砍后收回"
   },
   {
     "value": "pistol-aim-shoot",
     "label": "Pistol Aim Shoot",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "手枪射击动作，单手抬枪瞄准后击发，带后坐回收"
   },
   {
     "value": "greatsword-heavy-cleave",
     "label": "Greatsword Heavy Cleave",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "大剑重劈动作，双手高举大剑全力下劈后回抬蓄势"
   },
   {
     "value": "shield-block-counter",
     "label": "Shield Block Counter",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "盾挡反击动作，举盾格挡后挥盾反击推开"
   },
   {
     "value": "rifle-burst-sweep",
     "label": "Rifle Burst Sweep",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "步枪扫射动作，端枪低姿左右扫射点射"
   },
   {
     "value": "staff-spell-cast",
     "label": "Staff Spell Cast",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "法杖施法动作，高举法杖挥动引导法术释放"
   },
   {
     "value": "dual-dagger-flurry",
     "label": "Dual Dagger Flurry",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "双匕连刺动作，双手各虚握匕首快速交替突刺"
   },
   {
     "value": "guard-hold",
     "label": "Guard Hold",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "格挡防御姿态，举盾持械低姿态站定，随呼吸小幅晃动循环"
   },
   {
     "value": "spell-chant",
     "label": "Spell Chant",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "咏唱施法动作，双手虚拢胸前持续引导法术，指尖随咒文起伏"
   },
   {
     "value": "low-hp-idle",
     "label": "Low-HP Idle",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "虚弱待机动作，垂首弯身摇晃喘息，表现濒死状态"
   },
   {
     "value": "status-dizzy",
     "label": "Dizzy Stunned",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "眩晕动作，失神摇摆踉跄站不稳的循环"
   },
   {
     "value": "use-item",
     "label": "Use Item",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "使用道具动作，抬手掏出道具至胸前使用后收回"
   },
   {
     "value": "defeat-kneel",
     "label": "Defeat Kneel",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "败跪动作，战败后单膝跪地垂首不起"
   },
   {
     "value": "heal-pray",
     "label": "Heal Pray",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "治疗祈祷动作，双手合十高举虔诚祈祷引导治愈"
   },
   {
     "value": "backstep-dodge",
     "label": "Backstep Dodge",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "后撤闪避动作，快速向后跃步拉开距离后稳住身形"
   },
   {
     "value": "limit-break-charge",
     "label": "Limit Break Charge",
     "category": "Custom",
-    "group": "BattleStates"
+    "group": "BattleStates",
+    "description": "蓄力爆发动作，下沉蓄力双拳收拢，能量涌满后爆发挺立"
   },
   {
     "value": "sword-three-combo",
     "label": "Sword 3-Hit Combo",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "单手剑三连斩动作，横斩接回斩再接下劈的三段连击"
   },
   {
     "value": "hammer-ground-slam",
     "label": "Hammer Ground Slam",
     "category": "Custom",
-    "group": "Weapons"
+    "group": "Weapons",
+    "description": "重锤砸地动作，高举双手重锤奋力砸向地面并震后"
   },
   {
     "value": "open-chest",
     "label": "Open Chest",
     "category": "Custom",
-    "group": "Explore"
+    "group": "Explore",
+    "description": "开宝箱动作，俯身开启箱盖后惊喜直起"
   },
   {
     "value": "climb-ladder",
     "label": "Climb Ladder",
     "category": "Custom",
-    "group": "Explore"
+    "group": "Explore",
+    "description": "攀爬梯子动作，双手交替抓握梯级稳定向上循环"
   },
   {
     "value": "pull-lever",
     "label": "Pull Lever",
     "category": "Custom",
-    "group": "Explore"
+    "group": "Explore",
+    "description": "拉杆动作，抬手扳住机关拉杆用力下拉到底"
   },
   {
     "value": "sit-rest",
     "label": "Sit Rest",
     "category": "Custom",
-    "group": "Explore"
+    "group": "Explore",
+    "description": "坐下休息动作，坐姿放松随呼吸起伏恢复体力"
   },
   {
     "value": "mining-gather",
     "label": "Mining Gather",
     "category": "Custom",
-    "group": "Explore"
+    "group": "Explore",
+    "description": "挖矿采集动作，虚握镐具俯身挥凿地面循环采集"
   },
   {
     "value": "nod-yes",
     "label": "Nod Yes",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "点头肯定动作，头部绕颈上下点头两次，躯干柔和联动"
   },
   {
     "value": "shock-surprised",
     "label": "Shock Surprised",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "震惊动作，瞬间后仰小跳双手飞起掩面，落地微颤定格"
   },
   {
     "value": "shrug-helpless",
     "label": "Shrug Helpless",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "耸肩摊手动作，双肩上耸双掌外翻摊开，表达无奈"
   },
   {
     "value": "clap-applause",
     "label": "Clap Applause",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "鼓掌喝彩动作，双掌在胸前有节奏地拍手四次"
   },
   {
     "value": "point-forward",
     "label": "Point Forward",
     "category": "Custom",
-    "group": "Emotes"
+    "group": "Emotes",
+    "description": "前指动作，右臂伸直指向正前方，左手叉腰自信指认"
   }
 ]

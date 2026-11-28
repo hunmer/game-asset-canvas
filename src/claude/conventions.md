@@ -31,8 +31,7 @@
 ## 数据派生约定（最易踩坑区）
 
 1. **透传节点优先当前派生输入**：imageDisplay/videoDisplay 有连入边时向下游转发必须取 computeInput* 本轮派生值（含空数组），不回退旧 `data.images/videos`。
-2. **videoEditor 上游视频是去重合并**（`[...own, ...upstream]`），不是覆盖——它是编辑器，用户会上传自己的视频。
-3. **输出协议**：图片统一 `output.images: string[]`（URL 数组，禁止改对象数组）+ 并行 `output.resources[]`（thumb/groupName/label 可选）；缩略展示回退 `thumb || url`。`computeInputImages` 同步派生 `data.imageResources`。
+2. **输出协议**：图片统一 `output.images: string[]`（URL 数组，禁止改对象数组）+ 并行 `output.resources[]`（thumb/groupName/label 可选）；缩略展示回退 `thumb || url`。`computeInputImages` 同步派生 `data.imageResources`。
 4. **媒体 URL 不作 React key**：同 URL 会重复出现，统一 `utils/list-keys.js` 的 `occurrenceKeys`（出现序号+URL）。
 5. **文本连线是引用不复制**：`data.output.text` → `computeInputTexts` 派生到 `data.textInputValues`；目标组件保留 `data.params` 模板；edge 用 `data.inputType='text'` + `inputTarget` + 可选 `inputVariable`（只替换同名 {变量}）。
 6. **对话框编辑态持久化到 `data.<featureData>`**（gridStitchData/editMaskPaintData/bboxData 等），不要只放 Dialog useState；换输入资源时清旧数据。
@@ -72,7 +71,6 @@
 - 图片排序拖拽期间向 ImageHoverCard 传 `disabled`（拖拽开始立即关预览）。
 - 共享 FileUpload 点击缩略图走宿主 Gallery（宿主层 file-upload.tsx，改它需重启）。
 - 分镜 scene handle 列表绝对定位在 NodeShell 外部避开 overflow 裁剪；动态 handle 依赖 `useUpdateNodeInternals`。
-- 视频编辑器播放器常驻（切 tab 只切显隐不卸载）；截帧原分辨率无损 PNG；cropRegion 用 0..1 归一化；动画组派生 frames 必须 useMemo/useCallback 稳定。
 - Spine gizmo 坐标只用 `spine.transform.localTransform`（用 worldTransform 会重复应用父容器 fit/zoom）。
 
 ## Agent RPC 约定

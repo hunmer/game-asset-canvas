@@ -83,13 +83,15 @@ export const NODE_TYPES = {
   // 视频展示节点：展示/上传视频，支持连线接收上游视频产出（对标 imageDisplay）
   videoDisplay: 'videoDisplay',
   audioDisplay: 'audioDisplay',
-  // 视频编辑器节点：接收/上传多视频 → ffmpeg 按帧截取 → 帧拖拽到动画组循环播放 + 尺寸调整
-  videoEditor: 'videoEditor',
+  // （视频编辑器节点已下线：组件/对话框删除，存量节点迁移为 videoDisplay）
   // 帧编辑器节点：iframe 加载 vendor/framepacker（FrameStudio），浏览器本地视频转序列帧
   frameEditor: 'frameEditor',
   // 蒙版绘制节点：fabric 画笔/套索/矩形选区，产出黑白蒙版图供下游 edit_image 等消费
   maskPaint: 'maskPaint',
   pixelAtlasSearch: 'pixelAtlasSearch',
+  // 图片去噪节点：GPT 鱼鳞噪点清理（本地 Python，vendor/gpt-anime-denoise），
+  // 快速表单批量去噪 + iframe 嵌入本地 web 编辑器微调
+  imageDenoise: 'imageDenoise',
   // 图库节点（Deeyu/ai-costume-gallery-zh 系列参考图库，共 6 库共用 GalleryLibraryNode）：
   // 按分类浏览参考图，多选设为图片输出或导入画布
   costumeGallery: 'costumeGallery',
@@ -148,6 +150,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.pixelLighter,
   NODE_TYPES.spriteStack,
   NODE_TYPES.maskPaint,
+  NODE_TYPES.imageDenoise,
   NODE_TYPES.characterStage,
   NODE_TYPES.frameEditor,
 ];
@@ -378,16 +381,6 @@ export function isAliyunVideoModel(model) {
   return true;
 }
 
-// ============ 视频编辑器（videoEditor 节点，ffmpeg_extract_frames）============
-// 帧截取模式（对应 ffmpeg plugin action mode select）
-export const FRAME_EXTRACT_MODE_OPTIONS = [
-  { value: 'all', label: '全部原始帧' },
-  { value: 'interval', label: '每 N 帧抽取' },
-  { value: 'seconds', label: '每 N 秒抽取' },
-  { value: 'count', label: '按数量' },
-  { value: 'fps', label: '按帧率' },
-];
-
 // 节点显示配置
 export const NODE_META = {
   [NODE_TYPES.text]: { label: '文字', subtitle: '文本输入与引用', icon: '📝', color: '#0f766e' },
@@ -413,6 +406,7 @@ export const NODE_META = {
   [NODE_TYPES.note]: { label: '便签', subtitle: '记录画布备注', icon: '📝', color: '#f59e0b' },
   [NODE_TYPES.depthExtract]: { label: '提取深度图', subtitle: 'Depth Anything 本地引擎', icon: '🏔️', color: '#6366f1' },
   [NODE_TYPES.pixelAtlasSearch]: { label: '像素图标搜索', subtitle: '本地搜索 16×16 像素精灵', icon: '🔎', color: '#22c55e' },
+  [NODE_TYPES.imageDenoise]: { label: '图片去噪', subtitle: 'GPT 动画噪点清理（本地 Python）', icon: '🧽', color: '#38bdf8' },
   [NODE_TYPES.pixelBuilding]: { label: '建筑素材生成', subtitle: '参数化像素建筑俯视图', icon: '🏛️', color: '#f59e0b' },
   [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },
   [NODE_TYPES.lpcCharacter]: { label: '角色素材生成', subtitle: 'LPC 通用角色精灵表', icon: '🧙', color: '#22c55e' },
@@ -429,7 +423,6 @@ export const NODE_META = {
   [NODE_TYPES.spineDisplay]: { label: 'Spine展示', subtitle: '预览 Spine 动画', icon: '🦴', color: '#8b5cf6' },
   [NODE_TYPES.videoDisplay]: { label: '视频展示', subtitle: '展示与传递视频素材', icon: '🎬', color: '#ec4899' },
   [NODE_TYPES.audioDisplay]: { label: '音频展示', subtitle: '展示与传递音频素材', icon: '🔊', color: '#0891b2' },
-  [NODE_TYPES.videoEditor]: { label: '视频编辑器', subtitle: '截帧与编辑视频', icon: '🎞️', color: '#8b5cf6' },
   [NODE_TYPES.frameEditor]: { label: '帧编辑器', subtitle: '视频转序列帧（FrameStudio）', icon: '🎬', color: '#0ea5e9' },
   [NODE_TYPES.maskPaint]: { label: '蒙版绘制', subtitle: '绘制黑白蒙版', icon: '🎭', color: '#0ea5e9' },
   [NODE_TYPES.costumeGallery]: { label: '服装库', subtitle: '按分类浏览服装参考图', icon: '👗', color: '#e879f9' },
@@ -469,6 +462,7 @@ export const IMAGE_TAGS = {
   pixelLighter: '像素打光',
   spriteStack: '精灵堆叠',
   maskPaint: '蒙版绘制',
+  imageDenoise: '图片去噪',
   costumeGallery: '服装库',
   uiPrototype: 'UI原型',
 };

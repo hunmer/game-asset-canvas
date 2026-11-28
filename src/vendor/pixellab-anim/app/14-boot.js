@@ -34,6 +34,44 @@
       return { frame: state.frame, hipErr: hipErr, headErr: headErr, kneeLErr: kneeLErr, frames: state.anim.f.length };
     };
     window.__switchAnim = function (id, dir) { return loadAnim(id, dir || state.dir); };
+    // 缩略图截取钩子（供 gen-thumbs.cjs 无头批量生成用，也可手动调试）：
+    // __captureThumb(id, frameIdx?, size?) → dataURL；frameIdx 省略时取中间帧；
+    // 取景只按当前帧包围球收紧（不按整段动画），保证缩略图主体大小一致。
+    window.__captureThumb = function (id, frameIdx, size) {
+      var S = size || 128;
+      var saved = {
+        animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
+        playing: state.playing, standing: state.standing, rotation: state.rotation,
+        cameraHeight: state.cameraHeight, editJoints: state.editJoints
+      };
+      var savedCamera = camera.clone();
+      var savedStyle = canvas.getAttribute("style");
+      var savedRatio = renderer.getPixelRatio();
+      var savedSize = renderer.getSize(new THREE.Vector2());
+      if (state.timer) { clearInterval(state.timer); state.timer = null; }
+      try {
+        state.playing = false; state.standing = false; state.rotation = 0; state.cameraHeight = 0;
+        if (!loadAnim(id, "south")) return null; // loadAnim 内部含 frameCamera+renderFrame
+        canvas.style.width = S + "px"; canvas.style.height = S + "px";
+        renderer.setPixelRatio(1);
+        renderer.setSize(S, S, false);
+        var n = state.anim.f.length;
+        state.frame = (frameIdx != null) ? Math.max(0, Math.min(frameIdx, n - 1)) : Math.floor((n - 1) / 2); // 中间时间点
+        frameCamera({ t: state.anim.t, f: [state.anim.f[state.frame]] }); // 仅按当前帧取景
+        renderFrame();
+        return renderer.domElement.toDataURL("image/png");
+      } finally {
+        canvas.setAttribute("style", savedStyle || "");
+        renderer.setPixelRatio(savedRatio);
+        renderer.setSize(savedSize.x, savedSize.y, false);
+        state.animId = saved.animId; state.dir = saved.dir; state.anim = saved.anim;
+        state.frame = saved.frame; state.playing = saved.playing; state.standing = saved.standing;
+        state.rotation = saved.rotation; state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
+        camera.copy(savedCamera);
+        if (state.anim) { frameCamera(state.anim); renderFrame(); }
+        restartTimer();
+      }
+    };
   }
   start();
 })();

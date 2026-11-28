@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  var DATA = window.__ANIM_DATA;           // {labels, meta, anims}
+  var DATA = window.__ANIM_DATA;           // {labels, meta, anims, thumbs}
   var LABELS = DATA.labels;                 // 18 个关节 label
   var FBX_B64 = window.__FBX_B64;
   var HEAD_LABELS = ["NOSE", "LEFT EYE", "RIGHT EYE", "LEFT EAR", "RIGHT EAR"];

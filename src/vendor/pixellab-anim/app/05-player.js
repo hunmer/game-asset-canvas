@@ -24,6 +24,7 @@
     frameCamera(a);
     renderFrame();
     restartTimer();
+    updateAnimDesc(); // 右侧预览区同步当前动作描述（09-list.js 定义，同 IIFE 内提升）
     return true;
   }
   function renderFrame() {

@@ -202,7 +202,7 @@ export default function CropDialog({ open, images, onClose, onRun }) {
         className="!w-[80vw] !max-w-[80vw] gap-0 overflow-hidden p-0 flex flex-col"
         style={{ height: '92vh', maxHeight: '92vh' }}
       >
-        <DialogHeader className="flex-row items-center justify-between space-y-0 border-b border-border px-4 py-3 !gap-0">
+        <DialogHeader className="flex-row items-center justify-between space-y-0 border-b border-border px-4 py-3 pr-12 !gap-0">
           <div>
             <DialogTitle className="flex items-center gap-1.5">
               <Crop className="h-4 w-4" />

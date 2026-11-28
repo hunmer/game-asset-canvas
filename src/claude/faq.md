@@ -134,10 +134,6 @@ fs.writeFileSync(p, JSON.stringify(d, null, 2));
 
 **A:** 工作流可能返回重复 URL。上游输入列表统一用 `utils/list-keys.js` 的 `occurrenceKeys` 生成「出现序号+URL」唯一 key，不要 `key={url}`。
 
-## Q: 刷新后视频编辑器的动画组/帧全没了？
-
-**A:** `VideoEditorDialog` 的 currentVideo effect 曾在首次挂载就清空数据。必须用 ref 记录前值并跳过首次挂载，仅前后视频 URL 确实变化时才清 frames/animGroups/videoInfo。
-
 ## Q: Agent 并发操作时部分 RPC 请求超时？
 
 **A:** 宿主 `mini-app-renderer.tsx` 的 taskEvents 只发了 `.at(-1)`，React 批处理把多条 WS 事件合并，其余 `ctx.requestClient` 拿不到响应。必须用事件对象游标把本轮新增项逐条送给 `onTaskEvent`（宿主层改动，需重启 web）。

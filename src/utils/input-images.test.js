@@ -55,18 +55,6 @@ test('computeInputImages propagates an empty switched output instead of falling 
   assert.deepEqual(result.get('target')?.images, []);
 });
 
-test('computeInputVideos keeps video editor uploads while forwarding the current upstream value', () => {
-  const nodes = [
-    { id: 'source', type: NODE_TYPES.videoGenerator, data: { output: { videos: ['new.mp4'] } } },
-    { id: 'editor', type: NODE_TYPES.videoEditor, data: { videos: ['upload.mp4'] } },
-    { id: 'target', type: NODE_TYPES.videoGenerator, data: {} },
-  ];
-  const result = computeInputVideos(nodes, [edge('source', 'editor'), edge('editor', 'target')]);
-
-  assert.deepEqual(result.get('editor')?.videos, ['new.mp4']);
-  assert.deepEqual(result.get('target')?.videos, ['upload.mp4', 'new.mp4']);
-});
-
 test('computeInputImages does not accumulate images across repeated version switches', () => {
   const outputs = [['one.png'], ['one.png', 'two.png'], ['one.png'], ['one.png', 'two.png'], ['one.png']];
   const edges = [edge('source', 'target')];

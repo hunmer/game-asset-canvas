@@ -36,9 +36,6 @@ node -e "require('@babel/standalone').transform(require('fs').readFileSync('文�
 | NodeResizer 失效 | 建节点处 | 必须顶层 `width/height` + `style:{width,height}` |
 | 媒体 URL 作 React key | 上游输入列表 | 同 URL 会重复，用 `utils/list-keys.js` occurrenceKeys |
 | 透传节点残留旧产出 | imageDisplay/videoDisplay | 有连入边时必须转发本轮派生值（含空数组），不回退旧 data.images/videos |
-| videoEditor 上游视频被覆盖 | useDecoratedNodes | 必须去重合并非覆盖 |
-| 视频切换清理误清持久化数据 | VideoEditorDialog | currentVideo effect 用 ref 跳过首次挂载，仅真实切换时清 frames/animGroups |
-| 动画组派生不稳定 | VideoEditorDialog | frames/精灵图必须 useMemo/useCallback，只随源帧/起止/FPS/列数重算 |
 | 队列中断状态残留 | useExecutionQueue | cancel 立即 onCancel 清节点状态；晚到结果用 cancelledJobIdsRef 丢弃，不能再走 onError 覆盖 |
 | 宿主 taskEvents 丢事件 | mini-app-renderer.tsx | 不能只取 `.at(-1)`，必须事件游标增量全量分发（并发 RPC 会超时） |
 | 分组执行结果写错 run | useGroupExecution/RPC | 请求冻结 executionTarget，结果按 target 写回；禁止完成时读当前 activeId 认领 |

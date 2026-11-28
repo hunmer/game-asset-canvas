@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Loader } from '@flow-spaces/ui';
+import { Download, FolderPicker, Loader } from '@flow-spaces/ui';
 
 const fieldClass = 'w-full rounded border border-border bg-background px-2 py-1.5 text-xs';
 const buttonClass = 'inline-flex items-center justify-center gap-1 rounded border border-border px-2 py-1.5 text-xs hover:bg-muted disabled:opacity-50';
@@ -105,7 +105,13 @@ export default function LocalProgramSetup({
         <div className="space-y-2 rounded border border-border p-2">
           {description && <p className="text-muted-foreground">{description}</p>}
           <label className="block space-y-1"><span>安装目录（绝对路径）</span>
-            <input className={fieldClass} value={installDir} disabled={busy || disabled || setup.status === 'checking'} onChange={(event) => setInstallDir(event.target.value)} placeholder={directoryPlaceholder} />
+            <div className={busy || disabled || setup.status === 'checking' ? 'pointer-events-none opacity-60' : undefined}>
+              {typeof FolderPicker === 'function' ? (
+                <FolderPicker value={installDir} onChange={(path) => setInstallDir(path || '')} placeholder={directoryPlaceholder} />
+              ) : (
+                <input className={fieldClass} value={installDir} disabled={busy || disabled || setup.status === 'checking'} onChange={(event) => setInstallDir(event.target.value)} placeholder={directoryPlaceholder} />
+              )}
+            </div>
           </label>
           <label className="block space-y-1"><span>Python 3 命令或可执行文件路径（可选）</span>
             <input className={fieldClass} value={pythonCommand} disabled={busy || disabled} onChange={(event) => setPythonCommand(event.target.value)} placeholder="留空：Windows 用 python，其他系统用 python3" />
