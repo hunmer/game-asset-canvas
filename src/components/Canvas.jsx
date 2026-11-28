@@ -2339,6 +2339,8 @@ export default function Canvas({ hostConfig }) {
             onSubmitDraft: conversationDraft.submit,
             onSelect: (id) => { conversationDraft.clear(); selectConversationNode(id); },
             onEditRecord: editConversationRecord,
+            onRunNode: handleRunNode,
+            onDeleteNode: handleDeleteNodeWithHistoryCheck,
           }}
           backgroundVariant={backgroundVariant}
           alignmentProps={{ guides: alignment.guides, viewport }}

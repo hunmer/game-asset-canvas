@@ -1,11 +1,57 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, Pencil } from '@flow-spaces/ui';
+import { ArrowDown, ClipboardCopy, Download, Pencil, toast } from '@flow-spaces/ui';
 import { NODE_META } from '../../utils/constants';
 import { conversationRecords } from '../../utils/conversation-records';
+import { downloadImages } from '../../utils/export';
 import { NodePresentationContext } from '../nodes/NodePresentationContext';
+import NodeHoverMenu from '../nodes/NodeHoverMenu';
 import NodeOutput from '../nodes/NodeOutput';
-export default function ConversationView({ nodes, nodeTypes, history, selectedId, onSelect, onEditRecord, draftNode, onSubmitDraft }) {
+export default function ConversationView({ nodes, nodeTypes, history, selectedId, onSelect, onEditRecord, draftNode, onSubmitDraft, onRunNode, onDeleteNode }) {
   const records = useMemo(() => conversationRecords(history, nodes), [history, nodes]);
+  const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
+  // 与画布节点同等的 hover 菜单：hover 卡片或菜单展开期间显示。
+  const [hoveredRecordId, setHoveredRecordId] = useState(null);
+  const [menuOpenRecordId, setMenuOpenRecordId] = useState(null);
+
+  const closeRecordMenu = () => setMenuOpenRecordId(null);
+  const exportRecordImages = async (record) => {
+    try {
+      const { failed, total } = await downloadImages(record.images || []);
+      if (failed > 0) toast.warning(`下载失败：${failed}/${total}`);
+      else toast.success('已导出图片');
+    } catch (err) {
+      toast.error(err?.message || '导出失败');
+    } finally {
+      closeRecordMenu();
+    }
+  };
+  const copyRecordNodeInfo = async (record) => {
+    try {
+      const node = nodeById.get(record.editorNodeId);
+      const text = node ? JSON.stringify({ id: node.id, type: node.type, data: node.data }, null, 2) : JSON.stringify(record, null, 2);
+      await navigator.clipboard.writeText(text);
+      toast.success('已复制节点信息');
+    } catch {
+      toast.error('复制节点信息失败');
+    } finally {
+      closeRecordMenu();
+    }
+  };
+  // 菜单项对齐画布 NodeShell.menuActions：导出图片（音视频记录排除）+ 复制节点信息。
+  const recordMenuActions = (record) => [
+    record.images?.length && record.mediaType !== 'audio' && record.mediaType !== 'video' ? {
+      key: 'export-images',
+      label: '导出图片',
+      icon: <Download className="h-3.5 w-3.5" />,
+      onClick: () => exportRecordImages(record),
+    } : null,
+    {
+      key: 'copy-node-info',
+      label: '复制节点信息',
+      icon: <ClipboardCopy className="h-3.5 w-3.5" />,
+      onClick: () => copyRecordNodeInfo(record),
+    },
+  ];
   const selected = draftNode || nodes.find((node) => node.id === selectedId) || nodes.find((node) => node.selected) || nodes.at(-1);
   const NodeComponent = selected && nodeTypes[selected.type];
   const scroller = useRef(null);
@@ -46,8 +92,25 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
         }}>
         <div className="mx-auto w-full max-w-4xl py-8" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
           {records.length === 0 && <div className="py-12 text-center text-sm text-muted-foreground">暂无执行记录，选择节点并在下方表单中运行。</div>}
-          {records.map((record) => (
-            <article key={record.id} className="rounded-2xl border border-border bg-card p-5">
+          {records.map((record) => {
+            const recordData = nodeById.get(record.editorNodeId)?.data;
+            const running = recordData?.status === 'running' || recordData?.queueStatus === 'running';
+            return (
+            <article
+              key={record.id}
+              className="relative rounded-2xl border border-border bg-card p-5"
+              onMouseEnter={() => setHoveredRecordId(record.id)}
+              onMouseLeave={() => setHoveredRecordId((current) => (current === record.id ? null : current))}
+            >
+              <NodeHoverMenu
+                actions={recordMenuActions(record)}
+                visible={hoveredRecordId === record.id || menuOpenRecordId === record.id}
+                open={menuOpenRecordId === record.id}
+                onOpenChange={(open) => setMenuOpenRecordId(open ? record.id : null)}
+                onRun={onRunNode ? () => onRunNode(record.editorNodeId) : undefined}
+                onDelete={onDeleteNode ? () => onDeleteNode(record.editorNodeId) : undefined}
+                running={running}
+              />
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{NODE_META[record.nodeType]?.icon} {NODE_META[record.nodeType]?.label || '节点执行'}</span>
                 <time className="ml-auto">{record.createdAt ? new Date(record.createdAt).toLocaleString() : ''}</time>
@@ -66,7 +129,8 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
                 <Pencil className="h-3.5 w-3.5" />重新编辑
               </button>
             </article>
-          ))}
+            );
+          })}
           {nodes.filter((node) => node.data?.status === 'running' || node.data?.status === 'error' || node.data?.queueStatus === 'running' || node.data?.queueStatus === 'queued').map((node) => (
             <div key={node.id} className="rounded-xl border border-border p-4 text-sm text-muted-foreground" role="status">
               {NODE_META[node.type]?.label} · {node.data?.status === 'error' ? node.data.error || '执行失败' : node.data?.status === 'running' || node.data?.queueStatus === 'running' ? '正在执行…' : '排队中…'}
