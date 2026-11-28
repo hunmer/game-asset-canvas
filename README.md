@@ -10,7 +10,7 @@
 https://github.com/hunmer/game-asset-canvas
 ```
 
-Flow Spaces 会拉取仓库根的 `app.json`（轻量元数据），安装时再读取 `files.json`（文件级 md5 清单），server 对比本地文件按需增量下载，无需打包 zip。
+Flow Spaces 会拉取仓库根的 `manifest.json`（轻量元数据），安装时再读取 `files.json`（文件级 md5 清单），server 对比本地文件按需增量下载，无需打包 zip。
 
 ## 本地开发
 
@@ -22,4 +22,4 @@ Flow Spaces 会拉取仓库根的 `app.json`（轻量元数据），安装时再
 node pack.mjs   # 或 pnpm build
 ```
 
-生成轻量 `app.json`、`files.json` 文件清单和 `checksums.json`。清单覆盖 manifest.json + src/** + README.md + 图标资产。修改源码后请重跑并提交这三个产物。
+读取现有 `manifest.json`，生成 `files.json` 文件清单和 `checksums.json`。清单覆盖 manifest.json + src/** + README.md + 图标资产。修改源码后请重跑并提交这两个产物。

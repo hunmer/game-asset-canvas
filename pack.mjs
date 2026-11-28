@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * game-asset-canvas — 生成 app.json 安装清单（Flow Spaces「从 GitHub 安装」产物）。
+ * game-asset-canvas — 生成 files.json 安装清单（Flow Spaces「从 GitHub 安装」产物）。
  *
- * 约定：仓库根放构建产物 app.json（轻量元数据；文件级 md5 清单独立写入 files.json）。
- * Flow Spaces 前端「从 GitHub 安装」拉取 <repo>/raw/refs/heads/main/app.json，
+ * 约定：manifest.json 提供应用元数据，files.json 提供文件级 md5 清单。
+ * Flow Spaces 前端「从 GitHub 安装」拉取 <repo>/raw/refs/heads/main/manifest.json，
  * server 按清单对比本地文件 md5 增量下载（清单 path 相对仓库根 raw 地址）。
  *
  * Usage: node pack.mjs
@@ -19,7 +19,7 @@ function md5Of(buf) {
   return createHash('md5').update(buf).digest('hex');
 }
 
-// 顶层元数据白名单：剔除内部字段（agents 种子等不进 app.json 元数据）
+// 顶层元数据白名单：剔除内部字段（agents 种子等不进 files.json 元数据）
 const KEEP_FIELDS = [
   'name', 'description', 'version', 'type', 'tags', 'mainFile',
   'enabledPlugins', 'enableAgents', 'icon', 'avatarUrl', 'backgroundUrl',
@@ -91,6 +91,5 @@ app.hasDevelopment = development.length > 0;
 app.md5 = md5;
 
 writeFileSync(join(repoDir, 'files.json'), JSON.stringify({ ...app, files, ...(development.length ? { development } : {}) }, null, 2), 'utf-8');
-writeFileSync(join(repoDir, 'app.json'), JSON.stringify(app, null, 2), 'utf-8');
 writeFileSync(join(repoDir, 'checksums.json'), JSON.stringify({ [app.id]: md5 }, null, 2) + '\n', 'utf-8');
-console.log(`[pack] app.json (${files.length} runtime files, ${development.length} development files, ${JSON.stringify(app).length} bytes manifest)`);
+console.log(`[pack] files.json (${files.length} runtime files, ${development.length} development files, ${JSON.stringify(app).length} bytes manifest)`);

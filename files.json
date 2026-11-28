@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "bbf63dc6909f2bef85aa5a44c81f22f8",
+  "md5": "ab121539cb5b50440b95fd9f329a5ce7",
   "files": [
     {
       "path": "manifest.json",
@@ -4322,7 +4322,7 @@
     },
     {
       "path": "README.md",
-      "md5": "361ef57b5b9edfe19d3b29a69bc07c02"
+      "md5": "5deda8865310efa02d992ec6622ab61c"
     }
   ],
   "development": [
@@ -5322,6 +5322,5 @@
       "path": "src/vendor/litecanvas/vite.config.ts",
       "md5": "e820ae7305bfaea2330e0e007add98f5"
     }
-  ],
-  "iconUrl": "icon.png"
+  ]
 }
