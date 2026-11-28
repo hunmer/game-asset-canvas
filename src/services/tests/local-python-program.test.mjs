@@ -11,9 +11,10 @@ function context() {
   const values = new Map();
   return { projectDir, projectId: crypto.randomUUID(), readConfig: key => values.get(key), updateConfig(key, fn) { const value = fn(values.get(key)); values.set(key, value); return value; }, values };
 }
-// 第二个程序不使用 atlas 的 dataDir/count 协议，证明公共代码与图标数据无耦合。
+// 第二个程序不使用 tessera 的 modelBytes 协议，证明公共代码与具体业务无耦合。
+// 源文件取 vendor/tessera-pixel-studio/host/prepare.py（src/python 已随像素搜索节点移除）。
 function definition(id = 'fixture-tool') {
-  return { id, sourceDir: 'src/python', files: ['pixel_atlas.py'], script: 'pixel_atlas.py', requirements: null,
+  return { id, sourceDir: 'src/vendor/tessera-pixel-studio', files: ['host/prepare.py'], script: 'host/prepare.py', requirements: null,
     installArgs: config => ['prepare-tool', config.installDir], validateArgs: config => ['check-tool', config.modelVersion],
     installResult(value) { if (!value.modelVersion) throw new Error('模型缺失'); return { modelVersion: value.modelVersion }; },
     validateResult(value) { if (!value.usable) throw new Error('模型不可用'); } };

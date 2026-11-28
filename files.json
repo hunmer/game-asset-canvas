@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "f8b2260a26e8386c1efeb8cc52f7fe86",
+  "md5": "26fa66f7a6a6d993f53b5ff82c82e1a8",
   "files": [
     {
       "path": "manifest.json",
@@ -34,7 +34,7 @@
     },
     {
       "path": "src/Memory.md",
-      "md5": "672b658005d6c49d59be175f6e5952a7"
+      "md5": "a3897cecf3412f7f0bd2a65ff7c28135"
     },
     {
       "path": "src/api/assets.js",
@@ -42,7 +42,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "37ed0c31c753aeea323222f30f04d231"
+      "md5": "f734027a0103bceab08b1aff37b741a5"
     },
     {
       "path": "src/api/helpers.js",
@@ -293,6 +293,30 @@
       "md5": "babfae5379777a8bc149702f3943764e"
     },
     {
+      "path": "src/assets/sprite-stack/rally-car/README.md",
+      "md5": "df18a247bccd4a9f34d2b36352368faf"
+    },
+    {
+      "path": "src/assets/sprite-stack/rally-car/check.png",
+      "md5": "f89d0bcccf8507050b349f2ce1d5d1e0"
+    },
+    {
+      "path": "src/assets/sprite-stack/rally-car/make_views.py",
+      "md5": "2cdc5b54e5c282790b21f7fca755f451"
+    },
+    {
+      "path": "src/assets/sprite-stack/rally-car/slices.png",
+      "md5": "3cf23b0a0bcb3e99bbf690fb5792ad52"
+    },
+    {
+      "path": "src/assets/sprite-stack/rally-car/viewer.html",
+      "md5": "5b6f8a4d4fbafb1bc6d1b96056a4adee"
+    },
+    {
+      "path": "src/assets/sprite-stack/rally-car/views.png",
+      "md5": "fd439d628adada32f0be6fd095d4d411"
+    },
+    {
       "path": "src/background.js",
       "md5": "baa7dc1542d98f64b2305810e456faf5"
     },
@@ -534,7 +558,7 @@
     },
     {
       "path": "src/components/LocalProgramSetup.test.mjs",
-      "md5": "abacdf7757fceec1d30916cdbf0bcab5"
+      "md5": "5c1fa111a75b0a732a055da2af5672f7"
     },
     {
       "path": "src/components/LpcCharacterDialog.jsx",
@@ -623,6 +647,10 @@
     {
       "path": "src/components/StoryboardGenerationDialog.jsx",
       "md5": "2166ee834570bff1c4e0651fd148a4be"
+    },
+    {
+      "path": "src/components/TesseraStudioDialog.jsx",
+      "md5": "ca02735712cc435846c49105437dd40b"
     },
     {
       "path": "src/components/TextNodeOutput.test.js",
@@ -877,10 +905,6 @@
       "md5": "a3fef50e3623f60f933185dbe487ab8f"
     },
     {
-      "path": "src/components/nodes/PixelAtlasSearchNode.jsx",
-      "md5": "a4820505b6e2042913b264c97a0eb64b"
-    },
-    {
       "path": "src/components/nodes/PixelBuildingNode.jsx",
       "md5": "536db059d677aec3b61bbbe120b1c7a0"
     },
@@ -927,6 +951,10 @@
     {
       "path": "src/components/nodes/StoryboardNode.test.js",
       "md5": "69b85ff66b7a0c9cf6f20d540fa402ba"
+    },
+    {
+      "path": "src/components/nodes/TesseraStudioNode.jsx",
+      "md5": "be685823f25b4c560151f7f8eb4ff54d"
     },
     {
       "path": "src/components/nodes/TextNode.jsx",
@@ -1034,7 +1062,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "c766cd50bdc925026e68629a58d6756c"
+      "md5": "f9cfabcb63ce1bbc21785a6c71afe04c"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1169,18 +1197,6 @@
       "md5": "5e2f30b5196cdd46eb6c554a20bbc840"
     },
     {
-      "path": "src/python/pixel_atlas.py",
-      "md5": "cc2eb1f8b65a18742901cd060860a52d"
-    },
-    {
-      "path": "src/python/requirements.txt",
-      "md5": "27e4e33b4570e32c1266c3aebc873251"
-    },
-    {
-      "path": "src/python/test_pixel_atlas.py",
-      "md5": "39658151902d279ed33566fa3fc31b45"
-    },
-    {
       "path": "src/services/anime-denoise.js",
       "md5": "81c07cbf0cc554b4e53079b079a1b4d6"
     },
@@ -1201,24 +1217,24 @@
       "md5": "49da9c3e3340b356dec19350b6ea9be1"
     },
     {
-      "path": "src/services/pixel-atlas.js",
-      "md5": "d89215c622cf1bc1ea961972443cf5b6"
-    },
-    {
       "path": "src/services/sprite-stack.js",
       "md5": "989e8b17fc1026c6f3c57c12adb48efd"
     },
     {
-      "path": "src/services/tests/local-python-program.test.mjs",
-      "md5": "d5771f5125845b9669de4d58a893652b"
+      "path": "src/services/tessera-studio.js",
+      "md5": "749475719d984bf15beb35b823ef5100"
     },
     {
-      "path": "src/services/tests/pixel-atlas.test.mjs",
-      "md5": "74bdc7f21c8baf1983a87f7993f6d5bc"
+      "path": "src/services/tests/local-python-program.test.mjs",
+      "md5": "4343b550c5324102a4307b95403fa9ef"
+    },
+    {
+      "path": "src/services/tests/tessera-studio.test.mjs",
+      "md5": "defb90b60aa83f3a95788f72597209b8"
     },
     {
       "path": "src/tools.js",
-      "md5": "987e69c0a0463a659571a8cda7d467eb"
+      "md5": "e8a59d204841657451592c0977259b52"
     },
     {
       "path": "src/utils/agent-rpc-groups.js",
@@ -1250,7 +1266,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "637108d89bc98a0760d8a97410b93236"
+      "md5": "cd9213c81a0968d2ac4b3a69e957be59"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1342,7 +1358,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "e66e8b233f12e8b342f40d97adbc4b2b"
+      "md5": "b2d21caf6c4c9f862e9d34d40172bbb6"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -4675,6 +4691,94 @@
     {
       "path": "src/vendor/sprite-stacking/tests/check.py",
       "md5": "daf1914361ffc2ddd2583c9510209cab"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/.gitattributes",
+      "md5": "a859f8a89685747ffd4171b870540c41"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/LICENSE",
+      "md5": "ff1aabe54ad56d72c2dd7d2990b2f8b0"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/README.md",
+      "md5": "01e0a2865645433fa68fbecb22673412"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/app.py",
+      "md5": "34ee713958b7801f9c945f3fc88f2480"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/assets/gallery.json",
+      "md5": "8821e2122af819f32c6fcddfea6b8032"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/assets/metrics.json",
+      "md5": "5f07319fa8fa230cf295a159aa6958ce"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/host/prepare.py",
+      "md5": "a18f2058059afc57b0527918d02bc2b6"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/host/requirements.txt",
+      "md5": "5c8f1eb81a9c57f7d15755599e3d050e"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/requirements.txt",
+      "md5": "6c0f28cc6a8e23658f4c7ce5bcf3eb18"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/__init__.py",
+      "md5": "c0dd56da7822b08f461eee2542fd5077"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/config.py",
+      "md5": "4dea03c6929404d411c9a8ecc87d288f"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/model.py",
+      "md5": "90385768947d71b0632f3ad673b36dc2"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/palette.py",
+      "md5": "5a1809ec705eb924d63a0daa2d550f04"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/pipeline.py",
+      "md5": "fe5ed5f9a7707834cd6e72861f0fed61"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/sampler.py",
+      "md5": "ab4d3b1dfca519a50c17a4c07102bc57"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/text_encoder.py",
+      "md5": "445e6117da2e855cbd68977f4b7a27e2"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/utils.py",
+      "md5": "6b6e0b52c3bc727a56aa08b9ff49427c"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/tessera/viz.py",
+      "md5": "2b397c6f60de06b0fc0b44bb23585e17"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/ui/studio.css",
+      "md5": "d76cf02b33839089691a8a1b946a196d"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/ui/studio.html",
+      "md5": "5437f1c9bf258f9eec2b22209c3b066b"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/ui/studio.js",
+      "md5": "d325a1ca81dd046f098fd70f5b6dabfd"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/ui/writeup.html",
+      "md5": "c148a905ea0a86676e476a41a92a2073"
     },
     {
       "path": "README.md",

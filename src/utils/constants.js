@@ -89,6 +89,7 @@ export const NODE_TYPES = {
   frameEditor: 'frameEditor',
   // 蒙版绘制节点：fabric 画笔/套索/矩形选区，产出黑白蒙版图供下游 edit_image 等消费
   maskPaint: 'maskPaint',
+  // 像素工作室（Tessera Pixel Studio）：类型键沿用 pixelAtlasSearch 历史名，旧画布节点直接获得新组件
   pixelAtlasSearch: 'pixelAtlasSearch',
   // 图片去噪节点：GPT 鱼鳞噪点清理（本地 Python，vendor/gpt-anime-denoise），
   // 快速表单批量去噪 + iframe 嵌入本地 web 编辑器微调
@@ -406,7 +407,7 @@ export const NODE_META = {
   [NODE_TYPES.imageCompare]: { label: '图片对比', subtitle: '并排对比两张图片', icon: '🔀', color: '#06b6d4' },
   [NODE_TYPES.note]: { label: '便签', subtitle: '记录画布备注', icon: '📝', color: '#f59e0b' },
   [NODE_TYPES.depthExtract]: { label: '提取深度图', subtitle: 'Depth Anything 本地引擎', icon: '🏔️', color: '#6366f1' },
-  [NODE_TYPES.pixelAtlasSearch]: { label: '像素图标搜索', subtitle: '本地搜索 16×16 像素精灵', icon: '🔎', color: '#22c55e' },
+  [NODE_TYPES.pixelAtlasSearch]: { label: '像素工作室', subtitle: 'Tessera 本地像素生成与编辑', icon: '👾', color: '#6c4bff' },
   [NODE_TYPES.imageDenoise]: { label: '图片去噪', subtitle: 'GPT 动画噪点清理（本地 Python）', icon: '🧽', color: '#38bdf8' },
   [NODE_TYPES.pixelBuilding]: { label: '建筑素材生成', subtitle: '参数化像素建筑俯视图', icon: '🏛️', color: '#f59e0b' },
   [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },

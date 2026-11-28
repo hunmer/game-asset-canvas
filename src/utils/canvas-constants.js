@@ -45,7 +45,7 @@ import NoteNode from '../components/nodes/NoteNode';
 import TextNode from '../components/nodes/TextNode';
 import StoryboardNode from '../components/nodes/StoryboardNode';
 import AudioDisplayNode from '../components/nodes/AudioDisplayNode';
-import PixelAtlasSearchNode from '../components/nodes/PixelAtlasSearchNode';
+import TesseraStudioNode from '../components/nodes/TesseraStudioNode';
 import ImageDenoiseNode from '../components/nodes/ImageDenoiseNode';
 import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
 import { isGalleryNodeType } from './gallery-libraries';
@@ -76,7 +76,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.textToVoice]: TextToVoiceNode,
   [NODE_TYPES.videoGenerator]: VideoGeneratorNode,
   [NODE_TYPES.imageCompare]: ImageCompareNode,
-  [NODE_TYPES.pixelAtlasSearch]: PixelAtlasSearchNode,
+  [NODE_TYPES.pixelAtlasSearch]: TesseraStudioNode,
   [NODE_TYPES.imageDenoise]: ImageDenoiseNode,
   [NODE_TYPES.pixelBuilding]: PixelBuildingNode,
   [NODE_TYPES.pixelFx]: PixelFxNode,
@@ -189,7 +189,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.ipEnhance]: { w: 300, h: 460 },
   [NODE_TYPES.ipCompress]: { w: 300, h: 460 },
   [NODE_TYPES.depthExtract]: { w: 300, h: 460 },
-  [NODE_TYPES.pixelAtlasSearch]: { w: 380, h: 640 },
+  [NODE_TYPES.pixelAtlasSearch]: { w: 320, h: 520 },
   [NODE_TYPES.imageDenoise]: { w: 380, h: 640 },
   [NODE_TYPES.pixelBuilding]: { w: 290, h: 190 },
   [NODE_TYPES.pixelFx]: { w: 290, h: 190 },
@@ -326,7 +326,8 @@ export function initialData(type) {
     return { status: 'idle', first: { uploadedImages: [] }, second: { uploadedImages: [] } };
   }
   if (type === NODE_TYPES.pixelAtlasSearch) {
-    return { status: 'idle', output: { images: [] }, params: { keyword: '', searchIn: 'both', maxResults: 50 } };
+    // 像素工作室（Tessera）：无表单，产出由编辑器 iframe 导出追加
+    return { status: 'idle', output: { images: [] } };
   }
   if (type === NODE_TYPES.imageDenoise) {
     // 图片去噪节点：uploadedImages 持久化用户上传；images/upstreamOrder 由上游派生

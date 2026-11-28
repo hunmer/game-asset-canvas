@@ -14,3 +14,10 @@
   4. 画布侧 Dialog 做 iframe 壳：收 `export` 消息（Blob 可 structured clone 直传）→ `AS.uploadFile` → 写 `data.output.images`；多帧 ZIP 用 `getJSZip()` 解包逐帧上传；
   5. 节点组件小卡片：摘要 + 打开按钮 + FramePlayer 产出预览，参数经 `params.effectId` 等回写。
 - vendor 源码允许最小侵入（加 bridge、导出函数分流），但 **UI 交互一律复用上游**，不在画布里重写任何表单控件。
+
+## Gradio 6 vendor 应用嵌入（tessera 先例，2026-11-29）
+
+- **跨源 iframe 零补丁**：gradio 6.32 源码无 frame-ancestors/X-Frame-Options/CSP/ALLOWED_PARENTS，spawn 的本地服务器可被任意宿主源 iframe 直接嵌（与 anime-denoise 静态文件服务器需打 CSP 补丁不同）。env `GRADIO_SERVER_NAME/GRADIO_SERVER_PORT` 在 `launch()` 无参时生效；`GRADIO_ANALYTICS_ENABLED='False'` 关遥测。
+- **长驻服务器 ≠ local-python-program.cjs**：公共工厂只做短命子进程（runProcess 4MB/超时杀）；gradio 服务器要自管 spawn——detached+unref（宿主退出存活）+ stdout 正则拿实际 URL + 轮询健康（fetch / 查标记）+ 持久化 `{port,installDir,pid,fingerprint}` 到 configs 供重启后孤儿复用；**代码指纹**（源码 hash）不一致即视为重装过期、杀掉重启。进程内 Map（installDir→starting Promise）去重并发启动。
+- **坑**：① spawn ENOENT 只发 `error` 事件不发 `exit`，不监听 error 则启动轮询空转到超时；② 动态 `await import('node:path')` 的 join 是异步，混进 spawn 参数会收 Promise 直接 TypeError；③ gradio `js_on_load` 脚本自带顶层 `return`，node --check/esbuild 会假报错——校验前先包一层 function；④ CLIP 类 `from_pretrained` 在 app 启动时联网，安装期必须预缓存（prepare.py），且别设 HF_HUB_OFFLINE 断安装。
+- 上游 JS 桥接仍走「export 函数 1 行分流 + 文件末尾 bridge」最小侵入模式；tessera 的 4 变体共用同一提示词名，导出**不做同名 URL 复用**（会丢变体），只按 URL 去重。

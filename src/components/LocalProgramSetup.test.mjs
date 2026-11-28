@@ -14,6 +14,7 @@ function mount(file, props, api) {
   const react = {
     useState(initial) { const index = cursor++; if (!(index in slots)) slots[index] = initial; return [slots[index], value => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }]; },
     useRef(initial) { const index = cursor++; return slots[index] ||= { current: initial }; },
+    useCallback(fn) { return fn; },
     useEffect(effect, dependencies) {
       const index = cursor++;
       const previous = slots[index];
@@ -32,10 +33,12 @@ function mount(file, props, api) {
   new Function('require', 'module', 'exports', 'window', 'setTimeout', 'clearTimeout', code)(name => {
     if (name === 'react') return react;
     if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
-    if (name === '@flow-spaces/ui') return { Download: 'download', Loader: 'loader', Search: 'search', FolderPicker: 'folder-picker' };
+    if (name === '@flow-spaces/ui') return { Download: 'download', Loader: 'loader', Search: 'search', FolderPicker: 'folder-picker', Sparkles: 'sparkles' };
     if (name.includes('NodeShell')) return { __esModule: true, default: 'shell' };
     if (name.includes('LocalProgramSetup')) return { __esModule: true, default: 'setup' };
+    if (name.includes('TesseraStudioDialog')) return { __esModule: true, default: 'tessera-dialog' };
     if (name.includes('utils/constants')) return { NODE_TYPES: { pixelAtlasSearch: 'pixelAtlasSearch' } };
+    if (name.includes('utils/workflow')) return { dedupeUrls: urls => [...new Set(urls)] };
     throw new Error(`未知依赖 ${name}`);
   }, module, module.exports, { AgentSpaces: api }, callback => { const id = ++timerId; timers.set(id, callback); return id; }, id => timers.delete(id));
   return {
@@ -111,23 +114,39 @@ test('重装请求立即关闭业务入口，卸载后忽略晚到响应', async
   assert.equal(statuses.length, count);
 });
 
-test('节点复用公共界面，状态门禁保留且搜索参数不变', async () => {
-  const calls = [];
-  const view = mount('./nodes/PixelAtlasSearchNode.jsx', {
-    id: 'node', data: { params: { keyword: 'sword', searchIn: 'subject', maxResults: 20 } },
-  }, { invokeService: async (name, input) => { calls.push([name, input]); return { results: [] }; } });
+test('像素工作室节点无表单：门禁保留，编辑器导出追加去重写入输出', async () => {
+  const updates = [];
+  const view = mount('./nodes/TesseraStudioNode.jsx', {
+    id: 'node',
+    data: { output: { images: ['u1'] }, onUpdate: patch => updates.push(patch) },
+  }, { invokeService: async () => { throw new Error('节点本体不应触发服务调用'); } });
   let tree = view.render();
-  assert.equal(button(tree, '搜索像素图标').props.disabled, true);
+  // 节点本体无任何搜索/生成表单（vendor 铁律：交互一律在 iframe 工作室里）
+  assert.equal(all(tree, el => el.type === 'form' || el.type === 'input').length, 0);
+  assert.equal(all(tree, el => el.type === 'img').length, 1); // 旧输出 u1 仍在预览
+  assert.match(text(tree), /产出预览/);
+  const shell = all(tree, el => el.type === 'shell')[0];
+  assert.equal(shell.props.toolbarActions[0].label, '打开工作室');
+  assert.equal(shell.props.toolbarActions[0].disabled, true);
   let setup = all(tree, el => el.type === 'setup')[0];
-  assert.equal(setup.props.statusService, 'pixel_atlas_status');
-  assert.equal(setup.props.installService, 'pixel_atlas_install');
+  assert.equal(setup.props.statusService, 'tessera_studio_status');
+  assert.equal(setup.props.installService, 'tessera_studio_install');
   setup.props.onStatusChange({ status: 'ready' });
   tree = view.render();
-  assert.equal(button(tree, '搜索像素图标').props.disabled, false);
-  await all(tree, el => el.type === 'form')[0].props.onSubmit({ preventDefault() {} });
-  assert.deepEqual(calls, [['pixel_atlas_search', { keyword: 'sword', searchIn: 'subject', maxResults: 20 }]]);
+  const open = button(tree, '👾 打开像素工作室');
+  assert.equal(open.props.disabled, false);
+  await open.props.onClick();
+  let dialog = all(view.render(), el => el.type === 'tessera-dialog')[0];
+  assert.equal(dialog.props.open, true);
+  // 工作室导出（url 去重 + 旧输出保留）
+  await dialog.props.onSave(['u2', 'u1']);
+  assert.deepEqual(updates, [{ status: 'done', output: { images: ['u1', 'u2'] }, error: undefined }]);
+  dialog = all(view.render(), el => el.type === 'tessera-dialog')[0];
+  await dialog.props.onClose();
+  assert.equal(all(view.render(), el => el.type === 'tessera-dialog')[0].props.open, false);
+  // 失去就绪态后按钮再次关闭
   setup = all(view.render(), el => el.type === 'setup')[0];
   setup.props.onStatusChange({ status: 'installing' });
-  assert.equal(button(view.render(), '搜索像素图标').props.disabled, true);
+  assert.equal(button(view.render(), '👾 打开像素工作室').props.disabled, true);
   view.unmount();
 });
