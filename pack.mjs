@@ -2,7 +2,7 @@
 /**
  * game-asset-canvas — 生成 app.json 安装清单（Flow Spaces「从 GitHub 安装」产物）。
  *
- * 约定：仓库根放构建产物 app.json（净化元数据 + 文件级 md5 清单）。
+ * 约定：仓库根放构建产物 app.json（轻量元数据；文件级 md5 清单独立写入 files.json）。
  * Flow Spaces 前端「从 GitHub 安装」拉取 <repo>/raw/refs/heads/main/app.json，
  * server 按清单对比本地文件 md5 增量下载（清单 path 相对仓库根 raw 地址）。
  *
@@ -26,7 +26,7 @@ const KEEP_FIELDS = [
 ];
 
 // ---- Folder walk（跳过运行时数据/依赖/构建产物） ----
-const SKIP_NAMES = new Set(['node_modules', '.git', '.DS_Store', 'spritesheets', 'data', 'configs', 'tmp', 'app.zip', 'app.json']);
+const SKIP_NAMES = new Set(['node_modules', '.git', '.DS_Store', 'spritesheets', 'data', 'configs', 'tmp', 'app.zip', 'app.json', 'files.json']);
 function walkFiles(root) {
   const out = [];
   (function walk(dir, prefix) {
@@ -85,10 +85,12 @@ const md5 = md5Of(Buffer.from(JSON.stringify([...files, ...development].sort((a,
 
 const app = { id: 'game-asset-canvas' };
 for (const key of KEEP_FIELDS) if (diskManifest[key] !== undefined) app[key] = diskManifest[key];
-app.files = files;
-if (development.length) app.development = development;
+app.iconUrl = ['icon.png', 'avatar.png', 'icon.svg'].find(path => files.some(file => file.path === path));
+app.hasIntro = files.some(file => file.path === 'README.md');
+app.hasDevelopment = development.length > 0;
 app.md5 = md5;
 
+writeFileSync(join(repoDir, 'files.json'), JSON.stringify({ ...app, files, ...(development.length ? { development } : {}) }, null, 2), 'utf-8');
 writeFileSync(join(repoDir, 'app.json'), JSON.stringify(app, null, 2), 'utf-8');
 writeFileSync(join(repoDir, 'checksums.json'), JSON.stringify({ [app.id]: md5 }, null, 2) + '\n', 'utf-8');
 console.log(`[pack] app.json (${files.length} runtime files, ${development.length} development files, ${JSON.stringify(app).length} bytes manifest)`);

@@ -1,0 +1,5327 @@
+{
+  "id": "game-asset-canvas",
+  "name": "游戏资产生成画布",
+  "description": "基于 ReactFlow 的游戏资产生成画布，支持文生图/编辑图片/图片预览节点，节点间连线传图",
+  "version": "1.0.0",
+  "type": "react",
+  "tags": [
+    "asset",
+    "canvas",
+    "reactflow"
+  ],
+  "mainFile": "index.jsx",
+  "enabledPlugins": [
+    "@flow-spaces/builtin",
+    "workflow.rembg",
+    "workflow.lumimatte",
+    "workflow.sam",
+    "workflow.ffmpeg",
+    "workflow.audio-separator"
+  ],
+  "enableAgents": true,
+  "icon": "🎮",
+  "hasIntro": true,
+  "hasDevelopment": true,
+  "md5": "bbf63dc6909f2bef85aa5a44c81f22f8",
+  "files": [
+    {
+      "path": "manifest.json",
+      "md5": "b6271183a85333d60fe4b962b6b82acd"
+    },
+    {
+      "path": "src/api/assets.js",
+      "md5": "61597a853052ab837eaee9d8ea2602d5"
+    },
+    {
+      "path": "src/api/constants.js",
+      "md5": "34e691dabb8e652a727120cdb4b3083e"
+    },
+    {
+      "path": "src/api/helpers.js",
+      "md5": "cfd01c8c00b7c0086ce52d9b1d8bd82c"
+    },
+    {
+      "path": "src/api.js",
+      "md5": "0eae866c6d0b806865f5657e6bce8e7b"
+    },
+    {
+      "path": "src/api.test.js",
+      "md5": "ac7f28a0236f8133af8d52cf0bd48b8d"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/002-1787672205983-frames64.png",
+      "md5": "eebdf1901ccde0a958398a7dfb7d6ec9"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/003-1787672287986-frames64.png",
+      "md5": "8c4494657a6f5c72797b1aa9c1d161c6"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/004-1787672375727-frames64.png",
+      "md5": "2e8975ddc98e4106dc3b8b7e7fc27608"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/005-1787672452862-frames64.png",
+      "md5": "62d8f09288f478aafaf4c54ab1aac55d"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/006-1787672535551-frames64.png",
+      "md5": "f40de67e7668660c9bb883e27e12789a"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/007-1787672619449-frames64.png",
+      "md5": "e023967a4f8769a9772a013588476e8b"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/008-1787672703578-frames64.png",
+      "md5": "d7c9da5ebb7f6a88d62c0fb1ff47be6e"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/009-1787672780572-frames64.png",
+      "md5": "3093cccf739b5fbbc790d49af9e6afd0"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/010-1787672861551-frames64.png",
+      "md5": "5b2f9cb9887b33685cc403b78c8bfbb3"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/011-1787672949440-frames64.png",
+      "md5": "2132e37e3344875346679e382258eef3"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/012-1787673021553-frames64.png",
+      "md5": "433ced9273effa33b26683296bd4920d"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/013-1787673104598-frames64.png",
+      "md5": "f2fc4d5d5d03a6c590a011c89ad73ab3"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/014-1787673211741-frames64.png",
+      "md5": "43d2fa792fa22c135eb97ada0ee6e20b"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/015-1787673275621-frames64.png",
+      "md5": "e6c36ab822264ec733f4c2fa2f782fd9"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/016-1787673359677-frames64.png",
+      "md5": "9f48e1fb897315b9e57f818613c3d976"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/017-1787673701973-frames64.png",
+      "md5": "b74f35dee5957891df94316fab188469"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/018-1787673865116-frames64.png",
+      "md5": "c183448255e3f505d765ce0fa241be38"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/019-1787673946547-frames64.png",
+      "md5": "b9ccdbdff62d112604958a8a0a1425ce"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/020-1787674028085-frames64.png",
+      "md5": "8eeb4569584d1139584ec9d4f5622435"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/021-1787674109386-frames64.png",
+      "md5": "26aba1cf6dda68b690a9521fa9511723"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/character.tscn",
+      "md5": "b34ae479301fd61b610640fd027388dc"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/main.gd",
+      "md5": "f71c8b3fee01a6fcd52350e1cbd977d3"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/main.tscn",
+      "md5": "c857d8eff7829766fa324f24089dfd55"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/player.gd",
+      "md5": "bcccd989e488725b6863ddc61d90da34"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/project.godot",
+      "md5": "03930e20749c3fbbf872117f5ad24fdb"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/README-Godot示例.md",
+      "md5": "4371777fa0815d6fb376f3f0875eab8e"
+    },
+    {
+      "path": "src/assets/character-presets/free-character-pack/免费包说明.txt",
+      "md5": "4846d6ba0813026d38a1caddeb1b0bc2"
+    },
+    {
+      "path": "src/assets/references/char-ancient-watercolor-portrait/ref1.png",
+      "md5": "4834b8717a056390482bec1c702f0e18"
+    },
+    {
+      "path": "src/assets/references/char-anime-chibi/ref1.png",
+      "md5": "cf7e28b41bc803c0dc29b51476b2404a"
+    },
+    {
+      "path": "src/assets/references/char-elegant-chinese-portrait/ref1.png",
+      "md5": "a2a04b3bca773705684a033559586cd1"
+    },
+    {
+      "path": "src/assets/references/char-ink-chinese-portrait/ref1.png",
+      "md5": "1ad7bb80f2b3e03391eae03aadbe78e8"
+    },
+    {
+      "path": "src/assets/references/char-rpgmaker-v3/ref1.png",
+      "md5": "b7ed6b9363d2994785db234eb5845b33"
+    },
+    {
+      "path": "src/assets/references/char-rpgmaker-v3/ref2.png",
+      "md5": "35da6e671f94ad740dc2e0c42cf9414a"
+    },
+    {
+      "path": "src/assets/references/char-storybook-chibi/ref1.png",
+      "md5": "67242f05e7c2558022714972cfe361d9"
+    },
+    {
+      "path": "src/assets/references/char-storybook-watercolor/ref1.png",
+      "md5": "51228db0ef173c7a39644387dc47cf5f"
+    },
+    {
+      "path": "src/assets/references/char-warm-healing-watercolor/ref1.png",
+      "md5": "c218cec0ec5d43202b2312fc5b3792c5"
+    },
+    {
+      "path": "src/assets/references/icon-ancient-minimal/ref1.png",
+      "md5": "980c5187ca4ad2bdec51a883ec8f3d17"
+    },
+    {
+      "path": "src/assets/references/icon-ancient-watercolor/ref1.png",
+      "md5": "d5f53798aa8315cfd8ce6b58ecdbe19b"
+    },
+    {
+      "path": "src/assets/references/icon-cute-cartoon/ref1.png",
+      "md5": "5073a4cac474968e7b5f127ae7ed9677"
+    },
+    {
+      "path": "src/assets/references/icon-ink-wash/ref1.png",
+      "md5": "b8204b0c892eedf27e2830feed3f6115"
+    },
+    {
+      "path": "src/assets/references/icon-minimal-pet/ref1.png",
+      "md5": "91225ab91ddb85a81095a4ec188722ef"
+    },
+    {
+      "path": "src/assets/references/icon-modern-minimal/ref1.png",
+      "md5": "af44bc0e710bd44f7be81fb9326d2be2"
+    },
+    {
+      "path": "src/assets/references/icon-storybook-watercolor/ref1.png",
+      "md5": "badec5d6f109e460176cc677a668dd91"
+    },
+    {
+      "path": "src/assets/references/icon-warm-healing-watercolor/ref1.png",
+      "md5": "bb9f864774f775ce559b1b7f43734144"
+    },
+    {
+      "path": "src/assets/references/sprite-8dir-topdown/ref1.png",
+      "md5": "501eb3522b3f57a26c00a6dbbc615fe4"
+    },
+    {
+      "path": "src/assets/references/sprite-char-v23ot/ref1.png",
+      "md5": "38ab46fab88a46ea77170d21f9c485bd"
+    },
+    {
+      "path": "src/assets/references/sprite-char-v23ot/ref2.png",
+      "md5": "0772d726219a02d1ba18002bd049d12c"
+    },
+    {
+      "path": "src/assets/references/sprite-char-v23ot/ref3.png",
+      "md5": "13db12d84a9cbf9bf244d8f06f152fa0"
+    },
+    {
+      "path": "src/assets/references/sprite-char-v3/ref1.png",
+      "md5": "cf67218f69a031f1a0ece77dccacb8a2"
+    },
+    {
+      "path": "src/assets/references/sprite-horizontal-char/ref1.png",
+      "md5": "0f0fc6c36a18348004d014f1e91bf6ed"
+    },
+    {
+      "path": "src/assets/references/sprite-horse-riding/ref1.png",
+      "md5": "f7c4dd352a5ff39ac6538d1209125de3"
+    },
+    {
+      "path": "src/assets/references/sprite-horse-riding/ref2.png",
+      "md5": "f7c4dd352a5ff39ac6538d1209125de3"
+    },
+    {
+      "path": "src/assets/references/sprite-monster-bird/ref1.png",
+      "md5": "bc4f263570b81a59efc3ef926d2c4c37"
+    },
+    {
+      "path": "src/assets/references/sprite-one-image-all-actions-2/ref1.png",
+      "md5": "5fbaa65bc08c2bd88367eaf14bcfdaf3"
+    },
+    {
+      "path": "src/assets/references/sprite-pet-dog/ref1.png",
+      "md5": "4af4ff4a7ec6e8bce5e78d037c87de8f"
+    },
+    {
+      "path": "src/assets/references/sprite-pose-turnaround/ref1.webp",
+      "md5": "a5833e7d8629dbb5d15f00150136afb7"
+    },
+    {
+      "path": "src/assets/references/sprite-v4tx3-actions/ref1.png",
+      "md5": "91a991d918a6fdc9a9a88326c7af1582"
+    },
+    {
+      "path": "src/assets/references/sprite-zombie-b1/ref1.png",
+      "md5": "53cd5cb9fb92958467ed6a5939232b02"
+    },
+    {
+      "path": "src/assets/references/sprite-zombie-b1/ref2.png",
+      "md5": "babfae5379777a8bc149702f3943764e"
+    },
+    {
+      "path": "src/background.js",
+      "md5": "6c042f1a455b23483ed0dd6ba045063e"
+    },
+    {
+      "path": "src/background.test.js",
+      "md5": "7455c9b716692a02e0cbd61e4405ec15"
+    },
+    {
+      "path": "src/catalogs/gallery-catalog.js",
+      "md5": "4401a6a4ae490c1360b68a93edb85595"
+    },
+    {
+      "path": "src/catalogs/GALLERY_NOTICES.md",
+      "md5": "57c0041c194d7c4a96024fc0f34b4ee6"
+    },
+    {
+      "path": "src/claude/changelog.md",
+      "md5": "19e48338bd1616d5c98d93d613eb9ece"
+    },
+    {
+      "path": "src/claude/conventions.md",
+      "md5": "d4a900d83084dec35d01032cca3d7ba8"
+    },
+    {
+      "path": "src/claude/data-model.md",
+      "md5": "718f7cb7c2e684e4ab7a32bc4f756d75"
+    },
+    {
+      "path": "src/claude/dependencies-and-config.md",
+      "md5": "171dffb4496a002fde3e2c01fa8c18c3"
+    },
+    {
+      "path": "src/claude/entrypoints.md",
+      "md5": "f37e45a06c896a817b7ea888b004ec18"
+    },
+    {
+      "path": "src/claude/faq.md",
+      "md5": "2ba18c5029673b28a0a0cff36bc44b74"
+    },
+    {
+      "path": "src/claude/file-map.md",
+      "md5": "6e65fbae90d6506f851cc500bbbdbf17"
+    },
+    {
+      "path": "src/claude/module-responsibilities.md",
+      "md5": "56d5f256524fe5e3272fb1d439bf91be"
+    },
+    {
+      "path": "src/claude/overview.md",
+      "md5": "a9e05a6757700f7aa3b3215b9f7fec07"
+    },
+    {
+      "path": "src/claude/public-interfaces.md",
+      "md5": "d438d00d9f83b9ad351c5bd34c4a984e"
+    },
+    {
+      "path": "src/claude/testing-and-quality.md",
+      "md5": "e72109f177afcb456865e90201bc9847"
+    },
+    {
+      "path": "src/CLAUDE.md",
+      "md5": "6ad09742686b98092d6bec08904f37df"
+    },
+    {
+      "path": "src/components/AssetLibrary.jsx",
+      "md5": "9d42bdb485a11bf73eb00cce2c7e2540"
+    },
+    {
+      "path": "src/components/AssetLibraryPickerDialog.jsx",
+      "md5": "bddc76421a6ebbdadd022f7a0ce2e352"
+    },
+    {
+      "path": "src/components/AutoResizeTextarea.jsx",
+      "md5": "5bf559c13b4ef940b8416b01daa36d4a"
+    },
+    {
+      "path": "src/components/BatchRunConfirmDialog.jsx",
+      "md5": "a5ce5ced9379fef6fb2cb512f2c816c5"
+    },
+    {
+      "path": "src/components/BorderBeam.jsx",
+      "md5": "0a893380f78f9db2443ddcb303aa7e00"
+    },
+    {
+      "path": "src/components/CampBuilderDialog.jsx",
+      "md5": "99d0824c1dd993aa57aab102d6106481"
+    },
+    {
+      "path": "src/components/canvas/AddNodeMenuItems.jsx",
+      "md5": "d6953fa9f16f13dcb51c486bcdfa6ee6"
+    },
+    {
+      "path": "src/components/canvas/AlignmentGuides.jsx",
+      "md5": "c17741ec77fbfd1845d75ad687bd21dd"
+    },
+    {
+      "path": "src/components/canvas/CanvasContextMenu.jsx",
+      "md5": "97e76d8b70241c669971fe4902529e8d"
+    },
+    {
+      "path": "src/components/canvas/CanvasOverlayDialogs.jsx",
+      "md5": "f0b7b4ca2b91ed1189283a4d663c49c8"
+    },
+    {
+      "path": "src/components/canvas/CanvasPagesSidebar.jsx",
+      "md5": "0b37713d205a6855e5a8afc6a804d5c5"
+    },
+    {
+      "path": "src/components/canvas/CanvasWorkspace.jsx",
+      "md5": "7613e4b67f153bb3c259600eab5232bf"
+    },
+    {
+      "path": "src/components/canvas/ConversationView.jsx",
+      "md5": "4433ccd6330207387db50916c0a7760c"
+    },
+    {
+      "path": "src/components/canvas/DropNodeMenu.jsx",
+      "md5": "f7842a4418ec84d310254a9226786ebf"
+    },
+    {
+      "path": "src/components/canvas/FloatingEdge.jsx",
+      "md5": "1b3b807940c54c81765c0042a3d86491"
+    },
+    {
+      "path": "src/components/canvas/GroupExecutionToolbar.jsx",
+      "md5": "3e95c1ea05938183f5d4cdf05cc44cee"
+    },
+    {
+      "path": "src/components/canvas/GroupMiniMap.jsx",
+      "md5": "ba3d00ca1b1f658d80bbb4257722ff07"
+    },
+    {
+      "path": "src/components/canvas/GroupOutputBindingDialog.jsx",
+      "md5": "f7d455618fd17be7f0dbd44b93eb5de0"
+    },
+    {
+      "path": "src/components/canvas/GroupOverlays.jsx",
+      "md5": "4ca90ef7175000341dc1e336b8ac2aa9"
+    },
+    {
+      "path": "src/components/canvas/GroupRunSelectionDialog.jsx",
+      "md5": "49e3a8d977d0b3fbf0bf319365ad9e20"
+    },
+    {
+      "path": "src/components/canvas/ImageSelectionMenuItems.jsx",
+      "md5": "cecffac64045ecb8fb4ee65b6f97e890"
+    },
+    {
+      "path": "src/components/canvas/ImageSelectionToolbar.jsx",
+      "md5": "528b10fbbf90b4ff1e4550df6f3a4230"
+    },
+    {
+      "path": "src/components/canvas/MultiSelectToolbar.jsx",
+      "md5": "3dad04ab8e24dc3ec6b1558b2f21e10f"
+    },
+    {
+      "path": "src/components/Canvas.jsx",
+      "md5": "3e3194560dc4200727516568dd864c64"
+    },
+    {
+      "path": "src/components/CanvasContextMenuImport.test.js",
+      "md5": "f5cc7b1cc4a1646f53904e9c6594844f"
+    },
+    {
+      "path": "src/components/CanvasNodePickerDialog.jsx",
+      "md5": "53d511cb36f42d662088059843451158"
+    },
+    {
+      "path": "src/components/CanvasNodePickerDialog.test.js",
+      "md5": "daf7365957c569948309594bd23ae138"
+    },
+    {
+      "path": "src/components/CanvasVersionPanel.jsx",
+      "md5": "5f4e9f6a7e833e9752f82d58fce81a03"
+    },
+    {
+      "path": "src/components/CharacterStageDialog.jsx",
+      "md5": "71d8b5c27064338552719ee7b380f6cd"
+    },
+    {
+      "path": "src/components/ConnectionLine.jsx",
+      "md5": "dd837afceb0e3aa25ecd3eea0da69fac"
+    },
+    {
+      "path": "src/components/ConnectionTargetDialog.jsx",
+      "md5": "c4e53d6e6b18a980ceccbc7c159f18ce"
+    },
+    {
+      "path": "src/components/CreateWorkspaceDialog.jsx",
+      "md5": "11ef0e53f59f0768ca4e624af43ed557"
+    },
+    {
+      "path": "src/components/CropDialog.jsx",
+      "md5": "684b5efb5bc818a10f12df5bcf895afe"
+    },
+    {
+      "path": "src/components/CropDialog.test.js",
+      "md5": "ac15988e908e9eb7448e7bdfa66b81ba"
+    },
+    {
+      "path": "src/components/CutoutDialog.jsx",
+      "md5": "08573835ad6a4be7504d9ce8dc0d6b3f"
+    },
+    {
+      "path": "src/components/CutoutSettings.jsx",
+      "md5": "8909298eafcd07325c193026632b68b6"
+    },
+    {
+      "path": "src/components/DeleteGroupDialog.jsx",
+      "md5": "1d95829c4035e6a11c83873588899826"
+    },
+    {
+      "path": "src/components/DeleteWorkspacesDialog.jsx",
+      "md5": "5eeee1d8423c23c7c028e0c78a43cc89"
+    },
+    {
+      "path": "src/components/DepthEngineDialog.jsx",
+      "md5": "2b18192f9bba8f2da04c70e3fb7bfa48"
+    },
+    {
+      "path": "src/components/DirectorDeskDialog.jsx",
+      "md5": "a6f563db645e8a273479ca054bdd50b5"
+    },
+    {
+      "path": "src/components/DownloadQueuePopover.jsx",
+      "md5": "2d0e1d4b5429e09012fdf829c24fed94"
+    },
+    {
+      "path": "src/components/EditImageMaskEntry.test.js",
+      "md5": "16b6a1d663f356af7b342ed430ad334f"
+    },
+    {
+      "path": "src/components/ExecutionQueuePopover.jsx",
+      "md5": "71ac82b90b56c7e5abc287c1cee853b7"
+    },
+    {
+      "path": "src/components/ExportImagesDialog.jsx",
+      "md5": "182c147c71ba0436cbd531d2384286c6"
+    },
+    {
+      "path": "src/components/FileUpload.jsx",
+      "md5": "152a4f46825422bd0010d372eae82bac"
+    },
+    {
+      "path": "src/components/floatingStyles.js",
+      "md5": "c95fa576b20f5d35cdc6fce2243f790a"
+    },
+    {
+      "path": "src/components/FrameEditorDialog.jsx",
+      "md5": "5c4d40e240f1d91a9956f914e9e9e85a"
+    },
+    {
+      "path": "src/components/FrameSequencePlayer.jsx",
+      "md5": "605e99c8b0bf2609a62f0dd8a646566a"
+    },
+    {
+      "path": "src/components/FrameSequencePlayer.test.js",
+      "md5": "422ab2cead02ab76fc4d3eb4d5d27713"
+    },
+    {
+      "path": "src/components/GalleryLibraryDialog.jsx",
+      "md5": "b028205d7cb1a4ec85a826b8b92b8bde"
+    },
+    {
+      "path": "src/components/GridStitchDialog.jsx",
+      "md5": "9d28ae22aaa5d0e2a311a6dff73a9dfc"
+    },
+    {
+      "path": "src/components/GridStitchStudioDialog.jsx",
+      "md5": "2e252fc691195a1018420177ca5d4cac"
+    },
+    {
+      "path": "src/components/GroupAssetLibraryDialog.jsx",
+      "md5": "8cc6a3106c92d4d3af2af431a5f44c0a"
+    },
+    {
+      "path": "src/components/GroupAssetLibraryDialog.test.js",
+      "md5": "89750fb62c94735ccc57e9724a7cdf4a"
+    },
+    {
+      "path": "src/components/GroupConfirmDialog.jsx",
+      "md5": "6abbdb1d9a44446f7ecc9394a9c50f7d"
+    },
+    {
+      "path": "src/components/ImageEditorDialog.jsx",
+      "md5": "adaa325df80b73d15c9dc2e6326664c8"
+    },
+    {
+      "path": "src/components/ImageHoverCard.jsx",
+      "md5": "fe6f0cc1b59a4c5c88fefef3f51391bb"
+    },
+    {
+      "path": "src/components/ImageSelectionCheckbox.test.js",
+      "md5": "eefb39ee0dca0f350eab4556bb51e0e0"
+    },
+    {
+      "path": "src/components/ImageSelectionContextMenu.test.js",
+      "md5": "d02f0780428224e051e78620ff8456f1"
+    },
+    {
+      "path": "src/components/ImageSplitterDialog.jsx",
+      "md5": "e98aa9b5416fe87630f23cfab1477e44"
+    },
+    {
+      "path": "src/components/LiteCanvasDialog.jsx",
+      "md5": "913c250926b8d303d205b9d19ce1c063"
+    },
+    {
+      "path": "src/components/LocalProgramSetup.jsx",
+      "md5": "ce9aa0df91df07249c87ccfd83d92c4d"
+    },
+    {
+      "path": "src/components/LocalProgramSetup.test.mjs",
+      "md5": "0800498cbfecf2fa3f9e0733d4532739"
+    },
+    {
+      "path": "src/components/LpcCharacterDialog.jsx",
+      "md5": "3a0eb6b748a0ef6b5158436879f7f4a0"
+    },
+    {
+      "path": "src/components/MaskPaintDialog.jsx",
+      "md5": "b69e6625cc3d8ea12ab99add669d278b"
+    },
+    {
+      "path": "src/components/MaskPaintDialog.test.js",
+      "md5": "3743f3a42c1487f803d6465f7fa29ad2"
+    },
+    {
+      "path": "src/components/NodeExecuteDialog.jsx",
+      "md5": "8797c514311f1c1b74a5a23562fb08d9"
+    },
+    {
+      "path": "src/components/NodeFormDialog.jsx",
+      "md5": "ce7f63dd9cf9094d34ba7966d61e0ea7"
+    },
+    {
+      "path": "src/components/NodeOutputPickerDialog.jsx",
+      "md5": "848f2ffc93de8ec2e58627a7267475f6"
+    },
+    {
+      "path": "src/components/nodes/AudioDisplayNode.jsx",
+      "md5": "9d3bf4a8aaeef6c873a3698524d449f7"
+    },
+    {
+      "path": "src/components/nodes/CampBuilderNode.jsx",
+      "md5": "c37ad7dd1d69e744eab349aec4994ac4"
+    },
+    {
+      "path": "src/components/nodes/CharacterStageNode.jsx",
+      "md5": "9b5a136160b287d9fa25579e36404dcb"
+    },
+    {
+      "path": "src/components/nodes/compact-node.js",
+      "md5": "ebb0f3831906c908d6b6c4e8a5aca46b"
+    },
+    {
+      "path": "src/components/nodes/CountAndConcurrency.jsx",
+      "md5": "6ea678cfb1ef23d169a6a8d477f926cd"
+    },
+    {
+      "path": "src/components/nodes/CropNode.jsx",
+      "md5": "daa02663e90707ce91695d63b3adc796"
+    },
+    {
+      "path": "src/components/nodes/DepthEngineNode.jsx",
+      "md5": "415024c85084d8ef185134466cae6425"
+    },
+    {
+      "path": "src/components/nodes/DirectorDeskNode.jsx",
+      "md5": "e3f24e21053e70cb51aa4745cddeaccb"
+    },
+    {
+      "path": "src/components/nodes/EditableNodeTitle.jsx",
+      "md5": "216639f58494a4dbec96a81215bf2dea"
+    },
+    {
+      "path": "src/components/nodes/EditImageNode.jsx",
+      "md5": "46b8db28fe03ab693263452cfff66bbe"
+    },
+    {
+      "path": "src/components/nodes/FloatingHandle.jsx",
+      "md5": "f6b2ce6717302f2b904e3b1925328e79"
+    },
+    {
+      "path": "src/components/nodes/FrameEditorNode.jsx",
+      "md5": "fb1f5f57a4e49a2606089979ebd1f4ec"
+    },
+    {
+      "path": "src/components/nodes/FramePlayer.jsx",
+      "md5": "11efd22e619fdefc513b867869bda504"
+    },
+    {
+      "path": "src/components/nodes/GalleryLibraryNode.jsx",
+      "md5": "b549d5c830e44abf034e5f1056bcce9c"
+    },
+    {
+      "path": "src/components/nodes/GridStitchStudioNode.jsx",
+      "md5": "d021d5415a5c3530289a0217c27b110f"
+    },
+    {
+      "path": "src/components/nodes/ImageCompareNode.jsx",
+      "md5": "af32f3d51d68640b2071e6df746364ef"
+    },
+    {
+      "path": "src/components/nodes/ImageComparePreview.jsx",
+      "md5": "089ccad7a55bd47179b834f2b8ac1869"
+    },
+    {
+      "path": "src/components/nodes/ImageComparePreview.test.mjs",
+      "md5": "2f4a2aa06199189b9659a6c7aaddf50d"
+    },
+    {
+      "path": "src/components/nodes/ImageDisplayNode.jsx",
+      "md5": "ec9d708bbdb4ad53d7aaa824c8b35182"
+    },
+    {
+      "path": "src/components/nodes/ImageProcessNode.jsx",
+      "md5": "0d58bfae3aafafa6de0199a8a266117a"
+    },
+    {
+      "path": "src/components/nodes/ImageProcessNode.test.mjs",
+      "md5": "e50a61c505dcb825f201a9f805a1d34a"
+    },
+    {
+      "path": "src/components/nodes/ImageResult.jsx",
+      "md5": "4d124f1be2dcd22ab41cc1c658fcafbf"
+    },
+    {
+      "path": "src/components/nodes/ImageResultActions.test.js",
+      "md5": "952dc7fa5b352e48642676597c322613"
+    },
+    {
+      "path": "src/components/nodes/ImageResultMetadata.test.js",
+      "md5": "555ee61cd8788af6c7bea5a4f737ae88"
+    },
+    {
+      "path": "src/components/nodes/ImageSplitterNode.jsx",
+      "md5": "76a71646f5128abe5c73970eb5f733f5"
+    },
+    {
+      "path": "src/components/nodes/LiteCanvasNode.jsx",
+      "md5": "02171be3ef62a74d474e08eb3dd44eaa"
+    },
+    {
+      "path": "src/components/nodes/LpcCharacterNode.jsx",
+      "md5": "4fe672f028187f57be198863c351d522"
+    },
+    {
+      "path": "src/components/nodes/MaskPaintNode.jsx",
+      "md5": "79c691cce909a2bfd1ad6b948eaf956b"
+    },
+    {
+      "path": "src/components/nodes/NodeDialogContext.jsx",
+      "md5": "facfe636f825d62d305030c8d01fe322"
+    },
+    {
+      "path": "src/components/nodes/NodeHandles.jsx",
+      "md5": "3613be6bb1b302c5e4db29db878cfc40"
+    },
+    {
+      "path": "src/components/nodes/NodeHoverMenu.jsx",
+      "md5": "7f69cbd3012dda0a04110b7933631d1f"
+    },
+    {
+      "path": "src/components/nodes/NodeOutput.jsx",
+      "md5": "53d475422023aeea6577f721b673bc8c"
+    },
+    {
+      "path": "src/components/nodes/NodePresentationContext.jsx",
+      "md5": "2d17bbe1b375b0f5482810d0ef6f6169"
+    },
+    {
+      "path": "src/components/nodes/NodeShell.jsx",
+      "md5": "94c407ac59e9a1d731a99392e01f46b9"
+    },
+    {
+      "path": "src/components/nodes/NodeShellToolbar.test.js",
+      "md5": "51574cefa2967de2c701f7b45c864d44"
+    },
+    {
+      "path": "src/components/nodes/NodeTopBadge.jsx",
+      "md5": "7c97165a23a9254a08978e2ca51157a3"
+    },
+    {
+      "path": "src/components/nodes/NoteNode.jsx",
+      "md5": "2985f8580fa10dd04866dff57c075eac"
+    },
+    {
+      "path": "src/components/nodes/ParamField.jsx",
+      "md5": "4b909244e048028329ac64cb20d7fe56"
+    },
+    {
+      "path": "src/components/nodes/PhotopeaNode.jsx",
+      "md5": "a157c38e52d3ef3a563dbbc301aefdd4"
+    },
+    {
+      "path": "src/components/nodes/PickedPromptBadge.jsx",
+      "md5": "4db668a59647444b0e7e773ee80cd0d4"
+    },
+    {
+      "path": "src/components/nodes/PixelAtlasSearchNode.jsx",
+      "md5": "f7184be59e1682709bef23ce1c03e2cf"
+    },
+    {
+      "path": "src/components/nodes/PixelBuildingNode.jsx",
+      "md5": "e33ec96b428ae2814bf3e0861ecfc794"
+    },
+    {
+      "path": "src/components/nodes/PixelEditorNode.jsx",
+      "md5": "bb635c7213a7a3503d3af276d3de9a19"
+    },
+    {
+      "path": "src/components/nodes/pixelfx-params.js",
+      "md5": "4fdd6bbcd3d38a6fc3505aa749034229"
+    },
+    {
+      "path": "src/components/nodes/PixelFxNode.jsx",
+      "md5": "d3bea632d989030151e6c7d16b21913c"
+    },
+    {
+      "path": "src/components/nodes/PixellabAnimNode.jsx",
+      "md5": "d47731a94f5f8a2bbbac5989753bb226"
+    },
+    {
+      "path": "src/components/nodes/PixelLighterNode.jsx",
+      "md5": "e097a85c67dfa4c3b6e2fecad57dac2c"
+    },
+    {
+      "path": "src/components/nodes/PromptLibraryField.jsx",
+      "md5": "204d649c5d69c7f9394b390cd6162fb8"
+    },
+    {
+      "path": "src/components/nodes/PromptReverseNode.jsx",
+      "md5": "a592896ddd1cea7b87fbf801349473ac"
+    },
+    {
+      "path": "src/components/nodes/PromptVariableFormDialog.jsx",
+      "md5": "d204bd4355b04ed8f7e037c9123a289c"
+    },
+    {
+      "path": "src/components/nodes/SpineDisplayNode.jsx",
+      "md5": "a18e879cc8e490050ae68d81a9928056"
+    },
+    {
+      "path": "src/components/nodes/SpineEditorNode.jsx",
+      "md5": "208670bc20c4954bf8b081b9d4b258bb"
+    },
+    {
+      "path": "src/components/nodes/SpinePreviewViewer.jsx",
+      "md5": "2bc8c4ed8efbad416d8a6d5ec95d3e00"
+    },
+    {
+      "path": "src/components/nodes/SpriteStackNode.jsx",
+      "md5": "dfa46570a2623391f6b27fcaf5d295f3"
+    },
+    {
+      "path": "src/components/nodes/StoryboardNode.jsx",
+      "md5": "0578a981e6eea6cd9181c4a528c495c7"
+    },
+    {
+      "path": "src/components/nodes/StoryboardNode.test.js",
+      "md5": "395f94ca6b62fb7a30efdbed02091d82"
+    },
+    {
+      "path": "src/components/nodes/TextNode.jsx",
+      "md5": "3f9a166254af92778ecbb11c7f38240e"
+    },
+    {
+      "path": "src/components/nodes/TextResult.jsx",
+      "md5": "b138f1a1ae95f5a2171568752274b3df"
+    },
+    {
+      "path": "src/components/nodes/TextToImageNode.jsx",
+      "md5": "cdc4b7ea440b62b435b4fbb3bc37716c"
+    },
+    {
+      "path": "src/components/nodes/TextToVoiceNode.jsx",
+      "md5": "0a3e0fde816aa6255f7a01a8379602c2"
+    },
+    {
+      "path": "src/components/nodes/TextVariableEditor.jsx",
+      "md5": "58ea1f53f154d955b1e544a9fd17a4f0"
+    },
+    {
+      "path": "src/components/nodes/TextVariableEditor.test.js",
+      "md5": "04c4eca213fa1bc8ace2eb5ba687399b"
+    },
+    {
+      "path": "src/components/nodes/UiPrototypeNode.jsx",
+      "md5": "8482c3bab02d1d8ec4ec640860afb324"
+    },
+    {
+      "path": "src/components/nodes/UploadSection.jsx",
+      "md5": "c2442cb19d4bef19205e1233b0b04452"
+    },
+    {
+      "path": "src/components/nodes/UpstreamImageList.jsx",
+      "md5": "eb07088265d51ea18830f8d7ae495f1d"
+    },
+    {
+      "path": "src/components/nodes/VideoDisplayNode.jsx",
+      "md5": "c005f2af8f03f31d519fd650d4a5b52c"
+    },
+    {
+      "path": "src/components/nodes/VideoEditorNode.jsx",
+      "md5": "fdc2bb7e32352c486c94a28db5865638"
+    },
+    {
+      "path": "src/components/nodes/VideoGeneratorNode.jsx",
+      "md5": "792e5e032f243ae4a8bc9160459df82e"
+    },
+    {
+      "path": "src/components/nodes/VideoResult.jsx",
+      "md5": "c05fc8b1ce977fe7df01cc8f2796849e"
+    },
+    {
+      "path": "src/components/nodes/WorkflowExecutionButton.jsx",
+      "md5": "f5e73878facdc76e374e9cc230876656"
+    },
+    {
+      "path": "src/components/nodes/WorkflowRunnerNode.jsx",
+      "md5": "17c88546a76bdb5fe2faabbd9f8b8a9f"
+    },
+    {
+      "path": "src/components/PastePropertiesDialog.jsx",
+      "md5": "387b9fe344ecc00cb7681a97f1c88ba4"
+    },
+    {
+      "path": "src/components/PhotopeaDialog.jsx",
+      "md5": "6352e706523db331e4ccb844c49df2e4"
+    },
+    {
+      "path": "src/components/PixelBuildingDialog.jsx",
+      "md5": "2e638c4fbc78c00c4ba16d04a275a6af"
+    },
+    {
+      "path": "src/components/PixelEditorDialog.jsx",
+      "md5": "32c74327776ed98f971fcbb8119b6a6c"
+    },
+    {
+      "path": "src/components/PixelFxDialog.jsx",
+      "md5": "1c283d7abf995e630d639e1a07d5eafa"
+    },
+    {
+      "path": "src/components/PixellabAnimDialog.jsx",
+      "md5": "a9d2301049179e117456e017f8b0fd68"
+    },
+    {
+      "path": "src/components/PixelLighterDialog.jsx",
+      "md5": "ccaaa73b78aab3ca1af06f2e4a933fbe"
+    },
+    {
+      "path": "src/components/PromptOptimizeDialog.jsx",
+      "md5": "fa194450088e3e71b38c7968b6521205"
+    },
+    {
+      "path": "src/components/PromptPickerDialog.jsx",
+      "md5": "c655e207d4193c2e0a3cd27726fb1888"
+    },
+    {
+      "path": "src/components/ReskinPanel.jsx",
+      "md5": "db64f3a90b9ff9cf95980456d688ad46"
+    },
+    {
+      "path": "src/components/ReskinPanel.test.js",
+      "md5": "c529414d4995ede9ee638743f6a925ac"
+    },
+    {
+      "path": "src/components/right-panel/AddNodeTab.jsx",
+      "md5": "faf1033c90d1876ddaac632b7b7c585b"
+    },
+    {
+      "path": "src/components/right-panel/CharactersTab.jsx",
+      "md5": "802cb1cda3e4b0f5db42007e56c86750"
+    },
+    {
+      "path": "src/components/right-panel/constants.js",
+      "md5": "bf1964b81c4b07a4c017c0314799c5cc"
+    },
+    {
+      "path": "src/components/right-panel/HistoryTab.jsx",
+      "md5": "b046bd0955d20324968bb55e6e995694"
+    },
+    {
+      "path": "src/components/right-panel/index.jsx",
+      "md5": "e33225bf4c50b0ea384b3ec91c6d2898"
+    },
+    {
+      "path": "src/components/right-panel/NodeManageTab.jsx",
+      "md5": "148838a4097b7e3715d1d814746f6c5c"
+    },
+    {
+      "path": "src/components/right-panel/PresetsTab.jsx",
+      "md5": "78e83b34151edee5f9e8bfe27efa531f"
+    },
+    {
+      "path": "src/components/right-panel/search.jsx",
+      "md5": "8904167db9cb682018cf0b33e833ee29"
+    },
+    {
+      "path": "src/components/RightPanel.jsx",
+      "md5": "5949acea55237dff526a3de8a4222bdc"
+    },
+    {
+      "path": "src/components/SavePresetDialog.jsx",
+      "md5": "51edb520bccd2c10151ec38324e7f80c"
+    },
+    {
+      "path": "src/components/SettingsDialog.jsx",
+      "md5": "31ea258400d2a2948fa71fbe691520fb"
+    },
+    {
+      "path": "src/components/SpineCompareViewer.jsx",
+      "md5": "605b0c63466410e0a125fd5a8cb39bd0"
+    },
+    {
+      "path": "src/components/SpineCompareViewer.test.js",
+      "md5": "7b989f9bc3698e7cda3ce44a6458f5c6"
+    },
+    {
+      "path": "src/components/SpineEditorDialog.jsx",
+      "md5": "8ee0ce83f3fa95859f35fd53ff62d7a2"
+    },
+    {
+      "path": "src/components/SpineEditorDialog.test.js",
+      "md5": "626296bd0be2c9ce4dd40c8271d54485"
+    },
+    {
+      "path": "src/components/SpinePanels.test.js",
+      "md5": "ae12550b0e0a2621eca1f63e1126fa60"
+    },
+    {
+      "path": "src/components/SpriteStackDialog.jsx",
+      "md5": "830a8fd25b0ea6d7a40ccca0b57b86bb"
+    },
+    {
+      "path": "src/components/StoryboardGenerationDialog.jsx",
+      "md5": "20c32224ce526cfdada5a7f499c46659"
+    },
+    {
+      "path": "src/components/TextNodeOutput.test.js",
+      "md5": "64a8b0101aa9a2c501e75f9d726125f1"
+    },
+    {
+      "path": "src/components/Toolbar.jsx",
+      "md5": "f6bca7092256e9ab147b9c7e42d4bc0b"
+    },
+    {
+      "path": "src/components/TrimVideoDialog.jsx",
+      "md5": "5c2d7864e8f87ed1f1a3c9be1bd0c6e7"
+    },
+    {
+      "path": "src/components/UiPrototypeDialog.jsx",
+      "md5": "8043a7eb3406656a1448babc84ab3a50"
+    },
+    {
+      "path": "src/components/VideoEditorDialog.jsx",
+      "md5": "d99e23eac2802ad5722284e9aa59665b"
+    },
+    {
+      "path": "src/components/WorkspaceSwitcher.jsx",
+      "md5": "e3ab43f4b5a45f436487f29a02a1a479"
+    },
+    {
+      "path": "src/context/ImageSelectionContext.js",
+      "md5": "884eab8f4823e70e702d7bcb43018fc5"
+    },
+    {
+      "path": "src/handoff.md",
+      "md5": "900fd2b4ed4150852a6ea512eaa966bf"
+    },
+    {
+      "path": "src/hooks/useAlignmentGuides.js",
+      "md5": "26a662dee4bde70b23013cc85c88c063"
+    },
+    {
+      "path": "src/hooks/useAssetLibrary.js",
+      "md5": "dd70bb846640984efa5d1057efbd6ab3"
+    },
+    {
+      "path": "src/hooks/useCanvasAgentRpc.js",
+      "md5": "87efc86f9d723dfa16447ff86fa9702e"
+    },
+    {
+      "path": "src/hooks/useCanvasDragAutoPan.js",
+      "md5": "067fd7983e53ebd42115d616212ac17f"
+    },
+    {
+      "path": "src/hooks/useCanvasPreviewExport.js",
+      "md5": "88a0bc53f8488bbddbc81de9ec31864b"
+    },
+    {
+      "path": "src/hooks/useCanvasState.js",
+      "md5": "29b9416507d8878f49e3c3905b9774dd"
+    },
+    {
+      "path": "src/hooks/useCanvasState.test.mjs",
+      "md5": "28522a9b942c7609fe4877320ffd84fc"
+    },
+    {
+      "path": "src/hooks/useCharacterLibrary.js",
+      "md5": "b942739027f89df7800f04fa6f3a07ba"
+    },
+    {
+      "path": "src/hooks/useConversationDraft.js",
+      "md5": "2c79b1a8d163dd94ac6717d74fae843e"
+    },
+    {
+      "path": "src/hooks/useDecoratedNodes.js",
+      "md5": "f66bb8e6631b4dda2e9e77b2e4f2920e"
+    },
+    {
+      "path": "src/hooks/useDownloadQueue.js",
+      "md5": "41a46e7422f5aeca8092ab9e732cc6fc"
+    },
+    {
+      "path": "src/hooks/useExecutionQueue.js",
+      "md5": "614c2e0103b60963cf0748f79ccd1515"
+    },
+    {
+      "path": "src/hooks/useGenerationHistory.js",
+      "md5": "cd2b5376ff50437051f88598f3d6581d"
+    },
+    {
+      "path": "src/hooks/useGroupExecution.js",
+      "md5": "78a89e8685a41a7663d6c7e5d656a73d"
+    },
+    {
+      "path": "src/hooks/useGroupOperations.js",
+      "md5": "b999ee2e3624be937b9cab1d8a2b098e"
+    },
+    {
+      "path": "src/hooks/useImageOutputs.js",
+      "md5": "361b3145b02dc02043094969a5ed96e9"
+    },
+    {
+      "path": "src/hooks/useImageOutputs.test.mjs",
+      "md5": "8fcf74232bc559fc2cdd713e96ddde6a"
+    },
+    {
+      "path": "src/hooks/useImageSelection.js",
+      "md5": "e52e62bdaad8dc61dad8f14a13cbfc34"
+    },
+    {
+      "path": "src/hooks/useImportImagesPicker.js",
+      "md5": "395ff82673f2e8b635fa8dde6463adcd"
+    },
+    {
+      "path": "src/hooks/useLastParams.js",
+      "md5": "86bb7da5f5c71fa3f914429768892a93"
+    },
+    {
+      "path": "src/hooks/useNodeCrud.js",
+      "md5": "5921d5658d030caf754bf7abb6ab81d3"
+    },
+    {
+      "path": "src/hooks/useNodeExecutions.js",
+      "md5": "13448f585f58536f6b64e8fb16cbd790"
+    },
+    {
+      "path": "src/hooks/useNodePresets.js",
+      "md5": "805a95d3956f6fdb82ea6054ba35eec3"
+    },
+    {
+      "path": "src/hooks/usePanelLayout.js",
+      "md5": "0c060a1945b452b98e67b18c843e922c"
+    },
+    {
+      "path": "src/hooks/usePromptLibrary.js",
+      "md5": "ec9afff61981ad43b116d161751ae356"
+    },
+    {
+      "path": "src/hooks/useSelectionClipboard.js",
+      "md5": "3c13ed04721881c9d660a02722cccbc9"
+    },
+    {
+      "path": "src/hooks/useSettings.js",
+      "md5": "997cd7ef38c4667c697ff5a593c04541"
+    },
+    {
+      "path": "src/hooks/useSpineReskinHistory.js",
+      "md5": "c76febd713f2cd4f3822438250076f9e"
+    },
+    {
+      "path": "src/hooks/useStoryboardOperations.js",
+      "md5": "dd74812e48f38f5995e4ca733aedec1b"
+    },
+    {
+      "path": "src/hooks/useViewportActivation.js",
+      "md5": "c6b66b49392f6b3e08cb8886a873c9de"
+    },
+    {
+      "path": "src/hooks/useWorkflow.js",
+      "md5": "4aecb95b28b0276aa1992e5638b723e8"
+    },
+    {
+      "path": "src/hooks/useWorkflowFieldOptions.js",
+      "md5": "17ca68d7d89f8552d5f95fe12f687d2c"
+    },
+    {
+      "path": "src/hooks/useWorkspaces.js",
+      "md5": "c44932888d3d618af9f11bc7c62800e1"
+    },
+    {
+      "path": "src/index.jsx",
+      "md5": "dc70cde03058176e30e13c532e4ad1e9"
+    },
+    {
+      "path": "src/Memory.md",
+      "md5": "672b658005d6c49d59be175f6e5952a7"
+    },
+    {
+      "path": "src/python/pixel_atlas.py",
+      "md5": "40078ea69851ea9c1b83264834180103"
+    },
+    {
+      "path": "src/python/requirements.txt",
+      "md5": "3f54368689a9927adb32a60c81e626f1"
+    },
+    {
+      "path": "src/python/test_pixel_atlas.py",
+      "md5": "fed0bdbbe1e00fb27ffae432117b48a0"
+    },
+    {
+      "path": "src/services/canvas.js",
+      "md5": "503b4c521c4c4209a3c3640a2785283c"
+    },
+    {
+      "path": "src/services/canvas.test.js",
+      "md5": "b38d53fb48c45434eccc8e61f2e99a27"
+    },
+    {
+      "path": "src/services/lib/local-python-program.cjs",
+      "md5": "50db97a9bfefe2dd5277b06e2c723c08"
+    },
+    {
+      "path": "src/services/lib/README.md",
+      "md5": "75a720aaebfda35c94abf31cc1afee50"
+    },
+    {
+      "path": "src/services/pixel-atlas.js",
+      "md5": "1d5312c75c37f26933fded5329c0e0f2"
+    },
+    {
+      "path": "src/services/sprite-stack.js",
+      "md5": "d6fd20e0676473d4e3be556e49160781"
+    },
+    {
+      "path": "src/services/tests/local-python-program.test.mjs",
+      "md5": "b2c1e0812197b15916ef5350a903e48d"
+    },
+    {
+      "path": "src/services/tests/pixel-atlas.test.mjs",
+      "md5": "727aee941cba54f440d2dcdff4c09cf4"
+    },
+    {
+      "path": "src/spine/components/SpinePanels.jsx",
+      "md5": "e19adbeae5117627deaca722b80d8ed9"
+    },
+    {
+      "path": "src/spine/core/BoneGizmoLayer.js",
+      "md5": "ae1705e36016c501d15cdb55da5e1f9f"
+    },
+    {
+      "path": "src/spine/core/CoordinateUtils.js",
+      "md5": "65c6e59fce5d327011fa2d946b90c7ca"
+    },
+    {
+      "path": "src/spine/core/HistoryManager.js",
+      "md5": "ea02117a422fd06c9dd8a0105834d2ee"
+    },
+    {
+      "path": "src/spine/core/RecordManager.js",
+      "md5": "82b7194d6119c5fc74ee89b1e27dcb4e"
+    },
+    {
+      "path": "src/spine/core/SpineEditorApp.js",
+      "md5": "cfbb26b24f637265a9617e3ffc0e8677"
+    },
+    {
+      "path": "src/spine/core/SpinePreviewApp.js",
+      "md5": "9debfa55f0f2d415ce06c89a4414b72b"
+    },
+    {
+      "path": "src/spine/core/ViewUtils.js",
+      "md5": "e6e41ed1b35905e8b78bfc09d95e8f9f"
+    },
+    {
+      "path": "src/spine/exporters/PoseExporter.js",
+      "md5": "41f5f1c329d3e6ed51d000dba14f28c0"
+    },
+    {
+      "path": "src/spine/exporters/SpineJsonExporter.js",
+      "md5": "0dd63a98643bf4d99d3686a239acf19d"
+    },
+    {
+      "path": "src/spine/loaders/SpineLoader.js",
+      "md5": "95eb6e37952337d176eeb092eae04105"
+    },
+    {
+      "path": "src/spine/runtime.js",
+      "md5": "a8f05f0915309b387b48461c9a225303"
+    },
+    {
+      "path": "src/spine/test/BoneGizmoLayer.test.js",
+      "md5": "0722f04b1b50e99f89dfdd3e94642d80"
+    },
+    {
+      "path": "src/spine/test/CoordinateUtils.test.js",
+      "md5": "3b00a07f49404ea883b90955ba947a62"
+    },
+    {
+      "path": "src/spine/test/PoseExporter.test.js",
+      "md5": "fc7e15422ac672172effc1b3b4001904"
+    },
+    {
+      "path": "src/spine/test/RecordManager.test.js",
+      "md5": "019b279205ed80466bb967f0ede1784d"
+    },
+    {
+      "path": "src/spine/test/SpineEditorApp.test.js",
+      "md5": "c7c7856c3801cbc7dc72347c093e6bd0"
+    },
+    {
+      "path": "src/spine/test/SpineLoader.test.js",
+      "md5": "ca7d4dbf10ab5c54d11dbd17ad8bb599"
+    },
+    {
+      "path": "src/spine/test/ViewUtils.test.js",
+      "md5": "f672a577c79edd08963df57a5267d1bf"
+    },
+    {
+      "path": "src/tools.js",
+      "md5": "03d38626c02d0852cfd61a259091b8c0"
+    },
+    {
+      "path": "src/utils/agent-rpc-groups.js",
+      "md5": "da73ab801ca9c867fe0b01ac4023db24"
+    },
+    {
+      "path": "src/utils/agent-rpc-groups.test.js",
+      "md5": "59143587b187c97fc9f2cff526a4379c"
+    },
+    {
+      "path": "src/utils/align-distribute.js",
+      "md5": "7615ba1112167cc44e35c4f9df124d75"
+    },
+    {
+      "path": "src/utils/alignment-guides.js",
+      "md5": "ebcc52dfbb9dfcff78bf1df9a863a877"
+    },
+    {
+      "path": "src/utils/asset-library.js",
+      "md5": "cc40dc65c94d4dfa0086dfb05e638b57"
+    },
+    {
+      "path": "src/utils/batch-run.js",
+      "md5": "e3672477b4b8cc1e537ab4d467237e4d"
+    },
+    {
+      "path": "src/utils/batch-run.test.js",
+      "md5": "4abbe4e0c0e4a18780db27470e9ae9e4"
+    },
+    {
+      "path": "src/utils/canvas-constants.js",
+      "md5": "bfce7bff255e9de27647dcb202f285ca"
+    },
+    {
+      "path": "src/utils/canvas-context-menu.js",
+      "md5": "091d548a16d76f7a2e22ba378f377db9"
+    },
+    {
+      "path": "src/utils/canvas-edges.js",
+      "md5": "9ac0dacdf0f098f374d556fb228efbf6"
+    },
+    {
+      "path": "src/utils/canvas-edges.test.js",
+      "md5": "d874204459febc5a406a0305ad2fc079"
+    },
+    {
+      "path": "src/utils/canvas-gallery.js",
+      "md5": "4d80f6d072bc4c85abe18ea47ba82568"
+    },
+    {
+      "path": "src/utils/canvas-history.js",
+      "md5": "26958dd43f6bdf0fcda0a6cf1be6a839"
+    },
+    {
+      "path": "src/utils/canvas-history.test.js",
+      "md5": "1f0fad264d27206907c4bbb499e969b9"
+    },
+    {
+      "path": "src/utils/canvas-id.js",
+      "md5": "69634dabd338b0c3202d35a294931bba"
+    },
+    {
+      "path": "src/utils/canvas-pages.js",
+      "md5": "d90a6e64e80c291f1833011c4ec01e16"
+    },
+    {
+      "path": "src/utils/canvas-state-updates.js",
+      "md5": "10884fe8a1c45f46e4827a1e79472ad3"
+    },
+    {
+      "path": "src/utils/canvas-state-updates.test.js",
+      "md5": "d64368c45eb8336a5be811a84c5c84e2"
+    },
+    {
+      "path": "src/utils/character-design-presets.js",
+      "md5": "14e9d34ab342f07decfed03873e296d6"
+    },
+    {
+      "path": "src/utils/character-design-presets.test.js",
+      "md5": "2d2903a60dac2614a58494a6d7b9ca5b"
+    },
+    {
+      "path": "src/utils/clipboard-images.js",
+      "md5": "de4342338ab5645c750b2dee0a898e41"
+    },
+    {
+      "path": "src/utils/clipboard-images.test.js",
+      "md5": "441478617310e047c25093ed98ac8cbc"
+    },
+    {
+      "path": "src/utils/clipboard.js",
+      "md5": "060a098b62dc6b7bc39dcb11d2cd2cea"
+    },
+    {
+      "path": "src/utils/clipboard.test.js",
+      "md5": "dedbdca4e708e7e265384a39c9998340"
+    },
+    {
+      "path": "src/utils/clipboard.test.mjs",
+      "md5": "037cacce1b30c8b9e98eeab4625473d1"
+    },
+    {
+      "path": "src/utils/compact-node-selection.test.js",
+      "md5": "1c981e248fb558b0eaae47fee0d92dec"
+    },
+    {
+      "path": "src/utils/concurrency.js",
+      "md5": "51d45994eabc86c36cc069643c313ae9"
+    },
+    {
+      "path": "src/utils/concurrency.test.js",
+      "md5": "8862b307315c3879646996d884966bd2"
+    },
+    {
+      "path": "src/utils/connection-targets.js",
+      "md5": "12fc823d99b7286dbae6a71c0ee51c14"
+    },
+    {
+      "path": "src/utils/connection-targets.test.js",
+      "md5": "86d50adb283d97a81e8a8526f21b0e2e"
+    },
+    {
+      "path": "src/utils/constants.js",
+      "md5": "26116e0274df8373a3ccc21055f21ef3"
+    },
+    {
+      "path": "src/utils/conversation-records.js",
+      "md5": "03a5f1bb4c67c6a8ada65f71a2f3fa41"
+    },
+    {
+      "path": "src/utils/conversation-records.test.mjs",
+      "md5": "e3ca32de0452a35251a9ab725fbb6a73"
+    },
+    {
+      "path": "src/utils/cutout.js",
+      "md5": "649bb28cf52a65f114241c07392bc11b"
+    },
+    {
+      "path": "src/utils/cutout.test.js",
+      "md5": "a6ab11fab9f2d021bc94dfe0ee86cd86"
+    },
+    {
+      "path": "src/utils/depth-anything-bridge.js",
+      "md5": "9c34fb4fa26ed5b35afa06fe8a67879b"
+    },
+    {
+      "path": "src/utils/drag-auto-pan.js",
+      "md5": "bce9465750a398d60c1811d4404d903e"
+    },
+    {
+      "path": "src/utils/drag-auto-pan.test.js",
+      "md5": "cd224077dc295de4944eee543b839581"
+    },
+    {
+      "path": "src/utils/edge-display.js",
+      "md5": "679402260be9f37bb28630ebb8ec46b3"
+    },
+    {
+      "path": "src/utils/edge-display.test.js",
+      "md5": "c511051dc3adc7ed406b4b0967096598"
+    },
+    {
+      "path": "src/utils/export.js",
+      "md5": "e3217f555593d0f143651d677e9387b5"
+    },
+    {
+      "path": "src/utils/frame-selection.js",
+      "md5": "fccb93eaa1713c704c9a6535fe14a552"
+    },
+    {
+      "path": "src/utils/frame-selection.test.js",
+      "md5": "366e1ade7ae334790af7d6c172b6c91a"
+    },
+    {
+      "path": "src/utils/gallery-libraries.js",
+      "md5": "fccaefc02f8c02e93c56a010e6e4cd89"
+    },
+    {
+      "path": "src/utils/gallery-libraries.test.mjs",
+      "md5": "7fe6195f52212a890dbf41fc4aca0ef6"
+    },
+    {
+      "path": "src/utils/grid-stitch.js",
+      "md5": "739432962de53b84e2f5445ff4111b00"
+    },
+    {
+      "path": "src/utils/grid-stitch.test.js",
+      "md5": "26432602a3d92ff406dd32bf8aed1437"
+    },
+    {
+      "path": "src/utils/group-execution.js",
+      "md5": "28c8ef8b686b131f5d44e6855327103e"
+    },
+    {
+      "path": "src/utils/group-helpers.js",
+      "md5": "bdf931f0664bad8f5253f343f475a889"
+    },
+    {
+      "path": "src/utils/group-helpers.test.js",
+      "md5": "5ffc943592713c760ae1843351f1be97"
+    },
+    {
+      "path": "src/utils/group-input-connection.js",
+      "md5": "7dcf4152b04d2a83d6324a90a3fecdff"
+    },
+    {
+      "path": "src/utils/group-input-connection.test.mjs",
+      "md5": "acfdf9b2d7fdcdcc8ae59ec42bc4454f"
+    },
+    {
+      "path": "src/utils/group-minimap.js",
+      "md5": "cf100acd397c438923fcf3523678b2e8"
+    },
+    {
+      "path": "src/utils/group-minimap.test.js",
+      "md5": "7814f9e7b644618275cdf1e72f7d09cb"
+    },
+    {
+      "path": "src/utils/group-output-binding.test.js",
+      "md5": "1defebc6b10d25570f61709fe8bd6d26"
+    },
+    {
+      "path": "src/utils/group-output-edges.js",
+      "md5": "0440800bd7761c2c2a4862e0a0b9abfb"
+    },
+    {
+      "path": "src/utils/group-output-edges.test.mjs",
+      "md5": "91b673e48f7053e6c33ef75291b4c462"
+    },
+    {
+      "path": "src/utils/image-display-size.js",
+      "md5": "6e83d3e16836b894007a13a91f3efa27"
+    },
+    {
+      "path": "src/utils/image-display-size.test.js",
+      "md5": "61c6c4e48ebceed3bf96327a041d383d"
+    },
+    {
+      "path": "src/utils/image-ops/cdn.js",
+      "md5": "327efaed1ecaf2b24824c0652c715621"
+    },
+    {
+      "path": "src/utils/image-ops/compose.js",
+      "md5": "969e217a9bf42a3e5dcbd98b94b9aad8"
+    },
+    {
+      "path": "src/utils/image-ops/enhance.test.js",
+      "md5": "a36bfc78f1672c3ad260ef7cfca927c1"
+    },
+    {
+      "path": "src/utils/image-ops/imageDataOps.js",
+      "md5": "95dd833168d1b29049a599cda0b264aa"
+    },
+    {
+      "path": "src/utils/image-ops/index.js",
+      "md5": "0e774bed1ebb9d1f5a1acd64a5442627"
+    },
+    {
+      "path": "src/utils/image-ops/io.js",
+      "md5": "81fc2524adb694bcdb4f450fba3a6e85"
+    },
+    {
+      "path": "src/utils/image-ops/matte.js",
+      "md5": "af428f19deeaa91b48f4205fcbcb9925"
+    },
+    {
+      "path": "src/utils/image-ops/pixel-downscale.js",
+      "md5": "96356f72e4f6997ac2956b90938ff893"
+    },
+    {
+      "path": "src/utils/image-ops/sprite-splitter.js",
+      "md5": "a002f0fe23dae244b8593b1ff10084d4"
+    },
+    {
+      "path": "src/utils/image-ops/spriteSheet.js",
+      "md5": "566d200d3068ecb13036405be9b4398d"
+    },
+    {
+      "path": "src/utils/image-ops/stroke.js",
+      "md5": "f78da014b2e5ce9211bab5ad19b7540c"
+    },
+    {
+      "path": "src/utils/input-images.js",
+      "md5": "0866ed3158f7fe002f6e98b32d353c99"
+    },
+    {
+      "path": "src/utils/input-images.test.js",
+      "md5": "69cd1c01c80bc205c5bf25df31f06965"
+    },
+    {
+      "path": "src/utils/layout.js",
+      "md5": "cdfce39f616ecc644558b33975126950"
+    },
+    {
+      "path": "src/utils/layout.test.js",
+      "md5": "f8ffd709c3cfb1f81587d557c1eb39c9"
+    },
+    {
+      "path": "src/utils/list-keys.js",
+      "md5": "fff358aaf1aca4ba3783f12d1f2b3b38"
+    },
+    {
+      "path": "src/utils/list-keys.test.js",
+      "md5": "a1735600ab710f46a8fc1af8d59cc2ab"
+    },
+    {
+      "path": "src/utils/lpc-workshop.js",
+      "md5": "6cc3d0cd0d881c630947ddd72988ab00"
+    },
+    {
+      "path": "src/utils/node-picker.js",
+      "md5": "03e82bb031928394005b446532ee8f55"
+    },
+    {
+      "path": "src/utils/node-picker.test.js",
+      "md5": "d87fd5ed5c22c6f5065b59a2cd21cc6f"
+    },
+    {
+      "path": "src/utils/node-preset.js",
+      "md5": "1f982ce8bd2dc47dc448e6227a4fe41f"
+    },
+    {
+      "path": "src/utils/node-preset.test.js",
+      "md5": "6397f500447d70df790832904c3082e4"
+    },
+    {
+      "path": "src/utils/output-resources.js",
+      "md5": "88a2314ee5a38bbc2a2d7ed82aaf14cc"
+    },
+    {
+      "path": "src/utils/output-resources.test.js",
+      "md5": "c7a94b4777fca57a8ddfcbaab3b5367e"
+    },
+    {
+      "path": "src/utils/pixel-building.js",
+      "md5": "c152331b847f39ffdd3dc9cd8c031af7"
+    },
+    {
+      "path": "src/utils/pixelfx-catalog.js",
+      "md5": "3c4577741b9b56835d640e68fd0a31fc"
+    },
+    {
+      "path": "src/utils/pixelfx-editor.js",
+      "md5": "d140095d7e1eb174070330b91d00fe9b"
+    },
+    {
+      "path": "src/utils/pixelfx-engine.js",
+      "md5": "b8aa8aeadad8d949642daab1c0931162"
+    },
+    {
+      "path": "src/utils/pixellab-anim.js",
+      "md5": "26c5af21a6b0076abf1536c3b8765f8c"
+    },
+    {
+      "path": "src/utils/processing-controllers.js",
+      "md5": "363ea64a117a89af276917ae685f1242"
+    },
+    {
+      "path": "src/utils/prompts.js",
+      "md5": "08d4bbecf23e86eeddbf3cdb030bddfe"
+    },
+    {
+      "path": "src/utils/reskin/atlasPacker.js",
+      "md5": "31dfbb9f84490ca73a15b2d8d9c310a5"
+    },
+    {
+      "path": "src/utils/reskin/atlasReader.js",
+      "md5": "1da66c0133b91f6763aa0da0e43ef2b5"
+    },
+    {
+      "path": "src/utils/reskin/atlasRepack.js",
+      "md5": "06afeb77d1b19f75615827e065e691bb"
+    },
+    {
+      "path": "src/utils/reskin/canvasUtils.js",
+      "md5": "9b3d053734658d299c985af6c31733b8"
+    },
+    {
+      "path": "src/utils/reskin/compositeBuilder.js",
+      "md5": "7e533d1a2f5262da36cb677b630232d1"
+    },
+    {
+      "path": "src/utils/reskin/compositeBuilder.test.js",
+      "md5": "442c2edea7c1614719127f95a583502f"
+    },
+    {
+      "path": "src/utils/reskin/explodedComposer.js",
+      "md5": "37b078eaca38c8fd5caeb58525a2ad87"
+    },
+    {
+      "path": "src/utils/reskin/maskRepaint.js",
+      "md5": "845cb8d352d22ca25c9ab0737ced954e"
+    },
+    {
+      "path": "src/utils/reskin/maskRepaint.test.js",
+      "md5": "1ed535146d2cc879f749598c6b4efd90"
+    },
+    {
+      "path": "src/utils/reskin/previewAtlas.js",
+      "md5": "7fab25bd3a4496e060ebc0035054b537"
+    },
+    {
+      "path": "src/utils/reskin/previewAtlas.test.js",
+      "md5": "65b88a08da09c32f3850e4c54b910e67"
+    },
+    {
+      "path": "src/utils/reskin/reskinEditorData.js",
+      "md5": "6181d3322c6a6922182e60e641348a2f"
+    },
+    {
+      "path": "src/utils/reskin/reskinEditorData.test.js",
+      "md5": "137ef1b626daa792b9e35ad9d4c64e8f"
+    },
+    {
+      "path": "src/utils/reskin/reskinHistoryData.js",
+      "md5": "86dd39c744c3264b796e4c959d7b2bc7"
+    },
+    {
+      "path": "src/utils/reskin/reskinHistoryData.test.js",
+      "md5": "6f52958fee02c98d85515d961101f288"
+    },
+    {
+      "path": "src/utils/reskin/reskinLogData.js",
+      "md5": "45d081c36c111c7e17e9245580db7967"
+    },
+    {
+      "path": "src/utils/reskin/reskinLogData.test.js",
+      "md5": "414c179ccc31d70d3b18a766d75b6eed"
+    },
+    {
+      "path": "src/utils/reskin/reskinPipeline.js",
+      "md5": "8db923208ffdd77ffabaf03163fd8e19"
+    },
+    {
+      "path": "src/utils/reskin/reskinPipeline.test.js",
+      "md5": "76371f117e112a682937bfed13917844"
+    },
+    {
+      "path": "src/utils/reskin/shapeSegmenter.js",
+      "md5": "90dfdbbc832d0f13724a54244010fb0c"
+    },
+    {
+      "path": "src/utils/reskin/shapeSegmenter.test.js",
+      "md5": "672bdbe5e43506b6274b7ebf9a7fecfa"
+    },
+    {
+      "path": "src/utils/reskin/skinWriter.js",
+      "md5": "0ddcc81729f30f94686319ea28ccb5aa"
+    },
+    {
+      "path": "src/utils/reskin/slotReference.js",
+      "md5": "06a80e1ab2f76e4f6161ad4d91e4fdcd"
+    },
+    {
+      "path": "src/utils/reskin/slotReference.test.js",
+      "md5": "c00f12a835947e720ffecd43dcf6622c"
+    },
+    {
+      "path": "src/utils/reskin/spineDataToJson.js",
+      "md5": "e9a5a46cf5b8883e64de089e1f09656c"
+    },
+    {
+      "path": "src/utils/settings.js",
+      "md5": "2787b3b76759b74ee92a1bfe32539a68"
+    },
+    {
+      "path": "src/utils/spine-url.js",
+      "md5": "5f63cbad9c30f2b96eb92911dd1687e3"
+    },
+    {
+      "path": "src/utils/storage.js",
+      "md5": "13e3d54bf4631161c1b9a9b6de3694bd"
+    },
+    {
+      "path": "src/utils/storyboard-assets.js",
+      "md5": "28ceafbebdc445478d50b22cecf1903f"
+    },
+    {
+      "path": "src/utils/storyboard-assets.test.js",
+      "md5": "48ce8c5ef92cb0283fe784b43d2d652d"
+    },
+    {
+      "path": "src/utils/storyboard-generation.js",
+      "md5": "d99e9e72a64e22b2a2df68f06c362467"
+    },
+    {
+      "path": "src/utils/storyboard-generation.test.js",
+      "md5": "533e27a5fcf2002d196c29fa291a9d91"
+    },
+    {
+      "path": "src/utils/storyboard.js",
+      "md5": "65120254a3604b3659ca967bbacdc93e"
+    },
+    {
+      "path": "src/utils/storyboard.test.js",
+      "md5": "4ceb95f55f6670de63f544d4d38ce026"
+    },
+    {
+      "path": "src/utils/tb-workshop.js",
+      "md5": "564e6673aee19318c389410e0a187672"
+    },
+    {
+      "path": "src/utils/text-variable-bindings.js",
+      "md5": "fe78d675930c9ed2816fb2f7bd5e5558"
+    },
+    {
+      "path": "src/utils/text-variable-bindings.test.js",
+      "md5": "b46c48236a5be5b4a41390b2e42a441a"
+    },
+    {
+      "path": "src/utils/video-crop.js",
+      "md5": "24fdab1f59ead7ab3541f5cf4949211e"
+    },
+    {
+      "path": "src/utils/video-crop.test.js",
+      "md5": "98275c76295c7da9fec3001633e2836c"
+    },
+    {
+      "path": "src/utils/video-frame-extraction.test.js",
+      "md5": "7bd2bc80ed57850ebf1688c90c09103d"
+    },
+    {
+      "path": "src/utils/video-trim.js",
+      "md5": "2a7705bfa87c7b0c337b6dee3b497742"
+    },
+    {
+      "path": "src/utils/workflow-inputs.js",
+      "md5": "58543cd3dce237a637b9b017da524829"
+    },
+    {
+      "path": "src/utils/workflow.js",
+      "md5": "7201cc6f9ff2b8f194a7e60bf5076748"
+    },
+    {
+      "path": "src/utils/workflow.test.js",
+      "md5": "6761de466f4a2880556fe9ee1c692c4a"
+    },
+    {
+      "path": "src/vendor/browser-image-compression.js",
+      "md5": "107403f51a8e7f03a8d99bfb1633c563"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/empty_map.png",
+      "md5": "9f8b028b0e68b976b18b2ec34f331347"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/index-DteZ8GvV.js",
+      "md5": "b5a9255a3703a6db64b36197aaf0304c"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/index-DXXBx63U.css",
+      "md5": "4119f8b9a5de52db3a221d6c92881fe5"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/ref.jpg",
+      "md5": "c7b4512e55a39c08a2b5c7ea573680e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/scene_full.png",
+      "md5": "863f5d870d36b0c78d10d1b951725602"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/campfire.png",
+      "md5": "079983bb26d6aa3f1af2267cd8c1d919"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/chest.png",
+      "md5": "811c7e75317af17174a50e2e9334c2e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/fence.png",
+      "md5": "a6833f0bfb5954dc8d289ac3dc19a699"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/mapboard.png",
+      "md5": "01716622b51a71d82b03b0be1da8f44b"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/petcare.png",
+      "md5": "f70127757e8ef145ecb4f1eb1b4817e9"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/shop.png",
+      "md5": "613928a2d5e6187ef1f38bf60eec7a6c"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/tent.png",
+      "md5": "60b25a6fde479fff390fb747417e59f6"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/sprites/weapons.png",
+      "md5": "b6e22fc39eb476276305550f361ea5a6"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/index.html",
+      "md5": "4df5300f4c8e1b898dc3f7e6c142e196"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/compressWorker-BiOyBmxn.js",
+      "md5": "ecb83c5b52e2ee29b00cd48e9f74aa05"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/depthWorker-DWJ0MM7A.js",
+      "md5": "6bdfaf6402e223f19e1bc57e6201cda9"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/index-CdYB2gW1.css",
+      "md5": "3cd372e52eeff69a5a9b8332391f5642"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/index-DjEAugs6.js",
+      "md5": "4212de9b7d591a89f5fa179bd39f136a"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/mozjpeg_enc-DO-zoExo.wasm",
+      "md5": "a662dfc097895692b8c216dfa31a1296"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/ort-wasm-simd-threaded.jsep-B0T3yYHD.wasm",
+      "md5": "c1b9cb7fc2e70817a4dabd437c7d4ee3"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/squoosh_oxipng_bg-OFMN1KwG.wasm",
+      "md5": "f72fa5759b4e604d5c6ac839e7251557"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/upscaleWorker-yWmHNxgN.js",
+      "md5": "ec741a34ae20364219cb7e4baa14c9bb"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/webp_enc-2l0OY9rs.js",
+      "md5": "e681eb85edec7b5c93b0a0228a9ca833"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/webp_enc-BpZvKflB.wasm",
+      "md5": "34bb842d9a66aabd8386c8ba62d07966"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/webp_enc_simd-CFvKQ_80.wasm",
+      "md5": "225c39de95ea6a122b9a47f22d2f14e6"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/assets/webp_enc_simd-wLRrhhLU.js",
+      "md5": "1e0d240635a3a3daf4dfdeece4c2a468"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/codecs/mozjpeg_enc.wasm",
+      "md5": "a662dfc097895692b8c216dfa31a1296"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/codecs/squoosh_oxipng_bg.wasm",
+      "md5": "f72fa5759b4e604d5c6ac839e7251557"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/codecs/webp_enc.wasm",
+      "md5": "34bb842d9a66aabd8386c8ba62d07966"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/codecs/webp_enc_simd.wasm",
+      "md5": "225c39de95ea6a122b9a47f22d2f14e6"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/index.html",
+      "md5": "5f9b2117c7326c7d9af2e35b52d518b4"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/ort/ort-wasm-simd-threaded.jsep.mjs",
+      "md5": "6f8ef5f89a9b90dd632e632794c373c0"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/dist/ort/ort-wasm-simd-threaded.jsep.wasm",
+      "md5": "c1b9cb7fc2e70817a4dabd437c7d4ee3"
+    },
+    {
+      "path": "src/vendor/director-desk-web/assets/index-BPre99zN.js",
+      "md5": "898df3b2067534d12c94ba02bbc7de69"
+    },
+    {
+      "path": "src/vendor/director-desk-web/assets/index-CiRTRDDn.css",
+      "md5": "b8a9b70f6737853ac2b06d593029dcc6"
+    },
+    {
+      "path": "src/vendor/director-desk-web/index.html",
+      "md5": "15bc8fb49fae4eb61de0d343d9a1a55d"
+    },
+    {
+      "path": "src/vendor/director-desk-web/models/ue-mannequin-retopology.glb",
+      "md5": "eed7c01d331706a625839ee4606c7b68"
+    },
+    {
+      "path": "src/vendor/director-desk-web/models/ue-mannequin-retopology.license.txt",
+      "md5": "be63aacc55ea0944eed932fc93b2448a"
+    },
+    {
+      "path": "src/vendor/fabric.min.js",
+      "md5": "085242a101b30ec960f9d1c8a603d84f"
+    },
+    {
+      "path": "src/vendor/fast-image-sequence/fast-image-sequence.js",
+      "md5": "853720b0745043a2e23003184c5a1bd4"
+    },
+    {
+      "path": "src/vendor/fast-image-sequence/FastImageSequence-jb1XI9BR.js",
+      "md5": "f7681b594af8ac5562816a5f40856221"
+    },
+    {
+      "path": "src/vendor/fast-image-sequence/README.md",
+      "md5": "31ac9d69638cc0b1428c8a90457430e4"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/assets/gifuct-js-cdARm9im.js",
+      "md5": "f9815278b64a48293c83271a15331294"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/assets/index-B7o7kun4.js",
+      "md5": "cfc182279ecd9c54e39e89d167f0bc89"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/assets/index-DMoMKZBh.css",
+      "md5": "d4b8a0c48a08ecaa8e9858c5add66a5b"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/index.html",
+      "md5": "aff35831cc364b7f92a5da3479336522"
+    },
+    {
+      "path": "src/vendor/gifenc.js",
+      "md5": "68ed5ff8ce06d8da7e579e356ea189aa"
+    },
+    {
+      "path": "src/vendor/gifuct-js.js",
+      "md5": "f9815278b64a48293c83271a15331294"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/dist/assets/exportWorker-B8UKz1bP.js",
+      "md5": "4e9f4725ecf7ff081c2d22b724e35429"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/dist/assets/index-DvQsTPP2.css",
+      "md5": "120d6a70798c6eb85186f62ea7f72668"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/dist/assets/index-O34D5Yhb.js",
+      "md5": "ef0a28663c129f09e0b8a32d8b6e1460"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/dist/index.html",
+      "md5": "005b2abeff11274390ae51bd5581e7b3"
+    },
+    {
+      "path": "src/vendor/image-q.js",
+      "md5": "43ce125e6f5ed523b7e66f3c2f66b08b"
+    },
+    {
+      "path": "src/vendor/image-splitter/dist/assets/aistudio/lightweight-web-editor_bd96fc4c.md",
+      "md5": "b661133c48d21a9096e0b5e89753b2f8"
+    },
+    {
+      "path": "src/vendor/image-splitter/dist/assets/index-CrD15ab1.js",
+      "md5": "6530cbd83586762365c7129ce7186f54"
+    },
+    {
+      "path": "src/vendor/image-splitter/dist/assets/index-DY0xTPLK.css",
+      "md5": "5cfdf5ea25a6be2f25ae940b7423b25e"
+    },
+    {
+      "path": "src/vendor/image-splitter/dist/index.html",
+      "md5": "a8da164f65b4e72bfe34d5ad13411596"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/aistudio/________PRD_v1.0_c66f39a9.md",
+      "md5": "d0dad6df1c2508b866d7069970805379"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/index-Ck7nfpLd.js",
+      "md5": "a59b79412683590a0420e8b40a56c30f"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/index-DxzgYFX7.css",
+      "md5": "8a11997aabb6fd9c9ad3affcd84a224e"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/rolldown-runtime-XKyaHtl9.js",
+      "md5": "71e3a2b84b796e5fd8dce0bc5819c147"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/vendor-konva-5K0sIHk-.js",
+      "md5": "363f25c5278573bfef0a8893d2acdc76"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/assets/vendor-react-BNKfgzqf.js",
+      "md5": "ec919b325c6dde3e1bd5fd892237236a"
+    },
+    {
+      "path": "src/vendor/litecanvas/dist/index.html",
+      "md5": "43007421a8226e48268b89e544ffd3d8"
+    },
+    {
+      "path": "src/vendor/painterro.min.js",
+      "md5": "f0670be6fb304e93df9a3e8fa57d2d4a"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/index.html",
+      "md5": "cc7789a134eaed416fce29f1848d7b32"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/application-state.js",
+      "md5": "ea402392b0a0017184b98b30b5e45451"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/canvas-presenter.js",
+      "md5": "6512d7bb075c91cf297c7e64ac28472d"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/color-picker-controller.js",
+      "md5": "005c2b67c2d4044756d998d26e033e9f"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/editor-controller.js",
+      "md5": "9435b3aed1f6a3791164d1a41b09b5ee"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/file-access.js",
+      "md5": "cdbea921a3531096dd1c7883ca1b70fb"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/generation-sessions.js",
+      "md5": "c23efafb6b7a22316cddd3b78ed62591"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/host-bridge.js",
+      "md5": "0b203283c6cd6e32ee01c95a76fb495c"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/image-processor.js",
+      "md5": "b7d8fa6b4770efc7f441c9c3c8da8ce7"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/lighting-controls.js",
+      "md5": "38d5895b135914a7aae2f858103fa2b5"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/main.js",
+      "md5": "8bfc5010454f039ce6f9ced30b5644b1"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/selection-editor.js",
+      "md5": "16b4b24de4ad335aa5c7b6cc0c01c1fc"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/texture-document.js",
+      "md5": "ee0e87c3e9a5504fa5d30f73cd8fdf6f"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/tooltip-controller.js",
+      "md5": "cf01e43c5ead4ba664b5e34f9921dce2"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/ui-controls.js",
+      "md5": "0e65b6f8fbe35e45edbd9d8ca532a550"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/js/viewport-interaction.js",
+      "md5": "389c9fdd201695166c33c3f2daf3f60c"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/README.md",
+      "md5": "ef1f5eba3b7a28a594120df0e5bacf15"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/style.css",
+      "md5": "6ccd0ab05ce939fc0b99505ebc76b821"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/.gitignore",
+      "md5": "e631595721551edbfb5a62e5304e900f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/docs/AUTHORING.md",
+      "md5": "ec7e49ac11bd1a8e2d4f9cc7c7967ad0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/docs/CATALOG.md",
+      "md5": "7cb4338b55894cd63541557f7316d448"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/assets/index-DI8F0QBc.css",
+      "md5": "19d98b478e192a5c146145234546335a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/assets/index-r28yZrhq.js",
+      "md5": "85e2b75826fa405b402318908754b1b4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/fonts/PatchPixel-Regular.woff2",
+      "md5": "6679001bdfaadfc160ac82f04af6346b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/index.html",
+      "md5": "fad87c7af87faf5732791b6e08194163"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/arcane-storm.js",
+      "md5": "fc6843134ac7b262b7d1517a731de23c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/aura-burst.js",
+      "md5": "bf5e66474e1a11c592d752d763d7e0f2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/prism-beam.js",
+      "md5": "320efc63a69610d1014def84a77366a8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/arcane/void-thunder-cast.js",
+      "md5": "18f57654802290cb11a5b3618686d2d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/blossom/sakura-burst.js",
+      "md5": "cc05455945fda455534c2b8e974da97e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/categories.json",
+      "md5": "6b79fb9372767586be091aaddf354c8c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cosmic/star-vortex.js",
+      "md5": "3db383649005a2dbd18b6d7a769a598a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cyber/neon-pulse.js",
+      "md5": "19c248d7e3fea2522891e5d128dd627b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/cyber/pixel-prism.js",
+      "md5": "6a81e4e7b8ce61d9a1d9750583c9a341"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/energy/plasma-barrage.js",
+      "md5": "fd603014c3090a0393c5bbdcb3cd9fbc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/energy/plasma-helix.js",
+      "md5": "638c56a9c25c95b4aa9f0ad3800089a5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/blazing-blade.js",
+      "md5": "d799abf8d2f110d87d6da9bfb0ad9e6c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/burning-shot.js",
+      "md5": "ce09a8e88ee8d5846929f7ff51846d77"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/crimson-cannon.js",
+      "md5": "fecd2480de059c84f431d0b44faab80f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/inferno-pillar.js",
+      "md5": "8c1a6412f53bfabd7e72b9b24c8acd9d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/magma-slam.js",
+      "md5": "5fb4c6fee4ee7f3291afbe3824403989"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/fire/rocket-barrage.js",
+      "md5": "c9d11a612e7fc72a1b0aa0f71d024ac7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/dist/store/wind/emerald-tempest.js",
+      "md5": "1f537ee891551d03db0f07b789a8c72b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/index.html",
+      "md5": "9fe7f55bbc5a44240a7c94268d799feb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/package-lock.json",
+      "md5": "ad3829e81e65cc93827256614675877f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/package.json",
+      "md5": "ace387a4e2a12a44880ac7065cef634b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/fonts/PatchPixel-Regular.woff2",
+      "md5": "6679001bdfaadfc160ac82f04af6346b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/arcane/arcane-storm.js",
+      "md5": "fc6843134ac7b262b7d1517a731de23c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/arcane/aura-burst.js",
+      "md5": "bf5e66474e1a11c592d752d763d7e0f2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/arcane/prism-beam.js",
+      "md5": "320efc63a69610d1014def84a77366a8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/arcane/void-thunder-cast.js",
+      "md5": "18f57654802290cb11a5b3618686d2d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/blossom/sakura-burst.js",
+      "md5": "cc05455945fda455534c2b8e974da97e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/categories.json",
+      "md5": "6b79fb9372767586be091aaddf354c8c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/cosmic/star-vortex.js",
+      "md5": "3db383649005a2dbd18b6d7a769a598a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/cyber/neon-pulse.js",
+      "md5": "19c248d7e3fea2522891e5d128dd627b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/cyber/pixel-prism.js",
+      "md5": "6a81e4e7b8ce61d9a1d9750583c9a341"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/energy/plasma-barrage.js",
+      "md5": "fd603014c3090a0393c5bbdcb3cd9fbc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/energy/plasma-helix.js",
+      "md5": "638c56a9c25c95b4aa9f0ad3800089a5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/blazing-blade.js",
+      "md5": "d799abf8d2f110d87d6da9bfb0ad9e6c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/burning-shot.js",
+      "md5": "ce09a8e88ee8d5846929f7ff51846d77"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/crimson-cannon.js",
+      "md5": "fecd2480de059c84f431d0b44faab80f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/inferno-pillar.js",
+      "md5": "8c1a6412f53bfabd7e72b9b24c8acd9d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/magma-slam.js",
+      "md5": "5fb4c6fee4ee7f3291afbe3824403989"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/fire/rocket-barrage.js",
+      "md5": "c9d11a612e7fc72a1b0aa0f71d024ac7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/public/store/wind/emerald-tempest.js",
+      "md5": "1f537ee891551d03db0f07b789a8c72b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/App.tsx",
+      "md5": "5e4d3abc9d62c925b4b2a9bafc597ba4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Common/ConfirmDialog.tsx",
+      "md5": "2fed52d08d105721d17716c3b1b8533c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/ExportDialog/ExportDialog.tsx",
+      "md5": "3c8217059d754000b77e88d657bca8b3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Header/Header.tsx",
+      "md5": "8a00a000abe3c1e5c599e0741de15ff1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/CodeTab.tsx",
+      "md5": "cf4eb4a2a035ab96c693fc7d08e54698"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/controls/ColorInput.tsx",
+      "md5": "15566fc56d80d2e1e8108d547091bca0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/controls/NumberSlider.tsx",
+      "md5": "77a3aa95828bedb30cb35137cf7fae05"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/controls/PaletteSelect.tsx",
+      "md5": "4301c899bf5068aba2fb43b7959e22a7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/controls/RampEditor.tsx",
+      "md5": "c32c291f37d0334b740809a7d4496812"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/InspectorPanel.tsx",
+      "md5": "6cc3892f8c2a016789f067ea67dcc674"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/ParamsTab.tsx",
+      "md5": "cdbbaf7f8471991e8dd2e37f36affc63"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/PresetDialog.tsx",
+      "md5": "f1ad2d9d0bb4b367fc5a5229953c7b31"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Inspector/StageTab.tsx",
+      "md5": "cf23c3385990a3b4a36c4a7bf5abaebe"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Player/FrameStrip.tsx",
+      "md5": "6c834ad81e8065198976a09a7304b1ec"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Player/PlayerPanel.tsx",
+      "md5": "15d0489327019bdc64d704ce1e7205c1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Player/TransportBar.tsx",
+      "md5": "d5469134c6801114e0c6e13dff3e762e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Player/Viewport.tsx",
+      "md5": "22161fb8927477e6f565b2bfa5927dfd"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Sidebar/CustomImportDialog.tsx",
+      "md5": "0c762b0dbae92b525657cceb0961e4ca"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Sidebar/EffectGroupList.tsx",
+      "md5": "16689eb8e6671d721eda5594ffa76167"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Sidebar/EffectSidebar.tsx",
+      "md5": "ad95dc03140904b7c22c6758b9f54370"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Sidebar/StoreSourceDialog.tsx",
+      "md5": "06b7057e5e2ce759f260c12e71e5d66d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/components/Sidebar/ThumbCard.tsx",
+      "md5": "2e4f9c033009ee1e4747fe6c0642f6a7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/canvasBridge.ts",
+      "md5": "7fb0f2fac6b2984976d37d375d70c595"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/catalog.ts",
+      "md5": "872c3f1ae1cf17c2a6aa327b58fb4a3e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/codegen.ts",
+      "md5": "877c4ff6b872fdb96c242bf40a709cd4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/exporters/index.ts",
+      "md5": "b7b8df0d1c17776c30caa7c7778d26d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/externalDb.ts",
+      "md5": "80096b0835f0810eb54155deddb8d7d1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/FxRenderer.ts",
+      "md5": "036d55adbdc63c66e4e01c58206f2cbb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/sfx.ts",
+      "md5": "1882bebc589d76c6a862f75af998f82e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/storeLoader.ts",
+      "md5": "7e31181b5165125d04917d32480500ce"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/ThumbPlayer.ts",
+      "md5": "35ac550dcd617ffd48ff3bc1f3a96b6d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/engine/types.ts",
+      "md5": "4bc3e990cd1fcbda2993441dc211abaa"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/main.tsx",
+      "md5": "9cfd948b70e446092c2a180baec5cf09"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/pixelfx.d.ts",
+      "md5": "363f16243c76f5ef0b45135b48e21086"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/schema/infer.ts",
+      "md5": "fb629735704987f5aaf900969ec51620"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/schema/labels.ts",
+      "md5": "9de938ca89fd9709a51daccbb7647071"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/store/dialog.ts",
+      "md5": "3350e8b677ca9590ba9d8b217405f402"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/store/editor.ts",
+      "md5": "20097e55ac4708cdaf0dc6766d3d9fc2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/store/externalEffects.ts",
+      "md5": "46caccebbc0ae54a4c49adaa62e27974"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/store/storeSources.ts",
+      "md5": "9ae8a8cfdfec2f231386b7d4903bd655"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/styles/theme.css",
+      "md5": "654002622fdf2dd55e09f54377eb8b72"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/src/vite-env.d.ts",
+      "md5": "0352474ba2918efe13895edbc3780d94"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/tsconfig.json",
+      "md5": "53bbb02a8403afae8f9d0f675e93ba93"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/tsconfig.tsbuildinfo",
+      "md5": "62db0b7dfcdcb69e03c325f8979723fb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/editor/vite.config.ts",
+      "md5": "f96cb869df564eed83cd76f257f6f27f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/handoff/pixelfx-store-fx-handoff.md",
+      "md5": "5558214f340280a6d1dbce273085a9d8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/LICENSE",
+      "md5": "24a6fefbfcb26a812075181dba032e08"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/NOTICE.md",
+      "md5": "74a4335f8c457cdf8271c0defb3aa4cc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/package-lock.json",
+      "md5": "9a6a42112549bf0094e01902d5f6e320"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/package.json",
+      "md5": "68cdf4f5b01a3dcf8a75e265d23b1e1d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/README.md",
+      "md5": "722c21005263bebc142308e410ee5a5d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/skills/pixelfx/SKILL.md",
+      "md5": "8439b912a102c1a652ebe61ae245e2c1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/act.js",
+      "md5": "8d19a62a8937062ddb5cfbe8e75df9e3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/actor.js",
+      "md5": "6c994edfd05c6b4b4f80b1808fdd9ee5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/chain.js",
+      "md5": "70489d9671e3525ab77077512d6b09a0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/color.js",
+      "md5": "3b2cfcb6ec761baf214b9908b38f5862"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/font.js",
+      "md5": "8f56c97bfce468807d2824e5c0f8bc15"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/fx.js",
+      "md5": "814c66a4356295fc30b69c2bf9afa2d4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/index.js",
+      "md5": "549d1585646c25171c9a0dcbcf73bc1b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/math.js",
+      "md5": "de62448e67ef04d85f829b09f3a68633"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/painter.js",
+      "md5": "53b2672bb8d3bdbb99f2cdac52008e7b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/particles.js",
+      "md5": "8e76154b6e12015c35842dde026e3b8a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/poses.js",
+      "md5": "a2aefb9c4bc6e54cb1fe242985f55e8d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/rig.js",
+      "md5": "67e3d2baae6aa071db0024b809c8096e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/scene.js",
+      "md5": "429abcfae100a618ddd1fe488c118279"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/shapes.js",
+      "md5": "ba265de971f1134faeefec5183098955"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/core/sim.js",
+      "md5": "f9bcdc712f9fa3c3fd3583407983179b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/arcane-beam.js",
+      "md5": "8f104a09615fa4b48118f82e2372a383"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/arcane-missiles.js",
+      "md5": "b96728931edb3253a634693e7aea51d9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/arcane-orb.js",
+      "md5": "f5db5e153a9727a42c6f14e724ae41fb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/aura-burst.js",
+      "md5": "801fe2af81fe3e07648649c30adde1bf"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/blink-in.js",
+      "md5": "ae5f8c08b480a6e3bbc4742e41223562"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/blink-out.js",
+      "md5": "55e1d9126592a210bf5c461cd365c096"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/magic-circle-cast.js",
+      "md5": "bda621ea826cdc7f86123b7248571d1b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/magic-ripple.js",
+      "md5": "7ddcc0110997753e5d606a853ba2531d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/mana-burst.js",
+      "md5": "81d1d4dbbdf8a74e072cc66652374491"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/portal.js",
+      "md5": "ea8e125aeb31e5aa7e2209ee046ad8e7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/prism-beam.js",
+      "md5": "edb74043c8ed26ba53032a2aefb6aaf1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/rune-circle.js",
+      "md5": "b53ee7b73f7d79d08e21d8314640b5e8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/spell-charge.js",
+      "md5": "d9964f1675f8d9ea2fdeefa7e3992ce8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/sphere-slash.js",
+      "md5": "8c2b1fa3cf41e37e36e92fc5ca466144"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/star-fall.js",
+      "md5": "3123accb6c36d3379de35d45295feaf6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/time-stop.js",
+      "md5": "e9109b26093711e42afe0b4893f6850e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/twin-circle.js",
+      "md5": "a1dbfd7e53854ea2ddb5f3f41ef12a9c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/violet-dome.js",
+      "md5": "4686da0ccba663f41f80780b323bb079"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/arcane/_lib.js",
+      "md5": "3c68136da6346994782774bf90908271"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/categories.js",
+      "md5": "93bdfcde8c997b92fdee51d8ecffe15c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/bat.js",
+      "md5": "0c3d5805d4adb716fdbefb1318e8bc98"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/bird.js",
+      "md5": "fdc66cc8bfa0a790fc68e7a9869171f6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/butterfly.js",
+      "md5": "8f128cb35370eac529ad06189ad5d6df"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/eyeball.js",
+      "md5": "3bdc473130a92060816a442a8be84c25"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/fish-school.js",
+      "md5": "7e4ef5facf2a114f9fe00e8168dd6070"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/flying-skull.js",
+      "md5": "a4e57026f4bab41ecc14eee02b77b60f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/frog.js",
+      "md5": "779c1d443e460980e883862baff75a82"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/ghost.js",
+      "md5": "01256ae564164c1a0ab030fea20c8aaf"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/jellyfish.js",
+      "md5": "c3e446bcd6c10ea3ea257749e01b0ed5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/slime.js",
+      "md5": "098151e639949f6157deda671caf1b27"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/snake.js",
+      "md5": "d7460b59a804ac066aa5248b7b0bfd8c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/wisp.js",
+      "md5": "e42f6a583ea2a6466d57d3da9e2be37c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/critters/_lib.js",
+      "md5": "bbcde0c55a08ad114aa59ee42d2fbcb9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/barrel-explosion.js",
+      "md5": "6d32fee37db165c5de8aeebee85e1706"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/big-explosion.js",
+      "md5": "adeb383cdc0a4a49d0cfaccc5dc3fc9d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/cartoon-pow.js",
+      "md5": "a67fd279bdbf1c79f4792ad270f4e1a1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/dirt-explosion.js",
+      "md5": "08ecfef3dc55e479d3e6ae15fe94b46a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/firework-burst.js",
+      "md5": "87826b00fc3b7f7c9f1b3ddbc87bc7bb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/firework-rocket.js",
+      "md5": "a58b039f3124643798a42c4657fdb681"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/grenade.js",
+      "md5": "fb754bec9272304060a64caec154197c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/implosion.js",
+      "md5": "bec4e7d84e58229f715a72718e5526d9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/nuke.js",
+      "md5": "59f2a8e434956a24d791c61de029da5a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/plasma-explosion.js",
+      "md5": "a225c986b399da27af6770e6e34c02df"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/small-explosion.js",
+      "md5": "5336afbc381ac45977560c0812dd7031"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/smoke-bomb.js",
+      "md5": "edbe462477ff04b1168a3b3bab3b1f07"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/explosions/_lib.js",
+      "md5": "b73759bed56b96c69241ad6a35ed02ce"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/blazing-blade.js",
+      "md5": "45cbd652ed26386ad70bf571639fe018"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/brazier.js",
+      "md5": "6bd8329a4b1a620f2fa373b32ccb934e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/campfire.js",
+      "md5": "69ff1d19643901d01dc01adc2e080c61"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/candle.js",
+      "md5": "b69573b24b943e9b5987525af8b83a71"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/fire-breath.js",
+      "md5": "ba19121b6750a5b0ae5c920431eaea05"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/fire-ring.js",
+      "md5": "cd811d7f5d67f84cc4f78af6f8c0af87"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/fire-tornado.js",
+      "md5": "f4ac963b7e9eb4b6e832dd874e2b67e3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/fireball.js",
+      "md5": "2f571b4fa0a4f6e46e62c8c3c9341729"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/flame-pillar.js",
+      "md5": "9830a261ec3f63cb921a7a40bfcb0747"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/flamethrower.js",
+      "md5": "ebdcb58ed8d4059dd7422b18808fe029"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/meteor.js",
+      "md5": "9c1e20175b4817da07e9880ba144e754"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/spirit-flame.js",
+      "md5": "14b76d6534c75eb2eec58c6f5d228f39"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/torch.js",
+      "md5": "a463df30c933b13e222286bda0611123"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/fire/_lib.js",
+      "md5": "15f1674946554a22acc5b111e809c7df"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/angelic-aegis.js",
+      "md5": "d3bd50d24b2b276fa3f010197861a181"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/blessing.js",
+      "md5": "988d2a645f71ff0a70cdb405733fd3df"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/divine-shield.js",
+      "md5": "faa3303b521d845460026bc9ef1470bb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/encore-dance.js",
+      "md5": "9b80c0ca57822f8604a9b5be347c0525"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/feather-burst.js",
+      "md5": "97df5347fdb9d0c73eb4966d9fca3a04"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/grand-cross.js",
+      "md5": "510a09739e007125e83d48618752b6ca"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/halo.js",
+      "md5": "c7d8224bfd129c7fdc2e8424902f294a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/heal-aoe.js",
+      "md5": "3ea4c40e66c3ea0f900a4f66cc8b45cb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/heal.js",
+      "md5": "3e7d35896344aa7314908540dfee1c53"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/holy-pillar.js",
+      "md5": "04a73f348b780002fd7609d1c4a543e4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/light-lance.js",
+      "md5": "50ac1cfe8f705b55341c9ed2813e376f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/luminescence.js",
+      "md5": "e3934122a78d540564d844cec911f70d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/resurrection.js",
+      "md5": "8eccd652e83da310f05c558a85492e29"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/smite.js",
+      "md5": "9797dcc87cb9b72bac02c0acf1acccd5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/sunburst.js",
+      "md5": "cf079db8cb3c3596b477821a4c5ca650"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/holy/_lib.js",
+      "md5": "e12da8a86874e1540d8aeb09940db044"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/blizzard-vortex.js",
+      "md5": "dacd7c5c9e9fefb2436a18a83f5e392b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/freeze.js",
+      "md5": "c2a43c0207cc1f7404713841c239da48"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/frost-breath.js",
+      "md5": "adb87ceba6b8378c41be8cb8d2499299"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/frost-nova.js",
+      "md5": "890fea9aaff754725bcb3f0f4870509e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/ice-crystal.js",
+      "md5": "a48730e2520aa1176aea9f3c6651559c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/ice-lance.js",
+      "md5": "bd8604a2669052731a96b8a720127d90"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/ice-rune.js",
+      "md5": "5cf17cfe02a7d3e42841033d4b28e44f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/ice-shatter.js",
+      "md5": "26783fd6c03df3577e6b913e13a744f8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/ice-spikes.js",
+      "md5": "a7acb63073d13a490d6fe85d71dea12c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/icicle-fall.js",
+      "md5": "74ed72b1c360d06806751345c5f91667"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/snowflake-burst.js",
+      "md5": "f09d2adab50f0c1733d20e25501e9877"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ice/_lib.js",
+      "md5": "9c88675eb437946ef4e678795ccb56ba"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/blunt-hit.js",
+      "md5": "5f2bbdf2e9e4408add77fda614221ced"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/bullet-impact.js",
+      "md5": "a06807ccd96b62c935ce6d41b4e4f3ae"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/crit-hit.js",
+      "md5": "7941e172cdede91198c6a7647036e766"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/gold-burst.js",
+      "md5": "548eddd43f62699ba8accb70dd27e8bb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/ground-slam.js",
+      "md5": "13e22c4256c4c5f390abeeadb7801c2e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/heavy-landing.js",
+      "md5": "04e25c93c65af7011384df71cd3ea32f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/hit-flash.js",
+      "md5": "e6b42e0e7237146bc3c014f20828e2a1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/hit-spark.js",
+      "md5": "026f46d71dbabd33c5eb2f57cc1af3b2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/impact-frame.js",
+      "md5": "416f9589476f8c99ff5f489df1f3c0ab"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/parry.js",
+      "md5": "5c9582a09acaad4e89779a9353a86b5b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/ricochet.js",
+      "md5": "226d173f2d113c8c76a230c990a3a251"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/shield-block.js",
+      "md5": "0b10ba9b43660662bc5ac60d8e35e528"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/impacts/_lib.js",
+      "md5": "c9099b6644d44f881e80a50777c1a7af"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/index.js",
+      "md5": "505c32cdbcf428845558b6eb1810569f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/ball-lightning.js",
+      "md5": "076fb3378eb7fe2791a7914147cc0f6c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/chain-lightning.js",
+      "md5": "db95f95ef4561d830dd4261eeefafe26"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/charge-up.js",
+      "md5": "b6d45c00da4a8129196eeb14648d69e3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/electrified.js",
+      "md5": "40d9b913bd03948344f0988dd5841114"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/lightning-strike.js",
+      "md5": "c94b077316ab57961002bf452df9085d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/plasma-ball.js",
+      "md5": "670cae87ace4fdfc4abc17766e93b9e8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/sky-bolts.js",
+      "md5": "126e3c5332a395a3d1202acb594d5fba"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/spark-arc.js",
+      "md5": "642b410a07eeb8642ae0c0a80cec9c50"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/storm-cloud.js",
+      "md5": "6aec72d8e2cb87a107075086f726662f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/tesla-coil.js",
+      "md5": "d1396bac6adb7bdef4756c69ac337fd9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/thunderclap.js",
+      "md5": "0a760711c99ed9426d8b59bfcdf430b4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/zap-hit.js",
+      "md5": "2c98e11d39293127a4e3e3a2d76a462c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/lightning/_lib.js",
+      "md5": "7708754dbf7169e0dd3f97da765d772e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/claw-swipe.js",
+      "md5": "d7a840b3318f6c32e8905ac3cc304caa"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/dagger-flurry.js",
+      "md5": "2efaf6f54c56f272e2c8ec5911061a15"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/double-slash.js",
+      "md5": "97861f9be3161e0bfb1f405efb67c6c2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/dragon-claw.js",
+      "md5": "9332b3681c3f1392431e22d9ebb293fd"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/greatblade-cleave.js",
+      "md5": "84afe0c36e581546f27e0954c7119284"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/hammer-smash.js",
+      "md5": "4bfc569cffb96b1a5de87e7e26e86f5d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/heavy-cleave.js",
+      "md5": "58520a0faf741c0803bd2e5d62fb2aaa"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/katana-moon-ring.js",
+      "md5": "f2d9c69102e565b357adce3503061638"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/monk-flurry.js",
+      "md5": "bd1f1f37ddbeb82ea8e36acb787f280e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/scythe-reap.js",
+      "md5": "72203bd5ac69c93eb30db501284671d7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/spear-sweep.js",
+      "md5": "151d4f5607b7433fc1a958c0f8784ad7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/spin-slash.js",
+      "md5": "6bea0e8d47f9d18208b70a32e87db679"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/sword-slash.js",
+      "md5": "9a3ed942238e0fb7f8e1269de0ed68a0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/thrust.js",
+      "md5": "a477dcc5f93ce430440712c9514bc647"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/uppercut.js",
+      "md5": "31735893c6c2e8dbf5b42717d4a22639"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/whip-crack.js",
+      "md5": "1d5896f1a547c6c56ad4795c32b0e2a4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/melee/_lib.js",
+      "md5": "2163163032fd59f049e493a3ccf3fff3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/arrow-shot.js",
+      "md5": "c2b591c8a6f4f9fc49601f1c55cd7f6b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/dash-strike.js",
+      "md5": "1d236b49ffc20cfded6b4566daaf5a00"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/earth-stomp.js",
+      "md5": "9677af4a997921b49ab88d1793c01dc6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/fireball-throw.js",
+      "md5": "6aa70803ebf1628a73fc61c6e6cf2474"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/ground-pound.js",
+      "md5": "c645c8ef58a7f14d987d02b210a5545b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/holy-smite.js",
+      "md5": "6354d38c1528bd6e5adad1e550bd4098"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/ice-lance-throw.js",
+      "md5": "7bcd70c063c65f07dbf44ae93c57e663"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/lightning-call.js",
+      "md5": "593dcd985a17f3102685eee18bbf85ed"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/meteor-call.js",
+      "md5": "5959a7267b3b6022a9e605497a2a9249"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/pistol-shots.js",
+      "md5": "c074d2bb4dba6af014d0db5f23b69b47"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/rocket-launcher.js",
+      "md5": "12c1e6ccb74c6428b2c63137975a9a97"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/moves/sword-combo.js",
+      "md5": "2288363c01bece534d9278b26b654320"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/acid-splash.js",
+      "md5": "03aa54ef4c54697f9e8bad69626a5192"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/boulder.js",
+      "md5": "2ee4003632fc1c7dc37657c82791a616"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/dust-devil.js",
+      "md5": "3490c43bfc441cc8cda342fe06406578"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/earth-spike.js",
+      "md5": "62db1681165cc43f996f48d1faca2c1c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/healing-bloom.js",
+      "md5": "4ea83a65bb322aeecc061a55d6e01ddc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/leaf-storm.js",
+      "md5": "7e50d6d74cf4cc470cad8f830e39360e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/poison-cloud.js",
+      "md5": "037ba79936942e53e2ca65ae2446b2d3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/quake.js",
+      "md5": "74d5a826eb08f72c7e4b6000f397342a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/root-snare.js",
+      "md5": "d553abdb8384659ac3cb97c411113367"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/spore-burst.js",
+      "md5": "b97c4a5b9c7fd6a1fec667af67a08c81"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/thorns.js",
+      "md5": "cb61245f2af911044386764fda4aceba"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/tornado.js",
+      "md5": "8177e92ea677f164d1640f3866d33453"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/toxic-puddle.js",
+      "md5": "e1be91673ae459297a75e6d9b2cf8954"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/toxic-shroud.js",
+      "md5": "10762659a2b47c57b4fb359d8bc4d8c1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/vine-entangle.js",
+      "md5": "85d78fd0f0c9617e63838d3ac1a6debc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/vine-whip.js",
+      "md5": "d6a72b8f6a7900283bc68585265723df"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/walk-dust.js",
+      "md5": "46822d965d61df967335e529712c6ae4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/wild-wind.js",
+      "md5": "6c85f3c09f2a59fc721c3862509c36f2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/nature/_lib.js",
+      "md5": "6628067c67a84c72dfe8797677e02993"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/chest-open.js",
+      "md5": "3cfd57cef8d5a8cd04913b3c3753fb32"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/coin-spin.js",
+      "md5": "8609013ee9ce7c97bc30d336404dba86"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/collect-burst.js",
+      "md5": "2fc4308d258bcdc1d1a2dd53df223089"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/crystal-shard.js",
+      "md5": "c6b240af4fa67974797327e8c36c4fad"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/gem-spin.js",
+      "md5": "bb15e24652728d8615d79ec730bd4933"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/heart-pickup.js",
+      "md5": "13e5ce1aacb0f770958c4016ff759482"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/key-glint.js",
+      "md5": "9292c640fb10adafdb9822cb0b3dcfb7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/loot-beam.js",
+      "md5": "ac783a4ffcb7b9228a17176109557869"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/potion.js",
+      "md5": "46fc9ae25ed5c3301923e81eb26bbe78"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/power-star.js",
+      "md5": "ef634e6be1a8ab290c554374c5670e9e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/xp-orb.js",
+      "md5": "f59a4d3b3c5d4204cdd588eafd7b127a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/pickups/_lib.js",
+      "md5": "7ad0af0e7dfcf060f5c0cf5e9c66383e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/arrow.js",
+      "md5": "7619861cd447599e5fbce9f50d774e21"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/bullet-tracer.js",
+      "md5": "5446dda47fd1668711657b9932402b45"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/cannonball.js",
+      "md5": "ed4c780cafb6be5330c0c74abbb973ea"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/cloudpiercer.js",
+      "md5": "19665c8cfad952d47e03f370e144029d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/energy-disc.js",
+      "md5": "305f31e6c1efcb15c23769365d8a06a7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/flare.js",
+      "md5": "494138e8df5fb9fabad7cb5eca3bf441"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/homing-missile.js",
+      "md5": "83ad2483b49a329a65059edcb967525b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/laser-bolt.js",
+      "md5": "53ba1f248049103fe9bf03cceb10d1a6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/magic-missile.js",
+      "md5": "fb1ea6164b68c0f1312258633843746f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/muzzle-pistol.js",
+      "md5": "70be34d3d35637011f9dd592545860d4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/muzzle-shotgun.js",
+      "md5": "542bc4116d8d7a40ff3dc8a556e6ed79"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/muzzle-smg.js",
+      "md5": "8577b8bc8bc8200595723a7ebaa0de5d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/plasma-shot.js",
+      "md5": "418afc2df904b03ad0186b8f4269bccb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/rocket.js",
+      "md5": "744f2df14436de7502107d80207a812d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/projectiles/_lib.js",
+      "md5": "7ba47e40a409f58f30bb5d206dfefa7e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/emp-blast.js",
+      "md5": "c9723e3089c599eb706acd940363e42e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/energy-core.js",
+      "md5": "41df1a7a241b5caff7cb19a88e6ffff4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/force-field.js",
+      "md5": "96f457727cc6fe7801da11d08b9f3e9c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/glitch.js",
+      "md5": "f403d6782c4128a634daebd491123d5b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/hologram.js",
+      "md5": "2d106bb451922c01605389180401c03e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/jetpack.js",
+      "md5": "77b339019988f4d15b7669132be711e7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/laser-grid.js",
+      "md5": "15690a5808f2c7d4a553b788301dc729"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/scanner.js",
+      "md5": "168426ee3569ad0a718c160807287ece"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/teleporter-pad.js",
+      "md5": "4d6c402f417f23388ed9107ca26f8584"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/tractor-beam.js",
+      "md5": "68d27662ad4da5c5c915f21cccbe58fc"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/warp-in.js",
+      "md5": "607dcc30290ee976c72e4f73661878c2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/warp-out.js",
+      "md5": "e242684a76ca99f0b90f2c50e938ce68"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/scifi/_lib.js",
+      "md5": "4d684809edab81093a3203b8d1fe7bda"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/black-hole-suction.js",
+      "md5": "f37d168f664a5d8a57d26f01fd99b2c8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/black-hole.js",
+      "md5": "72c9e41c38f88c926098466531ebea4f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/corpse-explosion.js",
+      "md5": "4a05fe25139057bb02b8a0bc97479b61"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/curse.js",
+      "md5": "7090ded579aa3b6ccb8b9d28f1f4e233"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/dark-explosion.js",
+      "md5": "b100fe29bc8551030e152eba763db715"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/eclipse.js",
+      "md5": "5df136752fec416ba4af3554faa763be"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/grasping-hands.js",
+      "md5": "05eab26a6a8a7efe351abacf1f19ea6d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/hex-sigil.js",
+      "md5": "264aaa97bb6146b053e4d556ee7778d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/life-steal.js",
+      "md5": "27a7cde99d984b24036c03b51aaff92b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/necro-skulls.js",
+      "md5": "26beeb5c5963b54f8195cb4fe40e27a3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/shadow-flames.js",
+      "md5": "8f945554910d2b0a565de6b5412515db"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/shadow-tendrils.js",
+      "md5": "f84d50af633af3ebefa985b8df2fb9eb"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/shadowstep-execution.js",
+      "md5": "da7c0799bdd98e33bda8952707c0076d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/soul-drain.js",
+      "md5": "d6935f127e1908bc23ad70e4155e2789"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/void-orb.js",
+      "md5": "1dd009a185eca1d7c0e2e18f40139049"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/shadow/_lib.js",
+      "md5": "37a1ecddd6c88fecbb1ec0413892f03f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/coin-drop.js",
+      "md5": "d27966466d9c70530ede2b86184c3e74"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/disintegrate.js",
+      "md5": "8db0cc1328524546e78002060d6c5275"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/dissolve-burn.js",
+      "md5": "6a1b6e0f4f3cb580064bc223511536d3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/egg-hatch.js",
+      "md5": "010b1baf78763c2f74cbf39b2844e556"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/poof.js",
+      "md5": "058e7535cd963af92bcf146519094954"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/respawn-beam.js",
+      "md5": "3e2e39439d53608ffd4cd9e0a0cc8f00"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/shatter-death.js",
+      "md5": "5be409831fc7e0d0e2ffb1d6be690316"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/soul-rise.js",
+      "md5": "8b150c4a594b6c43d9a2035c159a2334"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/spawn-portal.js",
+      "md5": "5db516d09f86f45179e5feb06617989d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/summon-rise.js",
+      "md5": "37e23da98bc36c70690a13bbe592e0e1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/spawn/_lib.js",
+      "md5": "66d2c6ae278fc849b1cbc2f8f3db0424"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/bleeding.js",
+      "md5": "edea908b5675784db322f886fcd33dc5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/burning.js",
+      "md5": "8c83fe709fda2f5ccf72ccfee630c035"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/charmed.js",
+      "md5": "dbfda0eca0fe7cabb2040d577fe50e70"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/confused.js",
+      "md5": "68748b584fa622da7f25ce68fc0cab6f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/cursed.js",
+      "md5": "b9a514d62dfa813878b1a3829b6263a0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/frozen.js",
+      "md5": "18d7540f7d93160aa5e5a76d683ef243"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/haste.js",
+      "md5": "7bcf081ca04e52475e0fd62f8da651de"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/petrified.js",
+      "md5": "c98fd45e3c8905a706ea9d74b64bd4ce"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/poisoned.js",
+      "md5": "b79febab86868fc7d76f4ec637430c39"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/rage.js",
+      "md5": "7a4916de7e3f1168c2daaae3928912aa"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/sleep.js",
+      "md5": "f00b0c922eb3c0c07c38a9d5ad6ba02a"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/slowed.js",
+      "md5": "a838443fbb8e97e44de31c926444b746"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/stunned.js",
+      "md5": "5989e1ef3e4d8bba94c6efe48298b938"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/status/_lib.js",
+      "md5": "bc0e2f0e75c30b50dd59304ae27e94cd"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/blinds.js",
+      "md5": "49ec1f72f1e5a6a671d83d134048e58b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/burn-away.js",
+      "md5": "56408b7bd0e99a322692ed703ccb40b6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/crt-off.js",
+      "md5": "3bea6628737470b9acd3d9b1285b0430"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/diamond-wipe.js",
+      "md5": "6b00cdde02a8f8398caa2db7f970ce35"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/glitch-wipe.js",
+      "md5": "dcee50e1c2bbd251e054b0b963145278"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/iris.js",
+      "md5": "468757abc318b33576c511058ddee928"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/pixel-dissolve.js",
+      "md5": "b55cee594bd21a6751f495a0c781d2ba"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/shatter-wipe.js",
+      "md5": "617466b9751ab2a1a1232de1bcd86ca6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/slash-wipe.js",
+      "md5": "713d868ac2967fa4755f4ddd8fee2cfe"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/star-iris.js",
+      "md5": "dac3e76817250ee540088a7127d37c3f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/transitions/_lib.js",
+      "md5": "d49bd260220f69ac2049d64ee4acdda0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/achievement.js",
+      "md5": "bbcb8cefaae3b8e32c0b7a36d3d73d98"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/atk-up.js",
+      "md5": "003977dee5286bd2dd16b5e9d5d6cc5f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/coin-collect.js",
+      "md5": "242ee91aae10706a32541fac5629c18c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/combo-counter.js",
+      "md5": "5c8de6a67fcfadfcc53c317ab7865f60"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/confetti.js",
+      "md5": "ee9b280f0a276bf83d6adab4955e9ca7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/countdown.js",
+      "md5": "21f8d4f8832a0ccd26654daf2ac6b19d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/crit-number.js",
+      "md5": "9fa739c80a3b5949c087b75d254c8a8d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/damage-number.js",
+      "md5": "31278285b0bc0e4b15c91f427fd087b9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/exclamation.js",
+      "md5": "1b113fc905ca77da552ad2c67cae99ef"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/health-bar-fill.js",
+      "md5": "9010ac6c219d90867868494ce0897ae4"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/health-bar-hit.js",
+      "md5": "968efac76343990b3dab1626c1f685e1"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/heart-lost.js",
+      "md5": "699f3109836238dace864a73834be868"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/jackpot.js",
+      "md5": "6040930ed31025c081dcd3bccfd7207d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/level-up-rise.js",
+      "md5": "4a77ea32cbd7a68def22775564a9f48b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/level-up.js",
+      "md5": "51165464710b655613670302a8d18d70"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/multi-damage.js",
+      "md5": "760951e2a67227ecc51828cf998de4c0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/quest-complete.js",
+      "md5": "559569f5e4c1e4a22e9d8f3ff483011b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/sweat-drop.js",
+      "md5": "37de6e7520305d0b12ea7e65e652bf75"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/xp-bar-fill.js",
+      "md5": "af418912e2036b2e2d58cf72f27e4f15"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/ui/_lib.js",
+      "md5": "9524a311902546ae05d7903a37a6e108"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/bubbles.js",
+      "md5": "edcf1615a980b1dbe644f827e3ddb5a0"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/drip.js",
+      "md5": "4706fc5a4861c46b1ff7ce104fda396d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/fountain.js",
+      "md5": "f929db67d53514b56f92751ff89a4520"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/geyser.js",
+      "md5": "b1b95e67b160517c13a54547d10d58bf"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/rain-splash.js",
+      "md5": "363ed1bbab8319833f55e79de431734e"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/ripples.js",
+      "md5": "e115c7e46cc803c3ae42582a5147246d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/splash.js",
+      "md5": "a55a2b1f84b89b49ea68aed792ac24f7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/water-jet.js",
+      "md5": "64cab8033fa6c84e13ef392d8336f78c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/water-orb.js",
+      "md5": "ac35941e8cc68032d070de55dc881266"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/waterfall.js",
+      "md5": "38195694cdab94918ba801adb76e7f1d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/wave-crash.js",
+      "md5": "056bfbce6ee28c5fa5cdc9d7c9263258"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/whirlpool.js",
+      "md5": "89f14256dced134c248177a0cd56a6a3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/water/_lib.js",
+      "md5": "593cd63f54e24df070e5042f0c19fa3b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/aurora.js",
+      "md5": "31a00c4bbacbcacbb92997781c7d45e3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/blizzard.js",
+      "md5": "f7383b7087f011b51144bd937e3df5a5"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/cherry-blossoms.js",
+      "md5": "20bd222df7605b84313da0a87729bb12"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/clouds.js",
+      "md5": "85368198f9d916ca9b8159066d5d32d2"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/falling-leaves.js",
+      "md5": "d40e1a22e46e471f50703fc0c4c5f290"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/fireflies.js",
+      "md5": "b0437fed587bbbe42acc427ab50a105b"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/fog.js",
+      "md5": "ec9e12932efc2f777da4ed4ce5bc5968"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/god-rays.js",
+      "md5": "fbbe23d1402216b4d2ed34eb48afb441"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/rain.js",
+      "md5": "a46d81235d4cc0072f0f414e53f8a1c8"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/shooting-stars.js",
+      "md5": "853fe6d5cb45eb17cd50f9eb2cc81a8d"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/snow.js",
+      "md5": "65cc3caae98829836bbf8928c0aaece6"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/storm.js",
+      "md5": "30fd3132d8444e45762fa1c28eccdd28"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/src/fx/weather/_lib.js",
+      "md5": "85c2097876be4fd945c0fa665227bb3c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/act.mjs",
+      "md5": "6c1110a7d99ac690b669b332748ad1a3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/build-gallery.mjs",
+      "md5": "17589932f96b136ac42bca38da47bb90"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/check.mjs",
+      "md5": "81297d0cbd929be189a4611c54abc1aa"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/compare.mjs",
+      "md5": "ece907252ceacd9314826de013b6feac"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/golden.mjs",
+      "md5": "d3ec846878f2d50234ecd93963407cf7"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/index.mjs",
+      "md5": "7b30d5c2955ced7b08bb1b3a9bd23114"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/lib/fxlib.mjs",
+      "md5": "9f41c1cbe03994c70108f9e66e81ea3c"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/lib/png.mjs",
+      "md5": "7f729131644bed6bb3c1fad8d2d72e7f"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/list.mjs",
+      "md5": "f13ac4d8decf844a818c9cd622c7f232"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/montage.mjs",
+      "md5": "dd94a447241692c934935726c572f0a3"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/new.mjs",
+      "md5": "8d6a6806996ba740801c37be5a92fc76"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/render.mjs",
+      "md5": "3a790dcda4c9a9665aa5b4905f506484"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/serve.mjs",
+      "md5": "ade91eb5b405c63370a028b20ab6a9e9"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/sheets.mjs",
+      "md5": "accc77e164a1ba48b167e169a2d42dcf"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/tools/store-index.mjs",
+      "md5": "7558e3220f8044cea46b0a99be7157df"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/00-context.js",
+      "md5": "ecb073f79d12e32aba63cb465aa2d7e1"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/01-math.js",
+      "md5": "6c7f3b25f258e5ae9b55a7ea39171e39"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/02-scene.js",
+      "md5": "fd8519e234e1444add4995bcdaf520df"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/03-rig.js",
+      "md5": "724c044c561418d5761c01b2e5259218"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/04-camera.js",
+      "md5": "ff7096777bbdd617480c52b7a731bb63"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/05-player.js",
+      "md5": "7831261d8c3796e41d075e89cb8e83f9"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/06-i18n.js",
+      "md5": "5f9e921af6bc86327c4ec933fd102fa5"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
+      "md5": "5bfcebc0b3d8ee93533915ebcdedb051"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/08-joint-edit.js",
+      "md5": "e8ea08ab9b6e4e40ad158526a9f3ba82"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/09-list.js",
+      "md5": "4683252e9547d413123153b419973fb4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/10-import.js",
+      "md5": "a2e66c639c392416b48caa2a1de15f11"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/11-controls.js",
+      "md5": "508ebb0e8b2c1ab8686a26d9c1f0378f"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/12-apply-lang.js",
+      "md5": "19f16553162533c2c765ba9821660f65"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/13-export.js",
+      "md5": "c320ba1c25ef90b552f9b67ed4075b4a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/14-boot.js",
+      "md5": "726cb6085afd27d5b11f4abe509982df"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/build.cjs",
+      "md5": "5b202201cf4ab513158a02b2ccb5cb17"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/mannequin.fbx",
+      "md5": "eb25a3f210a6fe4f61c18e5da69585df"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/motions-meta.json",
+      "md5": "f4c8f87671bc088f1f506dc210a8acd4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
+      "md5": "bc4872a497bbb988af14be349fd27d9b"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/README.md",
+      "md5": "2c46aef4a0d9a85e8e8c758794e04972"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/skill.md",
+      "md5": "515abb74038c2d5b23157fe447c882f0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/skill.standalone.md",
+      "md5": "9bdec2c1f13bd5090b4efb382105cbb7"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-archery.mjs",
+      "md5": "42c2ee516e478b0ed6d1f93e265f0529"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-attacks.mjs",
+      "md5": "3873a9028c3c0e013fae6230ca0dcc8e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-combat-pack.mjs",
+      "md5": "828a2fe0695e5acaeb6ad3c6df23366c"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-jrpg-battle.mjs",
+      "md5": "cde6d5c942af65784d113cfb0968563b"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-jrpg-emotes.mjs",
+      "md5": "202daa537fc911b0a4b24089243898ce"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-jrpg-explore.mjs",
+      "md5": "c53299e626b1836dd39355c407adc6f6"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-jrpg-skills.mjs",
+      "md5": "694d03d6ecb74843712a81e5827e4fd3"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-motions.mjs",
+      "md5": "58c4346688d47b7785629c278b5cfcda"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-spin-jump-cheer.mjs",
+      "md5": "6ae9ca48ed833a0f653c99a2ac841a50"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-wave.mjs",
+      "md5": "ac5607170fcd09f8233e045ff6d6ff8f"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/template.html",
+      "md5": "76c172ebd55d9ff4170680a560a7cb0e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/vendor/FBXLoader.js",
+      "md5": "6b18b69a961b5e177c20a907cefa959e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/vendor/fflate.js",
+      "md5": "641911fbb8512656b0b416fdb6f4fa23"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/vendor/three.min.js",
+      "md5": "8524cd01c45671cc93ea6ab9e73494e7"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.144x144.png",
+      "md5": "35ab2f7b826d52e89624e4612ff5737d"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.180x180.png",
+      "md5": "35b69c14ffc58aef226aaceeddcfabf0"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.512x512.png",
+      "md5": "9d23434ae0861c5d0f92fcd350031ddb"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.apple-touch-icon.png",
+      "md5": "35b69c14ffc58aef226aaceeddcfabf0"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.audio.position.worklet.js",
+      "md5": "d8e39c0bcb94439bf5b834587bd34599"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.audio.worklet.js",
+      "md5": "cd716d7a3d02fd3331b475725a767c26"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.html",
+      "md5": "65ab46737dec5528f7d62076fe6677a2"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.icon.png",
+      "md5": "895ee3b028fa66f75af520e4882d008a"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.js",
+      "md5": "aa5f6cba805292182cda816ec4b4b9ee"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.manifest.json",
+      "md5": "ae28ce3e0b836bcac07eaeea668e5f43"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.offline.html",
+      "md5": "b195cb0c040847bb68c86c4fdb669fdb"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.pck",
+      "md5": "bc4d4c18b5919967be6fb78b73a3cfc3"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.png",
+      "md5": "b683df621a34b6314cb75de443920985"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.service.worker.js",
+      "md5": "88266fba16b19c6268f6fdc81743040c"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/index.wasm",
+      "md5": "2edab68e52ecd31af689ddf6d7cc9817"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/css/app.css",
+      "md5": "ddad3e563052d2a22b8b3d45a382fdb8"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/HANDOFF.md",
+      "md5": "aafc252bf31eaa6ffea069418120428e"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/index.html",
+      "md5": "d75fd36c9c147ab0ce17bf9eb9e315c4"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/01-constants.js",
+      "md5": "536f133665b596c03b3132a817dd2603"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/02-state.js",
+      "md5": "aa7daa303d50b98abebb8d7853fdbe45"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/03-utils.js",
+      "md5": "4431b852d7b4f46043ea78c1b2e85fc8"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/04-history.js",
+      "md5": "efbe138b08cb9f9138b3e0acb3fe0471"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/05-canvas.js",
+      "md5": "a262e71d8bca93afe5691091bbb26313"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/06-elements.js",
+      "md5": "dafc3f441c47e2bdffed1954d38d6429"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/07a-render.js",
+      "md5": "57db7c15e4eaf45f023d32117d3cb89a"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/07b-render.js",
+      "md5": "e36ccb56e83127f2d3fc38e6c192a925"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/08-panels.js",
+      "md5": "9ba1d57081eccf8098bab44c388ad638"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/09-edit-ops.js",
+      "md5": "a038f7990a763fb00f11d9b83cd01fa9"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/10-events.js",
+      "md5": "eb9f950bb4555da7bad92f9d9709a633"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/11-export.js",
+      "md5": "b229bf25a165b53ce22999af5f405a0a"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/12-toolbar.js",
+      "md5": "359e869a00eb7431662c2b83a701ee31"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/13a-pages.js",
+      "md5": "0f843382493f3eab664157b0688d38ff"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/13b-pages.js",
+      "md5": "951f7bcc8389e201d2e7c9e05e38809b"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/13c-pages.js",
+      "md5": "c838dd1f1b9610ea202e3c1e55944108"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/14-groups.js",
+      "md5": "5d813d4542b026657fc849c02c34b6be"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/15-host-bridge.js",
+      "md5": "8eb87ea1db8656688945e3827a070b68"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/js/16-app.js",
+      "md5": "91f6a42178e46a6eb673a0013f5eef99"
+    },
+    {
+      "path": "src/vendor/spine/jszip-3.10.1.min.js",
+      "md5": "7e66f61e0fb4ce9bb5d58f6dccdb7a11"
+    },
+    {
+      "path": "src/vendor/spine/pixi-7.3.3.min.js",
+      "md5": "bec2a35ff0ad79fbf2dd8e5ad4b54c11"
+    },
+    {
+      "path": "src/vendor/spine/pixi-spine-3.8-4.0.6.js",
+      "md5": "df171ee16e0cd868a164fa7af5553f9d"
+    },
+    {
+      "path": "src/vendor/spine/spine-pixi-v7-4.2.119.min.js",
+      "md5": "b3d049bf182ea04dfc1bc4a4d4ff0bff"
+    },
+    {
+      "path": "src/vendor/sprite-stack-studio/index.html",
+      "md5": "7cc8f1cca9a7d38b0b7ab5edbe790ed8"
+    },
+    {
+      "path": "src/vendor/sprite-stack-studio/js/app.js",
+      "md5": "ea9a30941a325b8d87658b07836f44ef"
+    },
+    {
+      "path": "src/vendor/sprite-stack-studio/js/host-bridge.js",
+      "md5": "c3f37b2115c137ad774c6f293a1e3ef4"
+    },
+    {
+      "path": "src/vendor/sprite-stack-studio/samples/sample-views-car.png",
+      "md5": "0cf3cd01b7c1679db0331b985270927f"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/.gitignore",
+      "md5": "5e3fa07556536990b1fab43237a500b0"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/LICENSE",
+      "md5": "b4ad9b8eb2f3ec147e207f5f8d3a8e10"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/media/pipeline.png",
+      "md5": "86a6d7dc16f08baf811e7a09059334dc"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/media/showcase.gif",
+      "md5": "24ced22c7c1beed55defac3b16ff7363"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/README.md",
+      "md5": "21f332553cc10146dca5db0d11af085a"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/server/requirements.txt",
+      "md5": "f5520c3e443c16640074c1c6f04c5ead"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/server/sprite_stack_server.py",
+      "md5": "ce45f4adc444d07118b0c8c471d1a810"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/skills/sprite-stacking/references/engines.md",
+      "md5": "9a095ed853661c95bf77857280d1e14c"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/skills/sprite-stacking/scripts/viewer.html",
+      "md5": "81c3f0d9daf9783cfe6b57bee48fe46b"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/skills/sprite-stacking/scripts/views_to_slices.py",
+      "md5": "33c2bb20530dbec417971bf43ba2e630"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/skills/sprite-stacking/SKILL.md",
+      "md5": "382b40dd0b0f269fdbd9beef84586b6c"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/tests/check.py",
+      "md5": "e25143a79f7d684f3ca70485adcf502e"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/item-metadata-Dsv7kCpD.js",
+      "md5": "003cfc7a265fbc4444c1c9441f51df78"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/layers-metadata-BtQjEo6A.js",
+      "md5": "32746a48ca5c97e83b84d40ea7b44b36"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/palette-metadata-BXTIzKrQ.js",
+      "md5": "16cc66d289c97a237f156c10fe8025cd"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/rolldown-runtime-COiEfhsA.js",
+      "md5": "6b3b78cf06a8a51ebff2873f8df2f882"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/assets/variants-map.js",
+      "md5": "02513d1919b53f47ecc0aadc97bee5e8"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/BUILD-NOTES.md",
+      "md5": "695ed7d326827b9067bcc1d659f705a7"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/index.html",
+      "md5": "85156805e528ee918ae0a53a307161f3"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/LICENSE",
+      "md5": "3c34afdc3adf82d2448f12715a255122"
+    },
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/tools/scan-variants.mjs",
+      "md5": "e6ce0e6ce9ced7eaa8535b98083cd52b"
+    },
+    {
+      "path": "README.md",
+      "md5": "361ef57b5b9edfe19d3b29a69bc07c02"
+    }
+  ],
+  "development": [
+    {
+      "path": "src/vendor/camp-builder/.gitignore",
+      "md5": "78d0a97c84007d92f18c2a3332ad1961"
+    },
+    {
+      "path": "src/vendor/camp-builder/index.html",
+      "md5": "84c2e7f6e1d137d6649a6c167f721f07"
+    },
+    {
+      "path": "src/vendor/camp-builder/package-lock.json",
+      "md5": "099c2b63ad431b20d56d3be81cde6d1b"
+    },
+    {
+      "path": "src/vendor/camp-builder/package.json",
+      "md5": "1f92d00b0add3b454101592a266771fc"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/empty_map.png",
+      "md5": "9f8b028b0e68b976b18b2ec34f331347"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/ref.jpg",
+      "md5": "c7b4512e55a39c08a2b5c7ea573680e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/scene_full.png",
+      "md5": "863f5d870d36b0c78d10d1b951725602"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/campfire.png",
+      "md5": "079983bb26d6aa3f1af2267cd8c1d919"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/chest.png",
+      "md5": "811c7e75317af17174a50e2e9334c2e4"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/fence.png",
+      "md5": "a6833f0bfb5954dc8d289ac3dc19a699"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/mapboard.png",
+      "md5": "01716622b51a71d82b03b0be1da8f44b"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/petcare.png",
+      "md5": "f70127757e8ef145ecb4f1eb1b4817e9"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/shop.png",
+      "md5": "613928a2d5e6187ef1f38bf60eec7a6c"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/tent.png",
+      "md5": "60b25a6fde479fff390fb747417e59f6"
+    },
+    {
+      "path": "src/vendor/camp-builder/public/assets/sprites/weapons.png",
+      "md5": "b6e22fc39eb476276305550f361ea5a6"
+    },
+    {
+      "path": "src/vendor/camp-builder/README.md",
+      "md5": "ac9a8d1170ee17513103f95aae4bb585"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/App.jsx",
+      "md5": "f293b3c0e07670d8b23124214be4655f"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/GeneratePanel.jsx",
+      "md5": "fbbded6bc31b4f44c849344c0b06acb4"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Inspector.jsx",
+      "md5": "99d1ed76d5361269874c6d330e3e2278"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Palette.jsx",
+      "md5": "5fc6d92a55c8f6d573a4c97ed9c0202f"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/StatusBar.jsx",
+      "md5": "f7d71a027566e156344b86729119fb58"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/Toolbar.jsx",
+      "md5": "bbbcba3fce29667843af53628e79cc1b"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/ToolDock.jsx",
+      "md5": "7c11f306db62c8979b3423df7254cd2b"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/components/WorkspacePicker.jsx",
+      "md5": "a39ecd5aca09c4edb75112cc07b94083"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/defaultAssets.js",
+      "md5": "9b726ff3bcc5ff868dc978ff8d2a0732"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/host.js",
+      "md5": "b187400b20d2591feba1eba95ba66c87"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/index.css",
+      "md5": "958075ff893db03d8a1d5d9724d96472"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/main.jsx",
+      "md5": "08504d871bd1789c88874a8118d3f8c2"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/Overlay.jsx",
+      "md5": "b8fb93f3cd4954d91b4651ada716df17"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/RegionLayer.jsx",
+      "md5": "c45b426141e251de3a772097f06d47a7"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/SpriteItem.jsx",
+      "md5": "b28086d53a0fcb3e74b61368a37cb80a"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/stage/Stage.jsx",
+      "md5": "97c967675f558aaffa1ce6ee9c7e4d32"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/diffExtract.js",
+      "md5": "200ea5bdcee6f1b1e4e123ba2c735aee"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/exportScene.js",
+      "md5": "5aa3e7a7b6ee19e7bac95ada9b8a762c"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/utils/spritePost.js",
+      "md5": "9a49338990ed3e5b5267064761a0230b"
+    },
+    {
+      "path": "src/vendor/camp-builder/vite.config.js",
+      "md5": "a87fd5ab9a42cf10b47ec45097f88f0f"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/index.html",
+      "md5": "2802810d58ff72cf7bde282181c953af"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/package-lock.json",
+      "md5": "fad1aa96185904ecb1832b0af346781d"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/package.json",
+      "md5": "badac14d51f9519416170a07f5d5334b"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/compressClient.js",
+      "md5": "6e273d0c2565829e25e1d490b04fb5b0"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/compressWorker.js",
+      "md5": "54a591f1b088a959e1a92b5be93a97ed"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/depthClient.js",
+      "md5": "d03203f639916afd20fdc67fa8e3901b"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/depthWorker.js",
+      "md5": "dc480b0856da386f104d2bc7dbbf3b54"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/upscaleClient.js",
+      "md5": "ce0e5d53739ab0129cdf011f32b5fcb5"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/upscaleWorker.js",
+      "md5": "3c4345a81917c216c91af72ab5ddbb73"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/engine/videoProcessor.js",
+      "md5": "277f7e8cf088c59ceebf78e47e8db6e9"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/host-bridge.js",
+      "md5": "28ebe9cf65067491a29d97632ec3f39a"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/main.js",
+      "md5": "4f41135e976ae7c2aaf3d9a9474a213d"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/styles/main.css",
+      "md5": "ce4426c1951229f88bcd6d5f7b33f5dc"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/app.js",
+      "md5": "284c18e24cee083275df840075924c34"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/compressView.js",
+      "md5": "855539cef7d1074ef31e6052ae8ae896"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/src/ui/upscaleView.js",
+      "md5": "f0781ddc9be465f60709c271dd3ea099"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/vite.config.js",
+      "md5": "d52e77cd960a43561dd4779644e43016"
+    },
+    {
+      "path": "src/vendor/framepacker/.env.example",
+      "md5": "a8e692c284c379c7faa415358dc135f8"
+    },
+    {
+      "path": "src/vendor/framepacker/.gitignore",
+      "md5": "63943e4104e12861580da6e5c0f15e8d"
+    },
+    {
+      "path": "src/vendor/framepacker/bun.lock",
+      "md5": "f7f973af436e4b7a8dc348ab0aa1cb88"
+    },
+    {
+      "path": "src/vendor/framepacker/index.html",
+      "md5": "6e0d017cd1d5d43ef204b6f42ef95da8"
+    },
+    {
+      "path": "src/vendor/framepacker/metadata.json",
+      "md5": "8b38cd01176a0f009a797e5f3b67960b"
+    },
+    {
+      "path": "src/vendor/framepacker/package.json",
+      "md5": "bb60285f4a9d334c3bab2f9c1ac01214"
+    },
+    {
+      "path": "src/vendor/framepacker/pnpm-lock.yaml",
+      "md5": "5b713dcf7d3f316268efeae7315af9a1"
+    },
+    {
+      "path": "src/vendor/framepacker/pnpm-workspace.yaml",
+      "md5": "8a58caf64aa61cfdc93c8dd6898adf2b"
+    },
+    {
+      "path": "src/vendor/framepacker/README.md",
+      "md5": "b0407252dc2f92e0d577329c4129ae43"
+    },
+    {
+      "path": "src/vendor/framepacker/scripts/smoke-gif-decode.mjs",
+      "md5": "b9380ee9158b7d1f4dba324924e53afd"
+    },
+    {
+      "path": "src/vendor/framepacker/src/App.tsx",
+      "md5": "b04bc4556dc5f27bcd7a2b3d589dabea"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
+      "md5": "0e53b6020d8d46fee3ce4c29d2945935"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
+      "md5": "c39aa0f05a2cc84c84ff2833c6295f1f"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
+      "md5": "728c8bea55050c2d1d23d932d63ef390"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
+      "md5": "3b8c377e959a32d92c478ef0fd3f824d"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepExport.tsx",
+      "md5": "6842fca24b4bb2c5bcf48935c46e57aa"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
+      "md5": "c0c83637b1197c49c2db02a91f230645"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
+      "md5": "36b8e75ee5972ecb6a1c5bd292359e3a"
+    },
+    {
+      "path": "src/vendor/framepacker/src/index.css",
+      "md5": "4946da9849dcc11a2c848a9e4b6fcfab"
+    },
+    {
+      "path": "src/vendor/framepacker/src/main.tsx",
+      "md5": "1d465b36bc2e10aa2926ddb620829bf5"
+    },
+    {
+      "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
+      "md5": "32666b1168c008e9db3fd30ee781e225"
+    },
+    {
+      "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
+      "md5": "22761156da522b95d05fa149249cbf8d"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/core.test.ts",
+      "md5": "e7e2bf1e25d731b5c399800e1a6ed517"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/gifDecode.ts",
+      "md5": "19da010c7300de6e8faabb97f7aef1f1"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/imageProcessing.ts",
+      "md5": "1a90b82d8f0a095f90a55130faecd3c5"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
+      "md5": "be5fa1d835cf09729bcc703ac26314de"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/similarity.ts",
+      "md5": "9aeadf8b9ebfaaf366648396cb2fd925"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/timecode.ts",
+      "md5": "ab6a2ccbfd22507dae7d3e57c3b4a5b9"
+    },
+    {
+      "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",
+      "md5": "f9815278b64a48293c83271a15331294"
+    },
+    {
+      "path": "src/vendor/framepacker/tsconfig.json",
+      "md5": "9a8d7957d7ff742b28148cf70e8a469b"
+    },
+    {
+      "path": "src/vendor/framepacker/vite.config.ts",
+      "md5": "5f2e859f170c7baa129f44472a438cae"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/index.html",
+      "md5": "c81ce76a0b9df36611a66bc65cd43372"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/package-lock.json",
+      "md5": "5ab120508bf741e6c8eefac3f2aa79da"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/package.json",
+      "md5": "29f4d44cdbe571e464de27c7f026958b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/App.tsx",
+      "md5": "fb8f68839084eebf3d12d4d53075da51"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/CanvasPreview.tsx",
+      "md5": "8c61be9bfe1ad15e66848db351421022"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ContextMenu.tsx",
+      "md5": "81738aa8fa87a1b8b2f25b8e1baf846a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/CropModal.tsx",
+      "md5": "d7cc6d513aebfb7ca204f27811b025a8"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ExportModal.tsx",
+      "md5": "b1a2b4e90168ea5057dd9eff91a94200"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/EyedropperLoupe.tsx",
+      "md5": "cf3c2d2338d462b3a7de0f986a918ead"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/LeftSidebar.tsx",
+      "md5": "7c75dd57f610b325634ae13eb8e7736a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/PresetSaveModal.tsx",
+      "md5": "ee1e6d2791214a25445af13a6e2cd307"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/RightPanel.tsx",
+      "md5": "5dfb98cad93a9d0ae598bfb5bffd5c97"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/ShortcutsModal.tsx",
+      "md5": "c6719a85699148d040706bb789bf400a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/Toast.tsx",
+      "md5": "a6c7b2921ef9e7a09bd174389953916a"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/Toolbar.tsx",
+      "md5": "ae8a433589fb3bc8da2d4ab633b1160e"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/components/VideoModal.tsx",
+      "md5": "9db154c0554165b1b870c97ab284798b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/exporter.ts",
+      "md5": "2691872181b06560d484c5a96dad313d"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/exportWorker.ts",
+      "md5": "fe8fb806ba3c54f06a7dbaa1e2eeb408"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/fileLoader.ts",
+      "md5": "40b066b2385bc425b8a41d0ae226fcab"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/imageOps.ts",
+      "md5": "f37717cf24d203b18fb6e04a708a618f"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/index.ts",
+      "md5": "57886f1fdd373e7df38250a8ab6701e3"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/layout.ts",
+      "md5": "764ed6d65c453dd7986d2658737d4bd6"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/previewCache.ts",
+      "md5": "604193fa7aa18e131cdc511d334d0b8c"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/videoExporter.ts",
+      "md5": "e883144b95cbff7b8971e72c4ca4ea9b"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/videoExtractor.ts",
+      "md5": "d2e809b728d48002a6a9dbace346487d"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/zip.ts",
+      "md5": "1f91240b8db791d63fb8f6705d719135"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/engine/__tests__/engine.test.ts",
+      "md5": "d7c91b867621abd7b8e83cc50036ca52"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/main.tsx",
+      "md5": "bfe58b2599301b8f1847d6ee5f77466c"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/services/hostBridge.ts",
+      "md5": "d3c84a8ff62d3de3cf4ccf3bcc9255ba"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/store/presets.ts",
+      "md5": "b053753125abbee86f63e020ff01ed4f"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/store/useAppStore.ts",
+      "md5": "ab6ab24e99cc03c8e1bb29c81bec53f5"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/styles/theme.css",
+      "md5": "fe1b7b14952844781405db934ca870b0"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/types.ts",
+      "md5": "63753ef2bfcd38f44a92c96634d881df"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/src/vite-env.d.ts",
+      "md5": "8f68c27c3fc38817b2726b20e2d4f1ee"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/tsconfig.json",
+      "md5": "7fc935805675c009ef5efe0bfdd5f8be"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/tsconfig.node.json",
+      "md5": "3c16646fbd61a0e7253dfcc1a9e131d4"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/vite.config.ts",
+      "md5": "7f865fe9c39f666b693485babba20c00"
+    },
+    {
+      "path": "src/vendor/image-splitter/.gitignore",
+      "md5": "63943e4104e12861580da6e5c0f15e8d"
+    },
+    {
+      "path": "src/vendor/image-splitter/bun.lock",
+      "md5": "b6a15187759d1910ea071df6dbcd90d0"
+    },
+    {
+      "path": "src/vendor/image-splitter/index.html",
+      "md5": "0554c5a99f604156b32867c65ee4db2e"
+    },
+    {
+      "path": "src/vendor/image-splitter/metadata.json",
+      "md5": "273b6db8608e5d9e750fa1f3ddc7fa3e"
+    },
+    {
+      "path": "src/vendor/image-splitter/package-lock.json",
+      "md5": "c8e443d027b194aa721fe2d1e363e624"
+    },
+    {
+      "path": "src/vendor/image-splitter/package.json",
+      "md5": "f439e9066d276f7757331c75c997d70b"
+    },
+    {
+      "path": "src/vendor/image-splitter/pnpm-lock.yaml",
+      "md5": "2faecddb9e0ecd33a0c0433f96bbe5b6"
+    },
+    {
+      "path": "src/vendor/image-splitter/pnpm-workspace.yaml",
+      "md5": "709e78690ac150af1c5a294597d56200"
+    },
+    {
+      "path": "src/vendor/image-splitter/public/assets/aistudio/lightweight-web-editor_bd96fc4c.md",
+      "md5": "b661133c48d21a9096e0b5e89753b2f8"
+    },
+    {
+      "path": "src/vendor/image-splitter/README.md",
+      "md5": "05a62099f3023becacf910309ea9c848"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/aiClient.ts",
+      "md5": "4cc3c80d15383cc5f8ba94704cc6322a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/parseAiWidgets.ts",
+      "md5": "4d1a812f68cc5c2db86e60306b6cf319"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/ai/useAiRecognition.ts",
+      "md5": "e7365ea3e6f61035ea5213f022dc07ad"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/App.tsx",
+      "md5": "06b876dcb0be42c21a6badf4a0b4cd28"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/contextMenuHandlers.ts",
+      "md5": "66ddb94b6d3a6ef14737eac6bb47feb5"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/coordUtils.ts",
+      "md5": "5d76036bbd35ce6d8c615936f11d7238"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/cursorUtils.ts",
+      "md5": "0c196f8c1ad0221b6a3946bc52a97ac6"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/dragHandlers.ts",
+      "md5": "faa8d180024f49b8896ae6226c832626"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/pinchTracker.ts",
+      "md5": "9a61f1e33d1261caf101918366ec2d78"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.test.ts",
+      "md5": "ae89138a045fd493e3a45620aea60a1d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyGeometry.ts",
+      "md5": "c7aef7f28b5671ee0a3086f6f11dc5c2"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.test.ts",
+      "md5": "f84e6526140c52e9a87ccf2c622e9fd3"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonBooleans.ts",
+      "md5": "291b94c28619c76dd08d8eb01a502fb0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polygonEditing.ts",
+      "md5": "df71de8820f16b8d8066c4e4ad0c14fc"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/polyRender.ts",
+      "md5": "171487f2d587a8a806441b4c723b6d1b"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/renderCanvas.ts",
+      "md5": "3f685a6fe81563d20ae77fb6694a5f3e"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/useCanvasInteraction.ts",
+      "md5": "907749237e5efb2f9cbd14918d44266e"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/canvas/usePenDraft.ts",
+      "md5": "c1a2b4cc28502c310f30ef4f0ceb46b0"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasBottomToolbar.tsx",
+      "md5": "622a8ff1eff82ee919988fbc12202707"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasStage.tsx",
+      "md5": "334588a7a5d651b7c950555ed021ff01"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/CanvasTopHud.tsx",
+      "md5": "aef15feaac8aacb49f994204877ed9e5"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ConfirmDialog.tsx",
+      "md5": "c9916e3f44efc0ee61c6fbf8d15c2e4a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/DetectParamsForm.tsx",
+      "md5": "fa30051369af2b8ac89421f939755ebf"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ExportModal.tsx",
+      "md5": "440adc288b747af7092bcea1f00abb91"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/GridSplitSection.tsx",
+      "md5": "1db84ac3f8b9e6a9d97062b44725720b"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/PropertyForm.tsx",
+      "md5": "1494d2bd2657f7119f4e243e9fb77c8f"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/RightPanel.tsx",
+      "md5": "fe978eb929d3aa70283eb167b0128cc4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceContextMenu.tsx",
+      "md5": "a24b67a9adcb93c7fedcf5f298e7eaae"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceGroupHeader.tsx",
+      "md5": "9b8f93e108badd3795d0c6942f4760f6"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceGroupMenu.tsx",
+      "md5": "e46baa31f2e6183c676edde81484adfb"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceList.tsx",
+      "md5": "91b65be558bd080956504a4aeaa3dd97"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceListToolbar.tsx",
+      "md5": "e886ba6bf016be76574deaaf355f1c24"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceRow.tsx",
+      "md5": "3d813aa2db4253739bec83bc53c2ef98"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SliceSelectionBar.tsx",
+      "md5": "acb8822fc486d24fe2a3123acb9c5d61"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/SpritePreview.tsx",
+      "md5": "0bea39bf18a0a9d6d4cc2b138ea97320"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/StatusBar.tsx",
+      "md5": "b7f511186c790b0f3adcd6d1f8851c64"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/TabBar.tsx",
+      "md5": "e92c5891070bb8a2dba4024bf95122d9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/ToolParamsSection.tsx",
+      "md5": "f7e6734916767f60492604120dabdd16"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/TopBar.tsx",
+      "md5": "2ba20a09c819c83b6e17a808fe401ad8"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/useRevealSelectedRow.ts",
+      "md5": "0c29ee88297d028ba0011d7d17633b6d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/components/useSliceListDnd.ts",
+      "md5": "029a5eb20db0f992aae3febfe186e122"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/autoDetect.ts",
+      "md5": "4739bd843f28d4021f0c06b1ccb74a30"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/cropImage.ts",
+      "md5": "dc0ae7fd70bdf379b1c5782226906ad9"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/editorLogic.test.ts",
+      "md5": "19169dc96b9d3cc6177f8f01673194fc"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/gridSplit.ts",
+      "md5": "3d26740a8e6bde2ae961e08d0131da33"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/outlineTrace.test.ts",
+      "md5": "ff1aa2876d51b64ec5b27c6d777b2fe2"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/outlineTrace.ts",
+      "md5": "c69fae4231e13923566af88f72345f6b"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/secondaryCutout.ts",
+      "md5": "4383d0de5d103c29df3c851e1ff83b58"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/detect/workflowCutout.ts",
+      "md5": "56791dfe1acf2d33779537ec399df5d7"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/export/exporter.ts",
+      "md5": "87632216dcd7aae375639cba9fb6e109"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/fileModel.ts",
+      "md5": "67198c6650e7eaebe51b018b680630a4"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/imageLoader.ts",
+      "md5": "8621d2e62de6d2292e1a49a6d9c2dfad"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/storage.ts",
+      "md5": "2377810bf8b07226f7d30281acea0db7"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useCutoutActions.ts",
+      "md5": "de5e34000d40623b45774aad7bb3fc51"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useEditorController.ts",
+      "md5": "e31e25266f460ba46b57aaf169ecadd7"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useEditorKeyboard.ts",
+      "md5": "e833b368d5e6e86fa7e851662f9aed4d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/usePanelLayout.ts",
+      "md5": "90ce51032c039431c6875bc17849e73a"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useSessionPersistence.ts",
+      "md5": "a0fcfc072bd65e1476304080673f555d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useSliceGroupActions.ts",
+      "md5": "d885f41bad5bcb3eb176ebfaa0909b21"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/files/useToolActions.ts",
+      "md5": "494908de9a7384e7d205c70bffe532d3"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/host/hostBridge.ts",
+      "md5": "6fb043ca1dbfc2d3bd41b363a3ab9f12"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/index.css",
+      "md5": "f30b1347a3c05f40d457280a97e0c9ff"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/main.tsx",
+      "md5": "7e0df52aa5258c54bbca0fce60a06e0b"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/grouping.ts",
+      "md5": "008ee69373a8f8a43e57d921cc1e0c20"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceGroups.test.ts",
+      "md5": "17bfa4d17304ced0b35494aad9eeeba6"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceGroups.ts",
+      "md5": "f7cdaaa8f18f53b72934ae7d98502c76"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceOps.ts",
+      "md5": "11d512c6f945c5d3cec75460a219c66c"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/sliceSubtract.ts",
+      "md5": "4a1e3f5583b30f81be6dac5f50282577"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/slices/useThumbnails.ts",
+      "md5": "f6534f2d6d8b017d05164a46b0d78c5d"
+    },
+    {
+      "path": "src/vendor/image-splitter/src/types/editor.ts",
+      "md5": "51251564a7b210a3e65c0eac90e87de0"
+    },
+    {
+      "path": "src/vendor/image-splitter/tsconfig.json",
+      "md5": "7d06289f9670132a08e16745a20f1c80"
+    },
+    {
+      "path": "src/vendor/image-splitter/vite.config.ts",
+      "md5": "e93148bce84b972d045ef0947e36f7bc"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357280538_1535754a.png",
+      "md5": "5a6c2936864481723263eef41b1d9a58"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795357287169_8fa02889.png",
+      "md5": "1e63e9512512f8ed14f86cd401273757"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/media_1795359016461_6def4d18.jpg",
+      "md5": "d2715f573494766fb7122394f6d4be95"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-dark-multitab.png",
+      "md5": "9073874422a56308557007d2d074fc70"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r1-initial.png",
+      "md5": "ea33f11aa551a6e7e05769eeba36da26"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-cutout-crop.png",
+      "md5": "1d318de630647f11e12a474cdb4de954"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-final-dark-reload.png",
+      "md5": "8aec53a9d725bdb19a45b0a57c83042a"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-initial.png",
+      "md5": "261402d64e7d05a7dade4c7578b9fe47"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r2-persisted-dark.png",
+      "md5": "7d4557ff2e33162dae97b85aed3b0746"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-2-blank-layer-draw-erase.png",
+      "md5": "18284a7ff070e8876bcba31b9fb73881"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-3-tabs-and-eyedropper.png",
+      "md5": "9c5730dac89a70807863d73a9675c41d"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-4-greenscreen-cutout.png",
+      "md5": "2eef32b8ce613b09662c7764370ca720"
+    },
+    {
+      "path": "src/vendor/litecanvas/.aistudio/artifacts/brain/6ea7530a-9eb2-43d8-a117-eaaa009db4db/.tempmediaStorage/r3-final-verified.png",
+      "md5": "98007c83fdf794eb2ae5ccccd032f083"
+    },
+    {
+      "path": "src/vendor/litecanvas/.env.example",
+      "md5": "a8e692c284c379c7faa415358dc135f8"
+    },
+    {
+      "path": "src/vendor/litecanvas/.gitignore",
+      "md5": "63943e4104e12861580da6e5c0f15e8d"
+    },
+    {
+      "path": "src/vendor/litecanvas/bun.lock",
+      "md5": "b52d4ccd794a0f4fe928ea64fe0fb739"
+    },
+    {
+      "path": "src/vendor/litecanvas/index.html",
+      "md5": "b3500f7f12c1a10de99bfbc72c5e98c0"
+    },
+    {
+      "path": "src/vendor/litecanvas/metadata.json",
+      "md5": "4b52f65f495f9eabe4f53b2789131ee0"
+    },
+    {
+      "path": "src/vendor/litecanvas/package.json",
+      "md5": "a9e07d33682a6923ff98f81b35ca8bd9"
+    },
+    {
+      "path": "src/vendor/litecanvas/pnpm-lock.yaml",
+      "md5": "3d2e70b31f6f5eaa84c9132fdaffcedf"
+    },
+    {
+      "path": "src/vendor/litecanvas/pnpm-workspace.yaml",
+      "md5": "8a58caf64aa61cfdc93c8dd6898adf2b"
+    },
+    {
+      "path": "src/vendor/litecanvas/public/assets/aistudio/________PRD_v1.0_c66f39a9.md",
+      "md5": "d0dad6df1c2508b866d7069970805379"
+    },
+    {
+      "path": "src/vendor/litecanvas/README.md",
+      "md5": "788e547b375e1e030ba88268fe28090e"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/App.tsx",
+      "md5": "a2a3e67b8e1ed9bb8610d82655af3bbe"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/CanvasStage.tsx",
+      "md5": "ef0776260d5df09e2df955fa00ffff28"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/CropApp.tsx",
+      "md5": "f1ce39bb196ce97e65c4aeb629070bb9"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/KeyboardManager.tsx",
+      "md5": "acee3a6f0db2df5deb2051453dad2bd8"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/LeftToolbar.tsx",
+      "md5": "444752472f3eb3bc4b71194f372db234"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/MaskPaintApp.tsx",
+      "md5": "8ee8abf37a5f7899a3a084dfb52e9bd1"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/RightPanel.tsx",
+      "md5": "9f149afe777b9cc67d5ddfaeb5e097ea"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/components/TopBar.tsx",
+      "md5": "8fd4d0a5f4c8704ef02f716f36c7d977"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/index.css",
+      "md5": "bb8000eb7e358519aad4d555098b9e67"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/main.tsx",
+      "md5": "f999cc5fa0958e4a77b0162d1b8aa229"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/backgroundRemoval.ts",
+      "md5": "98dd385c5a4c601df87fe9514d306de8"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/cropBridge.ts",
+      "md5": "cf30cc357c5381ce2e29f12f07ac2ceb"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/exportService.ts",
+      "md5": "eec507df391e1e3ada027f0934da55a9"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/hostBridge.ts",
+      "md5": "08371811db91745e7e6efc818eafbac7"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/innerStroke.ts",
+      "md5": "4bc25b90f414fcdd201555582bea586c"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/services/maskBridge.ts",
+      "md5": "de34d4c3f165cbfeb6840cfff4cfb2ba"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/store/editorLogic.test.ts",
+      "md5": "1899c73fbce9553c842c64e4141a6e76"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/store/editorStore.ts",
+      "md5": "0270b7e2e810fb2e6b42c1a0c731124e"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/types/editor.ts",
+      "md5": "5e5263ad221bb1c3ad21c255fa349622"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/utils/geometry.ts",
+      "md5": "c741a7b6efeb0516d1975e194ec7ad8b"
+    },
+    {
+      "path": "src/vendor/litecanvas/src/utils/presets.ts",
+      "md5": "be0bba2411d3c2c7ee37a20eb0d2e347"
+    },
+    {
+      "path": "src/vendor/litecanvas/tsconfig.json",
+      "md5": "9a8d7957d7ff742b28148cf70e8a469b"
+    },
+    {
+      "path": "src/vendor/litecanvas/vite.config.ts",
+      "md5": "e820ae7305bfaea2330e0e007add98f5"
+    }
+  ],
+  "iconUrl": "icon.png"
+}
