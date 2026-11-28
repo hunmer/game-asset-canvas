@@ -5,7 +5,7 @@ import {
   CONNECTION_INPUT_TYPES, DEFAULT_FILE_UPLOAD_TARGET, getConnectionTargets,
   getConnectionTargetsByInputType, getConnectionTargetsForInputType,
   extractTemplateVariables, getFileUploadTargets, getTextInputTargets,
-  resolveFileUploadTarget, withTextTargetVariables,
+  getNodeOutputCandidates, resolveFileUploadTarget, withTextTargetVariables,
 } from './connection-targets.js';
 
 test('edit image exposes both regular image and mask connection targets', () => {
@@ -103,4 +103,76 @@ test('explicit storyboard asset types only expose compatible target inputs', () 
       audio: [],
     },
   );
+});
+
+test('output candidates keep hand-drag compatibility and exclude the node itself', () => {
+  const nodes = [
+    { id: 'self', type: NODE_TYPES.imageDisplay, data: {} },
+    { id: 'gen', type: NODE_TYPES.textToImage, data: { title: '生成器' } },
+    { id: 'writer', type: NODE_TYPES.text, data: {} },
+    { id: 'note', type: NODE_TYPES.note, data: {} },
+  ];
+  // imageDisplay 自身也是 image 产出，但必须排除；text 节点对无文本输入位的节点不兼容；
+  // note 类型矩阵归 image 产出（与手工拖线判定一致），无产出仍可作为候选（预连）
+  assert.deepEqual(
+    getNodeOutputCandidates(nodes, 'self', NODE_TYPES.imageDisplay).map((candidate) => candidate.id),
+    ['gen', 'note'],
+  );
+  assert.equal(getNodeOutputCandidates(null, 'self', NODE_TYPES.imageDisplay).length, 0);
+  assert.equal(getNodeOutputCandidates(nodes, 'self', null).length, 0);
+});
+
+test('output candidates carry output summaries matching the connection derivation', () => {
+  const nodes = [
+    {
+      id: 'images',
+      type: NODE_TYPES.textToImage,
+      data: {
+        output: {
+          images: ['a.png', 'b.png'],
+          resources: [{ url: 'a.png', thumb: 'a-thumb.jpg' }, { url: 'b.png', thumb: 'b-thumb.jpg' }],
+        },
+      },
+    },
+    {
+      id: 'empty',
+      type: NODE_TYPES.imageDisplay,
+      data: { output: {} },
+    },
+  ];
+  const [first, second] = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.editImage);
+  assert.equal(first.id, 'images');
+  assert.equal(first.inputType, CONNECTION_INPUT_TYPES.image);
+  assert.equal(first.count, 2);
+  assert.equal(first.thumb, 'a-thumb.jpg');
+  // 无产出节点仍是候选（允许预连，与拖线行为一致）
+  assert.equal(second.id, 'empty');
+  assert.equal(second.count, 0);
+  assert.equal(second.thumb, null);
+});
+
+test('text and media candidates follow the same input-type matrix', () => {
+  const nodes = [
+    {
+      id: 'writer',
+      type: NODE_TYPES.text,
+      data: { output: { text: '<p>让 {角色} 使用一把很长的武器描述文本</p>' } },
+    },
+    { id: 'clip', type: NODE_TYPES.videoDisplay, data: { output: { videos: ['v1.mp4'] } } },
+    { id: 'voice', type: NODE_TYPES.audioDisplay, data: { output: { audio: 'a1.mp3' } } },
+  ];
+  const schema = [{ key: 'prompt', label: '提示词', type: 'text' }];
+  // 文本节点候选 + 文本预览（HTML 去标签）
+  const textCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.textToImage, schema);
+  assert.deepEqual(textCandidates.map((candidate) => candidate.id), ['writer']);
+  assert.equal(textCandidates[0].inputType, CONNECTION_INPUT_TYPES.text);
+  assert.ok(textCandidates[0].textPreview.includes('让 {角色}'));
+  // videoEditor 只认视频产出；audioDisplay 不在其输入矩阵内
+  const videoCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.videoEditor);
+  assert.deepEqual(videoCandidates.map((candidate) => candidate.id), ['clip']);
+  assert.equal(videoCandidates[0].count, 1);
+  // audioDisplay 输入位在 audioDisplay 类型上
+  const audioCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.audioDisplay);
+  assert.deepEqual(audioCandidates.map((candidate) => candidate.id), ['voice']);
+  assert.equal(audioCandidates[0].inputType, CONNECTION_INPUT_TYPES.audio);
 });

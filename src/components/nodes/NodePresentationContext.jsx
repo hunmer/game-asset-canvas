@@ -4,6 +4,16 @@ import { NODE_META } from '../../utils/constants';
 export const NodePresentationContext = createContext('canvas');
 export const useNodePresentation = () => useContext(NodePresentationContext);
 
+/**
+ * 当前节点自身的上下文（{ id, type, data }）：由 NodeShell 顶层 Provider 注入。
+ * 不用 @xyflow/react 的 useNodeId——宿主提供的版本未导出该 API，
+ * 且 conversation 视图（NodeFormCard）不在 ReactFlow 节点树内，拿不到 NodeIdContext。
+ * 对话视图的草稿表单不在画布 useNodes() 里（提交后才成为真实节点），自身 data 只能从 NodeShell props 拿。
+ * 无 Provider 时 useContext 返回 null（如对话框外直接渲染节点组件），调用方据此隐藏入口。
+ */
+export const CanvasNodeSelfContext = createContext(null);
+export const useCanvasNodeSelf = () => useContext(CanvasNodeSelfContext);
+
 // Only the shell changes. Children and their data callbacks remain the original node form.
 export function NodeFormCard({ nodeType, data, children, onRun }) {
   const meta = NODE_META[nodeType] || {};

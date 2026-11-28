@@ -671,7 +671,7 @@ export default function Canvas({ hostConfig }) {
     });
   }, [edgeLineStyle, setEdges]);
 
-  const onConnect = useCallback((conn) => {
+  const onConnect = useCallback((conn, opts) => {
     const sourceNode = nodesRef.current.find((node) => node.id === conn.source);
     const targetNode = nodesRef.current.find((node) => node.id === conn.target);
     const targetParamsSchema = NODE_PARAMS_SCHEMA[targetNode?.type] || [];
@@ -713,8 +713,19 @@ export default function Canvas({ hostConfig }) {
       setPendingConnection({ conn, targets, inputType, assets: sourceAsset ? [sourceAsset] : [] });
       return;
     }
-    addConnections(conn, targets[0]?.id, inputType, sourceAsset);
+    // opts.multiSource===false：程序化单源建边（通用输入源选择）——不叠加多选扩散
+    addConnections(conn, targets[0]?.id, inputType, sourceAsset, undefined, opts?.multiSource !== false);
   }, [addConnections]);
+
+  // 通用输入源选择（UploadSection 的「从画布节点选择输入」）：程序化建边，复用 onConnect 的
+  // 目标解析/分镜素材/多目标弹窗逻辑；handle 置 null 与 agent RPC connectNodes 同先例。
+  // multiSource:false —— 用户已在对话框里明确选择了来源集合，不叠加多选扩散。
+  const handleConnectFromNodeOutput = useCallback((targetNodeId, sourceNodeIds) => {
+    if (!Array.isArray(sourceNodeIds)) return;
+    for (const sourceNodeId of sourceNodeIds) {
+      onConnect({ source: sourceNodeId, target: targetNodeId }, { multiSource: false });
+    }
+  }, [onConnect]);
 
   // 连线拖到空白处放手：弹出「添加节点」菜单
   const onConnectEnd = useCallback((event, connectionState) => {
@@ -1881,6 +1892,8 @@ export default function Canvas({ hostConfig }) {
     onSpawnCharacterDesign: handleSpawnCharacterDesign,
     onAddImagesToCharacterDesign: handleAddImagesToCharacterDesign,
     onDeleteEdge: handleDeleteEdgeById,
+    // 通用输入源选择（UploadSection 内「从画布节点选择输入」）：程序化建边
+    onConnectFromNodeOutput: handleConnectFromNodeOutput,
     onRunNode: handleRunNode,
     onDeleteNode: handleDeleteNodeWithHistoryCheck,
     // 各 nodeType「上次提交参数」读取（节点内表单打开时预填，如 uiPrototype 的图片编辑表单）
@@ -1897,6 +1910,7 @@ export default function Canvas({ hostConfig }) {
     groupExecution.requestPropertyApply,
     storyboardOperations.importStoryboard, storyboardOperations.generateSceneMedia,
     characterLibrary.saveCharacter, characterLibrary.deleteCharacter, handleSpawnCharacterDesign, handleAddImagesToCharacterDesign, handleDeleteEdgeById,
+    handleConnectFromNodeOutput,
     handleRunNode, handleDeleteNodeWithHistoryCheck,
     getLastParams, saveLastParams,
   ]);

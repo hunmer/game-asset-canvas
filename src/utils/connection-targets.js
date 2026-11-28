@@ -1,4 +1,4 @@
-import { NODE_TYPES, isImageProcessNodeType, IMAGE_RECEIVER_NODE_TYPE_SET } from './constants.js';
+import { NODE_TYPES, NODE_META, isImageProcessNodeType, IMAGE_RECEIVER_NODE_TYPE_SET } from './constants.js';
 
 export const CONNECTION_INPUT_TYPES = {
   image: 'image',
@@ -139,4 +139,63 @@ export function getConnectionTargetsByInputType(inputTypes, targetNodeType, targ
     inputType,
     getConnectionTargetsForInputType(inputType, targetNodeType, targetParamsSchema).targets,
   ]));
+}
+
+/**
+ * 节点产出摘要（输入源选择对话框展示用，纯函数）。
+ * 读取口径与连线派生一致：image=output.images、video=output.videos/video、audio=output.audios/audio、text=output.text。
+ */
+function summarizeNodeOutput(node, inputType) {
+  const output = node?.data?.output;
+  if (inputType === CONNECTION_INPUT_TYPES.image) {
+    const images = Array.isArray(output?.images) ? output.images : [];
+    const resources = Array.isArray(output?.resources) ? output.resources : [];
+    const first = images.find((url) => typeof url === 'string' && url) || null;
+    const thumb = (first && (resources.find((resource) => resource?.url === first)?.thumb || first)) || null;
+    return { count: images.length, thumb, textPreview: '' };
+  }
+  if (inputType === CONNECTION_INPUT_TYPES.video) {
+    const videos = Array.isArray(output?.videos) ? output.videos : (output?.video ? [output.video] : []);
+    return { count: videos.length, thumb: null, textPreview: '' };
+  }
+  if (inputType === CONNECTION_INPUT_TYPES.audio) {
+    const audios = Array.isArray(output?.audios) ? output.audios : (output?.audio ? [output.audio] : []);
+    return { count: audios.length, thumb: null, textPreview: '' };
+  }
+  const text = typeof output?.text === 'string' ? output.text : '';
+  const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return { count: plain ? 1 : 0, thumb: null, textPreview: plain.slice(0, 60) };
+}
+
+/**
+ * 枚举「可作为指定节点输入来源」的画布节点候选（通用输入源选择对话框用，纯函数）。
+ *
+ * 兼容性口径与手工拖线完全一致（getConnectionTargetsForInputType）：
+ * 候选 = 除自身外、其产出类型在目标节点上有可用输入位的节点。
+ * 产出摘要供对话框展示；count=0 表示该节点尚无产出，仍可作为候选（允许预连，与拖线行为一致）。
+ *
+ * @param {Array} nodes 画布节点（ReactFlow 受控节点）
+ * @param {string} selfId 目标节点 id（排除自身；null 时不过滤自身）
+ * @param {string} selfType 目标节点类型
+ * @param {Array} paramsSchema 目标节点参数 schema（文本输入位来源）
+ * @returns {Array<{id:string,type:string,title:string,inputType:string,count:number,thumb:string|null,textPreview:string}>}
+ */
+export function getNodeOutputCandidates(nodes, selfId, selfType, paramsSchema = []) {
+  if (!Array.isArray(nodes) || !selfType) return [];
+  const candidates = [];
+  for (const node of nodes) {
+    if (!node || node.id === selfId) continue;
+    const inputType = getNodeEffectiveOutputType(node);
+    const { targets } = getConnectionTargetsForInputType(inputType, selfType, paramsSchema);
+    if (!targets.length) continue;
+    const data = node.data || {};
+    candidates.push({
+      id: node.id,
+      type: node.type,
+      title: data.title || data.label || NODE_META[node.type]?.label || node.type,
+      inputType,
+      ...summarizeNodeOutput(node, inputType),
+    });
+  }
+  return candidates;
 }

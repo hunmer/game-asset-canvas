@@ -1,4 +1,4 @@
-import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NodeResizer, useUpdateNodeInternals } from '@xyflow/react';
 import {
   Badge, ChevronDown, ClipboardCopy, Download, FolderPlus, Loader, RotateCcw, Skeleton, toast,
@@ -15,7 +15,7 @@ import VideoResult from './VideoResult';
 import EditableNodeTitle from './EditableNodeTitle';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
-import { NodeFormCard, useNodePresentation } from './NodePresentationContext';
+import { NodeFormCard, useNodePresentation, CanvasNodeSelfContext } from './NodePresentationContext';
 
 const STATUS_TEXT = {
   idle: '',
@@ -118,9 +118,15 @@ function isNodeFooterAction(child) {
  */
 export default function NodeShell(props) {
   const presentation = useNodePresentation();
-  return presentation === 'conversation'
+  // 节点自身上下文（canvas/conversation 两分支共享）：供 UploadSection 等节点内容组件
+  // 读取自身节点 id 与 data 回调（@xyflow/react useNodeId 在宿主版本/对话视图不可用；
+  // 对话视图草稿表单不在画布 useNodes() 里，自身 data 只能从 props 拿）。
+  const shell = presentation === 'conversation'
     ? <NodeFormCard {...props} />
     : <CanvasNodeShell {...props} />;
+  if (props.id == null) return shell;
+  const self = useMemo(() => ({ id: props.id, type: props.nodeType, data: props.data }), [props.id, props.nodeType, props.data]);
+  return <CanvasNodeSelfContext.Provider value={self}>{shell}</CanvasNodeSelfContext.Provider>;
 }
 
 function CanvasNodeShell({

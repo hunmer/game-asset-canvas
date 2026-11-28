@@ -67,6 +67,14 @@ export default function useConversationDraft({ scope, settings, callbacks, creat
       const nodeId = promote(draftId);
       if (nodeId) requestAnimationFrame(() => callbacks.onRunNode?.(nodeId));
     };
+    // 通用输入源选择：草稿节点不在画布上，先 promote 成真实节点再建边（与 onRunNode 同先例）。
+    // promote 后草稿清空，对话视图切回画布节点表单；边通过 canvas 的 onConnectFromNodeOutput 建立。
+    next.onConnectFromNodeOutput = callbacks.onConnectFromNodeOutput
+      ? (draftId, sourceNodeIds) => {
+        const nodeId = promote(draftId);
+        if (nodeId) callbacks.onConnectFromNodeOutput(nodeId, sourceNodeIds);
+      }
+      : undefined;
     next.onResetParams = () => {
       const current = draftRef.current;
       if (current) next.makeOnUpdate(current.id)({ params: initialData(current.type).params || {} });

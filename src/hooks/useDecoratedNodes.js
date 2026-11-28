@@ -76,6 +76,7 @@ export default function useDecoratedNodes({
       onSpawnCharacterDesign,
       onAddImagesToCharacterDesign,
       onDeleteEdge,
+      onConnectFromNodeOutput,
       onRunNode,
       onDeleteNode,
       getLastParams,
@@ -241,6 +242,10 @@ export default function useDecoratedNodes({
           // 删除一张上游输入图（断开产出该图的连入边）
           onDeleteUpstreamImage: onDeleteUpstreamImage ? (url) => onDeleteUpstreamImage(nd.id, url) : undefined,
           onDeleteEdge,
+          // 通用输入源选择（UploadSection 内「从画布节点选择输入」）：对选中来源节点程序化建边
+          onConnectFromNodeOutput: onConnectFromNodeOutput
+            ? (sourceNodeIds) => onConnectFromNodeOutput(nd.id, sourceNodeIds)
+            : undefined,
           onRunNode: buildNodeExecutionSupport(nd.type) && onRunNode
             ? () => onRunNode(nd.id)
             : undefined,

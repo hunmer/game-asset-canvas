@@ -19,6 +19,15 @@ ReactFlow 搭的「游戏资产生成画布」mini-app：节点化调用文生�
 - `components/Canvas.jsx` 的 handle 显隐同时考虑 `node.selected`、悬浮和正在连线，选中节点的现有端口持续显示并可交互，取消选中后恢复原有悬浮行为。
 - `components/canvas/CanvasWorkspace.jsx` 用 `.game-asset-canvas-flow` 限定多选框样式，将 `.react-flow__nodesselection` 放到节点视口下方（z-index: 1），避免选区遮挡内部节点端口；选区空白处仍承接整体拖动。
 
+## 通用画布输入源选择（UploadSection 增强）
+
+- `components/nodes/UploadSection.jsx` 不再只是 FileUpload props 注入器：在子内容下方追加「从画布节点选择输入…」虚线按钮，弹 `components/NodeOutputPickerDialog.jsx` 多选画布节点，确认后**程序化建边**（与手工拖线同一条路径），派生输入由 computeInput* 自动接管——20+ 裸用节点零改动获得能力；上游重跑自动跟随（非快照）。
+- 候选判定复用 `utils/connection-targets.js` 新增纯函数 `getNodeOutputCandidates(nodes, selfId, selfType, paramsSchema)`（口径=getConnectionTargetsForInputType，携带产出摘要 count/thumb/textPreview；无产出节点允许预连）；测试 `node --test src/utils/connection-targets.test.js`。
+- 建边链路：节点 data.onConnectFromNodeOutput（`hooks/useDecoratedNodes.js` 注入）→ Canvas.jsx `handleConnectFromNodeOutput(targetNodeId, sourceNodeIds)` → `onConnect(conn, { multiSource:false })`（不叠加多选扩散；handle 置 null 与 agent RPC connectNodes 同先例）。多目标/分镜多素材自然走既有 ConnectionTargetDialog。
+- **通用画布节点选择对话框** `components/CanvasNodePickerDialog.jsx`：关键词过滤（空格分词 AND，搜标题/类型/摘要）+ **dropdown picker 结构化过滤**（`@flow-spaces/ui` 的 DropdownMenu 系列，`DropdownMenuTrigger render={<Button/>}` 形态）+ 多选 + 全选/清空 + initialSelectedIds 预勾选。两个下拉：`类型`（DropdownMenuCheckboxItem 多选勾选，选项=typeLabel 去重计数，onSelect preventDefault 防菜单关闭，附「清除类型筛选」）；`输出`（**DropdownMenuItem 手写单选**——当前项前打 Check 图标，点击切值并关闭菜单；三选一 有输出/无输出/全部；**items 中任一条带布尔 hasOutput 才显示该下拉**，默认=有输出=过滤无输出）。**勿用 DropdownMenuRadioGroup/RadioItem**：宿主 RadioGroupCtx 每次 render 新对象，react-aria MenuItem 内部 selection 同步会死循环报 "Maximum update depth exceeded"（宿主业务层自己也从未用过该组件，RAC 后端下未验证）。纯函数 `utils/node-picker.js`（filterNodePickerItems/buildNodePickerTypeOptions/applyNodePickerFilters——内置 type/hasOutput 两字段取值器，支持 is/is_not/is_any_of/is_not_any_of/includes_all/excludes_all/empty/not_empty，hasOutput undefined 归空值不匹配任何选项；测试 node-picker.test.js）；组件把 dropdown 状态映射为 filters 数组再走 applyNodePickerFilters；搜索框复用 `right-panel/search.jsx` 的 SearchBar。业务对话框薄封装：构造 items（id/title/typeLabel/subtitle/thumb/icon/badge/hasOutput）+ 语义回调。
+- 两层组件规避 ReactFlow store 缺 Provider 抛错：外层读 `NodePresentationContext.jsx` 的 `CanvasNodeSelfContext`（由 NodeShell 顶层注入 `{id,type,data}`，conversation 分支共享；无 id 时安全跳过，如不经 NodeShell 的对话框上下文），内层才调 `useNodes()` 取画布节点算候选。自身信息（id/类型/data 回调）只从上下文拿、**不从 `useNodes()` 查找**——对话视图的草稿表单（`hooks/useConversationDraft.js`）不在画布 nodes 里，查不到会误隐藏入口。**宿主 react-renderer 的 @xyflow/react allowlist 不放行 useNodeId/useEdges**（只放行 useNodes/useReactFlow 等），edges 在打开对话框时经 `useReactFlow().getEdges()` 取快照。无候选或无注入回调时不渲染按钮。spine 产出不在 4 类 inputType 体系内，拿不到候选=按钮隐藏（与拖线行为一致）。
+- **对话视图草稿表单**：`useConversationDraft` 的 draftCallbacks 给 `onConnectFromNodeOutput` 包一层——先 `promote(draftId)` 把草稿提交成真实节点（与 onRunNode 同先例），再用真实 id 调画布的 `handleConnectFromNodeOutput` 建边；草稿 id 不能直接建边（不在 nodesRef 里，onConnect 会因找不到 targetNode 返回空目标）。promote 后草稿清空，对话视图切回画布节点表单。
+
 ## 关键路径
 
 ```
