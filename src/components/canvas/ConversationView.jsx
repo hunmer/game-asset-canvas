@@ -90,7 +90,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
           followBottom.current = !away;
           setAwayFromBottom(away);
         }}>
-        <div className="mx-auto w-full max-w-4xl py-8" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+        <div className="mx-auto w-full max-w-4xl py-4" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {records.length === 0 && <div className="py-12 text-center text-sm text-muted-foreground">暂无执行记录，选择节点并在下方表单中运行。</div>}
           {records.map((record) => {
             const recordData = nodeById.get(record.editorNodeId)?.data;
@@ -98,7 +98,7 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
             return (
             <article
               key={record.id}
-              className="relative rounded-2xl border border-border bg-card p-5"
+              className="relative rounded-xl border border-border bg-card p-3"
               onMouseEnter={() => setHoveredRecordId(record.id)}
               onMouseLeave={() => setHoveredRecordId((current) => (current === record.id ? null : current))}
             >
@@ -111,12 +111,12 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
                 onDelete={onDeleteNode ? () => onDeleteNode(record.editorNodeId) : undefined}
                 running={running}
               />
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{NODE_META[record.nodeType]?.icon} {NODE_META[record.nodeType]?.label || '节点执行'}</span>
                 <time className="ml-auto">{record.createdAt ? new Date(record.createdAt).toLocaleString() : ''}</time>
                 {record.model && <span>{record.model}</span>}
               </div>
-              {record.prompt && <p className="mb-4 whitespace-pre-wrap break-words text-sm leading-relaxed">{record.prompt}</p>}
+              {record.prompt && <p className="mb-2 whitespace-pre-wrap break-words text-sm leading-normal">{record.prompt}</p>}
               <NodeOutput status="done" hideToggle
                 images={record.mediaType === 'audio' || record.mediaType === 'video' ? [] : (record.images || [])}
                 videos={record.mediaType === 'video' ? (record.images || []) : []}
@@ -125,14 +125,14 @@ export default function ConversationView({ nodes, nodeTypes, history, selectedId
                 <audio key={`${url}-${index}`} controls preload="none" src={url} className="my-2 w-full" />
               ))}
               <button type="button" onClick={() => onEditRecord(record)}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs hover:bg-muted">
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs hover:bg-muted">
                 <Pencil className="h-3.5 w-3.5" />重新编辑
               </button>
             </article>
             );
           })}
           {nodes.filter((node) => node.data?.status === 'running' || node.data?.status === 'error' || node.data?.queueStatus === 'running' || node.data?.queueStatus === 'queued').map((node) => (
-            <div key={node.id} className="rounded-xl border border-border p-4 text-sm text-muted-foreground" role="status">
+            <div key={node.id} className="rounded-xl border border-border p-3 text-sm text-muted-foreground" role="status">
               {NODE_META[node.type]?.label} · {node.data?.status === 'error' ? node.data.error || '执行失败' : node.data?.status === 'running' || node.data?.queueStatus === 'running' ? '正在执行…' : '排队中…'}
             </div>
           ))}
