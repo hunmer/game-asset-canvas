@@ -4,11 +4,12 @@
 // 向下延伸搭在内容卡片上；按钮行与卡片放在同一个 filter: drop-shadow 容器里，
 // 阴影只沿「按钮+缺口+卡片」合并后的外轮廓投影，衔接处零阴影，形成连成一体的剪影。
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Boxes, History, Images, Bookmark, MessageSquareText } from '@flow-spaces/ui';
+import { Plus, Boxes, History, Images, Bookmark, MessageSquareText, Pencil } from '@flow-spaces/ui';
 import AddNodeTab from './AddNodeTab';
 import PresetsTab from './PresetsTab';
 import NodeManageTab from './NodeManageTab';
 import HistoryTab from './HistoryTab';
+import NodeFormTab from './NodeFormTab';
 import AssetLibrary from '../AssetLibrary';
 import { FLOATING_RADIUS } from '../floatingStyles';
 
@@ -24,6 +25,7 @@ const TAB_RADIUS = 'clamp(12px,5.25cqw,20px)';
 // tab 定义 + 各自强调色：激活态图标着色、图标下方小圆点同色（参考项目的 per-tab 配色）。
 const TAB_ITEMS = [
   { value: 'add', label: '新增节点', color: '#2563eb', Icon: Plus },
+  { value: 'form', label: '节点表单', color: '#0ea5e9', Icon: Pencil },
   { value: 'presets', label: '节点预设', color: '#65a30d', Icon: Bookmark },
   { value: 'nodes', label: '节点管理', color: '#9333ea', Icon: Boxes },
   { value: 'history', label: '生成记录', color: '#0d9488', Icon: History },
@@ -35,6 +37,10 @@ const TAB_ITEMS = [
  * @param {Object} props
  * @param {Array} props.nodes
  * @param {Array} [props.edges]              连线，传给节点管理做连通分量分组
+ * @param {Object} [props.nodeTypes]         节点类型 → 组件映射，节点表单 tab 渲染表单本体
+ * @param {Object|null} [props.draftNode]    待提交草稿节点（节点表单 tab 优先展示）
+ * @param {()=>void} [props.onSubmitDraft]   提交草稿到画布（不运行）
+ * @param {(id:string)=>void} [props.onFormSelectNode] 节点表单 tab 切换选中节点
  * @param {Array} [props.groups]             分组列表，传给生成记录做分组过滤
  * @param {string|null} [props.selectedNodeId] 当前选中节点 id，节点管理用于高亮
  * @param {(id:string)=>void} props.onSelectNode
@@ -64,6 +70,7 @@ const TAB_ITEMS = [
  */
 export default function RightPanel({
   nodes, edges, groups, selectedNodeId,
+  nodeTypes, draftNode, onSubmitDraft, onFormSelectNode,
   onSelectNode, onLocateNode, onDeleteNode,
   onAdd, onApplyNode, onDragStartNode, onExecute,
   presets, onAddPreset, onDragStartPreset, onDeletePreset,
@@ -199,6 +206,17 @@ export default function RightPanel({
           >
             <div hidden={currentTab !== 'add'} className="mt-0 min-h-0 flex-1 overflow-hidden bg-card">
               <AddNodeTab onAdd={onAdd} onApply={onApplyNode} onDragStartNode={onDragStartNode} onExecute={onExecute} />
+            </div>
+
+            <div hidden={currentTab !== 'form'} className="mt-0 min-h-0 flex-1 overflow-hidden bg-card">
+              <NodeFormTab
+                nodes={nodes}
+                nodeTypes={nodeTypes}
+                selectedId={selectedNodeId}
+                onSelect={onFormSelectNode}
+                draftNode={draftNode}
+                onSubmitDraft={onSubmitDraft}
+              />
             </div>
 
             <div hidden={currentTab !== 'presets'} className="mt-0 min-h-0 flex-1 overflow-hidden bg-card">

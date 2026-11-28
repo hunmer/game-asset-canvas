@@ -224,6 +224,7 @@ export default function Canvas({ hostConfig }) {
     clearConversationDraftRef.current();
     updateNodeData(node.id, { ...(record.nodeInputs || {}), params: recordParams(record, node.data?.params) });
     selectConversationNode(node.id);
+    setRightTab('form');
   }, [selectConversationNode, updateNodeData]);
 
   useEffect(() => {
@@ -2347,11 +2348,6 @@ export default function Canvas({ hostConfig }) {
           conversationProps={{
             history,
             nodes: renderedNodes,
-            nodeTypes,
-            selectedId,
-            draftNode: conversationDraft.node,
-            onSubmitDraft: conversationDraft.submit,
-            onSelect: (id) => { conversationDraft.clear(); selectConversationNode(id); },
             onEditRecord: editConversationRecord,
             onRunNode: handleRunNode,
             onDeleteNode: handleDeleteNodeWithHistoryCheck,
@@ -2413,6 +2409,10 @@ export default function Canvas({ hostConfig }) {
             nodes,
             edges,
             groups,
+            nodeTypes,
+            draftNode: conversationDraft.node,
+            onSubmitDraft: conversationDraft.submit,
+            onFormSelectNode: (id) => { conversationDraft.clear(); selectConversationNode(id); },
             selectedNodeId: selectedId,
             onSelectNode: crud.handleSelectNode,
             onLocateNode: crud.handleLocateNode,
@@ -2420,8 +2420,10 @@ export default function Canvas({ hostConfig }) {
             onAdd: crud.handleAdd,
             onDragStartNode: viewMode === 'canvas' ? crud.handleDragStartNode : undefined,
             onApplyNode: (type) => {
-              if (viewMode === 'conversation') conversationDraft.choose(type);
-              else crud.handleAdd(type);
+              if (viewMode === 'conversation') {
+                conversationDraft.choose(type);
+                setRightTab('form');
+              } else crud.handleAdd(type);
             },
             onExecute: (type) => setExecuteState({ nodeType: type }),
             presets,
