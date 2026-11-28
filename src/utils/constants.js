@@ -49,6 +49,8 @@ export const NODE_TYPES = {
   depthExtract: 'depthExtract',
   // 建筑素材生成节点：本地参数化像素建筑（vendor parametric-topdown-pixel-architecture）
   pixelBuilding: 'pixelBuilding',
+  // 像素特效节点：本地代码驱动像素特效渲染（vendor pixelfx-studio，279 特效/21 分类）
+  pixelFx: 'pixelFx',
   lpcCharacter: 'lpcCharacter',
   // 角色舞台节点：预设/输入精灵表 → 光标移动人物 + 动作列表播放（assets/character-presets 免费合集）
   characterStage: 'characterStage',
@@ -412,6 +414,7 @@ export const NODE_META = {
   [NODE_TYPES.depthExtract]: { label: '提取深度图', subtitle: 'Depth Anything 本地引擎', icon: '🏔️', color: '#6366f1' },
   [NODE_TYPES.pixelAtlasSearch]: { label: '像素图标搜索', subtitle: '本地搜索 16×16 像素精灵', icon: '🔎', color: '#22c55e' },
   [NODE_TYPES.pixelBuilding]: { label: '建筑素材生成', subtitle: '参数化像素建筑俯视图', icon: '🏛️', color: '#f59e0b' },
+  [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },
   [NODE_TYPES.lpcCharacter]: { label: '角色素材生成', subtitle: 'LPC 通用角色精灵表', icon: '🧙', color: '#22c55e' },
   [NODE_TYPES.characterStage]: { label: '角色舞台', subtitle: '预设角色移动与动作预览', icon: '🎭', color: '#a855f7' },
   [NODE_TYPES.pixellabAnim]: { label: '动作模板预览', subtitle: 'Pixellab 骨骼动作模板', icon: '🏃', color: '#fb7185' },
@@ -457,6 +460,7 @@ export const IMAGE_TAGS = {
   export: '导出',
   depthExtract: '深度图',
   pixelBuilding: '像素建筑',
+  pixelFx: '像素特效',
   lpcCharacter: '角色精灵表',
   directorDesk: '3D导演台',
   photopea: '在线PS',

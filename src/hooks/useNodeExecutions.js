@@ -4,6 +4,7 @@ import { generateAudio, generateVideo, normalizeImageUrls, runAgentVisionText, r
 import { runProcessor } from '../utils/image-ops';
 import { imageDataToUrl } from '../utils/image-ops/io';
 import { renderPixelBuilding } from '../utils/pixel-building';
+import { renderPixelFxOutput } from '../utils/pixelfx-engine';
 import { runCutout } from '../utils/cutout';
 import { runDepthAnythingTask } from '../utils/depth-anything-bridge';
 import { genId } from '../utils/canvas-id';
@@ -477,6 +478,78 @@ export default function useNodeExecutions({
     }
   }, [updateNodeData, updateExecutionNodeData, addHistory, saveLastParams, enqueueImageDownloads]);
 
+  // 像素特效节点「渲染」：本地代码驱动像素特效（vendor pixelfx-studio，279 特效），
+  // 不走工作流、无输入图。renderPixelFxOutput 产出 File 列表（帧序列 PNG / sprite sheet / GIF）
+  // → 逐个上传宿主 → output.images（fps/sheetMeta 一并存 data 供节点预览）。
+  const handlePixelFx = useCallback(async (
+    nodeId, payload, executionTarget = null,
+  ) => {
+    const requestNodeId = executionTarget?.nodeId || nodeId;
+    const update = (patch) => (executionTarget
+      ? updateExecutionNodeData?.(executionTarget, patch)
+      : updateNodeData(nodeId, patch));
+    try { saveLastParams?.(NODE_TYPES.pixelFx, payload || {}); }
+    catch (e) { console.error('saveLastParams failed:', e); }
+    const controller = new AbortController();
+    registerController(requestNodeId, controller);
+
+    const effectId = payload?.effectId || 'fire/torch';
+    const outputMode = payload?.outputMode || 'frames';
+    update({ status: 'running', error: undefined, statusMsg: '加载像素特效引擎…', output: { images: [] } });
+    try {
+      const result = await renderPixelFxOutput(effectId, {
+        ...payload,
+        outputMode,
+        signal: controller.signal,
+        onProgress: (done, total) => update({ statusMsg: `渲染帧 ${done}/${total}…` }),
+      });
+      if (controller.signal.aborted) return;
+      const urls = [];
+      for (let i = 0; i < result.files.length; i++) {
+        update({ statusMsg: `上传 ${i + 1}/${result.files.length}…` });
+        const item = result.files[i];
+        const file = new File([item.blob], item.name, { type: item.blob?.type || 'image/png' });
+        const AS = window.AgentSpaces;
+        if (!AS?.uploadFile) throw new Error('宿主 uploadFile 不可用');
+        const uploaded = await AS.uploadFile(file);
+        const httpUrl = uploaded?.url || uploaded?.httpPath;
+        if (!httpUrl) throw new Error('上传未返回 URL');
+        urls.push(httpUrl);
+      }
+      if (controller.signal.aborted) return;
+      update({
+        status: 'done', statusMsg: '',
+        output: { images: urls },
+        fps: result.fps,
+        sheetMeta: result.sheetMeta || undefined,
+      });
+      const histNodeType = NODE_TYPES.pixelFx;
+      const histId = genId('hist');
+      const historyWrite = addHistory({
+        id: histId,
+        nodeId: requestNodeId,
+        templateNodeId: nodeId,
+        executionTarget,
+        nodeType: histNodeType,
+        prompt: effectId,
+        model: 'local',
+        images: urls,
+        createdAt: Date.now(),
+      }).catch((e) => console.error('pixelFx addHistory failed:', e));
+      historyWrite.finally(() => enqueueImageDownloads?.({
+        urls, nodeId, executionTarget, historyId: histId,
+        label: `${NODE_META[histNodeType]?.label || '像素特效'}${outputMode === 'frames' ? '帧' : ''}`,
+      }));
+      notifyDone('生成完成', `像素特效渲染完成，产出 ${urls.length} 个文件`);
+    } catch (err) {
+      if (controller.signal.aborted || err?.name === 'AbortError') return;
+      console.error('pixelFx failed:', err);
+      update({ status: 'error', statusMsg: '', error: err?.message || String(err) });
+    } finally {
+      clearController(requestNodeId, controller);
+    }
+  }, [updateNodeData, updateExecutionNodeData, addHistory, saveLastParams, enqueueImageDownloads]);
+
   // 统一抠图节点「执行抠图」：调 runCutout 分流（白底/色度键本地算法 / 工作流抠图 / rembg / lumimatte 插件）。
   const handleCutout = useCallback(async (
     nodeId, mode, modeParams, sourceImages, executionTarget = null,
@@ -637,6 +710,6 @@ export default function useNodeExecutions({
   return {
     makeOnUpdate,
     handleGenerate, handleGenerateMedia, handlePromptReverse,
-    handleProcessImage, handleProcessLocal, handlePixelBuilding, handleCutout, handleDepthEngine, handleCancelProcess,
+    handleProcessImage, handleProcessLocal, handlePixelBuilding, handlePixelFx, handleCutout, handleDepthEngine, handleCancelProcess,
   };
 }

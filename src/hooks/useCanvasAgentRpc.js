@@ -100,7 +100,7 @@ function mergeNodeData(current, incoming) {
  * 返回 null 表示不满足执行条件（如缺提示词/缺输入图），调用方据此返回 ok:false。
  *
  * @param {object} node 节点对象（含 data.params / data.uploadedImages / data.images）
- * @returns {{kind:'image'|'audio'|'video'|'pixelBuilding', workflowId?:string, input?:object, params?:object} | null}
+ * @returns {{kind:'image'|'audio'|'video'|'pixelBuilding'|'pixelFx', workflowId?:string, input?:object, params?:object} | null}
  */
 export function buildNodeExecution(node, textInputValues) {
   if (!node || !node.data) return null;
@@ -115,6 +115,10 @@ export function buildNodeExecution(node, textInputValues) {
   if (type === NODE_TYPES.pixelBuilding) {
     // 本地参数化渲染：无云端工作流，也不需要提示词/输入图，params 原样透传给 onPixelBuilding
     return { kind: 'pixelBuilding', params: node.data.params || {} };
+  }
+  if (type === NODE_TYPES.pixelFx) {
+    // 本地像素特效渲染：无云端工作流，也不需要提示词/输入图，params 原样透传给 onPixelFx
+    return { kind: 'pixelFx', params: node.data.params || {} };
   }
   if (type === NODE_TYPES.textToImage) {
     if (!mergedPrompt) return null;
@@ -225,11 +229,12 @@ export function buildNodeExecution(node, textInputValues) {
  * @param {Function} deps.onGenerate                   文生图/编辑图片执行回调（handleGenerate）
  * @param {Function} deps.onGenerateMedia              配音/视频执行回调（handleGenerateMedia）
  * @param {Function} deps.onPixelBuilding              建筑素材生成执行回调（handlePixelBuilding，本地渲染）
+ * @param {Function} deps.onPixelFx                    像素特效执行回调（handlePixelFx，本地渲染）
  */
-export default function useCanvasAgentRpc({ nodes, edges, groups = [], createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding, settings }) {
+export default function useCanvasAgentRpc({ nodes, edges, groups = [], createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding, onPixelFx, settings }) {
   // ref 持有最新值，effect 只订阅一次
-  const ctxRef = useRef({ nodes, edges, groups, createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding });
-  ctxRef.current = { nodes, edges, groups, createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding, settings };
+  const ctxRef = useRef({ nodes, edges, groups, createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding, onPixelFx });
+  ctxRef.current = { nodes, edges, groups, createNodeAt, updateNodeData, handleDeleteNode, focusNode, focusNodes, setNodes, setEdges, setGroups, onGenerate, onGenerateMedia, onPixelBuilding, onPixelFx, settings };
 
   useEffect(() => {
     const AS = window.AgentSpaces;
@@ -629,9 +634,9 @@ export default function useCanvasAgentRpc({ nodes, edges, groups = [], createNod
               break;
             }
             // 分流到对应执行回调（与节点 handleRun 完全等价的入口）
-            if (spec.kind === 'pixelBuilding') {
-              // 本地渲染节点：onPixelBuilding(nodeId, params)
-              const execFn = ctxRef.current.onPixelBuilding;
+            if (spec.kind === 'pixelBuilding' || spec.kind === 'pixelFx') {
+              // 本地渲染节点：onPixelBuilding / onPixelFx(nodeId, params)
+              const execFn = spec.kind === 'pixelFx' ? ctxRef.current.onPixelFx : ctxRef.current.onPixelBuilding;
               if (typeof execFn !== 'function') {
                 result = { ok: false, message: '执行回调未注入（画布初始化中）' };
                 break;

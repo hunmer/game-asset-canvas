@@ -4,7 +4,7 @@ Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个节点化的�
 
 项目**无 package.json、无构建步骤**，所有运行时依赖经宿主 allowlist（`@xyflow/react` / `@dagrejs/dagre` / `@flow-spaces/ui`）或本地 vendor / CDN 加载。源码三层结构：Canvas.jsx 只做编排，业务逻辑在 hooks（26 个），纯函数/单例在 utils，展示子组件在 components/canvas；编辑器子域独立目录（`src/spine/`、`ui-splitter/`、`utils/reskin/`）。
 
-> **本文件是轻量索引**，细节在 `claude/*.md`；逐轮改动与最新坑点查 `src/handoff.md`（活文档，优先级更高）。
+> **本文件是轻量索引**，细节在 `claude/*.md`；逐轮改动与最新坑点查 `src/handoff.md`（活文档，优先级更高）；跨轮经验教训与硬规则见 `src/Memory.md`（改 vendor / 复用上游编辑器前必读）。
 
 ## 优先约定（务必遵守）
 

@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "name": "PixelFX 官方商店",
+  "desc": "内置商店特效库（由 tools/store-index.mjs 自动扫描生成）",
+  "categories": [
+    {
+      "id": "fire",
+      "name": "fire",
+      "label": "烈焰炎爆",
+      "blurb": "烈焰火柱、裂地炎爆与灼烧火焰特效"
+    },
+    {
+      "id": "arcane",
+      "name": "arcane",
+      "label": "奥术魔法",
+      "blurb": "奥术风暴、能量光柱、彩虹光束与虚空雷咒"
+    },
+    {
+      "id": "wind",
+      "name": "wind",
+      "label": "疾风风暴",
+      "blurb": "风涡聚能、疾风魔炮与翠绿风暴洪流"
+    },
+    {
+      "id": "energy",
+      "name": "energy",
+      "label": "高能射线",
+      "blurb": "双螺旋等离子与集束能量炮"
+    },
+    {
+      "id": "cyber",
+      "name": "cyber",
+      "label": "赛博脉冲",
+      "blurb": "全息脉冲环与霓虹棱镜"
+    },
+    {
+      "id": "cosmic",
+      "name": "cosmic",
+      "label": "星际幻彩",
+      "blurb": "螺旋星云与闪烁星尘"
+    },
+    {
+      "id": "blossom",
+      "name": "blossom",
+      "label": "花瓣绽放",
+      "blurb": "像素花瓣爆发与柔光闪耀"
+    }
+  ],
+  "effects": [
+    {
+      "id": "fire/blazing-blade",
+      "cat": "fire",
+      "name": "燃焰之刃",
+      "url": "./fire/blazing-blade.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/burning-shot",
+      "cat": "fire",
+      "name": "灼烧终极炮",
+      "url": "./fire/burning-shot.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/crimson-cannon",
+      "cat": "fire",
+      "name": "血焰魔炮",
+      "url": "./fire/crimson-cannon.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/inferno-pillar",
+      "cat": "fire",
+      "name": "烈焰火柱",
+      "url": "./fire/inferno-pillar.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/magma-slam",
+      "cat": "fire",
+      "name": "裂地炎爆",
+      "url": "./fire/magma-slam.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/rocket-barrage",
+      "cat": "fire",
+      "name": "多管火箭齐射",
+      "url": "./fire/rocket-barrage.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/arcane-storm",
+      "cat": "arcane",
+      "name": "奥术风暴",
+      "url": "./arcane/arcane-storm.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/aura-burst",
+      "cat": "arcane",
+      "name": "Aura burst",
+      "url": "./arcane/aura-burst.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/prism-beam",
+      "cat": "arcane",
+      "name": "Prism beam",
+      "url": "./arcane/prism-beam.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/void-thunder-cast",
+      "cat": "arcane",
+      "name": "暗雷破空咒",
+      "url": "./arcane/void-thunder-cast.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "wind/emerald-tempest",
+      "cat": "wind",
+      "name": "翡翠疾风炮",
+      "url": "./wind/emerald-tempest.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "energy/plasma-barrage",
+      "cat": "energy",
+      "name": "等离子集束炮",
+      "url": "./energy/plasma-barrage.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "energy/plasma-helix",
+      "cat": "energy",
+      "name": "等离子双螺旋",
+      "url": "./energy/plasma-helix.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "cyber/neon-pulse",
+      "cat": "cyber",
+      "name": "霓虹脉冲波",
+      "url": "./cyber/neon-pulse.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "cyber/pixel-prism",
+      "cat": "cyber",
+      "name": "全息棱镜核心",
+      "url": "./cyber/pixel-prism.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "cosmic/star-vortex",
+      "cat": "cosmic",
+      "name": "星辰漩涡",
+      "url": "./cosmic/star-vortex.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "blossom/sakura-burst",
+      "cat": "blossom",
+      "name": "樱花爆发",
+      "url": "./blossom/sakura-burst.js",
+      "author": "PixelFX Lab"
+    }
+  ]
+}

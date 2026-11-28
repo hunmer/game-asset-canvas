@@ -793,7 +793,7 @@ export default function Canvas({ hostConfig }) {
   // 避免因 hook 返回对象引用变化触发 decoratedNodes 全量重算。
   const {
     makeOnUpdate, handleGenerate, handleGenerateMedia, handleProcessImage,
-    handleProcessLocal, handlePixelBuilding, handleCutout, handleDepthEngine, handleCancelProcess, handlePromptReverse,
+    handleProcessLocal, handlePixelBuilding, handlePixelFx, handleCutout, handleDepthEngine, handleCancelProcess, handlePromptReverse,
   } = executions;
   const handleScopedGenerate = useCallback((nodeId, nodeType, options) => (
     handleGenerate(nodeId, nodeType, {
@@ -850,6 +850,13 @@ export default function Canvas({ hostConfig }) {
       groupExecution.getExecutionTargetForNode(nodeId),
     )
   ), [groupExecution.getExecutionTargetForNode, handlePixelBuilding]);
+  const handleScopedPixelFx = useCallback((nodeId, payload) => (
+    handlePixelFx(
+      nodeId,
+      payload,
+      groupExecution.getExecutionTargetForNode(nodeId),
+    )
+  ), [groupExecution.getExecutionTargetForNode, handlePixelFx]);
   const handleScopedCancelProcess = useCallback((nodeId) => {
     const target = groupExecution.getExecutionTargetForNode(nodeId);
     const executionNodeId = target?.nodeId || nodeId;
@@ -1803,6 +1810,7 @@ export default function Canvas({ hostConfig }) {
     onProcessImage: handleProcessImage,
     onProcessLocal: handleScopedProcessLocal,
     onPixelBuilding: handleScopedPixelBuilding,
+    onPixelFx: handleScopedPixelFx,
     onCutout: handleScopedCutout,
     onDepthEngine: handleScopedDepthEngine,
     onCancelProcess: handleScopedCancelProcess,
@@ -1877,6 +1885,7 @@ export default function Canvas({ hostConfig }) {
     setNodes, setEdges, setGroups,
     onGenerate: handleScopedGenerate, onGenerateMedia: handleScopedGenerateMedia,
     onPixelBuilding: handleScopedPixelBuilding,
+    onPixelFx: handleScopedPixelFx,
     settings,
   });
 

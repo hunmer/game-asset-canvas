@@ -1,0 +1,318 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Patch Pixel";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/PatchPixel-Regular.woff2") format("woff2");
+}
+
+:root,
+:root[data-theme="dark"] {
+  --ground: #000000;
+  --panel: #111111;
+  --panel-2: #17171b;
+  --stage: #15131d;
+  --ink: #ffffff;
+  --quiet: #999999;
+  --muted: #666666;
+  --line: #333333;
+  --line-hover: #666666;
+  --patch: #f53cd1;
+  --patch-hover: #ff70e3;
+  --patch-ink: #000000;
+  --checker-a: #1a1a1a;
+  --checker-b: #111111;
+  --dots: #24242a;
+  --overlay-bg: rgba(0, 0, 0, 0.82);
+  --dialog-scrim: rgba(0, 0, 0, 0.85);
+  --desc-ink: #cccccc;
+  --code-ink: #e5e5e5;
+  --display: "Patch Pixel", ui-monospace, "SFMono-Regular", monospace;
+  --text: "Funnel Sans", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Red Hat Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ground: #ffffff;
+  --panel: #f2f2f5;
+  --panel-2: #e7e7ec;
+  --stage: #e9e7ef;
+  --ink: #0a0a0c;
+  --quiet: #5a5a66;
+  --muted: #8a8a96;
+  --line: #d0d0d8;
+  --line-hover: #8a8a96;
+  --patch: #d91bb5;
+  --patch-hover: #b81298;
+  --patch-ink: #ffffff;
+  --checker-a: #e0e0e6;
+  --checker-b: #f4f4f8;
+  --dots: #d2d2dc;
+  --overlay-bg: rgba(255, 255, 255, 0.88);
+  --dialog-scrim: rgba(0, 0, 0, 0.52);
+  --desc-ink: #33333d;
+  --code-ink: #181820;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-radius: 0px;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 13px/1.45 var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
+  }
+}
+
+/* Scrollbars: minimal hairline */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ground);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--quiet);
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--display);
+}
+.font-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pixel-art canvas & checker backdrop */
+.pfx-pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pfx-checker {
+  background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 0 0 / 16px 16px;
+}
+
+/* Gallery-matched buttons & inputs */
+.pfx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  color: var(--ink);
+  padding: 5px 9px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: border-color 100ms, background-color 100ms, color 100ms;
+}
+.pfx-btn:hover:not(:disabled) {
+  border-color: var(--quiet);
+}
+.pfx-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pfx-btn[data-active="true"],
+.pfx-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+.pfx-btn-patch {
+  border-color: var(--patch);
+  background: var(--patch);
+  color: var(--patch-ink);
+  font-weight: 600;
+}
+.pfx-btn-patch:hover:not(:disabled) {
+  border-color: var(--patch-hover);
+  background: var(--patch-hover);
+}
+.pfx-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.pfx-btn-ghost:hover:not(:disabled) {
+  border-color: var(--line);
+  background: var(--panel);
+}
+
+/* Right inspector tabs */
+.pfx-tab-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  font: 500 12px/1 var(--mono);
+  background: var(--ground);
+  color: var(--quiet);
+  border: none;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 100ms, color 100ms;
+}
+.pfx-tab-trigger:last-child {
+  border-right: none;
+}
+.pfx-tab-trigger:hover {
+  color: var(--ink);
+  background: var(--panel);
+}
+.pfx-tab-trigger[data-state="active"] {
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.pfx-input {
+  border: 1px solid var(--line);
+  background: var(--ground);
+  color: var(--ink);
+  padding: 5px 8px;
+  font: 400 12px/1.2 var(--mono);
+  outline: none;
+}
+.pfx-input:hover {
+  border-color: var(--line-hover);
+}
+.pfx-input:focus {
+  border-color: var(--ink);
+}
+.pfx-input::placeholder {
+  color: var(--quiet);
+}
+
+/* Resizable panel handle */
+.pfx-resize-handle {
+  width: 5px;
+  background: var(--ground);
+  border-left: 1px solid var(--line);
+  position: relative;
+  cursor: col-resize;
+  transition: background-color 100ms, border-color 100ms;
+}
+.pfx-resize-handle:hover,
+.pfx-resize-handle[data-resize-handle-active] {
+  border-left-color: var(--patch);
+  background: rgba(245, 60, 209, 0.14);
+}
+
+/* Radix slider styled to match gallery aesthetic */
+.pfx-slider-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  user-select: none;
+  touch-action: none;
+  height: 18px;
+  width: 100%;
+  cursor: pointer;
+}
+.pfx-slider-track {
+  background: var(--line);
+  position: relative;
+  flex-grow: 1;
+  height: 2px;
+}
+.pfx-slider-range {
+  position: absolute;
+  background: var(--ink);
+  height: 100%;
+}
+.pfx-slider-root[data-modified="true"] .pfx-slider-range {
+  background: var(--patch);
+}
+.pfx-slider-thumb {
+  display: block;
+  width: 10px;
+  height: 14px;
+  background: var(--ink);
+  border: 1px solid var(--ground);
+  cursor: ew-resize;
+}
+.pfx-slider-thumb:hover,
+.pfx-slider-thumb:focus-visible {
+  background: var(--patch);
+  outline: 1px solid var(--ink);
+}
+
+/* Radix switch */
+.pfx-switch {
+  width: 32px;
+  height: 16px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+.pfx-switch[data-state="checked"] {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.pfx-switch-thumb {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--quiet);
+  transform: translateX(2px);
+  transition: transform 100ms;
+}
+.pfx-switch[data-state="checked"] .pfx-switch-thumb {
+  background: var(--ground);
+  transform: translateX(18px);
+}
+
+/* Dialog overlay */
+.pfx-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--dialog-scrim);
+  z-index: 50;
+}
+.pfx-dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ground);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  z-index: 51;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}

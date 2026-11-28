@@ -24,6 +24,7 @@ import VideoGeneratorNode, { PARAMS_SCHEMA as VIDEO_GENERATOR_PARAMS } from '../
 import ImageCompareNode from '../components/nodes/ImageCompareNode';
 import DepthEngineNode from '../components/nodes/DepthEngineNode';
 import PixelBuildingNode, { PARAMS_SCHEMA as PIXEL_BUILDING_PARAMS } from '../components/nodes/PixelBuildingNode';
+import PixelFxNode, { PARAMS_SCHEMA as PIXEL_FX_PARAMS } from '../components/nodes/PixelFxNode';
 import LpcCharacterNode from '../components/nodes/LpcCharacterNode';
 import CharacterStageNode from '../components/nodes/CharacterStageNode';
 import PixellabAnimNode from '../components/nodes/PixellabAnimNode';
@@ -78,6 +79,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.imageCompare]: ImageCompareNode,
   [NODE_TYPES.pixelAtlasSearch]: PixelAtlasSearchNode,
   [NODE_TYPES.pixelBuilding]: PixelBuildingNode,
+  [NODE_TYPES.pixelFx]: PixelFxNode,
   [NODE_TYPES.lpcCharacter]: LpcCharacterNode,
   [NODE_TYPES.characterStage]: CharacterStageNode,
   [NODE_TYPES.pixellabAnim]: PixellabAnimNode,
@@ -117,6 +119,7 @@ export const NODE_PARAMS_SCHEMA = {
   [NODE_TYPES.videoGenerator]: VIDEO_GENERATOR_PARAMS,
   [NODE_TYPES.workflowRunner]: WORKFLOW_RUNNER_PARAMS,
   [NODE_TYPES.pixelBuilding]: PIXEL_BUILDING_PARAMS,
+  [NODE_TYPES.pixelFx]: PIXEL_FX_PARAMS,
   // 引擎三节点：参数表按各自任务取 DEPTH_ENGINE_PARAMS（agent get_node_params 单一数据源）
   [NODE_TYPES.ipEnhance]: DEPTH_ENGINE_PARAMS.upscale,
   [NODE_TYPES.ipCompress]: DEPTH_ENGINE_PARAMS.compress,
@@ -154,6 +157,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.videoGenerator, category: 'media' },
   { type: NODE_TYPES.imageCompare, category: 'util' },
   { type: NODE_TYPES.pixelBuilding, category: 'generate' },
+  { type: NODE_TYPES.pixelFx, category: 'generate' },
   { type: NODE_TYPES.lpcCharacter, category: 'generate' },
   { type: NODE_TYPES.characterStage, category: 'util' },
   { type: NODE_TYPES.pixellabAnim, category: 'generate' },
@@ -189,6 +193,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.depthExtract]: { w: 300, h: 460 },
   [NODE_TYPES.pixelAtlasSearch]: { w: 380, h: 640 },
   [NODE_TYPES.pixelBuilding]: { w: 290, h: 190 },
+  [NODE_TYPES.pixelFx]: { w: 290, h: 190 },
   [NODE_TYPES.lpcCharacter]: { w: 290, h: 190 },
   [NODE_TYPES.characterStage]: { w: 290, h: 190 },
   [NODE_TYPES.pixellabAnim]: { w: 290, h: 190 },
@@ -361,6 +366,24 @@ export function initialData(type) {
         size: '512',
         outline: '0',
         transparent: true,
+      },
+    };
+  }
+  if (type === NODE_TYPES.pixelFx) {
+    // 像素特效节点：本地代码驱动特效渲染（vendor pixelfx-studio 279 特效），产出帧序列/图集/GIF
+    return {
+      status: 'idle',
+      output: { images: [] },
+      params: {
+        category: 'fire',
+        effectId: 'fire/torch',
+        bg: 'none',
+        actor: 'auto',
+        scale: '2',
+        seed: '',
+        palette: '',
+        maxFrames: 60,
+        outputMode: 'frames',
       },
     };
   }
