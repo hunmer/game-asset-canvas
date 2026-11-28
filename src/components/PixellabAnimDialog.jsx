@@ -24,11 +24,21 @@ import { buildPixellabAnimUrl } from '../utils/pixellab-anim';
  * sheet → 上传全部 png → onSave({ images: urls })（单个=1 张；批量=N 张。
  *   meta JSON 不上传，网格信息显示在状态条；下载走播放器内打 zip，不经此协议）
  *
+ * 选择持久化协议（iframe → parent，动作/朝向/视图变化时 + boot 恢复后各发一条）：
+ *   { type: 'pixellab-anim:selection', payload: { animId, dir, label, rotation, cameraHeight } }
+ *   → 300ms 防抖后回调 onSelection(payload)；节点侧存 data.animState。
+ *   重开对话框时 selection（=data.animState）经 buildPixellabAnimUrl(selection)
+ *   变成 URL 查询参数传回播放器，boot 时恢复（见 vendor build/app/14-boot.js）。
+ *
  * @param {object} props
  * @param {boolean} props.open
  * @param {() => void} props.onClose
  * @param {(output: { images?: string[], videos?: string[] }) => void} [props.onSave]
  *   导入完成回调，节点侧与 data.output 既有值合并
+ * @param {object} [props.selection] 上次持久化的选择（节点 data.animState），
+ *   仅在 open 翻真时读取一次构建 iframe src（后续变化不重载 iframe）
+ * @param {(sel: { animId: string, dir: string, label?: string, rotation?: number, cameraHeight?: number }) => void} [props.onSelection]
+ *   播放器内选择变化回调（300ms 防抖；关窗时冲刷），节点侧写 data.animState 持久化
  */
 export default function PixellabAnimDialog({ open, onClose, onSave, selection, onSelection }) {
   const [animUrl, setAnimUrl] = useState('');
@@ -79,7 +89,20 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
       // 只信自己 iframe 的消息（source 精确匹配）
       if (event.source !== iframeRef.current?.contentWindow) return;
       const msg = event.data;
-      if (!msg || typeof msg !== 'object' || msg.type !== 'pixellab-anim:export') return;
+      if (!msg || typeof msg !== 'object') return;
+      // 选择上报：播放器 loadAnim / 视图滑杆变化时发出（含 boot 恢复后的初始上报）
+      if (msg.type === 'pixellab-anim:selection') {
+        const p = msg.payload;
+        if (!p || !p.animId) return;
+        pendingSelRef.current = p;
+        clearTimeout(selTimerRef.current);
+        selTimerRef.current = setTimeout(() => {
+          pendingSelRef.current = null;
+          onSelectionRef.current?.(p);
+        }, 300);
+        return;
+      }
+      if (msg.type !== 'pixellab-anim:export') return;
       const p = msg.payload || {};
       const files = Array.isArray(p.files) ? p.files.filter((f) => f && f.dataUrl) : [];
       if (!files.length) {
@@ -125,7 +148,16 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    return () => {
+      window.removeEventListener('message', onMsg);
+      // 关闭/卸载时冲刷未落盘的防抖选择（拖动滑杆后 300ms 内关窗的那次）
+      clearTimeout(selTimerRef.current);
+      if (pendingSelRef.current) {
+        const pending = pendingSelRef.current;
+        pendingSelRef.current = null;
+        onSelectionRef.current?.(pending);
+      }
+    };
   }, [open]);
 
   return (

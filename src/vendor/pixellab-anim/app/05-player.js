@@ -34,6 +34,7 @@
   // ---------- 选择上报与高亮同步（宿主持久化协议：pixellab-anim:selection）----------
   function notifySelection() {
     if (window.parent === window) return; // 独立预览（file:// 或本地打开）无父页面，不发
+    if (typeof batchActive !== "undefined" && batchActive) return; // 批量导出逐动作切换期间不上报（var 在 13-export.js，IIFE 内提升可见）
     try {
       var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
       window.parent.postMessage({

@@ -4518,7 +4518,41 @@ version 0.6.9
     restartTimer();
     updateAnimDesc(); // 右侧预览区同步当前动作描述（09-list.js 定义，同 IIFE 内提升）
     renderBatchBar(); // header 队列高亮同步当前动作（13-export.js 定义，同 IIFE 内提升；列表不存在时自守卫）
+    syncActiveClasses(); // 左侧动作列表 / 方向按钮高亮同步（队列点击、URL 恢复等非列表点击路径也会走到这里）
+    notifySelection(); // 嵌入宿主时上报当前选择（父页面持久化到节点，重开对话框恢复）
     return true;
+  }
+
+  // ---------- 选择上报与高亮同步（宿主持久化协议：pixellab-anim:selection）----------
+  function notifySelection() {
+    if (window.parent === window) return; // 独立预览（file:// 或本地打开）无父页面，不发
+    if (typeof batchActive !== "undefined" && batchActive) return; // 批量导出逐动作切换期间不上报（var 在 13-export.js，IIFE 内提升可见）
+    try {
+      var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+      window.parent.postMessage({
+        type: "pixellab-anim:selection",
+        payload: {
+          animId: state.animId, dir: state.dir, label: m ? m.label : state.animId,
+          rotation: state.rotation || 0, cameraHeight: state.cameraHeight || 0
+        }
+      }, "*");
+    } catch (e) { /* 上报失败不影响播放 */ }
+  }
+
+  function syncActiveClasses() {
+    if (!state.animId) return;
+    var btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    if (!btn) { // 当前分类页看不到该动作（如队列点击/URL 恢复切换了动作）：切到所属分类页再高亮
+      var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+      var cat = m && CAT_TABS.indexOf(m.category) >= 0 ? m.category : "All";
+      if (typeof activeCat !== "undefined" && activeCat !== cat) { activeCat = cat; buildTabs(); buildList(); }
+      btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    }
+    document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
+    if (btn) btn.classList.add("active");
+    document.querySelectorAll(".dir-btn").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.dir === state.dir);
+    });
   }
   function renderFrame() {
     if (!state.anim || !rig) return;
@@ -4961,6 +4995,7 @@ version 0.6.9
       var on = avail.indexOf(d[0]) >= 0;
       var b = document.createElement("button");
       b.className = "dir-btn" + (state.dir === d[0] ? " active" : "");
+      b.dataset.dir = d[0]; // loadAnim 的高亮同步按此属性定位（不依赖文案语言）
       b.disabled = !on;
       b.textContent = tDir(d[0]);
       if (on) b.addEventListener("click", function () {
@@ -5115,10 +5150,11 @@ version 0.6.9
       var angle = document.getElementById("free-rotation-angle");
       if (angle) angle.textContent = state.rotation + "°";
       renderFrame();
+      notifySelection(); // 视图参数变化也上报（父页面持久化）
     });
     makeNumEditable(document.getElementById("free-rotation-angle"), {
       min: 0, max: 359,
-      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); }
+      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); notifySelection(); }
     });
     ui.cameraHeightSlider = document.getElementById("camera-height-slider");
     if (ui.cameraHeightSlider) ui.cameraHeightSlider.addEventListener("input", function () {
@@ -5127,10 +5163,11 @@ version 0.6.9
       if (v) v.textContent = state.cameraHeight + "°";
       if (state.anim) frameCamera(state.anim);
       renderFrame();
+      notifySelection(); // 视图参数变化也上报（父页面持久化）
     });
     makeNumEditable(document.getElementById("camera-height-value"), {
       min: -45, max: 45,
-      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); }
+      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); notifySelection(); }
     });
     var lightSlider = document.getElementById("light-slider");
     if (lightSlider) lightSlider.addEventListener("input", function () {
@@ -5779,8 +5816,23 @@ version 0.6.9
       if (hasOpt) { ratioSelect.value = savedRatio; state.stageRatio = parseFloat(savedRatio) || 1; }
     }
     var first = DATA.meta[0];
-    loadAnim(first.value, "south");
-    document.querySelector(".motion-btn[data-testid='anim-type-" + first.value + "']").classList.add("active");
+    // URL 参数恢复上次选择（宿主重开对话框时经 buildPixellabAnimUrl(selection) 传入）：
+    // anim=动作id dir=朝向 rot=自由旋转(0-359) cam=相机高度(-45..45)；非法值静默回退默认
+    var boot = { anim: first.value, dir: "south", rot: 0, cam: 0 };
+    try {
+      var q = new URLSearchParams(location.search);
+      var qa = q.get("anim"), qd = q.get("dir"), qr = q.get("rot"), qc = q.get("cam");
+      if (qa && DATA.meta.some(function (m) { return m.value === qa; })) boot.anim = qa;
+      if (qd && DIRECTIONS.some(function (d) { return d[0] === qd; })) boot.dir = qd;
+      if (qr !== null && qr !== "" && isFinite(parseFloat(qr))) boot.rot = Math.max(0, Math.min(359, Math.round(parseFloat(qr))));
+      if (qc !== null && qc !== "" && isFinite(parseFloat(qc))) boot.cam = Math.max(-45, Math.min(45, Math.round(parseFloat(qc))));
+    } catch (e) { /* URLSearchParams 不可用时用默认值 */ }
+    state.rotation = boot.rot; state.cameraHeight = boot.cam; // 先置视图参数，loadAnim 的 frameCamera/renderFrame 即按此取景
+    if (ui.rotationSlider) ui.rotationSlider.value = String(boot.rot);
+    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(boot.cam);
+    var _fa = document.getElementById("free-rotation-angle"); if (_fa) _fa.textContent = boot.rot + "°";
+    var _cv = document.getElementById("camera-height-value"); if (_cv) _cv.textContent = boot.cam + "°";
+    if (!loadAnim(boot.anim, boot.dir)) loadAnim(first.value, "south"); // loadAnim 内部已同步列表/方向/队列高亮
     applyStageRatio();
     requestAnimationFrame(applyStageRatio); // 布局稳定后二次校正
     // 调试钩子：外部验证用

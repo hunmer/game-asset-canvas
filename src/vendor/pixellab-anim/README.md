@@ -24,6 +24,14 @@
   （fflate zipSync，绕开浏览器对 iframe 多文件自动下载的拦截）；**导入到画布**合并成一条
   `pixellab-anim:export` 消息（`batch:true, motions:N, files:[全部]`），画布端一次上传全部 PNG/视频
   写入节点产出——两条路径都不会再出现「批量只得到一张」
+- **队列缩略图可点击**：点击 header 队列项切换到该动作（含入队时的朝向），左侧动作列表与
+  方向按钮高亮实时同步（跨分类页自动切页；`dir-btn` 以 `data-dir` 属性定位，不受语言影响）
+- **选择持久化（宿主嵌入协议）**：嵌入宿主 iframe 时，动作/朝向/自由旋转/相机高度的每次变化
+  （loadAnim、滑杆 input、boot 恢复后）向父页面 postMessage
+  `pixellab-anim:selection` `{animId, dir, label, rotation, cameraHeight}`（批量导出执行期间静默）；
+  宿主（PixellabAnimDialog）300 ms 防抖回调节点写 `data.animState`，重开对话框时
+  `buildPixellabAnimUrl(selection)` 以查询参数 `?anim=&dir=&rot=&cam=` 传回，播放器 boot 时恢复
+  （滑杆初值/数值标签/列表高亮一并同步，非法参数静默回退默认）
 - **8 个朝向**：South / South-East / East / North-East / North / North-West / West / South-West
   （85 动作 × 8 方向 = 680 份骨架数据，9760 帧）
 - **分类筛选**：All / Movement / Combat / Interactions
