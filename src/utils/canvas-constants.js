@@ -28,6 +28,7 @@ import PixelFxNode, { PARAMS_SCHEMA as PIXEL_FX_PARAMS } from '../components/nod
 import LpcCharacterNode from '../components/nodes/LpcCharacterNode';
 import CharacterStageNode from '../components/nodes/CharacterStageNode';
 import PixellabAnimNode from '../components/nodes/PixellabAnimNode';
+import ActionTableNode from '../components/nodes/ActionTableNode';
 import DirectorDeskNode from '../components/nodes/DirectorDeskNode';
 import CampBuilderNode from '../components/nodes/CampBuilderNode';
 import UiPrototypeNode from '../components/nodes/UiPrototypeNode';
@@ -85,6 +86,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.lpcCharacter]: LpcCharacterNode,
   [NODE_TYPES.characterStage]: CharacterStageNode,
   [NODE_TYPES.pixellabAnim]: PixellabAnimNode,
+  [NODE_TYPES.actionTable]: ActionTableNode,
   [NODE_TYPES.directorDesk]: DirectorDeskNode,
   [NODE_TYPES.campBuilder]: CampBuilderNode,
   [NODE_TYPES.photopea]: PhotopeaNode,
@@ -200,6 +202,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.lpcCharacter]: { w: 290, h: 190 },
   [NODE_TYPES.characterStage]: { w: 290, h: 190 },
   [NODE_TYPES.pixellabAnim]: { w: 290, h: 190 },
+  [NODE_TYPES.actionTable]: { w: 410, h: 570 },
   [NODE_TYPES.directorDesk]: { w: 300, h: 260 },
   [NODE_TYPES.campBuilder]: { w: 300, h: 260 },
   [NODE_TYPES.uiPrototype]: { w: 300, h: 240 },
@@ -387,6 +390,9 @@ export function initialData(type) {
   if (type === NODE_TYPES.characterStage) {
     // 角色舞台：预设/输入精灵表移动与动作预览（面板内完成，stagePrefs.sheetId 持久化预设选择）
     return { status: 'idle', output: { images: [] }, stagePrefs: { sheetId: '' } };
+  }
+  if (type === NODE_TYPES.actionTable) {
+    return { status: 'idle', actionTemplate: '3x3', actions: [], output: { videos: [] } };
   }
   if (type === NODE_TYPES.pixellabAnim) {
     // 动作模板预览：纯对话框节点（预览在对话框内完成，「导入到画布」写入 images/videos 产出）

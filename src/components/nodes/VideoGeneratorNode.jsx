@@ -278,6 +278,7 @@ export default function VideoGeneratorNode({ id, data, selected }) {
             field="prompt"
             value={storedParams.prompt || ''}
             resolvedValue={params.prompt || ''}
+            referenceVideos={uploadedVideos}
             placeholder="描述要生成的视频，如：森林精灵转动魔杖，金色粒子飞溅"
             onChange={(value) => set({ prompt: value })}
           />

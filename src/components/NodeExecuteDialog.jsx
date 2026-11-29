@@ -1,8 +1,8 @@
 // 节点执行对话框：从右侧「新增节点」卡片 hover 弹出的图标按钮打开，
-// 按节点类型分流表单，填好后直接执行（不创建画布节点），产出只写「生成记录」。
+// 按节点类型分流表单，普通快捷执行的产出写入「生成记录」。
 //
 // 与 NodeFormDialog 区别：NodeFormDialog 只覆盖文生图/编辑图片且走执行队列（会建占位节点）；
-// 本对话框覆盖全部可执行节点类型，调 useNodeExecutions 函数传 nodeId=null（无画布副作用）。
+// 动作表通过 targetNodeId 接收视频产出，并复用生成视频表单。
 //
 // 可执行节点类型见 EXECUTABLE_TYPES。画布交互型节点（图片编辑/像素编辑器/图片展示/便签/图片对比/
 // 图片拆分器）不支持对话框执行，RightPanel 不给它们显示执行按钮。
@@ -13,16 +13,18 @@ import {
   Button,
 } from '@flow-spaces/ui';
 import ParamField from './nodes/ParamField';
+import TextVariableEditor from './nodes/TextVariableEditor';
+import { actionPromptToHtml } from '../utils/action-table';
 import AutoResizeTextarea from './AutoResizeTextarea';
 import {
   ASPECT_OPTIONS, CUTOUT_MODES, CUTOUT_PARAMS, DEFAULT_CUTOUT_MODE, DEFAULT_MODEL,
   DEFAULT_VIDEO_MODEL, IMAGE_PROCESSORS, MODEL_OPTIONS, NODE_META, NODE_TYPES,
   NODE_TYPE_TO_PROCESSOR, SIZE_OPTIONS, VIDEO_ASPECT_OPTIONS, VIDEO_DURATION_OPTIONS,
-  VIDEO_MODEL_OPTIONS, VIDEO_QUALITY_OPTIONS, VOICE_PROVIDER_OPTIONS, WORKFLOWS,
+  VIDEO_MODEL_OPTIONS, VIDEO_MODE_MODEL_WHITELIST, VIDEO_QUALITY_OPTIONS, VOICE_PROVIDER_OPTIONS, WORKFLOWS,
   DEPTH_TASK_BY_TYPE, DEPTH_ENGINE_PARAMS, defaultDepthEngineParams,
   defaultCutoutParams, isAliyunVideoModel, modelValuesToOptions,
 } from '../utils/constants';
-import { normalizeImageUrls } from '../utils/workflow';
+import { normalizeImageUrls, promptToText } from '../utils/workflow';
 import useWorkflowFieldOptions from '../hooks/useWorkflowFieldOptions';
 import { getExtraSelectFields, pickSelectValue, shortLabel } from '../utils/workflow-inputs';
 
@@ -47,7 +49,11 @@ EXEC_KIND[NODE_TYPES.depthExtract] = 'depth-engine';
  *   executions = useNodeExecutions() 返回值（handleGenerate/handleGenerateMedia/handleProcessLocal/handleCutout/handlePromptReverse）
  *   settings = useSettings() 返回值（读 promptReverse 配置等）
  */
-export default function NodeExecuteDialog({ open, nodeType, initialImages, onClose, executions, settings }) {
+export default function NodeExecuteDialog({
+  open, nodeType, initialImages, initialVideos, initialPrompt, targetNodeId, onGenerateVideo, onClose, executions, settings,
+}) {
+  const actionTableVideo = nodeType === NODE_TYPES.videoGenerator && Boolean(targetNodeId);
+  const referenceVideos = initialVideos || [];
   const meta = NODE_META[nodeType] || {};
   const kind = EXEC_KIND[nodeType];
   // 模型列表：优先设置页自定义，空则回退内置（editImage 用 editImageModels）
@@ -68,8 +74,11 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
     [imageWf],
   );
   const vidExtraFields = useMemo(
-    () => getExtraSelectFields(videoWf?.fields, ['prompt', 'model', 'aspect', 'quality', 'duration', 'plugin', 'images', 'count', 'concurrency']),
-    [videoWf],
+    () => getExtraSelectFields(videoWf?.fields, [
+      'prompt', 'model', 'aspect', 'quality', 'duration', 'plugin', 'images', 'count', 'concurrency',
+      ...(actionTableVideo ? ['videos', 'mode'] : []),
+    ]),
+    [videoWf, actionTableVideo],
   );
 
   // —— 各分支表单 state（打开时按 kind 初始化）——
@@ -98,6 +107,7 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
   const [cutoutParams, setCutoutParams] = useState(() => defaultCutoutParams(DEFAULT_CUTOUT_MODE));
 
   const [running, setRunning] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState('');
 
   // 打开时按 kind 重置（initialImages 预填输入图：图片展示节点菜单「裁切图片」等入口传入）
@@ -105,13 +115,14 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
     if (!open) return;
     setError('');
     setRunning(false);
-    setPrompt(''); setPickedPrompt('');
+    setPrompt(actionTableVideo ? actionPromptToHtml(initialPrompt || '') : ''); setPickedPrompt('');
     setImages(Array.isArray(initialImages) ? initialImages.filter(Boolean) : []);
     setModel(DEFAULT_MODEL); setAspect('1:1'); setSize('1k');
     setPlugin(''); setVPlugin(''); setExtraVals({}); setVExtraVals({});
     setVoiceId(''); setProvider(VOICE_PROVIDER_OPTIONS[0]?.value || '');
-    setVAspect(VIDEO_ASPECT_OPTIONS[0]); setVQuality(VIDEO_QUALITY_OPTIONS[0]);
-    setVDuration(VIDEO_DURATION_OPTIONS[0]); setVModel(DEFAULT_VIDEO_MODEL);
+    setVAspect(actionTableVideo ? '1:1' : VIDEO_ASPECT_OPTIONS[0]); setVQuality(VIDEO_QUALITY_OPTIONS[0]);
+    setVDuration(VIDEO_DURATION_OPTIONS[0]);
+    setVModel(actionTableVideo ? VIDEO_MODE_MODEL_WHITELIST.mixed2video[0] : DEFAULT_VIDEO_MODEL);
     if (kind === 'image-process') {
       const pid = NODE_TYPE_TO_PROCESSOR[nodeType];
       const p = IMAGE_PROCESSORS.find((x) => x.id === pid);
@@ -126,7 +137,7 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
       setCutoutMode(DEFAULT_CUTOUT_MODE);
       setCutoutParams(defaultCutoutParams(DEFAULT_CUTOUT_MODE));
     }
-  }, [open, nodeType, kind, initialImages]);
+  }, [open, nodeType, kind, initialImages, initialPrompt, actionTableVideo]);
 
   // image-process 处理器元信息
   const processor = useMemo(() => {
@@ -154,12 +165,16 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
     ...(imgSel.plugin ? { plugin: pickSelectValue(plugin, imgSel.plugin) } : {}),
     ...Object.fromEntries(imgExtraFields.map((f) => [f.key, pickSelectValue(extraVals[f.key], imgSel[f.key])])),
   };
+  const mixedModels = VIDEO_MODE_MODEL_WHITELIST.mixed2video;
+  const videoModelOptions = actionTableVideo
+    ? (vidSel.model || mixedModels.map((value) => ({ value, label: value }))).filter((item) => mixedModels.includes(item.value))
+    : vidSel.model;
   const vidResolved = {
-    model: pickSelectValue(vModel, vidSel.model, DEFAULT_VIDEO_MODEL),
-    aspect: pickSelectValue(vAspect, vidSel.aspect, VIDEO_ASPECT_OPTIONS[0]),
+    model: pickSelectValue(vModel, videoModelOptions, actionTableVideo ? '' : DEFAULT_VIDEO_MODEL),
+    aspect: actionTableVideo ? '1:1' : pickSelectValue(vAspect, vidSel.aspect, VIDEO_ASPECT_OPTIONS[0]),
     quality: pickSelectValue(vQuality, vidSel.quality, VIDEO_QUALITY_OPTIONS[0]),
     duration: pickSelectValue(vDuration, vidSel.duration, VIDEO_DURATION_OPTIONS[0]),
-    ...(vidSel.plugin ? { plugin: pickSelectValue(vPlugin, vidSel.plugin) } : {}),
+    ...(actionTableVideo ? { plugin: 'libtv' } : vidSel.plugin ? { plugin: pickSelectValue(vPlugin, vidSel.plugin) } : {}),
     ...Object.fromEntries(vidExtraFields.map((f) => [f.key, pickSelectValue(vExtraVals[f.key], vidSel[f.key])])),
   };
 
@@ -170,25 +185,46 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
 
   // —— 提交校验 ——
   const isEdit = nodeType === NODE_TYPES.editImage;
-  const hasPrompt = prompt.trim() || pickedPrompt.trim();
+  const promptText = actionTableVideo ? promptToText(prompt) : prompt;
+  const hasPrompt = promptText.trim() || pickedPrompt.trim();
   let canSubmit = true;
   if (kind === 'generate-image') canSubmit = hasPrompt && (!isEdit || images.length > 0);
   else if (kind === 'prompt-reverse') canSubmit = images.length > 0;
   else if (kind === 'voice') canSubmit = hasPrompt;
-  else if (kind === 'video') canSubmit = hasPrompt && !(isAliyunVideoModel(vidResolved.model) && images.length === 0);
+  else if (kind === 'video') canSubmit = actionTableVideo
+    ? hasPrompt && images.length > 0 && referenceVideos.length > 0 && videoModelOptions.length > 0 && !uploadingImage
+    : hasPrompt && !(isAliyunVideoModel(vidResolved.model) && images.length === 0);
   else if (kind === 'cutout') canSubmit = images.length > 0;
   else if (kind === 'image-process') {
     const min = processor?.minInputs ?? (processor?.multipleIn ? 2 : 1);
     canSubmit = images.length >= min;
   }
 
+  const uploadCharacter = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploadingImage(true);
+    setError('');
+    try {
+      const uploaded = await window.AgentSpaces.uploadFile(file);
+      const url = uploaded?.url || uploaded?.httpPath;
+      if (!url) throw new Error('上传未返回图片地址');
+      setImages([url]);
+    } catch (err) {
+      setError(`角色图片上传失败：${err?.message || err}`);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!canSubmit || running) return;
     setError(''); setRunning(true);
     try {
-      const merged = [pickedPrompt, prompt].map((s) => s.trim()).filter(Boolean).join('\n');
+      const merged = [pickedPrompt, promptText].map((s) => s.trim()).filter(Boolean).join('\n');
       const normImages = normalizeImageUrls(images.filter(Boolean));
-      // nodeId=null：不写画布节点，只写生成记录（updateNodeData 对 null 无害 no-op）
+      // 普通快捷执行用 nodeId=null，动作表生成传入目标节点。
       switch (kind) {
         case 'generate-image': {
           const input = {
@@ -215,8 +251,9 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
             input: { prompt: merged, model: provider, ...(voiceId ? { voiceId } : {}) },
           });
           break;
-        case 'video':
-          await executions.handleGenerateMedia(null, nodeType, 'video', {
+        case 'video': {
+          const run = actionTableVideo ? onGenerateVideo : executions.handleGenerateMedia;
+          await run(targetNodeId || null, nodeType, 'video', {
             workflowId: WORKFLOWS.video_generator,
             input: {
               prompt: merged,
@@ -227,9 +264,12 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
               ...(vidResolved.plugin ? { plugin: vidResolved.plugin } : {}),
               ...Object.fromEntries(vidExtraFields.map((f) => [f.key, vidResolved[f.key]])),
               images: normImages,
+              ...(actionTableVideo ? { videos: normalizeImageUrls(referenceVideos), mode: 'mixed2video' } : {}),
             },
+            reportError: actionTableVideo,
           });
           break;
+        }
         case 'cutout':
           await executions.handleCutout(null, cutoutMode, cutoutParams, normImages);
           break;
@@ -254,7 +294,7 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
   };
 
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next && !running) onClose?.(); }}>
+    <Dialog open={open} onOpenChange={(next) => { if (!next && !running && !uploadingImage) onClose?.(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{meta.icon} {meta.label}</DialogTitle>
@@ -262,7 +302,22 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
 
         <div className="flex flex-col gap-4 py-2 max-h-[60vh] overflow-y-auto pr-1">
           {/* 需要输入图的分支：上传区 */}
-          {(isEdit || kind === 'prompt-reverse' || kind === 'video' || kind === 'cutout' || kind === 'image-process' || kind === 'depth-engine') && (
+          {actionTableVideo && (
+            <div className="flex flex-col gap-3">
+              <div className="grid gap-1.5">
+                <Label className="text-xs text-muted-foreground">参考视频 · @视频1</Label>
+                <video className="max-h-40 w-full rounded bg-black" src={referenceVideos[0]} controls playsInline preload="metadata" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="action-table-character" className="text-xs text-muted-foreground">角色图片 · @图片1</Label>
+                {images[0] && <img className="h-16 w-16 rounded border border-border object-contain" src={images[0]} alt="角色参考图" />}
+                <input id="action-table-character" className="text-xs" type="file" accept="image/*"
+                  disabled={uploadingImage || running} onChange={uploadCharacter} />
+                {uploadingImage && <span className="text-xs text-muted-foreground">正在上传角色图片…</span>}
+              </div>
+            </div>
+          )}
+          {!actionTableVideo && (isEdit || kind === 'prompt-reverse' || kind === 'video' || kind === 'cutout' || kind === 'image-process' || kind === 'depth-engine') && (
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-medium text-muted-foreground">输入图片</Label>
               <FileUpload
@@ -283,13 +338,23 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
           {['generate-image', 'voice', 'video'].includes(kind) && (
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-medium text-muted-foreground">提示词</Label>
-              <AutoResizeTextarea
+              {actionTableVideo ? (
+                <div className="rounded-md border border-border bg-background px-2 py-1.5 text-sm focus-within:border-primary">
+                  <TextVariableEditor
+                    value={prompt}
+                    onChange={setPrompt}
+                    valueFormat="html"
+                    referenceVideos={referenceVideos}
+                    references={images.map((url, i) => ({ url, label: `图片${i + 1}`, key: `@图片${i + 1}` }))}
+                  />
+                </div>
+              ) : <AutoResizeTextarea
                 minHeight={72}
                 className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-primary"
                 placeholder={isEdit ? '描述如何编辑图片…' : '描述要生成的内容…'}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-              />
+              />}
             </div>
           )}
 
@@ -336,7 +401,7 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
           {/* 视频：插件/模型/比例/质量/时长（选项优先来自工作流 inputFields） */}
           {kind === 'video' && (
             <>
-              {vidSel.plugin && (
+              {vidSel.plugin && !actionTableVideo && (
                 <SelectField label="插件" options={vidSel.plugin} value={vidResolved.plugin} onChange={setVPlugin} />
               )}
               <div className="grid grid-cols-2 gap-3">
@@ -348,8 +413,8 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
                     className="rounded-md border border-border bg-background px-2 py-1.5 text-sm outline-none focus:border-primary"
                   >
                     {/* 优先工作流定义（平铺列表）；无工作流数据时回退内置分组列表 */}
-                    {vidSel.model
-                      ? vidSel.model.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
+                    {videoModelOptions
+                      ? videoModelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)
                       : VIDEO_MODEL_OPTIONS.map((g) => (
                         <optgroup key={g.label} label={g.label}>
                           {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -357,7 +422,12 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
                       ))}
                   </select>
                 </label>
-                <SelectField label="比例" options={vidSel.aspect} rawOptions={VIDEO_ASPECT_OPTIONS} value={vidResolved.aspect} onChange={setVAspect} />
+                {actionTableVideo
+                  ? <span className="self-end py-2 text-xs text-muted-foreground">比例 1:1 · 全能参考</span>
+                  : <SelectField label="比例" options={vidSel.aspect} rawOptions={VIDEO_ASPECT_OPTIONS} value={vidResolved.aspect} onChange={setVAspect} />}
+                {actionTableVideo && !videoModelOptions.length && (
+                  <p className="col-span-2 text-xs text-destructive">当前视频工作流没有支持全能参考的模型</p>
+                )}
                 <SelectField label="质量" options={vidSel.quality} rawOptions={VIDEO_QUALITY_OPTIONS} value={vidResolved.quality} onChange={setVQuality} />
                 <SelectField label="时长(秒)" options={vidSel.duration} rawOptions={VIDEO_DURATION_OPTIONS} value={vidResolved.duration} onChange={setVDuration} />
                 {isAliyunVideoModel(vidResolved.model) && images.length === 0 && (
@@ -455,9 +525,9 @@ export default function NodeExecuteDialog({ open, nodeType, initialImages, onClo
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={running}>取消</Button>
+          <Button variant="outline" onClick={onClose} disabled={running || uploadingImage}>取消</Button>
           <Button onClick={handleSubmit} disabled={!canSubmit || running}>
-            {running ? '执行中…' : '执行'}
+            {running ? '执行中…' : actionTableVideo ? '生成视频' : '执行'}
           </Button>
         </DialogFooter>
       </DialogContent>

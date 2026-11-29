@@ -22,18 +22,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/u
  * @param {(urls: string[]) => void} props.onSave 导出完成回调
  * @param {() => void} props.onClose
  */
-export default function GridStitchStudioDialog({ open, inputImages, onSave, onClose }) {
+export default function GridStitchStudioDialog({
+  open, inputImages, inputVideos, videoGrid, onSave, onSaveVideo, onClose,
+}) {
   const iframeRef = useRef(null);
   const readyRef = useRef(false);        // 工作台是否已就绪
   const injectedKeyRef = useRef('');     // 本轮注入的输入图指纹（避免重复注入）
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
+  const onSaveVideoRef = useRef(onSaveVideo);
+  onSaveVideoRef.current = onSaveVideo;
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   const [exporting, setExporting] = useState(false);
 
   const inputs = Array.isArray(inputImages) ? inputImages : [];
+  const videoMode = Boolean(videoGrid);
 
   // 构造 GridStitch-Studio dist/index.html 的同源 URL（projectId 解析同 LiteCanvasDialog）
   const editorUrl = (() => {
@@ -98,18 +103,69 @@ export default function GridStitchStudioDialog({ open, inputImages, onSave, onCl
     }
   }, [inputs, imageUrlToDataUrl, postToIframe]);
 
+  const injectVideos = useCallback(async (target) => {
+    setStatusMsg(`正在载入 ${inputVideos.length} 个动作视频…`);
+    try {
+      const videos = await Promise.all(inputVideos.map(async (url, index) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`动作 ${index + 1} 读取失败（${response.status}）`);
+        const blob = await response.blob();
+        return {
+          blob: blob.slice(0, blob.size, 'video/webm'),
+          fileName: `动作-${index + 1}.webm`,
+        };
+      }));
+      if (iframeRef.current?.contentWindow === target) {
+        postToIframe('gridstitch:load-videos', { videos, grid: videoGrid });
+      }
+    } catch (err) {
+      if (iframeRef.current?.contentWindow === target) {
+        setLoadError(`动作视频载入失败：${err?.message || err}`);
+      }
+    }
+  }, [inputVideos, postToIframe, videoGrid]);
+
   // 全局 message 监听
   useEffect(() => {
     if (!open) return;
     const onMsg = async (event) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow) return;
       const msg = event.data || {};
       if (typeof msg !== 'object' || !msg.type) return;
       if (msg.type === 'gridstitch:ready') {
+        if (videoMode) {
+          injectVideos(event.source);
+          return;
+        }
         readyRef.current = true;
         setReady(true);
         setStatusMsg(inputs.length ? '工作台已就绪，准备载入输入图…' : '工作台已就绪（工作台内也可直接导入图片）');
         injectImages();
+      } else if (videoMode && msg.type === 'gridstitch:videos-loaded') {
+        const error = msg.payload?.error;
+        if (error) {
+          setLoadError(`动作视频载入失败：${error}`);
+        } else {
+          readyRef.current = true;
+          setReady(true);
+          setStatusMsg('动作视频已载入，可导出拼接视频');
+        }
+      } else if (videoMode && msg.type === 'gridstitch:video-exported') {
+        try {
+          const { video, slots, error } = msg.payload || {};
+          if (!video?.blob) throw new Error(error || '工作台未返回视频');
+          const AS = window.AgentSpaces;
+          if (!AS?.uploadFile) throw new Error('宿主 uploadFile 不可用');
+          const uploaded = await AS.uploadFile(new File([video.blob], video.fileName, { type: video.blob.type }));
+          const url = uploaded?.url || uploaded?.httpPath;
+          if (!url) throw new Error('上传未返回视频地址');
+          onSaveVideoRef.current?.({ url, slots });
+        } catch (err) {
+          setStatusMsg('');
+          setLoadError(`导出失败：${err?.message || err}`);
+        } finally {
+          setExporting(false);
+        }
       } else if (msg.type === 'gridstitch:exported') {
         // 导出列表：每张 dataUrl → uploadFile → 收集 httpUrl → onSave
         const images = msg.payload?.images || [];
@@ -148,7 +204,7 @@ export default function GridStitchStudioDialog({ open, inputImages, onSave, onCl
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [open, injectImages]);
+  }, [open, injectImages, injectVideos, videoMode]);
 
   // 打开时重置状态（iframe 每次重挂，编辑态不跨开次保留）
   useEffect(() => {
@@ -166,16 +222,19 @@ export default function GridStitchStudioDialog({ open, inputImages, onSave, onCl
   const handleExport = useCallback(() => {
     if (!readyRef.current || exporting) return;
     setExporting(true);
-    setStatusMsg('正在导出拼接图…');
-    const ok = postToIframe('gridstitch:export', { all: true, format: 'png' });
+    setLoadError('');
+    setStatusMsg(videoMode ? '正在导出拼接视频…' : '正在导出拼接图…');
+    const ok = videoMode
+      ? postToIframe('gridstitch:export-video', videoGrid)
+      : postToIframe('gridstitch:export', { all: true, format: 'png' });
     if (!ok) {
       setExporting(false);
       setLoadError('工作台尚未就绪');
     }
-  }, [exporting, postToIframe]);
+  }, [exporting, postToIframe, videoGrid, videoMode]);
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose?.(); }}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o && !exporting) onClose?.(); }}>
       <DialogContent
         className="gap-0 p-0 overflow-hidden flex flex-col w-[92vw] max-w-[92vw] sm:max-w-none"
         style={{ width: '92vw', maxWidth: '92vw', maxHeight: '94vh', height: '94vh' }}
@@ -189,7 +248,7 @@ export default function GridStitchStudioDialog({ open, inputImages, onSave, onCl
               disabled={!ready || exporting}
               className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
             >
-              {exporting ? '导出中…' : '导出拼接图到画布'}
+              {exporting ? '导出中…' : videoMode ? '导出拼接视频到画布' : '导出拼接图到画布'}
             </button>
           </div>
           {statusMsg && <div className="mt-1 text-[11px] text-muted-foreground">{statusMsg}</div>}
@@ -213,7 +272,8 @@ export default function GridStitchStudioDialog({ open, inputImages, onSave, onCl
         </div>
 
         <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-          拖拽排序/裁剪/翻转/抠图/合并单元格/网格布局，导出拼接图集（含图集 JSON）回写节点输出
+          {videoMode ? '可拖拽调整动作格位。导出后，拼接视频将用于生成视频。'
+            : '拖拽排序/裁剪/翻转/抠图/合并单元格/网格布局，导出拼接图集（含图集 JSON）回写节点输出'}
         </div>
       </DialogContent>
     </Dialog>

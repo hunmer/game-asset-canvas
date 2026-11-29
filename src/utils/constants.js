@@ -56,6 +56,7 @@ export const NODE_TYPES = {
   characterStage: 'characterStage',
   // 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物（Pixellab Template Motion 复刻）
   pixellabAnim: 'pixellabAnim',
+  actionTable: 'actionTable',
   // 3D导演台节点：iframe 加载 vendor/director-desk-web，截图经 postMessage 回传
   directorDesk: 'directorDesk',
   // 场景搭建器节点：iframe 加载 vendor/camp-builder（Vite+React dist），
@@ -145,6 +146,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.imageSplitter,
   NODE_TYPES.promptReverse,
   NODE_TYPES.videoGenerator,
+  NODE_TYPES.actionTable,
   NODE_TYPES.imageCompare,
   NODE_TYPES.depthExtract,
   NODE_TYPES.directorDesk,
@@ -416,6 +418,7 @@ export const NODE_META = {
   [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },
   [NODE_TYPES.lpcCharacter]: { label: '角色素材生成', subtitle: 'LPC 通用角色精灵表', icon: '🧙', color: '#22c55e' },
   [NODE_TYPES.characterStage]: { label: '角色舞台', subtitle: '预设角色移动与动作预览', icon: '🎭', color: '#a855f7' },
+  [NODE_TYPES.actionTable]: { label: '动作表', subtitle: '编辑动作、拼接并生成视频', icon: '▦', color: '#fb7185' },
   [NODE_TYPES.pixellabAnim]: { label: '动作模板预览', subtitle: 'Pixellab 骨骼动作模板', icon: '🏃', color: '#fb7185' },
   [NODE_TYPES.directorDesk]: { label: '3D导演台', subtitle: '编辑三维镜头', icon: '🎥', color: '#7c3aed' },
   [NODE_TYPES.campBuilder]: { label: '场景搭建器', subtitle: '生成场景拆分建筑自由摆放', icon: '🏗️', color: '#65a30d' },

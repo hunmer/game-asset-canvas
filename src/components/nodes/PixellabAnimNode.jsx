@@ -77,6 +77,10 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         open={open}
         onClose={() => setOpen(false)}
         onSave={handleSave}
+        onActionTable={(actions) => {
+          data.onCreateActionTable?.(actions);
+          setOpen(false);
+        }}
         selection={data?.animState}
         onSelection={handleSelection}
       />

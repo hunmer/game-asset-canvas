@@ -1851,7 +1851,25 @@ export default function Canvas({ hostConfig }) {
     else handleScopedGenerateMedia(node.id, node.type, spec.kind, options);
   }, [handleScopedGenerate, handleScopedGenerateMedia]);
 
+  const handleCreateActionTable = useCallback((sourceId, actions) => {
+    const source = nodesRef.current.find((node) => node.id === sourceId);
+    if (!source) return;
+    const width = source.measured?.width || source.width || DEFAULT_SIZE[NODE_TYPES.pixellabAnim].w;
+    const { w, h } = DEFAULT_SIZE[NODE_TYPES.actionTable];
+    const [position] = findFreePositions(
+      { x: source.position.x + width + 80, y: source.position.y },
+      w, h, 1, nodesRef.current,
+    );
+    const id = crud.createNodeAt(NODE_TYPES.actionTable, position, { actions });
+    requestAnimationFrame(() => crud.focusNode(id));
+  }, [crud.createNodeAt, crud.focusNode]);
+  const handleGenerateActionTableVideo = useCallback((targetNodeId, initial) => {
+    setExecuteState({ ...initial, nodeType: NODE_TYPES.videoGenerator, targetNodeId });
+  }, []);
+
   const nodeCallbacks = useMemo(() => ({
+    onCreateActionTable: handleCreateActionTable,
+    onGenerateActionTableVideo: handleGenerateActionTableVideo,
     makeOnUpdate,
     onGenerate: handleScopedGenerate,
     onGenerateMedia: handleScopedGenerateMedia,
@@ -1902,6 +1920,7 @@ export default function Canvas({ hostConfig }) {
     // 表单记忆写入（NodeFormDialog 传 from 时按来源键保存，如 camp-builder 的三种生成表单）
     saveLastParams,
   }), [
+    handleCreateActionTable, handleGenerateActionTableVideo,
     makeOnUpdate, handleScopedGenerate, handleScopedGenerateMedia, handleProcessImage,
     handleScopedProcessLocal, handleScopedCutout, handleScopedDepthEngine,
     handleScopedCancelProcess, handleScopedPromptReverse,
@@ -2502,6 +2521,10 @@ export default function Canvas({ hostConfig }) {
               open: !!executeState,
               nodeType: executeState?.nodeType,
               initialImages: executeState?.initialImages,
+              initialVideos: executeState?.initialVideos,
+              initialPrompt: executeState?.initialPrompt,
+              targetNodeId: executeState?.targetNodeId,
+              onGenerateVideo: handleScopedGenerateMedia,
               executions,
               settings,
               onClose: () => setExecuteState(null),

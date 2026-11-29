@@ -62,6 +62,7 @@ export default function useDecoratedNodes({
       onPixelBuilding,
       onPromptReverse, onEditImages, onAutoSize, onAutoSizeToContent, onResetParams,
       onCropImages,
+      onCreateActionTable, onGenerateActionTableVideo,
       onAddToAssets,
       onAddOutputImages, onRemoveOutputImage, onRemoveVersionImages, onClearOutputImages, onReorderOutputImages,
       onSwitchVersion,
@@ -168,6 +169,12 @@ export default function useDecoratedNodes({
           // 表单记忆写入（NodeFormDialog 传 from 时按来源键保存，如 camp-builder 的三种生成表单）
           saveLastParams,
           onGenerateMedia,
+          onCreateActionTable: nd.type === NODE_TYPES.pixellabAnim
+            ? (actions) => onCreateActionTable?.(nd.id, actions)
+            : undefined,
+          onGenerateActionTableVideo: nd.type === NODE_TYPES.actionTable
+            ? (initial) => onGenerateActionTableVideo?.(nd.id, initial)
+            : undefined,
           onExportImages: (imgs) => onExportImages?.(nd, imgs),
           onExportVideos: (vids) => onExportVideos?.(nd, vids),
           onExportAudios: (auds, opts) => onExportAudios?.(nd, auds, opts),

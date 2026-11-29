@@ -152,7 +152,7 @@ export default function useNodeExecutions({
   // count > 1 时按 count 并发调用，产出合并为 audios/videos 数组（媒体单值 audio/video 保留兼容：取首项）。
   // 支持取消：并行订阅 workflow:started 拿 executionId，取消时 stopWorkflow 真中断引擎。
   const handleGenerateMedia = useCallback(async (
-    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot },
+    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot, reportError = false },
   ) => {
     const requestNodeId = executionTarget?.nodeId || nodeId;
     const update = (patch) => (executionTarget
@@ -191,9 +191,11 @@ export default function useNodeExecutions({
     });
     update({ status: 'running', error: undefined });
     try {
+      let mediaError;
       const batches = await runWithConcurrency(count, concurrency, () => {
         if (wfHandle.aborted) return '';
         return runMedia(finalWorkflowId, wfInput, { executionTarget }).then((r) => r.url || '').catch((e) => {
+          mediaError = e;
           console.warn('generateMedia one batch failed:', e);
           return '';
         });
@@ -203,7 +205,7 @@ export default function useNodeExecutions({
         return;
       }
       const urls = batches.filter(Boolean);
-      if (!urls.length) throw new Error(isAudio ? '未返回音频' : '未返回视频');
+      if (!urls.length) throw (reportError && mediaError) || new Error(isAudio ? '未返回音频' : '未返回视频');
       // 单值字段保留兼容（旧渲染逻辑用 output.audio / output.video），多值用 audios / videos 数组
       const patch = { status: 'done' };
       if (isAudio) {
@@ -235,6 +237,7 @@ export default function useNodeExecutions({
       }
       console.error('generateMedia failed:', err);
       update({ status: 'error', error: err?.message || String(err) });
+      if (reportError) throw err;
     } finally {
       try { unsubStarted?.(); } catch {}
       clearWorkflowHandle(requestNodeId);

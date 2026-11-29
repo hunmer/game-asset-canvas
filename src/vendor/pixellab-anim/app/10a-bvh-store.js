@@ -524,7 +524,7 @@
     var btnTxt = st === "fetching" ? T().storeFetching : st === "err" ? T().storeRetry :
       st === "done" ? T().storeReimport : T().storeImport;
     var dis = st === "fetching" ? " disabled" : "";
-    return '<div class="store-item' + (st === "done" ? " imported" : "") + '">' +
+    return '<div class="store-item' + (st === "done" ? " imported" : "") + '" data-id="' + escapeHtml(e.id) + '">' +
       '<span class="info"><span class="nm">' + escapeHtml(storePick(e, "label")) + '</span>' +
       '<span class="ds">' + escapeHtml(storePick(e, "sub") || "") + escapeHtml(sizeTxt) + '</span></span>' +
       '<button type="button" class="' + btnCls + '" data-fetch="' + escapeHtml(e.id) + '" data-testid="store-fetch"' + dis + '>' +
@@ -540,12 +540,16 @@
     var html = [];
     var i, j, e;
     if (storeQuery) {
+      // 中英两个字段都参与匹配：中文界面也能用英文关键词搜，反之亦然；
+      // 多个关键词（空白分隔）取交集命中，"walk normal 001" 能命中 "Walk (normal 001)"
+      var terms = storeQuery.split(/\s+/).filter(Boolean);
       var hits = [];
-      // 中英两个字段都参与匹配：中文界面也能用英文关键词搜，反之亦然
       for (i = 0; i < d.entries.length; i++) {
         e = d.entries[i];
-        if ((e.labelEn + " " + e.subEn + " " + e.descEn + " " + e.labelZh + " " + e.subZh + " " + e.descZh)
-          .toLowerCase().indexOf(storeQuery) >= 0) hits.push(e);
+        var hay = (e.labelEn + " " + e.subEn + " " + e.descEn + " " + e.labelZh + " " + e.subZh + " " + e.descZh).toLowerCase();
+        var all = true;
+        for (var ti = 0; ti < terms.length; ti++) if (hay.indexOf(terms[ti]) < 0) { all = false; break; }
+        if (all) hits.push(e);
       }
       for (j = 0; j < Math.min(hits.length, B_SEARCH_CAP); j++) html.push(storeItemHtml(hits[j]));
       if (!hits.length) html.push('<div class="store-empty">' + escapeHtml(T().storeEmpty) + '</div>');

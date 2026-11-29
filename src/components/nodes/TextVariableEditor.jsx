@@ -9,6 +9,7 @@ export default function TextVariableEditor({
   resolvedValue,
   onChange,
   references = [],
+  referenceVideos = [],
   placeholder,
   valueFormat = 'text',
   singleLine = false,
@@ -52,7 +53,14 @@ export default function TextVariableEditor({
   return <PromptTextEditor
     value={editorValue}
     onChange={onChange}
-    references={references}
+    references={[
+      ...references,
+      ...referenceVideos.map((url, index) => ({
+        url,
+        label: `视频${index + 1}`,
+        key: `@视频${index + 1}`,
+      })),
+    ]}
     placeholder={placeholder}
     className={className}
     variables={variables}

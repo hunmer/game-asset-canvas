@@ -353,6 +353,7 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10"/></svg>
       <span id="export-btn-label">Export</span>
     </button>
+    <button id="action-table-export-btn" class="hdr-btn primary" type="button" hidden>导出动作表</button>
     <button id="batch-export-btn" class="hdr-btn primary" hidden data-testid="batch-export-btn">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4.5" width="8" height="9" rx="1.5"/><path d="M5.5 4.5v-1c0-.55.45-1 1-1h6c.55 0 1 .45 1 1v6"/></svg>
       <span id="batch-export-btn-label">导出全部</span>
@@ -4953,7 +4954,7 @@ version 0.6.9
       favEmpty: "暂无收藏：点击动作右侧的星标即可收藏", favAria: "收藏",
       exportBtn: "导出", langBtn: "EN",
       dlgTitle: "导出动画", dlgClose: "取消",
-      batchExportBtn: "导出全部", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除", batchClickTip: "点击切换到该动作",
+      batchExportBtn: "导出全部", actionTableExport: "导出动作表", actionTableLimit: "3×3 动作表最多可导出 9 个动作，请先移除多余动作。", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除", batchClickTip: "点击切换到该动作",
       dlgTitleBatch: "批量导出动画", batchCountUnit: "个动作", batchSkipAlert: "以下 {n} 个动作缺少所需方向数据，将被跳过：",
       videoTtl: "导出视频", videoDsc: "WebM 格式 · 当前动作连续播放 2 个循环",
       framesTtl: "导出序列帧", framesDsc: "全部帧逐张导出 PNG 图片",
@@ -5016,7 +5017,7 @@ version 0.6.9
       favEmpty: "No favorites yet — click the star next to a motion to add one", favAria: "Favorite",
       exportBtn: "Export", langBtn: "中文",
       dlgTitle: "Export animation", dlgClose: "Cancel",
-      batchExportBtn: "Export all", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list", batchClickTip: "Click to switch to this motion",
+      batchExportBtn: "Export all", actionTableExport: "Export motion table", actionTableLimit: "A 3×3 motion table holds up to 9 motions. Remove extra motions first.", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list", batchClickTip: "Click to switch to this motion",
       dlgTitleBatch: "Batch export animations", batchCountUnit: "motions", batchSkipAlert: "{n} motions lack the required direction data and will be skipped: ",
       videoTtl: "Export video", videoDsc: "WebM · plays the current motion for 2 loops",
       framesTtl: "Export frames", framesDsc: "All frames as separate PNG images",
@@ -6022,7 +6023,7 @@ version 0.6.9
     var btnTxt = st === "fetching" ? T().storeFetching : st === "err" ? T().storeRetry :
       st === "done" ? T().storeReimport : T().storeImport;
     var dis = st === "fetching" ? " disabled" : "";
-    return '<div class="store-item' + (st === "done" ? " imported" : "") + '">' +
+    return '<div class="store-item' + (st === "done" ? " imported" : "") + '" data-id="' + escapeHtml(e.id) + '">' +
       '<span class="info"><span class="nm">' + escapeHtml(storePick(e, "label")) + '</span>' +
       '<span class="ds">' + escapeHtml(storePick(e, "sub") || "") + escapeHtml(sizeTxt) + '</span></span>' +
       '<button type="button" class="' + btnCls + '" data-fetch="' + escapeHtml(e.id) + '" data-testid="store-fetch"' + dis + '>' +
@@ -6038,12 +6039,16 @@ version 0.6.9
     var html = [];
     var i, j, e;
     if (storeQuery) {
+      // 中英两个字段都参与匹配：中文界面也能用英文关键词搜，反之亦然；
+      // 多个关键词（空白分隔）取交集命中，"walk normal 001" 能命中 "Walk (normal 001)"
+      var terms = storeQuery.split(/\s+/).filter(Boolean);
       var hits = [];
-      // 中英两个字段都参与匹配：中文界面也能用英文关键词搜，反之亦然
       for (i = 0; i < d.entries.length; i++) {
         e = d.entries[i];
-        if ((e.labelEn + " " + e.subEn + " " + e.descEn + " " + e.labelZh + " " + e.subZh + " " + e.descZh)
-          .toLowerCase().indexOf(storeQuery) >= 0) hits.push(e);
+        var hay = (e.labelEn + " " + e.subEn + " " + e.descEn + " " + e.labelZh + " " + e.subZh + " " + e.descZh).toLowerCase();
+        var all = true;
+        for (var ti = 0; ti < terms.length; ti++) if (hay.indexOf(terms[ti]) < 0) { all = false; break; }
+        if (all) hits.push(e);
       }
       for (j = 0; j < Math.min(hits.length, B_SEARCH_CAP); j++) html.push(storeItemHtml(hits[j]));
       if (!hits.length) html.push('<div class="store-empty">' + escapeHtml(T().storeEmpty) + '</div>');
@@ -6491,6 +6496,7 @@ version 0.6.9
     document.getElementById("export-btn-label").textContent = T().exportBtn;
     var batchLbl = document.getElementById("batch-export-btn-label");
     if (batchLbl) batchLbl.textContent = T().batchExportBtn;
+    document.getElementById("action-table-export-btn").textContent = T().actionTableExport;
     renderBatchBar(); // 队列缩略图 title/删除提示随语言刷新
     var impLbl = document.getElementById("import-btn-label");
     if (impLbl) impLbl.textContent = T().importFileBtn;
@@ -6635,7 +6641,14 @@ version 0.6.9
   function deliverBatch() {
     var c = batchCollect;
     batchCollect = null;
-    if (!c || !c.files.length) return;
+    if (!c) return;
+    if (c.mode === "action-table") {
+      parent.postMessage({ type: "pixellab-anim:export", payload: {
+        kind: "action-table", files: c.files.length === c.count ? c.files : []
+      } }, "*");
+      return;
+    }
+    if (!c.files.length) return;
     if (c.mode === "import") {
       parent.postMessage({ type: "pixellab-anim:export", payload: {
         kind: c.kind, label: batchSummary(), batch: true, motions: c.count, files: c.files
@@ -6680,7 +6693,13 @@ version 0.6.9
       var name = state.animId + "." + state.dir + ".webm";
       if (batchCollect) {
         blobToDataUrl(blob, function (dataUrl) {
-          batchCollect.files.push({ name: name, dataUrl: dataUrl, mime: "video/webm" });
+          var file = { name: name, dataUrl: dataUrl, mime: "video/webm" };
+          if (batchCollect.mode === "action-table") {
+            var meta = batchMeta(state.animId, state.model);
+            file.label = meta ? meta.label : state.animId;
+            file.description = meta && meta.description || "";
+          }
+          batchCollect.files.push(file);
           finishExport(was);
         });
       } else if (mode === "import") {
@@ -6940,7 +6959,8 @@ version 0.6.9
     });
     listEl.appendChild(add);
     var be = document.getElementById("batch-export-btn");
-    if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; } // 数量超 1 才显示
+    if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; }
+    document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
   }
   function updateExportDialogTexts() {
     var t = T();
@@ -6959,14 +6979,14 @@ version 0.6.9
     hideProgress();
     modalEl().classList.add("show");
   }
-  function runBatch(kind, mode) {
-    if (exporting || batchActive || !batchList.length) return;
+  function runBatch(kind, mode, items) {
+    if (exporting || batchActive || !(items || batchList).length) return;
     var was = pauseForExport();
     // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
     var needDirs = null;
     if (kind === "four") needDirs = ["south", "east", "north", "west"];
     else if (kind === "eight") needDirs = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
-    var list = batchList.slice(), skipped = [];
+    var list = (items || batchList).slice(), skipped = [];
     if (needDirs) {
       list = list.filter(function (it) {
         var ok = true;
@@ -7016,7 +7036,7 @@ version 0.6.9
       if (itemModel !== state.model) switchModel(itemModel, { skipReload: true, silentPersist: true, silentNotify: true });
       if (!loadAnim(item.id, item.dir)) { next(); return; }
       pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
-      if (sub) sub.textContent = batchSummary() + " · " + i + " / " + list.length;
+      if (sub) sub.textContent = (mode === "action-table" ? T().actionTableExport : batchSummary()) + " · " + i + " / " + list.length;
       if (kind === "four" || kind === "eight") {
         var n = state.anim.f.length;
         state.frame = Math.floor((n - 1) / 2); // 批量方向图取中间帧（与缩略图一致）
@@ -7042,6 +7062,15 @@ version 0.6.9
     modalEl().addEventListener("click", function (e) { if (e.target === modalEl()) closeExport(); });
     // 非嵌入环境（独立打开）隐藏「导入到画布」按钮
     var embedded = window.parent && window.parent !== window;
+    var tableButton = document.getElementById("action-table-export-btn");
+    tableButton.hidden = !embedded;
+    tableButton.addEventListener("click", function () {
+      if (!state.animId) return;
+      if (batchList.length > 9) { alert(T().actionTableLimit); return; }
+      var items = batchList.length ? batchList : [{ id: state.animId, dir: state.dir, model: state.model }];
+      document.getElementById("dlg-title").textContent = T().actionTableExport;
+      runBatch("video", "action-table", items);
+    });
     ["video", "frames", "sheet", "four", "eight"].forEach(function (k) {
       var imBtn = document.getElementById("opt-" + k + "-im");
       if (imBtn && !embedded) imBtn.style.display = "none";

@@ -91,7 +91,14 @@
   function deliverBatch() {
     var c = batchCollect;
     batchCollect = null;
-    if (!c || !c.files.length) return;
+    if (!c) return;
+    if (c.mode === "action-table") {
+      parent.postMessage({ type: "pixellab-anim:export", payload: {
+        kind: "action-table", files: c.files.length === c.count ? c.files : []
+      } }, "*");
+      return;
+    }
+    if (!c.files.length) return;
     if (c.mode === "import") {
       parent.postMessage({ type: "pixellab-anim:export", payload: {
         kind: c.kind, label: batchSummary(), batch: true, motions: c.count, files: c.files
@@ -136,7 +143,13 @@
       var name = state.animId + "." + state.dir + ".webm";
       if (batchCollect) {
         blobToDataUrl(blob, function (dataUrl) {
-          batchCollect.files.push({ name: name, dataUrl: dataUrl, mime: "video/webm" });
+          var file = { name: name, dataUrl: dataUrl, mime: "video/webm" };
+          if (batchCollect.mode === "action-table") {
+            var meta = batchMeta(state.animId, state.model);
+            file.label = meta ? meta.label : state.animId;
+            file.description = meta && meta.description || "";
+          }
+          batchCollect.files.push(file);
           finishExport(was);
         });
       } else if (mode === "import") {
@@ -396,7 +409,8 @@
     });
     listEl.appendChild(add);
     var be = document.getElementById("batch-export-btn");
-    if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; } // 数量超 1 才显示
+    if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; }
+    document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
   }
   function updateExportDialogTexts() {
     var t = T();
@@ -415,14 +429,14 @@
     hideProgress();
     modalEl().classList.add("show");
   }
-  function runBatch(kind, mode) {
-    if (exporting || batchActive || !batchList.length) return;
+  function runBatch(kind, mode, items) {
+    if (exporting || batchActive || !(items || batchList).length) return;
     var was = pauseForExport();
     // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
     var needDirs = null;
     if (kind === "four") needDirs = ["south", "east", "north", "west"];
     else if (kind === "eight") needDirs = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
-    var list = batchList.slice(), skipped = [];
+    var list = (items || batchList).slice(), skipped = [];
     if (needDirs) {
       list = list.filter(function (it) {
         var ok = true;
@@ -472,7 +486,7 @@
       if (itemModel !== state.model) switchModel(itemModel, { skipReload: true, silentPersist: true, silentNotify: true });
       if (!loadAnim(item.id, item.dir)) { next(); return; }
       pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
-      if (sub) sub.textContent = batchSummary() + " · " + i + " / " + list.length;
+      if (sub) sub.textContent = (mode === "action-table" ? T().actionTableExport : batchSummary()) + " · " + i + " / " + list.length;
       if (kind === "four" || kind === "eight") {
         var n = state.anim.f.length;
         state.frame = Math.floor((n - 1) / 2); // 批量方向图取中间帧（与缩略图一致）
@@ -498,6 +512,15 @@
     modalEl().addEventListener("click", function (e) { if (e.target === modalEl()) closeExport(); });
     // 非嵌入环境（独立打开）隐藏「导入到画布」按钮
     var embedded = window.parent && window.parent !== window;
+    var tableButton = document.getElementById("action-table-export-btn");
+    tableButton.hidden = !embedded;
+    tableButton.addEventListener("click", function () {
+      if (!state.animId) return;
+      if (batchList.length > 9) { alert(T().actionTableLimit); return; }
+      var items = batchList.length ? batchList : [{ id: state.animId, dir: state.dir, model: state.model }];
+      document.getElementById("dlg-title").textContent = T().actionTableExport;
+      runBatch("video", "action-table", items);
+    });
     ["video", "frames", "sheet", "four", "eight"].forEach(function (k) {
       var imBtn = document.getElementById("opt-" + k + "-im");
       if (imBtn && !embedded) imBtn.style.display = "none";

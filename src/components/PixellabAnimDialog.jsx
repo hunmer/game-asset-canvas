@@ -13,12 +13,13 @@ import { buildPixellabAnimUrl } from '../utils/pixellab-anim';
  *
  * 导出协议（iframe → parent postMessage，source 精确匹配 iframe）：
  *   { type: 'pixellab-anim:export', payload: {
- *       kind: 'video' | 'frames' | 'sheet',
+ *       kind: 'video' | 'frames' | 'sheet' | 'action-table',
  *       animId, dir, label,
  *       files: [{ name, dataUrl, mime }],
  *       frameCount?, grid? (sheet: {columns,rows,frameWidth,frameHeight,frames,fps})
  *       batch?, motions? (批量导出：末尾合并成一条消息，files 含全部动作的产物)
  *   } }
+ * action-table → 上传动作视频，并把每项的 label / description 交给动作表节点
  * video → 上传全部 webm → onSave({ videos: urls })
  * frames → 逐张上传 png → onSave({ images: urls })
  * sheet → 上传全部 png → onSave({ images: urls })（单个=1 张；批量=N 张。
@@ -40,7 +41,7 @@ import { buildPixellabAnimUrl } from '../utils/pixellab-anim';
  * @param {(sel: { animId: string, dir: string, label?: string, rotation?: number, cameraHeight?: number }) => void} [props.onSelection]
  *   播放器内选择变化回调（300ms 防抖；关窗时冲刷），节点侧写 data.animState 持久化
  */
-export default function PixellabAnimDialog({ open, onClose, onSave, selection, onSelection }) {
+export default function PixellabAnimDialog({ open, onClose, onSave, onActionTable, selection, onSelection }) {
   const [animUrl, setAnimUrl] = useState('');
   const [loadError, setLoadError] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
@@ -48,6 +49,9 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
   const iframeRef = useRef(null);
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
+  const onActionTableRef = useRef(onActionTable);
+  onActionTableRef.current = onActionTable;
+  const uploadingTableRef = useRef(false);
   const onSelectionRef = useRef(onSelection);
   onSelectionRef.current = onSelection;
   const selectionRef = useRef(selection);
@@ -105,13 +109,23 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
       if (msg.type !== 'pixellab-anim:export') return;
       const p = msg.payload || {};
       const files = Array.isArray(p.files) ? p.files.filter((f) => f && f.dataUrl) : [];
+      if (p.kind === 'action-table' && uploadingTableRef.current) return;
       if (!files.length) {
-        setStatusMsg('页面没有发送导出内容');
+        setStatusMsg(p.kind === 'action-table' ? '导入失败：部分动作未成功导出，请重试' : '页面没有发送导出内容');
         return;
       }
       setImporting(true);
       try {
-        if (p.kind === 'video') {
+        if (p.kind === 'action-table') {
+          uploadingTableRef.current = true;
+          const actions = [];
+          for (const file of files) {
+            setStatusMsg(`正在上传动作 ${actions.length + 1} / ${files.length}…`);
+            const video = await uploadDataUrl(file.dataUrl, file.name, file.mime);
+            actions.push({ video, name: file.label || file.name, note: file.description || '' });
+          }
+          onActionTableRef.current?.(actions);
+        } else if (p.kind === 'video') {
           const urls = [];
           for (let i = 0; i < files.length; i++) {
             setStatusMsg(`正在上传视频 ${i + 1} / ${files.length}…`);
@@ -144,6 +158,7 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
         console.error('[pixellab-anim-dialog] import failed:', err);
         setStatusMsg(`导入失败：${err?.message || err}`);
       } finally {
+        if (p.kind === 'action-table') uploadingTableRef.current = false;
         setImporting(false);
       }
     };
@@ -161,7 +176,7 @@ export default function PixellabAnimDialog({ open, onClose, onSave, selection, o
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose?.(); }}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o && !uploadingTableRef.current) onClose?.(); }}>
       <DialogContent
         className="gap-0 p-0 overflow-hidden flex flex-col w-[92vw] max-w-[92vw] sm:max-w-none"
         style={{ width: '92vw', maxWidth: '92vw', maxHeight: '94vh', height: '94vh' }}

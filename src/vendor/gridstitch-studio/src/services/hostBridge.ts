@@ -11,15 +11,18 @@
  *   - iframe→父 `gridstitch:exported`：
  *       payload = { images: [{ dataUrl, fileName }] }，失败时 images=[] 且带 error 字段
  *
- * 独立打开（非 iframe）时全部逻辑自动关闭，不影响本地使用。
+ * 动作表另外使用 load-videos / videos-loaded / export-video / video-exported，
+ * 通过 Blob 导入及回传视频，并回传各方格对应的原始动作序号。
+ *
+ * 独立打开（非 iframe）时关闭宿主桥接。
  *
  * 与 litecanvas 不同：useAppStore 是自定义 hook（React state）而非全局 zustand store，
  * 没有 getState()，因此 useHostBridge(store) 需在 App.tsx 内传入 useAppStore() 的返回值，
  * 内部用 ref 保持最新引用。
  */
 import { useEffect, useRef } from 'react';
-import type { CutoutConfig, Frame, GridConfig } from '../types';
-import { exportCompositeImage, loadImageFiles } from '../engine';
+import { DEFAULT_CUTOUT_CONFIG, DEFAULT_GRID_CONFIG, type CutoutConfig, type Frame, type GridConfig } from '../types';
+import { computeGridLayout, exportCompositeImage, exportCompositeVideo, loadImageFiles, loadVideoFiles } from '../engine';
 
 const MSG_READY = 'gridstitch:ready';
 const MSG_LOAD_IMAGES = 'gridstitch:load-images';
@@ -32,6 +35,7 @@ interface HostBridgeStore {
   gridConfig: GridConfig;
   cutoutConfig: CutoutConfig;
   activePresetName: string;
+  updateGridConfig: (patch: Partial<GridConfig>, recordHistory?: boolean) => void;
   addFrames: (newFrames: Frame[], replaceAll?: boolean) => void;
   pushToast: (message: string, kind?: 'info' | 'warn' | 'error') => void;
 }
@@ -103,6 +107,60 @@ export function useHostBridge(store: HostBridgeStore): void {
       }
     };
 
+    let actionFrameIds: string[] = [];
+    const handleLoadVideos = async (payload: {
+      videos: { blob: Blob; fileName: string }[];
+      grid: { columns: number; rows: number };
+    }) => {
+      const { videos, grid } = payload;
+      const files = videos.map(({ blob, fileName }) => new File([blob], fileName, { type: blob.type }));
+      const { frames, errors } = await loadVideoFiles(files, 0, 0);
+      if (errors.length || frames.length !== videos.length) {
+        frames.forEach((frame) => { if (frame.source.videoUrl) URL.revokeObjectURL(frame.source.videoUrl); });
+        throw new Error(errors.join('；') || '部分动作视频未载入');
+      }
+      actionFrameIds = frames.map((frame) => frame.id);
+      const st = storeRef.current;
+      st.addFrames(frames, true);
+      st.updateGridConfig({
+        ...DEFAULT_GRID_CONFIG,
+        columns: grid.columns,
+        minRows: grid.rows,
+        cellMode: 'uniform',
+        uniformSource: 'manual',
+        cellSize: { width: 384, height: 384 },
+        background: '#00FF00',
+        showGridLines: true,
+        gridLineColor: '#D3D3D3',
+      }, false);
+      postToParent('gridstitch:videos-loaded');
+    };
+
+    const handleExportVideo = async (payload: { columns: number; rows: number }) => {
+      const { frames, gridConfig } = storeRef.current;
+      const { columns, rows } = payload;
+      const layout = computeGridLayout(frames, gridConfig);
+      const slots: (number | null)[] = Array(columns * rows).fill(null);
+      if (
+        layout.columns !== columns || layout.rows !== rows || gridConfig.mergedCells.length ||
+        layout.totalWidth * rows !== layout.totalHeight * columns ||
+        layout.placed.length !== actionFrameIds.length || !actionFrameIds.length
+      ) {
+        throw new Error(`请保留 ${columns}×${rows} 方格及全部动作视频`);
+      }
+      for (const { frame, row, col } of layout.placed) {
+        const actionIndex = actionFrameIds.indexOf(frame.id);
+        if (actionIndex < 0) throw new Error('请保留原动作视频');
+        slots[row * columns + col] = actionIndex;
+      }
+
+      const result = await exportCompositeVideo(frames, gridConfig, DEFAULT_CUTOUT_CONFIG);
+      postToParent('gridstitch:video-exported', {
+        video: { blob: result.blob, fileName: result.filename },
+        slots,
+      });
+    };
+
     const handleExport = async (payload: {
       format?: 'png' | 'jpeg' | 'webp';
       quality?: number;
@@ -128,12 +186,20 @@ export function useHostBridge(store: HostBridgeStore): void {
     };
 
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const msg = event.data;
       if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
       if (msg.type === MSG_LOAD_IMAGES) {
         handleLoadImages(msg.payload).catch((err) =>
           console.error('[gridstitch-hostbridge] load-images failed:', err)
+        );
+      } else if (msg.type === 'gridstitch:load-videos') {
+        handleLoadVideos(msg.payload).catch((err) =>
+          postToParent('gridstitch:videos-loaded', { error: String(err?.message || err) })
+        );
+      } else if (msg.type === 'gridstitch:export-video') {
+        handleExportVideo(msg.payload).catch((err) =>
+          postToParent('gridstitch:video-exported', { error: String(err?.message || err) })
         );
       } else if (msg.type === MSG_EXPORT) {
         handleExport(msg.payload).catch((err) =>

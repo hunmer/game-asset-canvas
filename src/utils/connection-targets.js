@@ -37,6 +37,7 @@ const TEXT_OUTPUT_NODE_TYPES = new Set([
 ]);
 
 const VIDEO_OUTPUT_NODE_TYPES = new Set([
+  NODE_TYPES.actionTable,
   NODE_TYPES.videoGenerator,
   NODE_TYPES.videoDisplay,
 ]);
