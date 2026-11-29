@@ -14,6 +14,28 @@ export const GALLERY_LIBRARIES = Object.fromEntries(Object.entries(catalog).map(
   }];
 }));
 
-export function isGalleryNodeType(type) {
-  return Object.prototype.hasOwnProperty.call(GALLERY_LIBRARIES, type);
+/**
+ * 合并图库节点（NODE_TYPES.galleryLibrary）的库展示顺序。
+ * 目录注册顺序即 chip 顺序：服装 → 动画服装 → 脸型 → 姿势 → 深度 → 二次元。
+ */
+export const GALLERY_LIBRARY_ORDER = Object.keys(GALLERY_LIBRARIES);
+
+/** 六库总张数（合并节点卡片摘要用） */
+export const GALLERY_LIBRARY_TOTAL = GALLERY_LIBRARY_ORDER.reduce(
+  (sum, key) => sum + (GALLERY_LIBRARIES[key]?.COUNT || 0),
+  0,
+);
+
+/**
+ * 按库顺序汇总跨库已选（合并图库节点的输出 = 跨库已选并集）。
+ * @param {Record<string, {selectedIds?: string[]}>} browsing 每库浏览状态
+ * @returns {Array<{key: string, id: string}>} 顺序：按 GALLERY_LIBRARY_ORDER 库序 + 库内选择序
+ */
+export function collectGallerySelection(browsing) {
+  const entries = [];
+  for (const key of GALLERY_LIBRARY_ORDER) {
+    const ids = Array.isArray(browsing?.[key]?.selectedIds) ? browsing[key].selectedIds : [];
+    for (const id of ids) entries.push({ key, id });
+  }
+  return entries;
 }

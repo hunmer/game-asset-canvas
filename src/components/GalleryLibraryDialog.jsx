@@ -3,81 +3,127 @@ import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Masonry, toas
 import { Check, Search, X } from '@flow-spaces/ui';
 
 /**
- * 通用图库编辑器弹窗（由服装库泛化）：分类浏览 + 关键词搜索 + 多选缩略图。
- * library 形如 { TITLE, COUNT, ITEMS: [id,分类,关键词][], CATEGORIES: [{name,count}], thumbUrl, rawUrl }。
- * 选择状态在弹窗内本地维护，关闭时经 onApply 一次性写回节点 data（浏览状态），
- * 「应用输出」额外写入 status/output.images；「导入画布」直接调 onExportImages 建图片展示节点。
+ * 素材图库编辑器弹窗（六库合一，由 GalleryLibraryNode 打开）。
+ *
+ *  - libraries: [{ key, library }]，library 形如 { TITLE, COUNT, ITEMS, CATEGORIES, thumbUrl, rawUrl }；
+ *  - browsing: { [key]: { category, keyword, selectedIds } } 每库独立浏览/选择状态，切库不丢已选；
+ *  - 弹窗顶部库切换 chips 行（chip 徽标显示该库已选数），已选计数 = 跨库总数。
+ *
+ * 关闭（任何方式）经 onApply({ activeKey, browsing, selected, applied:false }) 写回浏览状态；
+ * 「应用为输出」applied=true，由节点侧额外写 status/output.images=selected.urls；
+ * 「导入画布」直接调 onExportImages(selected.urls) 建图片展示节点。
  */
 const PAGE_SIZE = 120;
 
 export default function GalleryLibraryDialog({
   open,
-  library,
-  initialCategory,
-  initialKeyword,
-  initialSelectedIds,
+  libraries = [],
+  initialLibraryKey = '',
+  initialBrowsing,
   onApply,
   onClose,
   onExportImages,
 }) {
-  const [category, setCategory] = useState('');
-  const [keyword, setKeyword] = useState('');
-  const [selectedIds, setSelectedIds] = useState([]);
+  const [activeKey, setActiveKey] = useState('');
+  const [browsing, setBrowsing] = useState({});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const scrollRef = useRef(null);
 
-  // 每次打开时从节点 data 同步浏览/选择状态
+  const fallbackKey = libraries[0]?.key || '';
+
+  // 每次打开时从节点 data 同步浏览/选择状态（selectedIds 拷贝，避免直接改节点 data 引用）
   useEffect(() => {
     if (!open) return;
-    setCategory(typeof initialCategory === 'string' ? initialCategory : '');
-    setKeyword(typeof initialKeyword === 'string' ? initialKeyword : '');
-    setSelectedIds(Array.isArray(initialSelectedIds) ? [...initialSelectedIds] : []);
+    const seed = {};
+    for (const { key } of libraries) {
+      const state = initialBrowsing?.[key];
+      seed[key] = {
+        category: typeof state?.category === 'string' ? state.category : '',
+        keyword: typeof state?.keyword === 'string' ? state.keyword : '',
+        selectedIds: Array.isArray(state?.selectedIds) ? [...state.selectedIds] : [],
+      };
+    }
+    setBrowsing(seed);
+    setActiveKey(libraries.some((l) => l.key === initialLibraryKey) ? initialLibraryKey : fallbackKey);
     setVisibleCount(PAGE_SIZE);
-  }, [open, initialCategory, initialKeyword, initialSelectedIds]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅开弹窗时播种，弹窗内交互不重置
+  }, [open]);
 
-  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const activeEntry = libraries.find((l) => l.key === activeKey) || libraries[0];
+  const activeLibrary = activeEntry?.library;
+  const active = browsing[activeKey] || { category: '', keyword: '', selectedIds: [] };
+
+  const selectedTotal = useMemo(
+    () => libraries.reduce((sum, { key }) => sum + (browsing[key]?.selectedIds?.length || 0), 0),
+    [libraries, browsing],
+  );
+
+  const selectedSet = useMemo(() => new Set(active.selectedIds), [active.selectedIds]);
 
   const filtered = useMemo(() => {
-    const kw = keyword.trim().toLowerCase();
-    return library.ITEMS.filter(([cid, cat, kws]) => {
-      if (category && cat !== category) return false;
+    if (!activeLibrary) return [];
+    const kw = active.keyword.trim().toLowerCase();
+    return activeLibrary.ITEMS.filter(([cid, cat, kws]) => {
+      if (active.category && cat !== active.category) return false;
       if (!kw) return true;
       return cid.toLowerCase().includes(kw) || kws.toLowerCase().includes(kw);
     });
-  }, [library, category, keyword]);
+  }, [activeLibrary, active.category, active.keyword]);
 
   const visible = filtered.slice(0, visibleCount);
 
+  const patchActive = (patch) => {
+    setBrowsing((prev) => ({
+      ...prev,
+      [activeKey]: { ...(prev[activeKey] || { category: '', keyword: '', selectedIds: [] }), ...patch },
+    }));
+  };
+
   const toggleSelect = (cid) => {
-    setSelectedIds((prev) => (prev.includes(cid) ? prev.filter((x) => x !== cid) : [...prev, cid]));
+    const prevSel = browsing[activeKey]?.selectedIds || [];
+    const next = prevSel.includes(cid) ? prevSel.filter((x) => x !== cid) : [...prevSel, cid];
+    patchActive({ selectedIds: next });
   };
 
   const selectAllFiltered = () => {
-    setSelectedIds((prev) => [...new Set([...prev, ...filtered.map((it) => it[0])])]);
+    const prevSel = browsing[activeKey]?.selectedIds || [];
+    patchActive({ selectedIds: [...new Set([...prevSel, ...filtered.map((it) => it[0])])] });
   };
 
-  const handleClose = () => {
-    // 任何关闭方式都先保存浏览/选择状态，避免误点遮罩丢选择
-    onApply?.({ category, keyword, selectedIds });
+  const switchLibrary = (key) => {
+    if (key === activeKey) return;
+    setActiveKey(key);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  // 跨库汇总已选（按 libraries 顺序）：entries=[{key,id,url}]，urls 去掉无效 URL
+  const collectSelected = () => {
+    const entries = [];
+    for (const { key, library } of libraries) {
+      const ids = browsing[key]?.selectedIds || [];
+      for (const id of ids) entries.push({ key, id, url: library?.rawUrl?.(id) || '' });
+    }
+    return { entries, urls: entries.map((e) => e.url).filter(Boolean) };
+  };
+
+  // 任何关闭方式都先保存浏览/选择状态，避免误点遮罩丢选择；
+  // applied=true 时节点侧额外写 status/output.images
+  const handleApply = (applied) => {
+    const selected = collectSelected();
+    onApply?.({ activeKey, browsing, selected, applied });
     onClose?.();
   };
 
-  const handleApply = () => {
-    onApply?.({
-      category,
-      keyword,
-      selectedIds,
-      status: selectedIds.length ? 'done' : 'idle',
-      output: { images: selectedIds.map(library.rawUrl) },
-    });
-    onClose?.();
-  };
+  const handleClose = () => handleApply(false);
 
   const handleExportToCanvas = () => {
-    if (!selectedIds.length) return;
-    onExportImages?.(selectedIds.map(library.rawUrl));
-    toast(`已导入 ${selectedIds.length} 张到画布`);
+    const { urls } = collectSelected();
+    if (!urls.length) return;
+    onExportImages?.(urls);
+    toast(`已导入 ${urls.length} 张到画布`);
   };
+
+  if (!activeLibrary) return null;
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) handleClose(); }}>
@@ -87,23 +133,54 @@ export default function GalleryLibraryDialog({
       >
         <DialogHeader className="flex-row items-center justify-between border-b border-border px-4 py-3 pr-12">
           <DialogTitle className="text-sm">
-            {library.TITLE}（{library.COUNT} 张）
+            {`素材图库 · ${activeLibrary.TITLE}`}（{activeLibrary.COUNT} 张）
           </DialogTitle>
-          <span className="text-xs text-muted-foreground">已选 {selectedIds.length} 张</span>
+          <span className="text-xs text-muted-foreground">已选 {selectedTotal} 张</span>
         </DialogHeader>
+
+        {/* 库切换行：chip 内小徽标显示该库已选数 */}
+        <div className="flex flex-wrap gap-1 border-b border-border px-4 py-2.5">
+            {libraries.map(({ key, library }) => {
+              const isActive = key === activeKey;
+              const sel = browsing[key]?.selectedIds?.length || 0;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => switchLibrary(key)}
+                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
+                  }`}
+                >
+                  <span>{library.TITLE} {library.COUNT}</span>
+                  {sel > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 text-[10px] leading-4 ${
+                        isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary/15 text-primary'
+                      }`}
+                    >
+                      选 {sel}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+        </div>
 
         {/* 工具行：分类 chips + 搜索 */}
         <div className="flex flex-col gap-2 border-b border-border px-4 py-2.5">
           <div className="flex flex-wrap gap-1">
-            {[{ name: '全部', count: library.COUNT }, ...library.CATEGORIES].map((cat) => {
-              const active = (category || '全部') === cat.name;
+            {[{ name: '全部', count: activeLibrary.COUNT }, ...activeLibrary.CATEGORIES].map((cat) => {
+              const active2 = (active.category || '全部') === cat.name;
               return (
                 <button
                   key={cat.name}
                   type="button"
-                  onClick={() => { setCategory(cat.name === '全部' ? '' : cat.name); setVisibleCount(PAGE_SIZE); }}
+                  onClick={() => { patchActive({ category: cat.name === '全部' ? '' : cat.name }); setVisibleCount(PAGE_SIZE); }}
                   className={`rounded-full px-2.5 py-1 text-xs transition ${
-                    active
+                    active2
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
                   }`}
@@ -117,16 +194,16 @@ export default function GalleryLibraryDialog({
             <div className="flex flex-1 items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1.5 focus-within:border-primary">
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input
-                value={keyword}
-                onChange={(e) => { setKeyword(e.target.value); setVisibleCount(PAGE_SIZE); }}
+                value={active.keyword}
+                onChange={(e) => { patchActive({ keyword: e.target.value }); setVisibleCount(PAGE_SIZE); }}
                 placeholder="搜索 ID / 关键词"
                 className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
-              {keyword && (
+              {active.keyword && (
                 <button
                   type="button"
                   title="清空搜索"
-                  onClick={() => { setKeyword(''); setVisibleCount(PAGE_SIZE); }}
+                  onClick={() => { patchActive({ keyword: '' }); setVisibleCount(PAGE_SIZE); }}
                   className="shrink-0 text-muted-foreground transition hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
@@ -146,11 +223,11 @@ export default function GalleryLibraryDialog({
             </button>
             <button
               type="button"
-              onClick={() => setSelectedIds([])}
-              disabled={!selectedIds.length}
+              onClick={() => patchActive({ selectedIds: [] })}
+              disabled={!active.selectedIds.length}
               className="shrink-0 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition hover:border-primary/50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              清空已选
+              清空本库已选
             </button>
           </div>
         </div>
@@ -184,7 +261,7 @@ export default function GalleryLibraryDialog({
                     }`}
                   >
                     <img
-                      src={library.thumbUrl(cid)}
+                      src={activeLibrary.thumbUrl(cid)}
                       alt={kws}
                       loading="lazy"
                       draggable={false}
@@ -218,11 +295,11 @@ export default function GalleryLibraryDialog({
             variant="outline"
             size="sm"
             onClick={handleExportToCanvas}
-            disabled={!selectedIds.length}
+            disabled={!selectedTotal}
           >
-            导入画布（{selectedIds.length}）
+            导入画布（{selectedTotal}）
           </Button>
-          <Button size="sm" onClick={handleApply} disabled={!selectedIds.length}>
+          <Button size="sm" onClick={() => handleApply(true)} disabled={!selectedTotal}>
             应用为输出
           </Button>
         </div>

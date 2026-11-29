@@ -6,7 +6,9 @@ export const VALID_NODE_TYPES = [
   'depthExtract', 'pixelBuilding', 'pixelFx', 'lpcCharacter', 'pixellabAnim', 'pixelAtlasSearch', 'directorDesk', 'photopea', 'liteCanvas', 'pixelLighter', 'spriteStack', 'workflowRunner', 'spineEditor',
   'imageDenoise',
   'pixelIconSearch',
-  'videoDisplay', 'audioDisplay', 'frameEditor', 'maskPaint', 'costumeGallery', 'costumeAnimeGallery', 'portraitGallery', 'poseGallery', 'depthGallery', 'animeGallery', 'uiPrototype', 'note',
+  'videoDisplay', 'audioDisplay', 'frameEditor', 'maskPaint',
+  // 图库六库合并为 galleryLibrary（素材图库，data.library 选库）；旧 6 个单库类型已删除（不做存量迁移）
+  'galleryLibrary', 'uiPrototype', 'note',
 ];
 
 export const NODE_LABELS = {
@@ -19,5 +21,5 @@ export const NODE_LABELS = {
   pixelAtlasSearch: '像素工作室', pixelIconSearch: '像素图标搜索', imageDenoise: '图片去噪', pixelBuilding: '建筑素材生成', pixelFx: '像素特效', lpcCharacter: '角色素材生成', pixellabAnim: '动作模板预览',
   directorDesk: '3D导演台', photopea: '在线PS', liteCanvas: '图片编辑器', pixelLighter: '像素打光', spriteStack: '精灵堆叠', workflowRunner: '执行工作流', spineEditor: '骨骼编辑器',
   videoDisplay: '视频展示', audioDisplay: '音频展示', frameEditor: '帧编辑器',
-  maskPaint: '蒙版绘制', costumeGallery: '服装库', costumeAnimeGallery: '动画服装库', portraitGallery: '脸型库', poseGallery: '姿势库', depthGallery: '深度库', animeGallery: '二次元库', uiPrototype: 'UI原型绘制', note: '便签',
+  maskPaint: '蒙版绘制', galleryLibrary: '素材图库', uiPrototype: 'UI原型绘制', note: '便签',
 };

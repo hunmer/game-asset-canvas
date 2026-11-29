@@ -51,12 +51,7 @@ const VALID_NODE_TYPES = [
   'audioDisplay',  // 音频展示
   'frameEditor',   // 帧编辑器（FrameStudio 视频转序列帧）
   'maskPaint',     // 蒙版绘制（fabric 画笔/套索/矩形）
-  'costumeGallery',// 服装库（分类浏览参考图，多选输出/导入画布）
-  'costumeAnimeGallery',// 动画服装库
-  'portraitGallery',// 脸型库
-  'poseGallery',// 姿势库
-  'depthGallery',// 深度库
-  'animeGallery',// 二次元库
+  'galleryLibrary',// 素材图库（六库合一：服装/动画服装/脸型/姿势/深度/二次元，弹窗内切换库与分类）
   'note',          // 便签
 ];
 
@@ -93,12 +88,7 @@ const NODE_LABELS = {
   frameEditor: '帧编辑器',
   note: '便签',
   maskPaint: '蒙版绘制',
-  costumeGallery: '服装库',
-  costumeAnimeGallery: '动画服装库',
-  portraitGallery: '脸型库',
-  poseGallery: '姿势库',
-  depthGallery: '深度库',
-  animeGallery: '二次元库',
+  galleryLibrary: '素材图库',
 };
 
 function asString(v, def = '') {

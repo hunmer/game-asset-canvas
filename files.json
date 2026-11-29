@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "71d09fb4371ff65d1289e8ad52a0847d",
+  "md5": "c42e0136050bde9f6a64dd33151b593e",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "src/CLAUDE.md",
-      "md5": "25a7153e2474e8a94c2a84a7b5c17c05"
+      "md5": "c64711cd54ecebcb4608cd1a04a18954"
     },
     {
       "path": "src/Memory.md",
@@ -42,7 +42,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "1ae3961628e93cf691c36e93ebde74f0"
+      "md5": "e832a61f448fff1bb954178a13bb36ea"
     },
     {
       "path": "src/api/helpers.js",
@@ -50,7 +50,7 @@
     },
     {
       "path": "src/api.js",
-      "md5": "729d5e609cf008bea66fa06735c6625c"
+      "md5": "30dbab454f0809c102e57f42347ba3af"
     },
     {
       "path": "src/api.test.js",
@@ -406,7 +406,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "0a2b85faa5e531259cc36e2adba79690"
+      "md5": "2912800bb1e3db9e8cb1f9144a9963e7"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -506,7 +506,7 @@
     },
     {
       "path": "src/components/GalleryLibraryDialog.jsx",
-      "md5": "852f61b70d2f19322b3f7dc5cb0eab26"
+      "md5": "bcec74fd335c4ca405a2303877311ed0"
     },
     {
       "path": "src/components/GridStitchDialog.jsx",
@@ -558,7 +558,7 @@
     },
     {
       "path": "src/components/LocalProgramSetup.test.mjs",
-      "md5": "155c863b3c74aff59205be554a19ca70"
+      "md5": "8f4b685298035dabebc7c8e1cb0d1c22"
     },
     {
       "path": "src/components/LpcCharacterDialog.jsx",
@@ -574,7 +574,7 @@
     },
     {
       "path": "src/components/NodeExecuteDialog.jsx",
-      "md5": "0526f277acc076c5ef3e33c1bee33920"
+      "md5": "823cfa2f837acf9e9dbe667155e0d76d"
     },
     {
       "path": "src/components/NodeFormDialog.jsx",
@@ -591,6 +591,10 @@
     {
       "path": "src/components/PhotopeaDialog.jsx",
       "md5": "7428a3ae7cfabe11b974b535729b3826"
+    },
+    {
+      "path": "src/components/PixelAtlasLibraryDialog.jsx",
+      "md5": "dfaa441d825c1ea0a9cd87fa03593fb8"
     },
     {
       "path": "src/components/PixelBuildingDialog.jsx",
@@ -746,7 +750,7 @@
     },
     {
       "path": "src/components/nodes/ActionTableNode.jsx",
-      "md5": "682d5a7a2c0c35d40e1853dfdac54d6b"
+      "md5": "fcf94e1805c2aedc5d47d02628c07210"
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
@@ -798,7 +802,7 @@
     },
     {
       "path": "src/components/nodes/GalleryLibraryNode.jsx",
-      "md5": "14afec3886e33b14dfb0581b95442eab"
+      "md5": "bb911fab8c144234411a3671c5535aa0"
     },
     {
       "path": "src/components/nodes/GridStitchStudioNode.jsx",
@@ -910,7 +914,7 @@
     },
     {
       "path": "src/components/nodes/PixelAtlasSearchNode.jsx",
-      "md5": "8d21e725a7f7d1c67b08d937795441da"
+      "md5": "6355282a55cf59cce0a177d018f00093"
     },
     {
       "path": "src/components/nodes/PixelBuildingNode.jsx",
@@ -1070,7 +1074,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "a266d8ec7d9d4ef7610dc387270f1053"
+      "md5": "289346938c03ee3d2a1d0414c7bfcc48"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1206,7 +1210,7 @@
     },
     {
       "path": "src/python/pixel_atlas.py",
-      "md5": "cc2eb1f8b65a18742901cd060860a52d"
+      "md5": "6805e1d274d20b77063b2a43c3d601c6"
     },
     {
       "path": "src/python/requirements.txt",
@@ -1238,7 +1242,7 @@
     },
     {
       "path": "src/services/pixel-atlas.js",
-      "md5": "d89215c622cf1bc1ea961972443cf5b6"
+      "md5": "2298ea022694a3eac59c2f88caf10dd2"
     },
     {
       "path": "src/services/sprite-stack.js",
@@ -1254,7 +1258,7 @@
     },
     {
       "path": "src/services/tests/pixel-atlas.test.mjs",
-      "md5": "74bdc7f21c8baf1983a87f7993f6d5bc"
+      "md5": "bc7423160220fef2274bed26d2404d37"
     },
     {
       "path": "src/services/tests/tessera-studio.test.mjs",
@@ -1262,7 +1266,7 @@
     },
     {
       "path": "src/tools.js",
-      "md5": "3f58d818d263e436f49f4119644f148b"
+      "md5": "014226b3b859b43b4f337bb8163515f8"
     },
     {
       "path": "src/utils/action-table.js",
@@ -1302,7 +1306,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "da8bf91ba6c748dcf845ca834525af17"
+      "md5": "ed18e307dbb2ade80389b986f63fbdfc"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1394,7 +1398,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "e3a967787083c0ae32fa7358efb00de6"
+      "md5": "4a0d3dc586715d1e89e7a26b21c73474"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -1438,11 +1442,11 @@
     },
     {
       "path": "src/utils/gallery-libraries.js",
-      "md5": "fccaefc02f8c02e93c56a010e6e4cd89"
+      "md5": "9d56a2ed09ae5d0a80349d283fcd7a9f"
     },
     {
       "path": "src/utils/gallery-libraries.test.mjs",
-      "md5": "7fe6195f52212a890dbf41fc4aca0ef6"
+      "md5": "5e081d7aa2c407b3c84dc59e9910b1b8"
     },
     {
       "path": "src/utils/grid-stitch.js",
@@ -1618,7 +1622,7 @@
     },
     {
       "path": "src/utils/pixellab-anim.js",
-      "md5": "3f50b75c38ec271b9702385041b277e0"
+      "md5": "292e0b00103111ddafed89a6f88bde3d"
     },
     {
       "path": "src/utils/processing-controllers.js",
@@ -3989,12 +3993,24 @@
       "md5": "7558e3220f8044cea46b0a99be7157df"
     },
     {
+      "path": "src/vendor/pixellab-anim/.store-cache/bandai-tree.json",
+      "md5": "85ddc87eba58d35d2396e38f2eaa55ba"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/.store-cache/cmu-index.json",
+      "md5": "bda3c7926ba42994be24c870c80963f8"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/.store-cache/cmu-tree.json",
+      "md5": "4eb6d2bd41b78dfa584ab68dcbb12416"
+    },
+    {
       "path": "src/vendor/pixellab-anim/README.md",
-      "md5": "adee977877ca27f20f9d1a9e7239c63e"
+      "md5": "17a9afc66ac2304de687b2c39db773c6"
     },
     {
       "path": "src/vendor/pixellab-anim/app/00-context.js",
-      "md5": "0312a5eee302312739f05991a4fd8c39"
+      "md5": "09d100097f37b2134695d8d2f8e3340a"
     },
     {
       "path": "src/vendor/pixellab-anim/app/01-math.js",
@@ -4006,15 +4022,15 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/03-rig.js",
-      "md5": "a674cd6d827718e15e9580e02ec88ab7"
+      "md5": "fc924d9009355aca3d95d26008571454"
     },
     {
       "path": "src/vendor/pixellab-anim/app/04-camera.js",
-      "md5": "bf6c74cb11a518b9ceb1a3b0acf2669b"
+      "md5": "bd851e4c4624dbe583d8e8fa26028fb9"
     },
     {
       "path": "src/vendor/pixellab-anim/app/05-player.js",
-      "md5": "6b3c37abea2ff83ff0d670ec810536be"
+      "md5": "e7ff3156b3289ae818ce6548ced0db3c"
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
@@ -4022,7 +4038,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
-      "md5": "d7ee6c4261cf23129721434716033dd1"
+      "md5": "fef3e829624495c50af40519ce6412ab"
     },
     {
       "path": "src/vendor/pixellab-anim/app/08-joint-edit.js",
@@ -4030,15 +4046,19 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/09-list.js",
-      "md5": "f1438bbce37d3305f8113843ba4d420c"
+      "md5": "f1bade43d33383f34a2f94416dc0179d"
     },
     {
       "path": "src/vendor/pixellab-anim/app/10-import.js",
-      "md5": "7fb8215d96ca1cd569b7c94a551ae97d"
+      "md5": "84c512ee8f8bcce309600caf4313548a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/app/10a-bvh-store.js",
+      "md5": "f7e6697c0e5cd399053e52e55dc5ff34"
     },
     {
       "path": "src/vendor/pixellab-anim/app/11-controls.js",
-      "md5": "c67adbac3d6e43da978a034baed2ae49"
+      "md5": "a17d07302c8e459b6d928ba33cbca784"
     },
     {
       "path": "src/vendor/pixellab-anim/app/12-apply-lang.js",
@@ -4050,23 +4070,563 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
-      "md5": "fe583e0681e06e5f9575b64f94ffe72c"
+      "md5": "00229ca76cb39dcaf5750022f118a7e4"
     },
     {
       "path": "src/vendor/pixellab-anim/build.cjs",
-      "md5": "ca4697cb7c177c72a43f284259c49981"
+      "md5": "926132c7964105b1811d31558072a0e8"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/chibi.fbx",
+      "md5": "26dae07de6c55f603956861ccc33e23a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.east.json",
+      "md5": "379e1ec90692da447d12e10cf122fdb3"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.json",
+      "md5": "fcb1fe45627873148348d668971c7190"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.north-east.json",
+      "md5": "8009cef5f3b0950ebd28dd267bcc1b59"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.north-west.json",
+      "md5": "2d03a60e4b40e92efa227544dc80ca12"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.north.json",
+      "md5": "c7280168d6291829c714a39bcdfcac46"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.south-east.json",
+      "md5": "0839e442a59ba4bd5ec1a0b56c3ae8fd"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.south-west.json",
+      "md5": "4e51b2209ae307563a7c19529f8d3cfd"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-attack.west.json",
+      "md5": "98516b436b66cfb87394869e3ef40f45"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.east.json",
+      "md5": "b93179b11fab23896b4e3d038dd66ffe"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.json",
+      "md5": "1b9a446289552c54081e386f4a432fbf"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.north-east.json",
+      "md5": "4993c1fef82809c89493800b45cfe52a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.north-west.json",
+      "md5": "bcebc1c1b336459688f325fd2ef312c0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.north.json",
+      "md5": "f51cf90cef624301a76db72fd7c4718a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.south-east.json",
+      "md5": "fe8275e7ecebd3e375340fc99dce1e64"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.south-west.json",
+      "md5": "755f6def21bb94395d29325701558a60"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-cheer.west.json",
+      "md5": "f5ffa830d4674c56c5f62da96deb6ece"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.east.json",
+      "md5": "96a6a9de6b0e3f45a9927ca849b476ad"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.json",
+      "md5": "29d2bd57fee0f78faf6bec4910a05af2"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.north-east.json",
+      "md5": "1f60c52e91952c71f33a47fa397df0f6"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.north-west.json",
+      "md5": "7cd1b8dcb694142f33e1d99517b3e798"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.north.json",
+      "md5": "6baf737f1e95aa0e49a63032bc966188"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.south-east.json",
+      "md5": "f8d36ac4bc8a3733a003d0dd46bc7087"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.south-west.json",
+      "md5": "910ae4a520ab7e41a70c56da396c0549"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-hurt.west.json",
+      "md5": "e3491b6ae611746cef9710a6974f8b68"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.east.json",
+      "md5": "e1030c9cf50711b3e68cde4d98f8efdc"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.json",
+      "md5": "b5d67b65c305ce2eb2e0a7f8db0b38a0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.north-east.json",
+      "md5": "4c56d5178d8e058c29578139b4c98771"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.north-west.json",
+      "md5": "14b079efca21a1044c84d7a17df69835"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.north.json",
+      "md5": "51494d723773c36765af46e857a7b762"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.south-east.json",
+      "md5": "16ddfae316c800b2e00fedc52836fe11"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.south-west.json",
+      "md5": "6d0e42125f862d0d0a5f502155a49fba"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-idle.west.json",
+      "md5": "db526555fa618bb45c2fa6f51fee86d4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.east.json",
+      "md5": "6c9d4569a6ae8185edb1bf2fdeef24d0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.json",
+      "md5": "87696890316ccb26d8c09638b44f103e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.north-east.json",
+      "md5": "0391b716a2fd01740c45187047f7e946"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.north-west.json",
+      "md5": "17271465d2c4b57419f698aa20119045"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.north.json",
+      "md5": "52b4750c555e00f3cf70cb075cfd9b4d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.south-east.json",
+      "md5": "5dee8e9e71b23761a85f62dc5ede4c90"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.south-west.json",
+      "md5": "2a31ddbb74980d5890712fbe4ebd6edc"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-jump.west.json",
+      "md5": "e54bf2a7cc26f510db7f0f6d9c475888"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.east.json",
+      "md5": "db5911133f7d55abf629f59fc055375b"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.json",
+      "md5": "8190b24eb1c9b3d09e513841de2c5e5a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.north-east.json",
+      "md5": "7f84527551d779421ced7a31518e0429"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.north-west.json",
+      "md5": "11add4cab4a1c0090298b274ef0b0e75"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.north.json",
+      "md5": "c9b5ca0f303c39e14ffa61ab6a5f231a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.south-east.json",
+      "md5": "89187edf55a31973b36f4e9ea1895247"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.south-west.json",
+      "md5": "fb914405ddc88084200a7e6e625f39f8"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-run.west.json",
+      "md5": "43a7efee320697d40c695a7ef890729d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.east.json",
+      "md5": "7317e5421bae663fbe8a918e1cb7bfa3"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.json",
+      "md5": "9ff59595590d4f1b1ad21e395ab16fcb"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.north-east.json",
+      "md5": "c60ce732c49591129cdd18bf61929ce6"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.north-west.json",
+      "md5": "309e7aed05af9591958b5f6bee64a179"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.north.json",
+      "md5": "e3e32c6119762d6e1f4e2e855578a752"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.south-east.json",
+      "md5": "c3a7c58fb3fe66176de5796ec0dc3ef4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.south-west.json",
+      "md5": "b1e7da5dbcd7f6f27808003db133fcde"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-walk.west.json",
+      "md5": "201cb65fff0624169250421661397964"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.east.json",
+      "md5": "c6329c728726d745a1c33090476a93ef"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.json",
+      "md5": "7f157f6c8eb3f2b2b20fbb2f6fffd663"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.north-east.json",
+      "md5": "89d8d99908d36da91206080e09005860"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.north-west.json",
+      "md5": "60528a61d86a11e9809f1a44d479de45"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.north.json",
+      "md5": "946f9adabe63d884c5926e9b97fb5049"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.south-east.json",
+      "md5": "9f1b4ad967081a08fbee5321a3a7a17d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.south-west.json",
+      "md5": "0f8c2016eae556e19b74269582250832"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-chibi/chibi-wave.west.json",
+      "md5": "d48165464be134eb148be910c248a1f8"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.east.json",
+      "md5": "94c208155b637e19c56ddfa36b1fa49e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.json",
+      "md5": "f37eedf9fa0dc26c874899f66ecd2e95"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.north-east.json",
+      "md5": "9895acb48f4f377b2aa3517fa97e66fd"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.north-west.json",
+      "md5": "5199eb2c19ca2ab7a10a016e84eb79f2"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.north.json",
+      "md5": "6f31654afd4d69fb81ec1554a30b50a2"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.south-east.json",
+      "md5": "c77f4ed9444b8bd2825ead34813c6bcf"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.south-west.json",
+      "md5": "a4e43fd3eabf64bbe5a1b25ac167bb95"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-attack.west.json",
+      "md5": "3b73597a61dec510dad9af5360d08271"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.east.json",
+      "md5": "951246d07d5f0a2749dd9d74d8e54290"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.json",
+      "md5": "722826263f5810d791f2580beb8431a6"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.north-east.json",
+      "md5": "4b972baba26343094caefeffc32306d3"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.north-west.json",
+      "md5": "85f1265e5c553ea11a4c3d632fa4de6a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.north.json",
+      "md5": "308b3aeef26f57895e61a3122b67e295"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.south-east.json",
+      "md5": "bae92fd81e9699603b2182988944eed0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.south-west.json",
+      "md5": "0f81a7c3a4cd655096042d776cd10dfd"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-cheer.west.json",
+      "md5": "5f2bc62a8c567df2b7848e18413c3787"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.east.json",
+      "md5": "44e98b6b70ca55dd19e9453ac54d171f"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.json",
+      "md5": "c798d7f4b296431573d08e77171389b7"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.north-east.json",
+      "md5": "ffa85337e2002de02ae823f8c6f150b5"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.north-west.json",
+      "md5": "d170de0727b7ed86e050bcb760477e1a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.north.json",
+      "md5": "1973a6eda5cde8b0e66cc75734c8e915"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.south-east.json",
+      "md5": "8b6fd4660083d176dea401b5c72c9b79"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.south-west.json",
+      "md5": "8f52122b11530faaafd65ded3bcac037"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-hurt.west.json",
+      "md5": "67d576e6d51448501483e288130e705d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.east.json",
+      "md5": "680ccdeff6f87a4e9f5ce9d63c47e097"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.json",
+      "md5": "4f6d26028c7e9e52edc4f61c8705c981"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.north-east.json",
+      "md5": "af8f0f6308751a194c754592a3bd9ccf"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.north-west.json",
+      "md5": "39f4b034b458f7b9c5c0f7b029201597"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.north.json",
+      "md5": "87736a35d428c7d425905e330b88d226"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.south-east.json",
+      "md5": "3d0351602c09e6daa9d12a008f5d1512"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.south-west.json",
+      "md5": "064642a7a137a83f34cbb4f9d361f8b0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-idle.west.json",
+      "md5": "79aa9c5204677583bd6fac2451f8404c"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.east.json",
+      "md5": "4ba07d9369249671f01db36f87b2fa9d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.json",
+      "md5": "daac20db2e59ebb179416d638947aa38"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.north-east.json",
+      "md5": "f0304a18a4531aa4b00c129f0404bc66"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.north-west.json",
+      "md5": "00b6bea4f594259ed2ae91ffa0333e82"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.north.json",
+      "md5": "56c19ad5aee3f27c812d840d797d7d0e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.south-east.json",
+      "md5": "d0e53b58b1a0af3adf843491843d6a75"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.south-west.json",
+      "md5": "0409a2e8b81bfa93d0ea782f2c52b2f4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-jump.west.json",
+      "md5": "7ce9606b1003bdb7cfc6a261c1cea4d7"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.east.json",
+      "md5": "7ef1fc343c56e28470522c14aa989f95"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.json",
+      "md5": "f9a57e120ff6b9d219ac680e4066318e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.north-east.json",
+      "md5": "ee12447f178531620979173b2c7bd66d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.north-west.json",
+      "md5": "784c16a73b595fcfc7dfb25baf29cf0a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.north.json",
+      "md5": "79825e8984d09635fc83ba1f1882b9a9"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.south-east.json",
+      "md5": "2c28b2053d2912ff47632b3ef3430dd1"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.south-west.json",
+      "md5": "93b8ae4c5f0af6a515c46c6ed0804745"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-run.west.json",
+      "md5": "94207d1a7536697857710b0503bd0049"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.east.json",
+      "md5": "f29f10a17654e6532b369fcc34870687"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.json",
+      "md5": "b7d6ac51404649c9e91a0e21444327e9"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.north-east.json",
+      "md5": "a2b4c78ed0f70a188b94ac240733abbc"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.north-west.json",
+      "md5": "2e4266d25519c734d7d88b73dff21e8f"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.north.json",
+      "md5": "d291c0f7361ccf2f8f6f18a00b76fad4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.south-east.json",
+      "md5": "1450489ab5bae7559b84635a557f8523"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.south-west.json",
+      "md5": "7177bb192d5239fa5d708a30346252bb"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-walk.west.json",
+      "md5": "971bc0a11a4a8bdbe4e6d0443bc97a46"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.east.json",
+      "md5": "2f472c641f544ca93f2c8cf46743d36a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.json",
+      "md5": "af91e109e58ef2aafd40cb5e7db6228b"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.north-east.json",
+      "md5": "2950f8bd187962b344ca2130bed7245e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.north-west.json",
+      "md5": "797b6fccf0a55f1e544a26130ead2f56"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.north.json",
+      "md5": "ed19d2fa9e6f6cf83cbaa15845c68833"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.south-east.json",
+      "md5": "dc542461df534fa547576a306a157ab4"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.south-west.json",
+      "md5": "76be6902ec662a24beba7f92ceeef3c9"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/data-head45/head45-wave.west.json",
+      "md5": "35a8dfbbf6b57ed012b2a4b11308e321"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/gen-store-index.mjs",
+      "md5": "18740c8485262c05b78484bfb3711af7"
     },
     {
       "path": "src/vendor/pixellab-anim/gen-thumbs.cjs",
       "md5": "55f0b470c57319ecb26b41f8fdc08f28"
     },
     {
+      "path": "src/vendor/pixellab-anim/head45.fbx",
+      "md5": "292bf508799153defb6a24754a160f3c"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/import-bvh.mjs",
+      "md5": "0c701f32481317bbabbacfd43203333e"
+    },
+    {
       "path": "src/vendor/pixellab-anim/mannequin.fbx",
       "md5": "eb25a3f210a6fe4f61c18e5da69585df"
     },
     {
+      "path": "src/vendor/pixellab-anim/motions-meta-chibi.json",
+      "md5": "65dd193af27f7365e7b4035f52455f7a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/motions-meta-head45.json",
+      "md5": "37d8897cffa4f84f6cb1e44d469e79c9"
+    },
+    {
       "path": "src/vendor/pixellab-anim/motions-meta.json",
-      "md5": "853ac667d147637000c52095ac573bfc"
+      "md5": "af1af49e6082c2d1019d1cd6c2e3bcb5"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/normal.fbx",
+      "md5": "783b157bed9812ed27b3bb0bb522b612"
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
@@ -4074,11 +4634,19 @@
     },
     {
       "path": "src/vendor/pixellab-anim/skill.md",
-      "md5": "16f8edc15e737bcbfe33a8a7b400c253"
+      "md5": "05696d91f1fef8262d6e58fe51b845bc"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.standalone.md",
       "md5": "4ba5488ceee4dfdc122cd1cf41c20ca7"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/store-index.json",
+      "md5": "b4bfadb588ab62cb4152f75c894b2e3e"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/store-zh.json",
+      "md5": "5bceaa45a87e0b84099b1d6459565cfd"
     },
     {
       "path": "src/vendor/pixellab-anim/synth-archery.mjs",
@@ -4089,8 +4657,16 @@
       "md5": "c48685160eebc57f9eb8ab001355e5ad"
     },
     {
+      "path": "src/vendor/pixellab-anim/synth-chibi.mjs",
+      "md5": "4eeba481758d95f47b3f04b9a3b6669d"
+    },
+    {
       "path": "src/vendor/pixellab-anim/synth-combat-pack.mjs",
       "md5": "224867c6c649b6bdd47bc0abe2b2c7a0"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/synth-head45.mjs",
+      "md5": "a8008039b0177dd77332b5fdf6aac3df"
     },
     {
       "path": "src/vendor/pixellab-anim/synth-jrpg-battle.mjs",
@@ -4143,6 +4719,10 @@
     {
       "path": "src/vendor/pixellab-anim/thumbs/breathing-idle.png",
       "md5": "b863676aabb5f677b7a5bf0b2b1673f3"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs/bvh-bow-active.png",
+      "md5": "5bb8162281470c3d66e767cd46cc95f4"
     },
     {
       "path": "src/vendor/pixellab-anim/thumbs/cheer-jump.png",
@@ -4463,6 +5043,70 @@
     {
       "path": "src/vendor/pixellab-anim/thumbs/wave-hello.png",
       "md5": "807160ef5533d308d1d9fa7bd9712a03"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-attack.png",
+      "md5": "3410e2f2ab4f297e1ba05f4d75890644"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-cheer.png",
+      "md5": "6951f9f07f1614efab258c393acbbb75"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-hurt.png",
+      "md5": "3e3b94e49683a5b591efb304009e3196"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-idle.png",
+      "md5": "2621efc7a3f06e1d794a1d014e8597df"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-jump.png",
+      "md5": "8641266cb913222843f14d34018fbcaa"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-run.png",
+      "md5": "80c7651743c2e8a7ffc625f29878e266"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-walk.png",
+      "md5": "d480a6fb3dcc60f2c82f5b1f040f8b71"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-chibi/chibi-wave.png",
+      "md5": "2a5f76b7397061ca62adeef418ad300f"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-attack.png",
+      "md5": "bc1ad425e3f1b76ca2599e469f2adbcb"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-cheer.png",
+      "md5": "71a452648c7ac7c0a0113eec0cb7d513"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-hurt.png",
+      "md5": "df6f176d60fdedab7f109b0255b2cb5d"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-idle.png",
+      "md5": "0c892fef4aaa8789f9c7092b14411b86"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-jump.png",
+      "md5": "6163758ca760bca5cf58121a9d003f11"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-run.png",
+      "md5": "a43bd03ebea0e18c43f957af7df1c76a"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-walk.png",
+      "md5": "e6594e81c138330245797589ef5e6b0c"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/thumbs-head45/head45-wave.png",
+      "md5": "5616bcfff32cca6fb83a1bf9d1433af5"
     },
     {
       "path": "src/vendor/pixellab-anim/vendor/FBXLoader.js",

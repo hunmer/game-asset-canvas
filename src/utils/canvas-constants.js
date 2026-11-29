@@ -50,7 +50,6 @@ import TesseraStudioNode from '../components/nodes/TesseraStudioNode';
 import PixelAtlasSearchNode from '../components/nodes/PixelAtlasSearchNode';
 import ImageDenoiseNode from '../components/nodes/ImageDenoiseNode';
 import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
-import { isGalleryNodeType } from './gallery-libraries';
 
 // 节点类型 -> 渲染组件
 export const NODE_COMPONENTS = {
@@ -98,13 +97,8 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.spineEditor]: SpineEditorNode,
   [NODE_TYPES.videoDisplay]: VideoDisplayNode,
   [NODE_TYPES.audioDisplay]: AudioDisplayNode,
-  // 6 个图库节点共用一个泛化组件（由 node type 查 GALLERY_LIBRARIES 决定数据源）
-  [NODE_TYPES.costumeGallery]: GalleryLibraryNode,
-  [NODE_TYPES.costumeAnimeGallery]: GalleryLibraryNode,
-  [NODE_TYPES.portraitGallery]: GalleryLibraryNode,
-  [NODE_TYPES.poseGallery]: GalleryLibraryNode,
-  [NODE_TYPES.depthGallery]: GalleryLibraryNode,
-  [NODE_TYPES.animeGallery]: GalleryLibraryNode,
+  // 图库节点：合并类型 galleryLibrary（六库合一，弹窗内切库；旧 6 单库类型已删除）
+  [NODE_TYPES.galleryLibrary]: GalleryLibraryNode,
   [NODE_TYPES.uiPrototype]: UiPrototypeNode,
   // 视频编辑器节点已彻底移除（无迁移兼容；旧画布残留 videoEditor 按未知类型渲染 ReactFlow 默认节点）
   [NODE_TYPES.frameEditor]: FrameEditorNode,
@@ -141,12 +135,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.pixelIconSearch, category: 'util' },
   { type: NODE_TYPES.imageDenoise, category: 'image-process' },
   { type: NODE_TYPES.imageDisplay, category: 'util' },
-  { type: NODE_TYPES.costumeGallery, category: 'util' },
-  { type: NODE_TYPES.costumeAnimeGallery, category: 'util' },
-  { type: NODE_TYPES.portraitGallery, category: 'util' },
-  { type: NODE_TYPES.poseGallery, category: 'util' },
-  { type: NODE_TYPES.depthGallery, category: 'util' },
-  { type: NODE_TYPES.animeGallery, category: 'util' },
+  { type: NODE_TYPES.galleryLibrary, category: 'util' },
   { type: NODE_TYPES.audioDisplay, category: 'media' },
   // 图像处理节点（旧 ipSpriteMerge 已由 gridStitchStudio 网格拼接工作台取代）
   { type: NODE_TYPES.gridStitchStudio, category: 'image-process' },
@@ -217,12 +206,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.audioDisplay]: { w: 320, h: 160 },
   [NODE_TYPES.frameEditor]: { w: 300, h: 320 },
   [NODE_TYPES.maskPaint]: { w: 300, h: 240 },
-  [NODE_TYPES.costumeGallery]: { w: 300, h: 340 },
-  [NODE_TYPES.costumeAnimeGallery]: { w: 300, h: 340 },
-  [NODE_TYPES.portraitGallery]: { w: 300, h: 340 },
-  [NODE_TYPES.poseGallery]: { w: 300, h: 340 },
-  [NODE_TYPES.depthGallery]: { w: 300, h: 340 },
-  [NODE_TYPES.animeGallery]: { w: 300, h: 340 },
+  [NODE_TYPES.galleryLibrary]: { w: 300, h: 340 },
   default: { w: 290, h: 240 },
 };
 
@@ -482,15 +466,11 @@ export function initialData(type) {
       params: { prompt: '', model: '', aspect: '16:9', quality: '720', duration: '5' },
     };
   }
-  if (isGalleryNodeType(type)) {
-    // 图库节点（6 库通用）：浏览状态持久化在 data（category='' 表示全部）
-    return {
-      status: 'idle',
-      category: '',
-      keyword: '',
-      selectedIds: [],
-      output: { images: [] },
-    };
+  if (type === NODE_TYPES.galleryLibrary) {
+    // 合并图库节点（六库合一）：library=当前激活库 key（''=未选择），
+    // browsing=每库独立浏览/选择状态 { [libraryKey]: {category,keyword,selectedIds} }，
+    // output.images=跨库已选并集（应用为输出时写入）
+    return { status: 'idle', library: '', browsing: {}, output: { images: [] } };
   }
   const base = { status: 'idle', output: { images: [] }, uploadedImages: [] };
   return { ...base, params: { prompt: '', model: 'gpt-image-2', aspect: '1:1', size: '1k' } };

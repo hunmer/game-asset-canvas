@@ -47,12 +47,8 @@ const NODE_TYPE_ENUM = [
   'audioDisplay',
   'frameEditor',
   'maskPaint',
-  'costumeGallery',
-  'costumeAnimeGallery',
-  'portraitGallery',
-  'poseGallery',
-  'depthGallery',
-  'animeGallery',
+  // 素材图库（六库合一，弹窗内切换库与分类；data.library 选库）
+  'galleryLibrary',
   'note',
 ];
 
@@ -94,12 +90,7 @@ const NODE_TYPE_DESC = [
   'audioDisplay=音频展示（上传/播放音频，可继续连线）',
   'frameEditor=帧编辑器（FrameStudio：浏览器本地视频转序列帧，提取/去重/整理，导出文件下载本机或「导出到节点」作为画布产出供下游连线，需打开节点对话框操作）',
   'maskPaint=蒙版绘制（fabric画笔/自由套索/矩形选区，产出黑白蒙版图供edit_image等消费）',
-  'costumeGallery=服装库（按分类浏览1407套AI服装参考图，多选设为图片输出或导入画布）',
-  'costumeAnimeGallery=动画服装库（按分类浏览1320套动画风AI服装参考图，多选设为图片输出或导入画布）',
-  'portraitGallery=脸型库（按发长/发型浏览1499张脸型与造型参考图，多选设为图片输出或导入画布）',
-  'poseGallery=姿势库（按体系浏览1439张姿势参考图，多选设为图片输出或导入画布）',
-  'depthGallery=深度库（按体系浏览1439张深度图参考，多选设为图片输出或导入画布）',
-  'animeGallery=二次元库（按类型浏览1027张二次元角色参考图，多选设为图片输出或导入画布）',
+  'galleryLibrary=素材图库（六库合一参考图库：服装库1407/动画服装库1320/脸型库1499/姿势库1439/深度库1439/二次元库1027，弹窗内切换库与分类浏览，多选设为图片输出或导入画布；data.library=当前库key枚举 costumeGallery|costumeAnimeGallery|portraitGallery|poseGallery|depthGallery|animeGallery，data.browsing={每库{category,keyword,selectedIds}}，应用输出=跨库已选并集）',
   'note=便签（纯文本备注）',
 ].join(' / ');
 

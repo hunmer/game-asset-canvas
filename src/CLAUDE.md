@@ -59,7 +59,7 @@ graph TD
 
 ## 扫描状态
 
-- **扫描状态（2026-11-29 增量更新）**：spineDisplay 节点已移除（37 种节点）；src/spine、utils/reskin、ReskinPanel/SpineCompareViewer 等已迁至 vendor/spine-editor 应用；Spine 运行时（pixi/pixi-spine）与 jszip 运行时随应用分发（jszip 宿主侧入口 utils/jszip-runtime.js）。
+- **扫描状态（2026-11-29 增量更新）**：spineDisplay 节点已移除（37 种节点）；src/spine、utils/reskin、ReskinPanel/SpineCompareViewer 等已迁至 vendor/spine-editor 应用；Spine 运行时（pixi/pixi-spine）与 jszip 运行时随应用分发（jszip 宿主侧入口 utils/jszip-runtime.js）。同日：六个素材库（服装/动画服装/脸型/姿势/深度/二次元）合并为单一 `galleryLibrary` 节点（弹窗内切库选分类，data.browsing 每库独立状态）；旧 6 个单库类型已删除、不做存量迁移，旧画布残留按未知类型渲染。
 - **更新时间**：2026-08-28
 - **已扫描**：src 全部源码结构（297 个 JS/JSX，不含 vendor；含 ~62 个 node:test）；定点核对 6 个权威源（constants/settings/api/services/manifest/handoff）
 - **跳过**：vendor/（二进制）、assets/、chat/、data/、configs/ 内容值、根目录历史交接文档

@@ -1,16 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { X } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
 import GalleryLibraryDialog from '../GalleryLibraryDialog';
-import { GALLERY_LIBRARIES } from '../../utils/gallery-libraries';
-import { NODE_TYPES } from '../../utils/constants';
+import {
+  GALLERY_LIBRARIES,
+  GALLERY_LIBRARY_ORDER,
+  GALLERY_LIBRARY_TOTAL,
+  collectGallerySelection,
+} from '../../utils/gallery-libraries';
 
 /**
- * 通用图库节点（服装写实/服装动画/脸型/姿势/深度/二次元共用一个组件）。
+ * 素材图库节点（六库合一）：服装/动画服装/脸型/姿势/深度/二次元共用一个合并节点。
  * 卡片只放概要与「打开编辑器」入口，完整浏览/搜索/多选界面在 GalleryLibraryDialog 弹窗中。
- * 弹窗关闭时把浏览状态（category/keyword/selectedIds）写回 data；
- * 「应用为输出」额外写入 status/output.images 供下游连线消费；
- * 「导入画布」经 data.onExportImages 在画布上批量创建图片展示节点。
+ * - data.library = 当前激活库 key（''=未选择）；
+ * - data.browsing = { [库key]: {category, keyword, selectedIds} } 每库独立浏览/选择状态，切库不丢已选；
+ * - 弹窗关闭时把浏览状态写回 data（onApply applied:false）；「应用为输出」额外写
+ *   status/output.images=跨库已选并集（按库序+库内选择序），供下游连线消费；
+ * - 「导入画布」经 data.onExportImages 在画布上批量创建图片展示节点。
  */
 const MAX_THUMBS = 6;
 
@@ -18,11 +24,59 @@ export default function GalleryLibraryNode({ id, type, data, selected }) {
   const onUpdate = data?.onUpdate;
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const library = GALLERY_LIBRARIES[type] || GALLERY_LIBRARIES[NODE_TYPES.costumeGallery];
+  const { libraries, initialLibraryKey, initialBrowsing, summary, selectedEntries } = useMemo(() => {
+    const all = GALLERY_LIBRARY_ORDER.map((key) => ({ key, library: GALLERY_LIBRARIES[key] }));
+    const browsing = data?.browsing && typeof data.browsing === 'object' && !Array.isArray(data.browsing)
+      ? data.browsing
+      : {};
+    const activeKey = typeof data?.library === 'string' && all.some((l) => l.key === data.library)
+      ? data.library
+      : '';
+    const activeLibrary = activeKey ? GALLERY_LIBRARIES[activeKey] : null;
+    return {
+      libraries: all,
+      initialLibraryKey: activeKey,
+      initialBrowsing: browsing,
+      summary: activeLibrary
+        ? `当前 ${activeLibrary.TITLE} · ${activeLibrary.COUNT} 张 · ${activeLibrary.CATEGORIES.length} 分类（六库共 ${GALLERY_LIBRARY_TOTAL} 张）`
+        : `六库合一 · 共 ${GALLERY_LIBRARY_TOTAL} 张`,
+      selectedEntries: collectGallerySelection(browsing),
+    };
+    // 弹窗打开期间节点 data 不变（写回发生在关闭时），引用稳定
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.library, data?.browsing]);
 
-  const category = typeof data?.category === 'string' ? data.category : '';
-  const keyword = typeof data?.keyword === 'string' ? data.keyword : '';
-  const selectedIds = Array.isArray(data?.selectedIds) ? data.selectedIds : [];
+  const total = selectedEntries.length;
+  const thumbs = selectedEntries.slice(0, MAX_THUMBS);
+
+  // 弹窗关闭/应用回调：写回节点 data（applied=true 时额外写 status/output）
+  const handleDialogApply = ({ activeKey, browsing, selected, applied }) => {
+    const patch = {
+      library: activeKey,
+      browsing: { ...browsing },
+    };
+    if (applied) {
+      patch.status = selected.urls.length ? 'done' : 'idle';
+      patch.output = { images: selected.urls };
+    }
+    onUpdate?.(patch);
+  };
+
+  // 清空已选：保留各库浏览条件（category/keyword），只清选择与输出
+  const handleClearSelection = () => {
+    const cleared = {};
+    for (const key of GALLERY_LIBRARY_ORDER) {
+      const state = data?.browsing?.[key];
+      if (state) {
+        cleared[key] = {
+          category: typeof state.category === 'string' ? state.category : '',
+          keyword: typeof state.keyword === 'string' ? state.keyword : '',
+          selectedIds: [],
+        };
+      }
+    }
+    onUpdate?.({ browsing: cleared, status: 'idle', output: { images: [] } });
+  };
 
   return (
     <NodeShell
@@ -35,36 +89,34 @@ export default function GalleryLibraryNode({ id, type, data, selected }) {
         {
           label: '清空',
           icon: <X className="h-3.5 w-3.5" />,
-          title: '清空已选',
-          onClick: () => onUpdate?.({ selectedIds: [], status: 'idle', output: { images: [] } }),
-          disabled: !selectedIds.length,
+          title: '清空全部库已选',
+          onClick: handleClearSelection,
+          disabled: !total,
         },
       ]}
     >
       {/* 概要 */}
-      <div className="text-[11px] leading-relaxed text-muted-foreground">
-        {library.TITLE} · {library.COUNT} 张 · {library.CATEGORIES.length} 分类
-      </div>
+      <div className="text-[11px] leading-relaxed text-muted-foreground">{summary}</div>
 
-      {/* 已选预览 */}
-      {selectedIds.length ? (
+      {/* 已选预览（跨库汇总缩略图） */}
+      {total ? (
         <div className="flex items-center gap-1">
-          {selectedIds.slice(0, MAX_THUMBS).map((cid) => (
+          {thumbs.map(({ key, id: cid }) => (
             <img
-              key={cid}
-              src={library.thumbUrl(cid)}
+              key={`${key}:${cid}`}
+              src={GALLERY_LIBRARIES[key]?.thumbUrl(cid)}
               alt={cid}
               loading="lazy"
               draggable={false}
               className="h-12 w-9 rounded border border-border bg-muted object-cover"
             />
           ))}
-          {selectedIds.length > MAX_THUMBS && (
+          {total > MAX_THUMBS && (
             <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-              +{selectedIds.length - MAX_THUMBS}
+              +{total - MAX_THUMBS}
             </span>
           )}
-          <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">已选 {selectedIds.length}</span>
+          <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">已选 {total}</span>
         </div>
       ) : (
         <div className="rounded-md border border-dashed border-border px-2 py-3 text-center text-[11px] text-muted-foreground">
@@ -78,16 +130,15 @@ export default function GalleryLibraryNode({ id, type, data, selected }) {
         onClick={() => setDialogOpen(true)}
         className="nodrag w-full rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:bg-primary/90"
       >
-        打开{library.TITLE}编辑器
+        打开素材图库
       </button>
 
       <GalleryLibraryDialog
         open={dialogOpen}
-        library={library}
-        initialCategory={category}
-        initialKeyword={keyword}
-        initialSelectedIds={selectedIds}
-        onApply={(patch) => onUpdate?.(patch)}
+        libraries={libraries}
+        initialLibraryKey={initialLibraryKey}
+        initialBrowsing={initialBrowsing}
+        onApply={handleDialogApply}
         onClose={() => setDialogOpen(false)}
         onExportImages={(urls) => data?.onExportImages?.(urls)}
       />

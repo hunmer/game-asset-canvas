@@ -97,14 +97,10 @@ export const NODE_TYPES = {
   // 图片去噪节点：GPT 鱼鳞噪点清理（本地 Python，vendor/gpt-anime-denoise），
   // 快速表单批量去噪 + iframe 嵌入本地 web 编辑器微调
   imageDenoise: 'imageDenoise',
-  // 图库节点（Deeyu/ai-costume-gallery-zh 系列参考图库，共 6 库共用 GalleryLibraryNode）：
-  // 按分类浏览参考图，多选设为图片输出或导入画布
-  costumeGallery: 'costumeGallery',
-  costumeAnimeGallery: 'costumeAnimeGallery',
-  portraitGallery: 'portraitGallery',
-  poseGallery: 'poseGallery',
-  depthGallery: 'depthGallery',
-  animeGallery: 'animeGallery',
+  // 素材图库（合并节点）：服装/动画服装/脸型/姿势/深度/二次元六库合一，
+  // data.library=当前激活库 key，data.browsing=每库 {category,keyword,selectedIds}
+  // （旧 6 个单库类型已删除，旧画布残留按未知类型渲染，无迁移）
+  galleryLibrary: 'galleryLibrary',
   uiPrototype: 'uiPrototype',
   // 注：分组不是节点，是 WorkflowGroupOverlay（由 groups 数据驱动，复用 workflow-editor 同源组件）
 };
@@ -432,12 +428,7 @@ export const NODE_META = {
   [NODE_TYPES.audioDisplay]: { label: '音频展示', subtitle: '展示与传递音频素材', icon: '🔊', color: '#0891b2' },
   [NODE_TYPES.frameEditor]: { label: '帧编辑器', subtitle: '视频转序列帧（FrameStudio）', icon: '🎬', color: '#0ea5e9' },
   [NODE_TYPES.maskPaint]: { label: '蒙版绘制', subtitle: '绘制黑白蒙版', icon: '🎭', color: '#0ea5e9' },
-  [NODE_TYPES.costumeGallery]: { label: '服装库', subtitle: '按分类浏览服装参考图', icon: '👗', color: '#e879f9' },
-  [NODE_TYPES.costumeAnimeGallery]: { label: '动画服装库', subtitle: '按分类浏览动画服装参考图', icon: '🎀', color: '#f472b6' },
-  [NODE_TYPES.portraitGallery]: { label: '脸型库', subtitle: '按发长发型浏览脸型参考图', icon: '🙂', color: '#fbbf24' },
-  [NODE_TYPES.poseGallery]: { label: '姿势库', subtitle: '按体系浏览姿势参考图', icon: '🧍', color: '#34d399' },
-  [NODE_TYPES.depthGallery]: { label: '深度库', subtitle: '按体系浏览深度图参考', icon: '🌫️', color: '#60a5fa' },
-  [NODE_TYPES.animeGallery]: { label: '二次元库', subtitle: '按类型浏览二次元参考图', icon: '✨', color: '#a78bfa' },
+  [NODE_TYPES.galleryLibrary]: { label: '素材图库', subtitle: '六库合一，弹窗内切换库与分类', icon: '🖼️', color: '#e879f9' },
   [NODE_TYPES.uiPrototype]: { label: 'UI原型绘制', subtitle: '绘制多页面 UI 原型并导出图片', icon: '🎨', color: '#f472b6' },
 };
 
@@ -470,7 +461,6 @@ export const IMAGE_TAGS = {
   spriteStack: '精灵堆叠',
   maskPaint: '蒙版绘制',
   imageDenoise: '图片去噪',
-  costumeGallery: '服装库',
   uiPrototype: 'UI原型',
 };
 
