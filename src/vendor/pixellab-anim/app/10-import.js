@@ -44,11 +44,13 @@
       }
       var name = file.name.replace(/\.json$/i, "");
       var id = "import:" + name;
-      DATA.anims[id + "|south"] = anim;
+      var animsMap = getAnims();
+      var metaList = getMeta();
+      animsMap[id + "|south"] = anim;
       var entry = { value: id, label: name + T().importedSuffix, category: "Custom" };
       var at = -1;
-      for (var k = 0; k < DATA.meta.length; k++) if (DATA.meta[k].value === id) { at = k; break; }
-      if (at >= 0) DATA.meta[at] = entry; else DATA.meta.unshift(entry);
+      for (var k = 0; k < metaList.length; k++) if (metaList[k].value === id) { at = k; break; }
+      if (at >= 0) metaList[at] = entry; else metaList.unshift(entry);
       loadAnim(id, "south"); // 先载入（state 变化），再重建列表以带上 active 高亮
       activeCat = "Custom";
       buildTabs(); buildList();

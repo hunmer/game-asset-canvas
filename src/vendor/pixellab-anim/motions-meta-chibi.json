@@ -1,0 +1,58 @@
+[
+  {
+    "value": "chibi-idle",
+    "label": "Chibi Idle",
+    "category": "Movement",
+    "group": "Idle",
+    "description": "二头身专属待机：轻快弹性呼吸起伏，脑袋微微左右歪头，双臂自然外展不穿模"
+  },
+  {
+    "value": "chibi-walk",
+    "label": "Chibi Walk",
+    "category": "Movement",
+    "group": "Walking",
+    "description": "二头身专属摇摆走：短腿轻快迈步，身体与大脑袋可爱左右摇摆，双臂外展摆动"
+  },
+  {
+    "value": "chibi-run",
+    "label": "Chibi Run",
+    "category": "Movement",
+    "group": "Running",
+    "description": "二头身专属冲刺跑：前倾疾跑，双臂展翼式大力摆动，节奏明快富有弹性"
+  },
+  {
+    "value": "chibi-jump",
+    "label": "Chibi Jump",
+    "category": "Movement",
+    "group": "Jumping",
+    "description": "二头身专属弹跳：下蹲蓄力后轻快跃起，空中双臂 V 字张开收腿，落地弹性缓冲"
+  },
+  {
+    "value": "chibi-attack",
+    "label": "Chibi Attack",
+    "category": "Combat",
+    "group": "Punching",
+    "description": "二头身专属普攻挥击：扭腰蓄力后大幅度外展横挥，避开大头不穿模，打击感干脆"
+  },
+  {
+    "value": "chibi-hurt",
+    "label": "Chibi Hurt",
+    "category": "Combat",
+    "group": "Reactions",
+    "description": "二头身专属受击：受击瞬间后仰抬头、双臂惊慌外张，随后踉跄稳住重心"
+  },
+  {
+    "value": "chibi-wave",
+    "label": "Chibi Wave",
+    "category": "Interactions",
+    "group": "Emotes",
+    "description": "二头身专属挥手：右臂高举外展避开大头轻快招手，大脑袋同步向左侧歪头互动"
+  },
+  {
+    "value": "chibi-cheer",
+    "label": "Chibi Cheer",
+    "category": "Interactions",
+    "group": "Celebration",
+    "description": "二头身专属欢呼：连续两次弹性小跳，双臂高举 V 字欢呼庆祝"
+  }
+]

@@ -9,3 +9,6 @@ node_modules/
 
 # vendor spritesheets (generated, ~700MB)
 src/vendor/Universal-LPC-Spritesheet-Character-Generator/spritesheets/
+
+# BVH store index cache (regenerable, fetched from GitHub)
+src/vendor/pixellab-anim/.store-cache/

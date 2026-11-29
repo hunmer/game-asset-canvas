@@ -89,6 +89,32 @@
         renderFrame();
       }
     });
+    var exclusiveToggle = document.getElementById("exclusive-toggle");
+    if (exclusiveToggle) exclusiveToggle.addEventListener("change", function () {
+      state.exclusiveOnly = !!exclusiveToggle.checked;
+      try { localStorage.setItem(EXCLUSIVE_KEY, state.exclusiveOnly ? "1" : "0"); } catch (e) {}
+      var metaList = getMeta();
+      if (activeCat !== "All" && activeCat !== "Favorites" && !metaList.some(function (m) { return m.category === activeCat; })) {
+        activeCat = "All";
+      }
+      buildTabs();
+      buildList();
+      if (state.animId && !metaList.some(function (m) { return m.value === state.animId; })) {
+        if (metaList[0]) loadAnim(metaList[0].value, state.dir);
+      } else {
+        syncActiveClasses();
+      }
+    });
+    var modelSelect = document.getElementById("model-select");
+    if (modelSelect) {
+      if (AVAILABLE_MODELS.length < 2) {
+        modelSelect.hidden = true;
+      } else {
+        modelSelect.addEventListener("change", function () {
+          switchModel(modelSelect.value);
+        });
+      }
+    }
     var ratioSelect = document.getElementById("ratio-select");
     if (ratioSelect) ratioSelect.addEventListener("change", function () {
       var v = parseFloat(ratioSelect.value);

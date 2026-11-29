@@ -3,16 +3,17 @@
   var lang = "zh";
   var I18N = {
     zh: {
-      cats: { "All": "全部", "Favorites": "收藏", "Movement": "移动", "Combat": "战斗", "Interactions": "交互", "Custom": "自制" },
+      cats: { "All": "全部", "Favorites": "收藏", "Movement": "移动", "Combat": "战斗", "Interactions": "交互", "Custom": "自制", "Mocap": "动捕" },
       groups: {
         "Walking": "行走", "Running": "奔跑", "Idle": "待机", "Jumping": "跳跃",
         "Punching": "出拳", "Kicking": "踢腿", "Reactions": "反应", "Custom": "自制",
         "Weapons": "武器攻击", "BattleStates": "战斗状态与技能", "Explore": "探索与生活",
-        "Emotes": "剧情与情绪", "Celebration": "庆祝与休闲"
+        "Emotes": "剧情与情绪", "Celebration": "庆祝与休闲",
+        "BandaiNamco": "万代南梦宫", "CMU": "CMU"
       },
       dirs: { "south": "南", "south-east": "东南", "east": "东", "north-east": "东北", "north": "北", "north-west": "西北", "west": "西", "south-west": "西南" },
       rotationLbl: "旋转角度",
-      standBtn: "暂停动作", dirLbl: "方向", cameraHeight: "相机高度", bodyColors: "身体分区着色", jointPanelTitle: "关节角度", lightLbl: "灯光", speedLbl: "播放速度", ratioTitle: "舞台比例",
+      standBtn: "暂停动作", dirLbl: "方向", cameraHeight: "相机高度", bodyColors: "身体分区着色", jointPanelTitle: "关节角度", lightLbl: "灯光", speedLbl: "播放速度", ratioTitle: "舞台比例", modelTitle: "展示模型", exclusiveOnly: "仅显示专属动作", models: { mannequin: "标准人偶", chibi: "二头身", head45: "4.5头身", normal: "正常头身" },
       joints: { headYaw: "头部摇转", shoulderL: "左肩", elbowL: "左肘", hipL: "左髋", kneeL: "左膝", shoulderR: "右肩", elbowR: "右肘", hipR: "右髋", kneeR: "右膝" },
       note: "角色骨骼绑定在标准假人身体上的预览",
       favEmpty: "暂无收藏：点击动作右侧的星标即可收藏", favAria: "收藏",
@@ -39,19 +40,43 @@
       errImportFmt: "无法识别的动作文件：需要包含 rest+frames（Pixellab 导出）或 t+r+f（预览内建格式）的 JSON",
       errImportJoints: "动作文件的关节数据与模板骨架不匹配：",
       exporting: "正在导出",
-      errNoRecorder: "当前浏览器不支持 WebM 视频录制，请改用 Chrome / Edge，或选择导出序列帧"
+      errNoRecorder: "当前浏览器不支持 WebM 视频录制，请改用 Chrome / Edge，或选择导出序列帧",
+      // BVH 动捕商店
+      storeBtn: "BVH 动捕商店",
+      storeTitle: "BVH 动捕商店",
+      storeSub: "浏览在线动捕仓库的动作索引，按需获取并导入到「动捕」分类（获取单个动作需联网）",
+      storeClose: "关闭",
+      storeSearchPh: "搜索动作 / 描述 / 编号",
+      storeImport: "获取",
+      storeFetching: "获取中…",
+      storeImported: "已导入",
+      storeReimport: "重新获取",
+      storeFail: "失败",
+      storeRetry: "重试",
+      storeEmpty: "没有匹配的动作",
+      storeTruncated: "匹配项过多，仅显示前 {n} 条，请细化关键词",
+      storeMotionsUnit: "个动作",
+      storeNetworkErr: "获取失败（网络异常？）：",
+      storeConvertErr: "BVH 转换失败：",
+      storeImportedMsg: "已导入「{n}」（动捕分类）",
+      storeRestoreErr: "商店动作恢复失败：",
+      storeOfflineHint: "索引已内嵌离线可用；点击「获取」时才会从 GitHub 下载该动作",
+      storeSearchClear: "清空搜索",
+      storeSrcBandai: "万代南梦宫",
+      storeSrcCmu: "CMU"
     },
     en: {
-      cats: { "All": "All", "Favorites": "Favorites", "Movement": "Movement", "Combat": "Combat", "Interactions": "Interactions", "Custom": "Custom" },
+      cats: { "All": "All", "Favorites": "Favorites", "Movement": "Movement", "Combat": "Combat", "Interactions": "Interactions", "Custom": "Custom", "Mocap": "Mocap" },
       groups: {
         "Walking": "Walking", "Running": "Running", "Idle": "Idle", "Jumping": "Jumping",
         "Punching": "Punching", "Kicking": "Kicking", "Reactions": "Reactions", "Custom": "Custom",
         "Weapons": "Weapons", "BattleStates": "Battle States & Skills", "Explore": "Explore & Life",
-        "Emotes": "Story Emotes", "Celebration": "Celebration & Leisure"
+        "Emotes": "Story Emotes", "Celebration": "Celebration & Leisure",
+        "BandaiNamco": "Bandai Namco", "CMU": "CMU"
       },
       dirs: { "south": "South", "south-east": "South-East", "east": "East", "north-east": "North-East", "north": "North", "north-west": "North-West", "west": "West", "south-west": "South-West" },
       rotationLbl: "Rotation",
-      standBtn: "Stop motion", dirLbl: "Direction", cameraHeight: "Camera height", bodyColors: "Body part colors", jointPanelTitle: "Joint angles", lightLbl: "Lighting", speedLbl: "Speed", ratioTitle: "Stage ratio",
+      standBtn: "Stop motion", dirLbl: "Direction", cameraHeight: "Camera height", bodyColors: "Body part colors", jointPanelTitle: "Joint angles", lightLbl: "Lighting", speedLbl: "Speed", ratioTitle: "Stage ratio", modelTitle: "Display model", exclusiveOnly: "Exclusive motions only", models: { mannequin: "Mannequin", chibi: "Chibi (2-head)", head45: "4.5-Head", normal: "Normal" },
       joints: { headYaw: "Head yaw", shoulderL: "Left shoulder", elbowL: "Left elbow", hipL: "Left hip", kneeL: "Left knee", shoulderR: "Right shoulder", elbowR: "Right elbow", hipR: "Right hip", kneeR: "Right knee" },
       note: "Your character's skeleton on a stand-in body",
       favEmpty: "No favorites yet — click the star next to a motion to add one", favAria: "Favorite",
@@ -78,7 +103,30 @@
       errImportFmt: "Unrecognized motion file: JSON must contain rest+frames (Pixellab export) or t+r+f (preview format)",
       errImportJoints: "Motion file joints do not match the template skeleton:",
       exporting: "Exporting",
-      errNoRecorder: "This browser cannot record WebM video. Use Chrome / Edge, or export frames instead."
+      errNoRecorder: "This browser cannot record WebM video. Use Chrome / Edge, or export frames instead.",
+      // BVH mocap store
+      storeBtn: "BVH Mocap Store",
+      storeTitle: "BVH Mocap Store",
+      storeSub: "Browse the motion index of online mocap repositories; fetch motions on demand into the “Mocap” category (fetching needs network)",
+      storeClose: "Close",
+      storeSearchPh: "Search motions / descriptions / IDs",
+      storeImport: "Fetch",
+      storeFetching: "Fetching…",
+      storeImported: "Imported",
+      storeReimport: "Re-fetch",
+      storeFail: "Failed",
+      storeRetry: "Retry",
+      storeEmpty: "No matching motions",
+      storeTruncated: "Too many matches — showing first {n}. Refine your query.",
+      storeMotionsUnit: "motions",
+      storeNetworkErr: "Fetch failed (network?): ",
+      storeConvertErr: "BVH conversion failed: ",
+      storeImportedMsg: "Imported “{n}” (Mocap category)",
+      storeRestoreErr: "Failed to restore store motions: ",
+      storeOfflineHint: "Index is embedded and works offline; a motion is downloaded from GitHub only when you fetch it",
+      storeSearchClear: "Clear search",
+      storeSrcBandai: "Bandai Namco",
+      storeSrcCmu: "CMU"
     }
   };
   function T() { return I18N[lang]; }

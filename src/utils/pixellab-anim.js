@@ -38,6 +38,7 @@ export function buildPixellabAnimUrl(selection) {
   const q = new URLSearchParams();
   q.set('anim', String(selection.animId));
   if (selection.dir) q.set('dir', String(selection.dir));
+  if (selection.model) q.set('model', String(selection.model));
   if (selection.rotation) q.set('rot', String(Math.round(selection.rotation)));
   if (selection.cameraHeight) q.set('cam', String(Math.round(selection.cameraHeight)));
   return `${base}?${q.toString()}`;

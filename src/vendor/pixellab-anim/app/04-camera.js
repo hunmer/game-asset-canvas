@@ -14,7 +14,7 @@
     center.multiplyScalar(1 / pts.length);
     var maxD = 0;
     pts.forEach(function (p) { maxD = Math.max(maxD, p.distanceTo(center)); });
-    var u = 1.22 * maxD;
+    var u = 1.22 * ((rig && rig.cameraPad) || 1) * maxD;
     var w = canvas.clientWidth, h = Math.max(canvas.clientHeight, 1);
     var cx = center.x;
     var cy = center.y * Math.cos(tilt) - center.z * Math.sin(tilt);

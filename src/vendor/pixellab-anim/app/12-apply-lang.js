@@ -8,6 +8,8 @@
     renderBatchBar(); // 队列缩略图 title/删除提示随语言刷新
     var impLbl = document.getElementById("import-btn-label");
     if (impLbl) impLbl.textContent = T().importFileBtn;
+    var exLbl = document.getElementById("exclusive-label");
+    if (exLbl) exLbl.textContent = T().exclusiveOnly;
     document.getElementById("dir-lbl").textContent = T().dirLbl;
     document.getElementById("note").textContent = T().note;
     document.getElementById("dlg-title").textContent = T().dlgTitle;
@@ -34,6 +36,13 @@
     if (speedLbl) speedLbl.textContent = T().speedLbl;
     var ratioSelect = document.getElementById("ratio-select");
     if (ratioSelect) ratioSelect.title = T().ratioTitle;
+    var modelSelect = document.getElementById("model-select");
+    if (modelSelect) {
+      modelSelect.title = T().modelTitle;
+      Array.prototype.forEach.call(modelSelect.options, function (opt) {
+        if (T().models && T().models[opt.value]) opt.textContent = T().models[opt.value];
+      });
+    }
     var resetEditBtnL = document.getElementById("reset-edit-btn");
     if (resetEditBtnL) resetEditBtnL.textContent = T().resetEditBtn;
     var spTitle = document.getElementById("special-export-title");
@@ -43,6 +52,7 @@
     var eightTtl = document.getElementById("opt-eight-ttl");
     if (eightTtl) eightTtl.textContent = T().eightTtl;
     buildJointPanel();
+    updateStoreLang(); // BVH 商店文案+已导入 meta 语言重写（须在 buildList 之前，重写后列表立即用新语言）
     buildTabs(); buildDirs(); buildList();
   }
 

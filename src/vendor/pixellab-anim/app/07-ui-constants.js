@@ -1,8 +1,8 @@
 /* ===== app/07-ui-constants.js · UI 常量（分类/方向/关节表） · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // ---------- UI ----------
   var ui = { slider: null, frameLabel: null, playBtn: null };
-  var CATEGORIES = ["Movement", "Combat", "Interactions", "Custom"];
-  var CAT_TABS = ["All", "Favorites", "Movement", "Combat", "Interactions", "Custom"];
+  var CATEGORIES = ["Movement", "Combat", "Interactions", "Custom", "Mocap"];
+  var CAT_TABS = ["All", "Favorites", "Movement", "Combat", "Interactions", "Custom", "Mocap"];
   var DIRECTIONS = [
     ["south", "South"], ["south-east", "South-East"], ["east", "East"], ["north-east", "North-East"],
     ["north", "North"], ["north-west", "North-West"], ["west", "West"], ["south-west", "South-West"]
@@ -10,6 +10,8 @@
   var activeCat = "All";
   var expanded = {}; // group → bool
   var RATIO_KEY = "pixellab-anim-ratio"; // 舞台比例持久化键（localStorage）
+  var MODEL_KEY = "pixellab-anim-model"; // 展示模型持久化键（localStorage）
+  var EXCLUSIVE_KEY = "pixellab-anim-exclusive"; // 仅显示专属动作开关持久化键（localStorage）
   var JOINTS = [
     { id: "headYaw" }, { id: "shoulderL" }, { id: "elbowL" }, { id: "hipL" }, { id: "kneeL" },
     { id: "shoulderR" }, { id: "elbowR" }, { id: "hipR" }, { id: "kneeR" }

@@ -1,0 +1,58 @@
+[
+  {
+    "value": "head45-idle",
+    "label": "4.5H Idle",
+    "category": "Movement",
+    "group": "Idle",
+    "description": "4.5头身专属待机：轻盈自然呼吸与微侧站姿，比例修长舒展"
+  },
+  {
+    "value": "head45-walk",
+    "label": "4.5H Walk",
+    "category": "Movement",
+    "group": "Walking",
+    "description": "4.5头身专属行走：长腿舒展步幅配合自然摆臂与重心起伏"
+  },
+  {
+    "value": "head45-run",
+    "label": "4.5H Run",
+    "category": "Movement",
+    "group": "Running",
+    "description": "4.5头身专属疾跑：身体前倾、屈肘快频摆臂、大步幅敏捷冲刺"
+  },
+  {
+    "value": "head45-jump",
+    "label": "4.5H Jump",
+    "category": "Movement",
+    "group": "Jumping",
+    "description": "4.5头身专属跃起：下蹲蓄力后错步收腿腾空跃起，动作轻盈动感"
+  },
+  {
+    "value": "head45-attack",
+    "label": "4.5H Slash",
+    "category": "Combat",
+    "group": "Punching",
+    "description": "4.5头身专属斩击：扭腰蓄力后高举右臂向前下方斜劈，弓步收招干脆"
+  },
+  {
+    "value": "head45-hurt",
+    "label": "4.5H Hurt",
+    "category": "Combat",
+    "group": "Reactions",
+    "description": "4.5头身专属受击：受击瞬间后仰侧扭并抬臂护身，随后稳住脚步"
+  },
+  {
+    "value": "head45-wave",
+    "label": "4.5H Wave",
+    "category": "Interactions",
+    "group": "Emotes",
+    "description": "4.5头身专属挥手：高举右臂轻快摆手问候，头部自然微倾互动"
+  },
+  {
+    "value": "head45-cheer",
+    "label": "4.5H Cheer",
+    "category": "Interactions",
+    "group": "Celebration",
+    "description": "4.5头身专属欢呼：两连轻盈跃起并高举双臂 V 字庆祝胜利"
+  }
+]

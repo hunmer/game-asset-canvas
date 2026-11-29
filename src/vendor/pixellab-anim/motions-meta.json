@@ -593,5 +593,12 @@
     "category": "Custom",
     "group": "Emotes",
     "description": "前指动作，右臂伸直指向正前方，左手叉腰自信指认"
+  },
+  {
+    "value": "bvh-bow-active",
+    "label": "Active Bow (BVH)",
+    "category": "Interactions",
+    "group": "Emotes",
+    "description": "万代动捕 BVH 转换：充满活力的深鞠躬行礼动作，含手臂自然展开与起身回位"
   }
 ]

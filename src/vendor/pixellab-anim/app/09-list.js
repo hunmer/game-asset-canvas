@@ -11,8 +11,23 @@
   }
   var STAR_SVG = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.2.6-3.1 3 .8 4.2L8 11.3 4.2 13.3l.8-4.2-3.1-3 4.2-.6z"/></svg>';
 
+  function syncExclusiveRow() {
+    var row = document.getElementById("exclusive-row");
+    var toggle = document.getElementById("exclusive-toggle");
+    var countEl = document.getElementById("exclusive-count");
+    if (!row) return;
+    var own = getExclusiveMeta();
+    row.hidden = !own.length;
+    if (toggle) toggle.checked = !!state.exclusiveOnly;
+    if (countEl) countEl.textContent = own.length ? String(own.length) : "";
+  }
+
   function availableDirs() {
-    var dirs = DIRECTIONS.filter(function (d) { return !!DATA.anims["walk|" + d[0]]; }).map(function (d) { return d[0]; });
+    var metaList = getMeta();
+    var probe = (state.animId && metaList.some(function (m) { return m.value === state.animId; }))
+      ? state.animId
+      : (metaList[0] ? metaList[0].value : "walk");
+    var dirs = DIRECTIONS.filter(function (d) { return !!getAnim(probe, d[0]); }).map(function (d) { return d[0]; });
     return dirs.length ? dirs : ["south"];
   }
 
@@ -20,7 +35,8 @@
     var root = document.getElementById("motion-list");
     root.innerHTML = "";
     var avail = availableDirs();
-    var visible = DATA.meta.filter(function (m) {
+    var metaList = getMeta();
+    var visible = metaList.filter(function (m) {
       if (activeCat === "Favorites") return !!favs[m.value];
       return activeCat === "All" || m.category === activeCat;
     });
@@ -33,12 +49,12 @@
     }
 
     function makeMotionBtn(m) {
-      var has = avail.some(function (d) { return DATA.anims[animKey(m.value, d)]; });
+      var has = avail.some(function (d) { return !!getAnim(m.value, d); });
       var b = document.createElement("button");
       b.className = "motion-btn" + (state.animId === m.value ? " active" : "");
       b.dataset.testid = "anim-type-" + m.value;
       b.disabled = !has;
-      var thumbSrc = (DATA.thumbs && DATA.thumbs[m.value]) || null;
+      var thumbSrc = getThumb(m.value);
       var thumbHtml = thumbSrc
         ? '<span class="motion-thumb"><img src="' + thumbSrc + '" alt="" draggable="false"></span>'
         : '<span class="motion-thumb thumb-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg></span>';
@@ -136,7 +152,9 @@
   function buildTabs() {
     var root = document.getElementById("cat-tabs");
     root.innerHTML = "";
+    var metaList = getMeta();
     CAT_TABS.forEach(function (c) {
+      if (c !== "All" && c !== "Favorites" && !metaList.some(function (m) { return m.category === c; })) return;
       var b = document.createElement("button");
       b.className = "tab-btn" + (activeCat === c ? " active" : "");
       b.textContent = tCat(c);
@@ -155,7 +173,7 @@
   function updateAnimDesc() {
     var box = document.getElementById("anim-desc");
     if (!box) return;
-    var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+    var m = getMeta().filter(function (x) { return x.value === state.animId; })[0];
     if (!m || !m.description) { box.hidden = true; box.textContent = ""; return; }
     box.hidden = false;
     box.innerHTML = '<div class="anim-desc-name">' + escapeHtml(m.label) + '</div>' +

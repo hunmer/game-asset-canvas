@@ -2,7 +2,8 @@
 
 ## 交付物
 
-- **`pixellab-anim-preview.html`**（约 5.8 MB，单文件）—— 双击即可在浏览器打开，零依赖、无需联网。
+- **`pixellab-anim-preview.html`**（约 10.7 MB，单文件，含 4 个模型数据与商店索引）—— 双击即可在浏览器打开、零依赖；
+  仅 BVH 商店「获取」单个动作时需要联网。
   完整复刻 https://www.pixellab.ai/create-character/06ebaee5-.../add-animation 页面
   "Template motion" 区域的动作选择与播放体验。
 
@@ -32,6 +33,17 @@
   宿主（PixellabAnimDialog）300 ms 防抖回调节点写 `data.animState`，重开对话框时
   `buildPixellabAnimUrl(selection)` 以查询参数 `?anim=&dir=&rot=&cam=` 传回，播放器 boot 时恢复
   （滑杆初值/数值标签/列表高亮一并同步，非法参数静默回退默认）
+- **BVH 动捕商店**（`app/10a-bvh-store.js`）：左栏「导入」旁「BVH 动捕商店」按钮打开商店模态，切换两个在线源——
+  万代南梦宫 Bandai-Namco-Research-Motiondataset（3077 个 BVH，数据集-内容-风格-变体 227 组，CC BY-NC 4.0）与
+  CMU cmu-mocap（2548 个 BVH，cgspeed 骨架 113 个 subject 组）。索引（`store-index.json`，
+  由 `gen-store-index.mjs` 从 GitHub git/trees + CMU 官方 index 文本生成，约 157 KB，build.cjs 注入
+  `window.__BVH_STORE`）**只含路径/大小/描述，不下载任何动作数据**；点「获取」时才从 raw.githubusercontent.com
+  拉取单个 BVH（CORS 允许），在浏览器内转换为 18 关节 × 8 方向 × ≤48 帧 @8fps 的模板动作
+  （`import-bvh.mjs` 的移植版：FK 求值、关节模糊映射、缩放/朝向对齐、均匀重采样、头部 5 点旋转增量），
+  注册进「动捕（Mocap）」分类并生成缩略图；BVH 原文与缩略图持久化到 IndexedDB（`pixellab-anim-bvhstore`），
+  重开页面自动重转换恢复，宿主 URL `?anim=store:...` 经 boot 登记 + 恢复完成后补加载。
+  导入的动作 id 形如 `store:bandai:dataset-1_bow_active_001` / `store:cmu:02_01`；
+  索引缺失时商店入口按钮隐藏（优雅降级）。
 - **8 个朝向**：South / South-East / East / North-East / North / North-West / West / South-West
   （85 动作 × 8 方向 = 680 份骨架数据，9760 帧）
 - **分类筛选**：All / Movement / Combat / Interactions
@@ -67,7 +79,10 @@ Authorization: Bearer <JWT>
 | `motions-meta.json` | 85 个动作的 value/label/category/group/description 元数据（官方源自 bundle 解析，description 为中文动作描述） |
 | `thumbs/*.png` | 85 张动作缩略图（中间帧渲染，gen-thumbs.cjs 生成，build.cjs 内嵌） |
 | `mannequin.fbx` | 站点预览身体模型（原样下载） |
-| `app/*.js` + `template.html` + `build.cjs` + `vendor/` | 复刻页源码与构建脚本（`app/` 为原 app.js 按功能拆分的 15 个片段，build.cjs 按文件名顺序拼回单一 IIFE；three r128 + FBXLoader 内嵌） |
+| `app/*.js` + `template.html` + `build.cjs` + `vendor/` | 复刻页源码与构建脚本（`app/` 为原 app.js 按功能拆分的 16 个片段，build.cjs 按文件名顺序拼回单一 IIFE；three r128 + FBXLoader 内嵌） |
+| `app/10a-bvh-store.js` | BVH 动捕商店模块（索引浏览/搜索/按需获取/浏览器内转换/IndexedDB 持久化） |
+| `gen-store-index.mjs` / `store-index.json` | 商店索引生成与产物（GitHub trees + CMU index 文本 → 紧凑 JSON；`--reuse` 复用 `.store-cache/`） |
+| `import-bvh.mjs` | BVH→模板动作 Node 转换器（CLI：万代/CMU/Mixamo BVH → data/*.json + meta 注册，算法与浏览器版一致） |
 | `gen-thumbs.cjs` | 缩略图无头批量生成（playwright + 本机 Chrome，`NODE_PATH=<全局node_modules> node gen-thumbs.cjs`） |
 | `ego-scripts/` | 抓取/验证脚本（ego-browser） |
 | `js/` | 逆向用的站点 bundle |

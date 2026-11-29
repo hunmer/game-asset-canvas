@@ -46,6 +46,9 @@ rotY(p, θ°): x' = x·cosθ + z·sinθ；z' = -x·sinθ + z·cosθ；y 不变
 
 `build.cjs` 会把 `data/*.json` + `motions-meta.json` + `mannequin.fbx`（base64）+ vendor + `thumbs/*.png`（dataURL）全部内嵌进单文件 HTML。meta 里已存在的动作**不会被生成器自动更新 category**（去重跳过），改分类要手动编辑 `motions-meta.json`。缩略图用播放器内置的 `window.__captureThumb(id, frameIdx?, size?)` 钩子截取中间帧（south 视角、按当前帧取景保证主体大小一致）；忘跑 gen-thumbs 时列表该项显示人形占位图标。
 
+> **另一条入路（BVH）**：不必手写生成器——已有 BVH 文件可用 `import-bvh.mjs`（CLI，转万代/CMU/Mixamo 骨架）；
+> 在线仓库则用播放器内建的「BVH 动捕商店」（`app/10a-bvh-store.js`）按需获取并导入「动捕」分类，转换算法与本 CLI 一致。
+
 ## 3. 生成器骨架（最小可用模板）
 
 ```js
@@ -107,6 +110,7 @@ const nod = mk(24,(fr,f)=>{
 - 视觉：在播放器里切到新动作，拖滑块对比首帧/中帧像素差（中段应有 1-4% 画面变化）；8 方向各切一遍。
 - 导出（视频/序列帧/精灵图/方向图）与动作数据无关，无需逐动作专测；批量导出（header 队列「导出全部」）复用单个导出函数逐动作执行、末尾统一交付：加 2 个动作跑 sheet 批量，下载应恰好得到 1 个 zip（内含 2 png+2 json），导入应收到 1 条 batch:true 合并消息（2 张 png）。
 - 选择持久化：嵌入父页面验证 `pixellab-anim:selection` 上报（动作/方向/滑杆变化与 boot 后各一条）；带 `?anim=&dir=&rot=&cam=` 重新打开应恢复动作、朝向、两滑杆初值与列表高亮（跨分类自动切页）；队列缩略图点击后左侧 `.motion-btn.active` 与 `.dir-btn[data-dir]` 高亮须与 `__appState` 一致。
+- BVH 商店（需真实联网）：开商店→切万代/CMU 源（227/113 组）→搜索→各「获取」一个（如 `store:bandai:dataset-1_bow_active_001` 162KB、`store:cmu:01_01` 2MB）→ `__checkPose()` hipErr 应 ≈0、帧数 ≤48 → 通用列表出现（「动捕」tab）且带缩略图→8 方向可切→reload 后 IndexedDB 恢复→`?anim=store:...&dir=north` 恢复动作+朝向；chibi/head45 模型回退播放正常；console 无错误。
 
 ## 6. 文件清单
 
@@ -120,4 +124,6 @@ const nod = mk(24,(fr,f)=>{
 | `thumbs/*.png` | 85 张动作缩略图（中间帧渲染，gen-thumbs.cjs 生成） |
 | `gen-thumbs.cjs` | playwright 无头批量截取缩略图（复用页面 __captureThumb 钩子） |
 | `synth-wave.mjs` / `synth-motions.mjs` | 自制动作生成器（本文的完整示例） |
+| `import-bvh.mjs` | BVH→模板动作 Node 转换器（CLI，另一条入路） |
+| `app/10a-bvh-store.js` + `gen-store-index.mjs` / `store-index.json` | BVH 动捕商店（在线源按需获取 + 浏览器内转换 + IndexedDB 持久化） |
 | `mannequin.fbx` | 替身模型（build 内嵌用） |

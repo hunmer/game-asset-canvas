@@ -32,7 +32,7 @@
     }
   }
   function currentLabel() {
-    var m = DATA.meta.filter(function (x) { return x.value === state.animId; })[0];
+    var m = getMeta().filter(function (x) { return x.value === state.animId; })[0];
     return (m ? m.label : state.animId) + " · " + tDir(state.dir) + (state.rotation ? " " + state.rotation + "°" : "");
   }
   // ---------- 批量导出循环的续接钩子：单个导出完成（含异步收尾）后调用 notifyExportDone ----------
@@ -257,7 +257,7 @@
     if (exporting || !state.anim) return;
     var dirs = count === 4 ? ["south", "east", "north", "west"] :
       ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
-    var missing = dirs.filter(function (dir) { return !DATA.anims[animKey(state.animId, dir)]; });
+    var missing = dirs.filter(function (dir) { return !getAnim(state.animId, dir); });
     if (missing.length) { alert(T().missingDirections + missing.map(tDir).join(", ")); return; }
     var saved = { anim: state.anim, dir: state.dir, frame: state.frame, rotation: state.rotation };
     state.rotation = 0; // 方向图取标准朝向，附加旋转导出后恢复
@@ -275,13 +275,13 @@
       renderer.setSize(cell, cell, false);
       // 所有方向共用取景范围，避免逐格缩放导致角色大小跳变。
       var allFrames = [];
-      dirs.forEach(function (dir) { allFrames = allFrames.concat(DATA.anims[animKey(state.animId, dir)].f); });
+      dirs.forEach(function (dir) { allFrames = allFrames.concat(getAnim(state.animId, dir).f); });
       frameCamera({ t: saved.anim.t, f: allFrames }, 1);
-      var meta = { animation: state.animId, frame: saved.frame + 1, directions: dirs,
+      var meta = { animation: state.animId, model: state.model || "mannequin", frame: saved.frame + 1, directions: dirs,
         cameraHeightDegrees: state.cameraHeight, columns: columns, rows: columns,
         frameWidth: cell, frameHeight: cell, frames: count, framesList: [] };
       dirs.forEach(function (dir, i) {
-        state.anim = DATA.anims[animKey(state.animId, dir)];
+        state.anim = getAnim(state.animId, dir);
         state.dir = dir;
         state.frame = Math.min(saved.frame, state.anim.f.length - 1);
         renderFrame();
@@ -325,16 +325,17 @@
   }
 
   // ---------- 批量导出（header 左侧缩略图队列：+ 添加当前动作，hover 右上角×删除，>1 时显示「导出全部」）----------
-  var batchList = [];        // [{id, dir}]：加入队列时的动作与方向
+  var batchList = [];        // [{id, dir, model}]：加入队列时的动作、方向与模型
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
   var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
-  function batchMeta(id) {
-    for (var i = 0; i < DATA.meta.length; i++) if (DATA.meta[i].value === id) return DATA.meta[i];
+  function batchMeta(id, modelId) {
+    var list = getMeta(modelId, true);
+    for (var i = 0; i < list.length; i++) if (list[i].value === id) return list[i];
     return null;
   }
   function batchSummary() {
-    var names = batchList.map(function (it) { var m = batchMeta(it.id); return m ? m.label : it.id; });
+    var names = batchList.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
     var txt = names.join("、");
     if (txt.length > 42) txt = txt.slice(0, 42) + "…";
     return batchList.length + " " + T().batchCountUnit + "：" + txt;
@@ -344,19 +345,24 @@
     if (!listEl) return;
     listEl.innerHTML = "";
     batchList.forEach(function (item, i) {
-      var m = batchMeta(item.id);
+      var m = batchMeta(item.id, item.model);
       var label = m ? m.label : item.id;
       var el = document.createElement("div");
-      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir ? " on" : "");
+      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir && (item.model || "mannequin") === state.model ? " on" : "");
       el.dataset.testid = "batch-item";
       el.title = label + " · " + tDir(item.dir) + " · " + T().batchClickTip;
-      var thumb = DATA.thumbs && DATA.thumbs[item.id];
+      var thumb = getThumb(item.id, item.model);
       el.innerHTML = (thumb
         ? '<img src="' + thumb + '" alt="" draggable="false">'
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
-      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该动作（加入时朝向）
+      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该模型与动作（加入时朝向）
         if (batchActive) return;
+        var itemModel = item.model || "mannequin";
+        if (itemModel !== state.model) {
+          switchModel(itemModel, { skipReload: true });
+          buildTabs(); buildDirs(); buildList();
+        }
         loadAnim(item.id, item.dir);
         renderBatchBar();
       });
@@ -379,13 +385,13 @@
     add.addEventListener("click", function () {
       if (batchActive || !state.animId) return;
       for (var j = 0; j < batchList.length; j++) {
-        if (batchList[j].id === state.animId && batchList[j].dir === state.dir) { // 重复添加：闪一下已有项
+        if (batchList[j].id === state.animId && batchList[j].dir === state.dir && (batchList[j].model || "mannequin") === state.model) { // 重复添加：闪一下已有项
           var exist = listEl.children[j];
           if (exist) { exist.classList.remove("flash"); void exist.offsetWidth; exist.classList.add("flash"); }
           return;
         }
       }
-      batchList.push({ id: state.animId, dir: state.dir });
+      batchList.push({ id: state.animId, dir: state.dir, model: state.model });
       renderBatchBar();
     });
     listEl.appendChild(add);
@@ -420,8 +426,8 @@
     if (needDirs) {
       list = list.filter(function (it) {
         var ok = true;
-        for (var d = 0; d < needDirs.length; d++) if (!DATA.anims[animKey(it.id, needDirs[d])]) { ok = false; break; }
-        if (!ok) { var m = batchMeta(it.id); skipped.push(m ? m.label : it.id); }
+        for (var d = 0; d < needDirs.length; d++) if (!getAnim(it.id, needDirs[d], it.model)) { ok = false; break; }
+        if (!ok) { var m = batchMeta(it.id, it.model); skipped.push(m ? m.label : it.id); }
         return ok;
       });
     }
@@ -432,7 +438,7 @@
     batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
     renderBatchBar(); // 禁用队列按钮
     var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
-      animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
+      model: state.model, animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
       rotation: state.rotation, cameraHeight: state.cameraHeight,
       playing: was, standing: state.standing, editJoints: state.editJoints
     };
@@ -443,6 +449,10 @@
       if (i >= list.length) { // 全部完成：恢复导出前状态
         batchActive = false;
         dialogBatch = false;
+        if (saved.model && saved.model !== state.model) {
+          switchModel(saved.model, { skipReload: true, silentPersist: true, silentNotify: true });
+          buildTabs(); buildDirs(); buildList();
+        }
         state.playing = saved.playing; state.standing = saved.standing;
         loadAnim(saved.animId, saved.dir); // 内部含 frameCamera+renderFrame+restartTimer+updateAnimDesc
         state.frame = saved.frame; state.rotation = saved.rotation;
@@ -458,6 +468,8 @@
         return;
       }
       var item = list[i]; i++;
+      var itemModel = item.model || "mannequin";
+      if (itemModel !== state.model) switchModel(itemModel, { skipReload: true, silentPersist: true, silentNotify: true });
       if (!loadAnim(item.id, item.dir)) { next(); return; }
       pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
       if (sub) sub.textContent = batchSummary() + " · " + i + " / " + list.length;
