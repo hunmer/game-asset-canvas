@@ -43,14 +43,16 @@ Object.keys(NODE_TYPE_TO_PROCESSOR).forEach((nt) => {
 EXEC_KIND[NODE_TYPES.depthExtract] = 'depth-engine';
 
 /**
- * @param {{ open:boolean, nodeType:string, initialImages?:string[], onClose:()=>void, executions:object, settings:object }} props
+ * @param {{ open:boolean, nodeType:string, initialImages?:string[], from?:string,
+ *           getSavedParams?:(from:string)=>object|null, onClose:()=>void, executions:object, settings:object }} props
  *   initialImages：预填输入图（如图片展示节点菜单「裁切图片」带入当前图片）
+ *   from + getSavedParams：恢复该来源上次提交的视频参数
  *   executions = useNodeExecutions() 返回值（handleGenerate/handleGenerateMedia/handleProcessLocal/handleCutout/handlePromptReverse）
  *   settings = useSettings() 返回值（读 promptReverse 配置等）
  */
 export default function NodeExecuteDialog({
   open, nodeType, initialImages, initialVideos, initialPromptHtml, initialVideoParams,
-  targetNodeId, onGenerateVideo, onVideoImagesChange, onClose, executions, settings,
+  from, getSavedParams, targetNodeId, onGenerateVideo, onVideoImagesChange, onClose, executions, settings,
 }) {
   const meta = NODE_META[nodeType] || {};
   const kind = EXEC_KIND[nodeType];
@@ -118,13 +120,17 @@ export default function NodeExecuteDialog({
     setVideos(Array.isArray(initialVideos) ? initialVideos.filter(Boolean) : []);
     setModel(DEFAULT_MODEL); setAspect('1:1'); setSize('1k');
     setPlugin(''); setExtraVals({});
-    setVPlugin(initialVideoParams?.plugin || '');
-    setVExtraVals(initialVideoParams?.mode ? { mode: initialVideoParams.mode } : {});
     setVoiceId(''); setProvider(VOICE_PROVIDER_OPTIONS[0]?.value || '');
-    setVAspect(initialVideoParams?.aspect || VIDEO_ASPECT_OPTIONS[0]);
-    setVQuality(VIDEO_QUALITY_OPTIONS[0]);
-    setVDuration(VIDEO_DURATION_OPTIONS[0]);
-    setVModel(initialVideoParams?.model || DEFAULT_VIDEO_MODEL);
+    const savedVideoParams = kind === 'video' && from ? getSavedParams?.(from) : null;
+    const {
+      model: videoModel, aspect: videoAspect, quality, duration, plugin: videoPlugin, ...extraVideoParams
+    } = { ...initialVideoParams, ...savedVideoParams };
+    setVPlugin(videoPlugin || '');
+    setVExtraVals(extraVideoParams);
+    setVAspect(videoAspect || VIDEO_ASPECT_OPTIONS[0]);
+    setVQuality(quality || VIDEO_QUALITY_OPTIONS[0]);
+    setVDuration(duration || VIDEO_DURATION_OPTIONS[0]);
+    setVModel(videoModel || DEFAULT_VIDEO_MODEL);
     if (kind === 'image-process') {
       const pid = NODE_TYPE_TO_PROCESSOR[nodeType];
       const p = IMAGE_PROCESSORS.find((x) => x.id === pid);
@@ -139,7 +145,7 @@ export default function NodeExecuteDialog({
       setCutoutMode(DEFAULT_CUTOUT_MODE);
       setCutoutParams(defaultCutoutParams(DEFAULT_CUTOUT_MODE));
     }
-  }, [open, nodeType, kind, initialImages, initialVideos, initialPromptHtml, initialVideoParams]);
+  }, [open, nodeType, kind, initialImages, initialVideos, initialPromptHtml, initialVideoParams, from, getSavedParams]);
 
   // image-process 处理器元信息
   const processor = useMemo(() => {
@@ -283,6 +289,7 @@ export default function NodeExecuteDialog({
               images: normImages,
               ...(videos.length ? { videos: normalizeImageUrls(videos) } : {}),
             },
+            from,
             reportError: Boolean(targetNodeId),
           });
           break;

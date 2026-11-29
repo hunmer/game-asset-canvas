@@ -92,7 +92,7 @@ Spine 换肤记录通过 `save_spine_reskin_history` / `delete_spine_reskin_hist
 - 反推提示词：`promptReverseAgentConfigId` / `promptReverseName` / `promptReverseUserPrompt`
 - 提示词优化：`promptOptimizeAgentConfigId` / `promptOptimizeName` / `promptOptimizeUserPrompt`
 - 分镜创作：`storyboardAgentConfigId` / `storyboardAgentName`
-- 执行与通知：`executionConcurrency`（默认 3）/ `notifyOnComplete`（默认 false）
+- 执行与通知：`executionConcurrency`（默认 3）/ `notifyOnComplete`（默认 false）/ `workflowTimeoutMinutes`（工作流同步等待上限，默认 30 分钟，设置页「工作流」tab 可调）
 - 画布样式：`bgVariant`（dots/lines/cross）/ `snapGrid`；Handle 固定为双输入双输出布局
 - 生成记录视图：`historyViewMode`（'list' | 'masonry'）
 
@@ -128,4 +128,4 @@ Spine 换肤记录通过 `save_spine_reskin_history` / `delete_spine_reskin_hist
 | `DEFAULT_WORKSPACE_ID` | `'default'` |
 | `BUILTIN_PLUGIN` | `'@flow-spaces/builtin'` |
 | `EXEC_TOOL` | `'execute_workflow_sync'` |
-| `MAX_WAIT_MS`（workflow.js） | 600000（10 分钟，execute_workflow_sync 上限） |
+| `DEFAULT_TIMEOUT_MINUTES`（workflow.js） | 30（`resolveMaxWaitMs` 回退默认；实际值读 settings `workflowTimeoutMinutes`，宿主引擎钳制上限 60 分钟） |

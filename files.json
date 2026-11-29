@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "c42e0136050bde9f6a64dd33151b593e",
+  "md5": "efd0ccd66644d7c5636097193da53501",
   "files": [
     {
       "path": "manifest.json",
@@ -406,7 +406,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "2912800bb1e3db9e8cb1f9144a9963e7"
+      "md5": "f0dc5a90d456c8c70938006a972d18a6"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -506,7 +506,7 @@
     },
     {
       "path": "src/components/GalleryLibraryDialog.jsx",
-      "md5": "bcec74fd335c4ca405a2303877311ed0"
+      "md5": "25acd971ead1e7fca3804dbe3a227f35"
     },
     {
       "path": "src/components/GridStitchDialog.jsx",
@@ -574,7 +574,7 @@
     },
     {
       "path": "src/components/NodeExecuteDialog.jsx",
-      "md5": "823cfa2f837acf9e9dbe667155e0d76d"
+      "md5": "f9f5ee2c11f7ede619db38af0f8a3fd0"
     },
     {
       "path": "src/components/NodeFormDialog.jsx",
@@ -750,7 +750,7 @@
     },
     {
       "path": "src/components/nodes/ActionTableNode.jsx",
-      "md5": "fcf94e1805c2aedc5d47d02628c07210"
+      "md5": "67c34804261be94d3a46871fd41ae4b8"
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
@@ -1074,7 +1074,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "289346938c03ee3d2a1d0414c7bfcc48"
+      "md5": "57261647935f9c690d7f4c9fa5b7c331"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1162,7 +1162,7 @@
     },
     {
       "path": "src/hooks/useNodeExecutions.js",
-      "md5": "b4aafb11a316e0dd6bfe8275b225a2f3"
+      "md5": "2201e77b5db1e6eee76bc515ca9bf8ff"
     },
     {
       "path": "src/hooks/useNodePresets.js",
@@ -1398,7 +1398,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "4a0d3dc586715d1e89e7a26b21c73474"
+      "md5": "ace00f37ef6e8f7c8e0b25c899785f51"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -1686,7 +1686,7 @@
     },
     {
       "path": "src/utils/workflow.js",
-      "md5": "ca2a416b64548145fb01961e6af44782"
+      "md5": "e945a3cd310e6bf13785e3d5801b2e9a"
     },
     {
       "path": "src/utils/workflow.test.js",

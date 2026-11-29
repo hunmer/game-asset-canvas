@@ -294,7 +294,7 @@ export const VIDEO_MODE_OPTIONS = [
 ];
 // 模式 → 可用模型白名单（null = 不过滤；空数组 = 平台暂无开放模型）。
 // 依据 libtv 模型 schema 与实测（2026-11-23）：
-// - mixed2video：wanx2.7-video 实测通过；wanx3.0/wanx3.0-prime schema 声明支持（未实测）
+// - mixed2video：wanx2.7-video 实测通过；wanx3.0/wanx3.0-prime/magi-2 schema 声明支持（未实测；magi-2 的 mixed2videoConfig：图≤10/视频≤5/音频≤5）
 // - videoEdit2video / videoExtend2video：Wan 3.0 实测被服务端校验拒绝（模型未开放），暂列空
 /** 视频声音开关（libtv enableSound；值 off/on，默认关闭以省成本） */
 export const VIDEO_SOUND_OPTIONS = [
@@ -303,7 +303,7 @@ export const VIDEO_SOUND_OPTIONS = [
 ];
 
 export const VIDEO_MODE_MODEL_WHITELIST = {
-  mixed2video: ['wanx2.7-video', 'wanx3.0', 'wanx3.0-prime'],
+  mixed2video: ['wanx2.7-video', 'wanx3.0', 'wanx3.0-prime', 'magi-2'],
   videoEdit2video: [],
   videoExtend2video: [],
 };
@@ -322,6 +322,8 @@ export const VIDEO_MODEL_CONSTRAINTS = [
   { match: /h3[\s-]*max/i, resolutions: ['480', '768'], duration: [5, 15] },
   { match: /(hailuo[\s-]*)?h3/i, resolutions: ['768', '2K'], duration: [5, 15] },
   { match: /wan[\sx-]*3(\.0)?[\s-]*(prime)?/i, resolutions: ['480', '720', '1080'], duration: [2, 30] },
+  // MAGI-2（SandAI）：仅 1080P，时长 4-30 秒（schema 经 `libtv model magi-2` 核实，与插件 actions.js 同步）
+  { match: /magi[\s-]*2/i, resolutions: ['1080'], duration: [4, 30] },
   { match: /vidu/i, resolutions: ['540', '720', '1080', '2K', '4K'], duration: [3, 16] },
   { match: /pixverse/i, resolutions: ['540', '720', '1080'], duration: null, durationValues: [5, 8, 10] },
 ];

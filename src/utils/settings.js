@@ -40,6 +40,9 @@ export const DEFAULT_SETTINGS = {
   // 生成视频工作流
   videoGeneratorWorkflowId: DEFAULT_VIDEO_GENERATOR_WORKFLOW_ID,
   videoGeneratorWorkflowName: 'video_generator',
+  // 工作流同步等待上限（分钟）：runWorkflow 提交 execute_workflow_sync 的 max_wait_ms。
+  // jimeng/可灵等异步生成经常超过引擎默认 120s，30 分钟为推荐值；设置页可调。
+  workflowTimeoutMinutes: 30,
   // BBox AI 分析（agent_run；systemPrompt 归 agent preset 自带，不在此重复配置）
   bboxAgentConfigId: '',
   bboxAgentName: '',

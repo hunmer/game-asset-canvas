@@ -40,7 +40,7 @@
 
 ## 执行/工作流约定
 
-- **必须 `max_wait_ms:600000`**（默认 120s 会超时）；解析兜底 end → data.images → 任意 completed；媒体节点走 `onGenerateMedia` + `returnRawEndOutput:true`。
+- **`max_wait_ms` 从设置解析**（`workflowTimeoutMinutes`，默认 30 分钟；`runWorkflow` 经 `resolveMaxWaitMs` 收口，勿在其他调用点硬编码；宿主钳制上限 60 分钟）；解析兜底 end → data.images → 任意 completed；媒体节点走 `onGenerateMedia` + `returnRawEndOutput:true`。
 - **提交前 `normalizeImageUrls`**；节点外网图片先写回，再由 `useDownloadQueue` 提交 background service，后台替换为本地 httpUrl。非节点流程仍可直接用 `persistImagesToBackend`。
 - **中断**：`callPluginTool` 不可中断；中断靠 `stopWorkflow(executionId)`（并行订阅 `workflow:started` 拿 id）。
 - **生成记录双路径都写 history**：节点内「生成」走 handleGenerate，表单「⚡生成」走 useExecutionQueue.submit → onComplete 也必须调 addHistory。

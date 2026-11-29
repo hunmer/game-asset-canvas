@@ -1,5 +1,7 @@
-// 设置对话框：为每种节点类型配置执行时调用的目标工作流
-// 参考 stickerGenerator/SettingsDialog.jsx 的工作流选择模式
+// 设置对话框：顶部 Tabs 分「工作流 / AI 助手 / 模型列表」三页
+// - 工作流：各节点类型调用的目标工作流、工作流超时、完成后通知
+// - AI 助手：分镜创作 / BBox 分析 / 文生 UI / 反推提示词 / 提示词优化五个 Agent
+// - 模型列表：文生图 / 图生图模型选择器的候选值
 // 修改即保存（无保存/取消按钮）：cfg 变化时自动 onSave，用 JSON 比较避免与父组件回传 value 死循环。
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -11,7 +13,8 @@ import { STORYBOARD_AGENT_INIT_NAME, STORYBOARD_AGENT_SYSTEM_PROMPT } from '../u
 
 const {
   Dialog, DialogContent, DialogHeader, DialogTitle,
-  Button, Label, Input, NumberInput, Textarea, Workflow, RotateCcw, Bot, Sparkles, Search, TagInput, Switch, Wand2,
+  Button, Label, NumberInput, Textarea, Workflow, RotateCcw, Bot, Sparkles, Search, TagInput, Switch, Wand2,
+  Tabs, TabsContent, TabsList, TabsTrigger,
 } = window.AgentSpacesUI;
 
 // 工作流槽位行
@@ -46,6 +49,183 @@ function WorkflowSlot({ slot, value, onPick, onReset }) {
   );
 }
 
+// Agent 选择行（五个 AI 槽位共用）：点击打开宿主 openAgentEditor 弹窗，配置过可一键重置
+function AgentPickerRow({ label, name, id, busy, onConfigure, onReset }) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
+        onClick={onConfigure}
+        disabled={busy}
+        title={id || '未配置'}
+      >
+        <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <span className="flex-1 truncate text-left">
+          {name || id || label}
+        </span>
+        {busy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
+      </button>
+      {id && (
+        <Button size="sm" variant="ghost" className="shrink-0" onClick={onReset} title="恢复默认">
+          <RotateCcw className="h-3.5 w-3.5" />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// 用户提示词输入区（BBox / 文生 UI / 反推 / 提示词优化共用）
+function UserPromptField({ label, hint, value, onChange, placeholder, rows = 3 }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label className="text-xs font-medium">
+        {label}
+        {hint ? <span className="ml-1 text-[10px] text-muted-foreground">{hint}</span> : null}
+      </Label>
+      <Textarea
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        rows={rows}
+        className="text-xs"
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
+
+// 五个 AI 槽位：openAgentEditor 初始预设 + settings 字段映射 + 各自的专属控件/说明。
+// configure/reset 逻辑完全一致（见组件内 makeAgentActions），差异全部收口在这份数据里。
+const AGENT_SLOTS = [
+  {
+    key: 'storyboard',
+    title: '分镜创作 AI',
+    icon: Bot,
+    pickLabel: '点击配置分镜创作 Agent',
+    initName: STORYBOARD_AGENT_INIT_NAME,
+    initPrompt: STORYBOARD_AGENT_SYSTEM_PROMPT,
+    idKey: 'storyboardAgentConfigId',
+    nameKey: 'storyboardAgentName',
+    desc: '分镜创作节点的「AI 拆镜」使用该 Agent。系统提示词在 Agent 配置弹窗中维护。',
+  },
+  {
+    key: 'bbox',
+    title: 'BBox AI 分析',
+    icon: Sparkles,
+    pickLabel: '点击配置 AI 模型',
+    initName: BBOX_AGENT_INIT_NAME,
+    initPrompt: BBOX_AI_SYSTEM_PROMPT,
+    idKey: 'bboxAgentConfigId',
+    nameKey: 'bboxAgentName',
+    userPromptKey: 'bboxAiUserPrompt',
+    defaultUserPrompt: BBOX_AI_USER_PROMPT,
+    desc: (
+      <>
+        图片以 base64 附件形式传给视觉模型（需 agent runtime 支持，如 Claude/GPT-4o/Gemini）。原图体积超过「压缩阈值」时才压缩，<b>仅降体积不改尺寸</b>（AI 看到的图与画布原图坐标 1:1 同源，画布预览图不被替换）；≤ 阈值时直接用原图。「配置 AI 模型」弹窗里设置系统提示词（检测规则）。
+      </>
+    ),
+    renderExtra: (cfg, setCfg) => (
+      <>
+        <UserPromptField
+          label="用户提示词"
+          hint="（图片会以附件形式传给 AI）"
+          value={cfg.bboxAiUserPrompt}
+          onChange={(v) => setCfg((prev) => ({ ...prev, bboxAiUserPrompt: v }))}
+          placeholder="请分析这张界面图像，按系统提示词的 JSON schema 输出检测结果。"
+        />
+        <div className="flex flex-wrap items-end gap-3">
+          <Label className="flex flex-col gap-1">
+            <span className="text-xs font-medium">压缩阈值 (MB)</span>
+            <NumberInput
+              min={0}
+              step={0.1}
+              value={cfg.bboxCompressThresholdMB ?? 2}
+              onChange={(v) => setCfg((prev) => ({ ...prev, bboxCompressThresholdMB: v ?? 2 }))}
+              className="h-8 w-28 text-xs"
+            />
+          </Label>
+          <Label className="flex flex-col gap-1">
+            <span className="text-xs font-medium">压缩目标 (MB)</span>
+            <NumberInput
+              min={0.01}
+              step={0.1}
+              value={cfg.bboxCompressTargetMB ?? 1}
+              onChange={(v) => setCfg((prev) => ({ ...prev, bboxCompressTargetMB: v ?? 1 }))}
+              className="h-8 w-28 text-xs"
+            />
+          </Label>
+        </div>
+      </>
+    ),
+  },
+  {
+    key: 'uiText',
+    title: '文生 UI AI',
+    icon: Sparkles,
+    pickLabel: '点击配置 AI 模型',
+    initName: UI_TEXT_AGENT_INIT_NAME,
+    initPrompt: UI_TEXT_SYSTEM_PROMPT,
+    idKey: 'uiTextAgentConfigId',
+    nameKey: 'uiTextAgentName',
+    userPromptKey: 'uiTextUserPrompt',
+    defaultUserPrompt: UI_TEXT_USER_PROMPT,
+    desc: '原型编辑器底部工具栏「AI 生成 → 文生 UI」使用该 Agent：输入需求描述，AI 返回界面布局 JSON 并落成当前页组件。「配置 AI 模型」弹窗里设置系统提示词（布局规则与 JSON schema）。',
+    renderExtra: (cfg, setCfg) => (
+      <UserPromptField
+        label="用户提示词模板"
+        hint="（发送时会自动拼接画布尺寸与需求描述）"
+        value={cfg.uiTextUserPrompt}
+        onChange={(v) => setCfg((prev) => ({ ...prev, uiTextUserPrompt: v }))}
+        placeholder="请根据下面的 UI 需求描述，按系统提示词的 JSON schema 输出完整界面布局。"
+      />
+    ),
+  },
+  {
+    key: 'promptReverse',
+    title: '反推提示词 AI',
+    icon: Search,
+    pickLabel: '点击配置 AI 模型',
+    initName: PROMPT_REVERSE_AGENT_INIT_NAME,
+    initPrompt: PROMPT_REVERSE_SYSTEM_PROMPT,
+    idKey: 'promptReverseAgentConfigId',
+    nameKey: 'promptReverseAgentName',
+    userPromptKey: 'promptReverseUserPrompt',
+    defaultUserPrompt: PROMPT_REVERSE_USER_PROMPT,
+    desc: '反推提示词节点支持上传/连线多张图，AI 按顺序为每张图生成一段提示词文本。图片以 base64 附件形式传给视觉模型（需 agent runtime 支持）。「配置 AI 模型」弹窗里设置系统提示词（输出格式）。',
+    renderExtra: (cfg, setCfg) => (
+      <UserPromptField
+        label="用户提示词"
+        hint="（图片会以附件形式传给 AI）"
+        value={cfg.promptReverseUserPrompt}
+        onChange={(v) => setCfg((prev) => ({ ...prev, promptReverseUserPrompt: v }))}
+        placeholder="请对附带的每张图片分别反推一段可直接用于文生图的提示词。"
+      />
+    ),
+  },
+  {
+    key: 'promptOptimize',
+    title: '提示词优化 AI',
+    icon: Wand2,
+    pickLabel: '点击配置 AI 模型',
+    initName: PROMPT_OPTIMIZE_AGENT_INIT_NAME,
+    initPrompt: PROMPT_OPTIMIZE_SYSTEM_PROMPT,
+    idKey: 'promptOptimizeAgentConfigId',
+    nameKey: 'promptOptimizeAgentName',
+    userPromptKey: 'promptOptimizeUserPrompt',
+    defaultUserPrompt: PROMPT_OPTIMIZE_USER_PROMPT,
+    desc: '文生图/图生图节点提示词框右下角的「优化」图标会调用此模型：输入优化方向后，AI 返回优化结果并以 diff 形式展示新旧差异，确认后应用。纯文本调用（无图），「配置 AI 模型」弹窗里设置系统提示词（输出格式）。',
+    renderExtra: (cfg, setCfg) => (
+      <UserPromptField
+        label="用户提示词模板"
+        hint={<>（{`{prompt}`}=原始提示词，{`{direction}`}=优化方向）</>}
+        value={cfg.promptOptimizeUserPrompt}
+        onChange={(v) => setCfg((prev) => ({ ...prev, promptOptimizeUserPrompt: v }))}
+        placeholder={PROMPT_OPTIMIZE_USER_PROMPT}
+      />
+    ),
+  },
+];
+
 export default function SettingsDialog({ open, value, onClose, onSave }) {
   const AS = window.AgentSpaces;
   const [cfg, setCfg] = useState(value || {});
@@ -78,164 +258,40 @@ export default function SettingsDialog({ open, value, onClose, onSave }) {
     savedRef.current?.(cfg);
   }, [open, cfg]);
 
-  // —— 配置 BBox AI 模型（openAgentEditor 弹窗，systemPrompt 在 preset 内配置） ——
-  const configureBboxAgent = async () => {
-    if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
-    setAgentBusy(true);
-    setError('');
-    try {
-      const saved = await AS.openAgentEditor({
-        initialName: BBOX_AGENT_INIT_NAME,
-        initialPrompt: BBOX_AI_SYSTEM_PROMPT,
-        agentId: cfg.bboxAgentConfigId || undefined,
+  // —— openAgentEditor 通用封装（五个 AI 槽位逻辑一致，仅字段/初始预设不同）：
+  // 保存后写回槽位字段；重置清空 id/name 并恢复默认用户提示词。
+  const makeAgentActions = (slot) => ({
+    configure: async () => {
+      if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
+      setAgentBusy(true);
+      setError('');
+      try {
+        const saved = await AS.openAgentEditor({
+          initialName: slot.initName,
+          initialPrompt: slot.initPrompt,
+          agentId: cfg[slot.idKey] || undefined,
+        });
+        if (saved) {
+          setCfg((prev) => ({
+            ...prev,
+            [slot.idKey]: saved.id,
+            [slot.nameKey]: saved.name || slot.initName,
+          }));
+        }
+      } catch (e) {
+        setError('打开模型配置失败：' + (e?.message || e));
+      } finally {
+        setAgentBusy(false);
+      }
+    },
+    reset: () => {
+      setCfg((prev) => {
+        const next = { ...prev, [slot.idKey]: '', [slot.nameKey]: '' };
+        if (slot.userPromptKey) next[slot.userPromptKey] = slot.defaultUserPrompt;
+        return next;
       });
-      if (!saved) { setAgentBusy(false); return; }
-      setCfg((prev) => ({
-        ...prev,
-        bboxAgentConfigId: saved.id,
-        bboxAgentName: saved.name || BBOX_AGENT_INIT_NAME,
-      }));
-    } catch (e) {
-      setError('打开模型配置失败：' + (e?.message || e));
-    } finally {
-      setAgentBusy(false);
-    }
-  };
-
-  const resetBboxAgent = () => {
-    setCfg((prev) => ({
-      ...prev,
-      bboxAgentConfigId: '',
-      bboxAgentName: '',
-      bboxAiUserPrompt: BBOX_AI_USER_PROMPT,
-    }));
-  };
-
-  // —— 配置 文生 UI 模型（与 BBox AI 同款：openAgentEditor 弹窗，systemPrompt 在 preset 内配置） ——
-  const configureUiTextAgent = async () => {
-    if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
-    setAgentBusy(true);
-    setError('');
-    try {
-      const saved = await AS.openAgentEditor({
-        initialName: UI_TEXT_AGENT_INIT_NAME,
-        initialPrompt: UI_TEXT_SYSTEM_PROMPT,
-        agentId: cfg.uiTextAgentConfigId || undefined,
-      });
-      if (!saved) { setAgentBusy(false); return; }
-      setCfg((prev) => ({
-        ...prev,
-        uiTextAgentConfigId: saved.id,
-        uiTextAgentName: saved.name || UI_TEXT_AGENT_INIT_NAME,
-      }));
-    } catch (e) {
-      setError('打开模型配置失败：' + (e?.message || e));
-    } finally {
-      setAgentBusy(false);
-    }
-  };
-
-  const resetUiTextAgent = () => {
-    setCfg((prev) => ({
-      ...prev,
-      uiTextAgentConfigId: '',
-      uiTextAgentName: '',
-      uiTextUserPrompt: UI_TEXT_USER_PROMPT,
-    }));
-  };
-
-  // —— 配置 反推提示词 AI 模型（与 BBox AI 同款：openAgentEditor 弹窗，systemPrompt 在 preset 内配置） ——
-  const configurePromptReverseAgent = async () => {
-    if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
-    setAgentBusy(true);
-    setError('');
-    try {
-      const saved = await AS.openAgentEditor({
-        initialName: PROMPT_REVERSE_AGENT_INIT_NAME,
-        initialPrompt: PROMPT_REVERSE_SYSTEM_PROMPT,
-        agentId: cfg.promptReverseAgentConfigId || undefined,
-      });
-      if (!saved) { setAgentBusy(false); return; }
-      setCfg((prev) => ({
-        ...prev,
-        promptReverseAgentConfigId: saved.id,
-        promptReverseAgentName: saved.name || PROMPT_REVERSE_AGENT_INIT_NAME,
-      }));
-    } catch (e) {
-      setError('打开模型配置失败：' + (e?.message || e));
-    } finally {
-      setAgentBusy(false);
-    }
-  };
-
-  const resetPromptReverseAgent = () => {
-    setCfg((prev) => ({
-      ...prev,
-      promptReverseAgentConfigId: '',
-      promptReverseAgentName: '',
-      promptReverseUserPrompt: PROMPT_REVERSE_USER_PROMPT,
-    }));
-  };
-
-  // —— 配置 提示词优化 AI 模型（与反推同款：openAgentEditor 弹窗，systemPrompt 在 preset 内配置） ——
-  const configurePromptOptimizeAgent = async () => {
-    if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
-    setAgentBusy(true);
-    setError('');
-    try {
-      const saved = await AS.openAgentEditor({
-        initialName: PROMPT_OPTIMIZE_AGENT_INIT_NAME,
-        initialPrompt: PROMPT_OPTIMIZE_SYSTEM_PROMPT,
-        agentId: cfg.promptOptimizeAgentConfigId || undefined,
-      });
-      if (!saved) { setAgentBusy(false); return; }
-      setCfg((prev) => ({
-        ...prev,
-        promptOptimizeAgentConfigId: saved.id,
-        promptOptimizeAgentName: saved.name || PROMPT_OPTIMIZE_AGENT_INIT_NAME,
-      }));
-    } catch (e) {
-      setError('打开模型配置失败：' + (e?.message || e));
-    } finally {
-      setAgentBusy(false);
-    }
-  };
-
-  const resetPromptOptimizeAgent = () => {
-    setCfg((prev) => ({
-      ...prev,
-      promptOptimizeAgentConfigId: '',
-      promptOptimizeAgentName: '',
-      promptOptimizeUserPrompt: PROMPT_OPTIMIZE_USER_PROMPT,
-    }));
-  };
-
-  const configureStoryboardAgent = async () => {
-    if (!AS?.openAgentEditor) { setError('宿主未提供 openAgentEditor'); return; }
-    setAgentBusy(true);
-    setError('');
-    try {
-      const saved = await AS.openAgentEditor({
-        initialName: STORYBOARD_AGENT_INIT_NAME,
-        initialPrompt: STORYBOARD_AGENT_SYSTEM_PROMPT,
-        agentId: cfg.storyboardAgentConfigId || undefined,
-      });
-      if (!saved) return;
-      setCfg((prev) => ({
-        ...prev,
-        storyboardAgentConfigId: saved.id,
-        storyboardAgentName: saved.name || STORYBOARD_AGENT_INIT_NAME,
-      }));
-    } catch (e) {
-      setError('打开模型配置失败：' + (e?.message || e));
-    } finally {
-      setAgentBusy(false);
-    }
-  };
-
-  const resetStoryboardAgent = () => {
-    setCfg((prev) => ({ ...prev, storyboardAgentConfigId: '', storyboardAgentName: '' }));
-  };
+    },
+  });
 
   // 打开宿主工作流选择器
   const openPicker = async (slotKey) => {
@@ -267,317 +323,149 @@ export default function SettingsDialog({ open, value, onClose, onSave }) {
         style={{ width: '94vw', maxWidth: '94vw', maxHeight: '94vh', height: '94vh' }}
         onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
       >
-        <DialogHeader className="px-6 pt-6">
+        <DialogHeader className="border-b border-border px-6 py-5">
           <DialogTitle>设置</DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
-          <div className="text-sm font-semibold text-muted-foreground">工作流</div>
-          <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-            {WORKFLOW_SLOTS.map((slot) => (
-              <WorkflowSlot
-                key={slot.key}
-                slot={slot}
-                value={cfg}
-                onPick={openPicker}
-                onReset={() => resetSlot(slot)}
-              />
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            节点执行时会调用此处配置的工作流；未设置时使用内置默认值。
-          </p>
-
-          {/* 模型列表（文生图 / 编辑图片） */}
-          <div className="mt-1 border-t border-border pt-4">
-            <div className="mb-1 text-sm font-semibold text-muted-foreground">模型列表</div>
-            <p className="mb-3 text-xs text-muted-foreground">
-              自定义节点模型选择器的可选值。节点支持临时输入列表外的值。
-            </p>
-            <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">文生图模型</Label>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-2 text-xs"
-                    onClick={() => setCfg((prev) => ({ ...prev, textToImageModels: [...DEFAULT_TEXT_TO_IMAGE_MODELS] }))}
-                    title="恢复内置默认模型列表"
-                  >
-                    <RotateCcw className="h-3 w-3" /> 恢复默认
-                  </Button>
-                </div>
-                <TagInput
-                  value={Array.isArray(cfg.textToImageModels) ? cfg.textToImageModels : []}
-                  onChange={(tags) => setCfg((prev) => ({ ...prev, textToImageModels: tags }))}
-                  placeholder="输入模型名，如 gpt-image-2"
-                  addLabel="添加"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">图生图模型</Label>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-2 text-xs"
-                    onClick={() => setCfg((prev) => ({ ...prev, editImageModels: [...DEFAULT_EDIT_IMAGE_MODELS] }))}
-                    title="恢复内置默认模型列表"
-                  >
-                    <RotateCcw className="h-3 w-3" /> 恢复默认
-                  </Button>
-                </div>
-                <TagInput
-                  value={Array.isArray(cfg.editImageModels) ? cfg.editImageModels : []}
-                  onChange={(tags) => setCfg((prev) => ({ ...prev, editImageModels: tags }))}
-                  placeholder="输入模型名，如 gpt-image-2"
-                  addLabel="添加"
-                />
-              </div>
-            </div>
+        <Tabs defaultValue="workflows" className="flex min-h-0 flex-1 flex-col">
+          <div className="shrink-0 border-b border-border px-6 py-3">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="workflows">工作流</TabsTrigger>
+              <TabsTrigger value="agents">AI 助手</TabsTrigger>
+              <TabsTrigger value="models">模型列表</TabsTrigger>
+            </TabsList>
           </div>
 
-          {/* 完成后通知 */}
-          <div className="mt-1 flex items-center justify-between border-t border-border pt-4">
-            <div className="flex flex-col gap-0.5">
-              <Label className="text-sm font-medium">完成后通知</Label>
-              <span className="text-xs text-muted-foreground">节点生成成功后发送系统通知</span>
-            </div>
-            <Switch
-              checked={!!cfg.notifyOnComplete}
-              onCheckedChange={(v) => setCfg((prev) => ({ ...prev, notifyOnComplete: v }))}
-            />
-          </div>
-
-          {/* 分镜创作 Agent 配置 */}
-          <div className="mt-1 border-t border-border pt-4 sm:col-span-2">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <Bot className="h-4 w-4" /> 分镜创作 AI
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
-                onClick={configureStoryboardAgent}
-                disabled={agentBusy}
-                title={cfg.storyboardAgentConfigId || '未配置'}
-              >
-                <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="flex-1 truncate text-left">
-                  {cfg.storyboardAgentName || cfg.storyboardAgentConfigId || '点击配置分镜创作 Agent'}
-                </span>
-                {agentBusy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
-              </button>
-              {cfg.storyboardAgentConfigId && (
-                <Button size="sm" variant="ghost" className="shrink-0" onClick={resetStoryboardAgent}>
-                  <RotateCcw className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              分镜创作节点的「AI 拆镜」使用该 Agent。系统提示词在 Agent 配置弹窗中维护。
-            </p>
-          </div>
-
-          {/* BBox AI 分析配置 */}
-          <div className="mt-1 border-t border-border pt-4 sm:col-span-2">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <Sparkles className="h-4 w-4" /> BBox AI 分析
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
-                  onClick={configureBboxAgent}
-                  disabled={agentBusy}
-                  title={cfg.bboxAgentConfigId || '未配置'}
-                >
-                  <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1 truncate text-left">
-                    {cfg.bboxAgentName || cfg.bboxAgentConfigId || '点击配置 AI 模型'}
-                  </span>
-                  {agentBusy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
-                </button>
-                {cfg.bboxAgentConfigId && (
-                  <Button size="sm" variant="ghost" className="shrink-0" onClick={resetBboxAgent}>
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-medium">用户提示词（图片会以附件形式传给 AI）</Label>
-                <Textarea
-                  value={cfg.bboxAiUserPrompt ?? ''}
-                  onChange={(e) => setCfg((prev) => ({ ...prev, bboxAiUserPrompt: e.target.value }))}
-                  rows={3}
-                  className="text-xs"
-                  placeholder="请分析这张界面图像，按系统提示词的 JSON schema 输出检测结果。"
-                />
-              </div>
-              <div className="flex flex-wrap items-end gap-3">
-                <Label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium">压缩阈值 (MB)</span>
-                  <NumberInput
-                    min={0}
-                    step={0.1}
-                    value={cfg.bboxCompressThresholdMB ?? 2}
-                    onChange={(v) => setCfg((prev) => ({ ...prev, bboxCompressThresholdMB: v ?? 2 }))}
-                    className="h-8 w-28 text-xs"
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+            {/* —— 工作流页：槽位 + 超时 + 完成后通知 —— */}
+            <TabsContent value="workflows" className="mt-0">
+              <p className="mb-4 text-xs text-muted-foreground">
+                节点执行时会调用此处配置的工作流；未设置时使用内置默认值。
+              </p>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                {WORKFLOW_SLOTS.map((slot) => (
+                  <WorkflowSlot
+                    key={slot.key}
+                    slot={slot}
+                    value={cfg}
+                    onPick={openPicker}
+                    onReset={() => resetSlot(slot)}
                   />
-                </Label>
-                <Label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium">压缩目标 (MB)</span>
-                  <NumberInput
-                    min={0.01}
-                    step={0.1}
-                    value={cfg.bboxCompressTargetMB ?? 1}
-                    onChange={(v) => setCfg((prev) => ({ ...prev, bboxCompressTargetMB: v ?? 1 }))}
-                    className="h-8 w-28 text-xs"
+                ))}
+              </div>
+
+              {/* 工作流超时：runWorkflow 提交 execute_workflow_sync 的 max_wait_ms */}
+              <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
+                <div className="flex flex-col gap-0.5">
+                  <Label className="text-sm font-medium">工作流超时（分钟）</Label>
+                  <span className="text-xs text-muted-foreground">
+                    同步等待工作流执行结果的时间上限，超过按失败处理。jimeng/可灵等异步生成较慢，不建议设太短。
+                  </span>
+                </div>
+                <NumberInput
+                  min={1}
+                  step={5}
+                  value={cfg.workflowTimeoutMinutes ?? 30}
+                  onChange={(v) => setCfg((prev) => ({ ...prev, workflowTimeoutMinutes: v ?? 30 }))}
+                  className="h-8 w-24 shrink-0 text-xs"
+                />
+              </div>
+
+              {/* 完成后通知 */}
+              <div className="mt-5 flex items-center justify-between gap-4 border-t border-border pt-4">
+                <div className="flex flex-col gap-0.5">
+                  <Label className="text-sm font-medium">完成后通知</Label>
+                  <span className="text-xs text-muted-foreground">节点生成成功后发送系统通知</span>
+                </div>
+                <Switch
+                  checked={!!cfg.notifyOnComplete}
+                  onCheckedChange={(v) => setCfg((prev) => ({ ...prev, notifyOnComplete: v }))}
+                />
+              </div>
+            </TabsContent>
+
+            {/* —— AI 助手页：五个 Agent 卡片 —— */}
+            <TabsContent value="agents" className="mt-0 flex flex-col gap-4">
+              {AGENT_SLOTS.map((slot) => {
+                const { configure, reset } = makeAgentActions(slot);
+                const Icon = slot.icon;
+                return (
+                  <section key={slot.key} className="flex flex-col gap-3 rounded-lg border border-border p-4">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                      <Icon className="h-4 w-4" /> {slot.title}
+                    </div>
+                    <AgentPickerRow
+                      label={slot.pickLabel}
+                      name={cfg[slot.nameKey]}
+                      id={cfg[slot.idKey]}
+                      busy={agentBusy}
+                      onConfigure={configure}
+                      onReset={reset}
+                    />
+                    {slot.renderExtra?.(cfg, setCfg)}
+                    <p className="text-xs text-muted-foreground">{slot.desc}</p>
+                  </section>
+                );
+              })}
+            </TabsContent>
+
+            {/* —— 模型列表页 —— */}
+            <TabsContent value="models" className="mt-0">
+              <p className="mb-4 text-xs text-muted-foreground">
+                自定义节点模型选择器的可选值。节点支持临时输入列表外的值。
+              </p>
+              <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">文生图模型</Label>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-xs"
+                      onClick={() => setCfg((prev) => ({ ...prev, textToImageModels: [...DEFAULT_TEXT_TO_IMAGE_MODELS] }))}
+                      title="恢复内置默认模型列表"
+                    >
+                      <RotateCcw className="h-3 w-3" /> 恢复默认
+                    </Button>
+                  </div>
+                  <TagInput
+                    value={Array.isArray(cfg.textToImageModels) ? cfg.textToImageModels : []}
+                    onChange={(tags) => setCfg((prev) => ({ ...prev, textToImageModels: tags }))}
+                    placeholder="输入模型名，如 gpt-image-2"
+                    addLabel="添加"
                   />
-                </Label>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">图生图模型</Label>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-xs"
+                      onClick={() => setCfg((prev) => ({ ...prev, editImageModels: [...DEFAULT_EDIT_IMAGE_MODELS] }))}
+                      title="恢复内置默认模型列表"
+                    >
+                      <RotateCcw className="h-3 w-3" /> 恢复默认
+                    </Button>
+                  </div>
+                  <TagInput
+                    value={Array.isArray(cfg.editImageModels) ? cfg.editImageModels : []}
+                    onChange={(tags) => setCfg((prev) => ({ ...prev, editImageModels: tags }))}
+                    placeholder="输入模型名，如 gpt-image-2"
+                    addLabel="添加"
+                  />
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                图片以 base64 附件形式传给视觉模型（需 agent runtime 支持，如 Claude/GPT-4o/Gemini）。原图体积超过「压缩阈值」时才压缩，<b>仅降体积不改尺寸</b>（AI 看到的图与画布原图坐标 1:1 同源，画布预览图不被替换）；≤ 阈值时直接用原图。「配置 AI 模型」弹窗里设置系统提示词（检测规则）。
-              </p>
-            </div>
+            </TabsContent>
           </div>
+        </Tabs>
 
-          {/* 文生 UI AI 配置 */}
-          <div className="mt-1 border-t border-border pt-4 sm:col-span-2">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <Sparkles className="h-4 w-4" /> 文生 UI AI
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
-                  onClick={configureUiTextAgent}
-                  disabled={agentBusy}
-                  title={cfg.uiTextAgentConfigId || '未配置'}
-                >
-                  <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1 truncate text-left">
-                    {cfg.uiTextAgentName || cfg.uiTextAgentConfigId || '点击配置 AI 模型'}
-                  </span>
-                  {agentBusy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
-                </button>
-                {cfg.uiTextAgentConfigId && (
-                  <Button size="sm" variant="ghost" className="shrink-0" onClick={resetUiTextAgent}>
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-medium">用户提示词模板（发送时会自动拼接画布尺寸与需求描述）</Label>
-                <Textarea
-                  value={cfg.uiTextUserPrompt ?? ''}
-                  onChange={(e) => setCfg((prev) => ({ ...prev, uiTextUserPrompt: e.target.value }))}
-                  rows={3}
-                  className="text-xs"
-                  placeholder="请根据下面的 UI 需求描述，按系统提示词的 JSON schema 输出完整界面布局。"
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                原型编辑器底部工具栏「AI 生成 → 文生 UI」使用该 Agent：输入需求描述，AI 返回界面布局 JSON 并落成当前页组件。「配置 AI 模型」弹窗里设置系统提示词（布局规则与 JSON schema）。
-              </p>
-            </div>
-          </div>
-
-          {/* 反推提示词 AI 配置 */}
-          <div className="mt-1 border-t border-border pt-4 sm:col-span-2">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <Search className="h-4 w-4" /> 反推提示词 AI
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
-                  onClick={configurePromptReverseAgent}
-                  disabled={agentBusy}
-                  title={cfg.promptReverseAgentConfigId || '未配置'}
-                >
-                  <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1 truncate text-left">
-                    {cfg.promptReverseAgentName || cfg.promptReverseAgentConfigId || '点击配置 AI 模型'}
-                  </span>
-                  {agentBusy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
-                </button>
-                {cfg.promptReverseAgentConfigId && (
-                  <Button size="sm" variant="ghost" className="shrink-0" onClick={resetPromptReverseAgent}>
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-medium">用户提示词（图片会以附件形式传给 AI）</Label>
-                <Textarea
-                  value={cfg.promptReverseUserPrompt ?? ''}
-                  onChange={(e) => setCfg((prev) => ({ ...prev, promptReverseUserPrompt: e.target.value }))}
-                  rows={3}
-                  className="text-xs"
-                  placeholder="请对附带的每张图片分别反推一段可直接用于文生图的提示词。"
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                反推提示词节点支持上传/连线多张图，AI 按顺序为每张图生成一段提示词文本。图片以 base64 附件形式传给视觉模型（需 agent runtime 支持）。「配置 AI 模型」弹窗里设置系统提示词（输出格式）。
-              </p>
-            </div>
-          </div>
-
-          {/* 提示词优化 AI 配置 */}
-          <div className="mt-1 border-t border-border pt-4 sm:col-span-2">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <Wand2 className="h-4 w-4" /> 提示词优化 AI
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className="flex flex-1 items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm transition hover:border-primary disabled:opacity-60"
-                  onClick={configurePromptOptimizeAgent}
-                  disabled={agentBusy}
-                  title={cfg.promptOptimizeAgentConfigId || '未配置'}
-                >
-                  <Bot className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1 truncate text-left">
-                    {cfg.promptOptimizeAgentName || cfg.promptOptimizeAgentConfigId || '点击配置 AI 模型'}
-                  </span>
-                  {agentBusy && <span className="shrink-0 text-[10px] text-muted-foreground">打开中…</span>}
-                </button>
-                {cfg.promptOptimizeAgentConfigId && (
-                  <Button size="sm" variant="ghost" className="shrink-0" onClick={resetPromptOptimizeAgent}>
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label className="flex items-center gap-1 text-xs font-medium">
-                  用户提示词模板
-                  <span className="text-[10px] text-muted-foreground">（{`{prompt}`}=原始提示词，{`{direction}`}=优化方向）</span>
-                </Label>
-                <Textarea
-                  value={cfg.promptOptimizeUserPrompt ?? ''}
-                  onChange={(e) => setCfg((prev) => ({ ...prev, promptOptimizeUserPrompt: e.target.value }))}
-                  rows={3}
-                  className="text-xs"
-                  placeholder={PROMPT_OPTIMIZE_USER_PROMPT}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                文生图/图生图节点提示词框右下角的「优化」图标会调用此模型：输入优化方向后，AI 返回优化结果并以 diff 形式展示新旧差异，确认后应用。纯文本调用（无图），「配置 AI 模型」弹窗里设置系统提示词（输出格式）。
-              </p>
-            </div>
-          </div>
-
-          {error && (
+        {/* 错误提示固定在底部，不随内容滚动 */}
+        {error && (
+          <div className="shrink-0 border-t border-border px-6 py-3">
             <div className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-500">{error}</div>
-          )}
-          <div className="pb-4" />
-        </div>
+          </div>
+        )}
       </DialogContent>
 
     </Dialog>

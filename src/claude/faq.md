@@ -26,10 +26,10 @@
 ## Q: 工作流执行报「超时」或「未返回图片」？
 
 **A:**
-- **必须传 `max_wait_ms:600000`**：`execute_workflow_sync` 默认 120s，jimeng/可灵等异步生成经常超时。`utils/workflow.js` 的 `runWorkflow` 已传满上限。
+- **`max_wait_ms` 从设置解析**：`execute_workflow_sync` 默认 120s，jimeng/可灵等异步生成经常超时。`utils/workflow.js` 的 `runWorkflow` 经 `resolveMaxWaitMs` 读设置 `workflowTimeoutMinutes`（设置页「工作流」tab 可调，默认 30 分钟），调用方无需手动传。宿主引擎另有钳制上限（60 分钟）。
 - 检查工作流 ID 是否正确（设置页或 `constants.WORKFLOWS`）。
 - 看 `steps` 是否有 `error`：`runWorkflow` 在 status≠completed 时从 steps 反向找 error 信息抛出。
-- 真超时（timedOut=true 且无产出）抛「工作流执行超时（>10分钟）」。
+- 真超时（timedOut=true 且无产出）抛「工作流执行超时（>N分钟）」，N 为实际生效的设置值。
 
 ## Q: 上传图片刷新后丢失？
 

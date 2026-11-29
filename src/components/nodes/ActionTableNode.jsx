@@ -27,6 +27,7 @@ export default function ActionTableNode({ id, data, selected }) {
     const uploadedImages = data.uploadedImages || [];
     const upstreamImage = uploadedImages.length ? undefined : data.images?.[0];
     data.onGenerateActionTableVideo?.({
+      from: 'action-table:video',
       initialVideos: [reference.url],
       initialImages: upstreamImage ? [upstreamImage] : uploadedImages,
       onVideoImagesChange: (images) => data.onUpdate?.({

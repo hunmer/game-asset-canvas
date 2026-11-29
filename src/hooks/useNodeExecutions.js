@@ -152,17 +152,22 @@ export default function useNodeExecutions({
   // count > 1 时按 count 并发调用，产出合并为 audios/videos 数组（媒体单值 audio/video 保留兼容：取首项）。
   // 支持取消：并行订阅 workflow:started 拿 executionId，取消时 stopWorkflow 真中断引擎。
   const handleGenerateMedia = useCallback(async (
-    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot, reportError = false },
+    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot, reportError = false, from },
   ) => {
     const requestNodeId = executionTarget?.nodeId || nodeId;
     const update = (patch) => (executionTarget
       ? updateExecutionNodeData?.(executionTarget, patch)
       : updateNodeData(nodeId, patch));
-    // 记忆上次提交参数（按 nodeType 存对应字段，剥离图片）—— 失败不阻塞
+    // 快速视频表单按来源记忆生成选项，节点内执行继续按节点类型记忆。
     try {
       if (nodeType === NODE_TYPES.videoGenerator) {
-        const { prompt, model, aspect, quality, duration, plugin } = input || {};
-        saveLastParams?.(nodeType, { prompt, model, aspect, quality, duration, ...(plugin ? { plugin } : {}) });
+        const { prompt, images, videos, count, concurrency, ...options } = input || {};
+        if (from) {
+          await saveLastParams?.(from, options);
+        } else {
+          const { model, aspect, quality, duration, plugin } = options;
+          saveLastParams?.(nodeType, { prompt, model, aspect, quality, duration, ...(plugin ? { plugin } : {}) });
+        }
       } else if (nodeType === NODE_TYPES.textToVoice) {
         const { prompt, model, voiceId } = input || {};
         saveLastParams?.(nodeType, { prompt, model, voiceId });

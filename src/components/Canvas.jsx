@@ -2444,7 +2444,10 @@ export default function Canvas({ hostConfig }) {
                 setRightTab('form');
               } else crud.handleAdd(type);
             },
-            onExecute: (type) => setExecuteState({ nodeType: type }),
+            onExecute: (type) => setExecuteState({
+              nodeType: type,
+              from: type === NODE_TYPES.videoGenerator ? 'quick-execute:video' : undefined,
+            }),
             presets,
             onAddPreset: handleAddPreset,
             onDragStartPreset: handleDragStartPreset,
@@ -2525,6 +2528,8 @@ export default function Canvas({ hostConfig }) {
               initialPromptHtml: executeState?.initialPromptHtml,
               onVideoImagesChange: executeState?.onVideoImagesChange,
               initialVideoParams: executeState?.initialVideoParams,
+              from: executeState?.from,
+              getSavedParams: getLastParams,
               targetNodeId: executeState?.targetNodeId,
               onGenerateVideo: handleScopedGenerateMedia,
               executions,

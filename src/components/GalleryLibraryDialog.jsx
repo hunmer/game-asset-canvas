@@ -7,7 +7,8 @@ import { Check, Search, X } from '@flow-spaces/ui';
  *
  *  - libraries: [{ key, library }]，library 形如 { TITLE, COUNT, ITEMS, CATEGORIES, thumbUrl, rawUrl }；
  *  - browsing: { [key]: { category, keyword, selectedIds } } 每库独立浏览/选择状态，切库不丢已选；
- *  - 弹窗顶部库切换 chips 行（chip 徽标显示该库已选数），已选计数 = 跨库总数。
+ *  - 弹窗顶部库切换 chips 行（chip 徽标显示该库已选数），已选计数 = 跨库总数；
+ *  - 底部已选横条：跨库已选缩略图横向滚动，hover 右上角 × 可从任意库移除单张。
  *
  * 关闭（任何方式）经 onApply({ activeKey, browsing, selected, applied:false }) 写回浏览状态；
  * 「应用为输出」applied=true，由节点侧额外写 status/output.images=selected.urls；
@@ -96,14 +97,43 @@ export default function GalleryLibraryDialog({
     setVisibleCount(PAGE_SIZE);
   };
 
-  // 跨库汇总已选（按 libraries 顺序）：entries=[{key,id,url}]，urls 去掉无效 URL
-  const collectSelected = () => {
+  // 跨库汇总已选（按 libraries 顺序）：title/thumb 供底部横条展示，url=rawUrl 供导出
+  const selectedEntries = useMemo(() => {
     const entries = [];
     for (const { key, library } of libraries) {
       const ids = browsing[key]?.selectedIds || [];
-      for (const id of ids) entries.push({ key, id, url: library?.rawUrl?.(id) || '' });
+      for (const id of ids) {
+        entries.push({
+          key,
+          id,
+          title: library?.TITLE || key,
+          thumb: library?.thumbUrl?.(id) || library?.rawUrl?.(id) || '',
+          url: library?.rawUrl?.(id) || '',
+        });
+      }
     }
-    return { entries, urls: entries.map((e) => e.url).filter(Boolean) };
+    return entries;
+  }, [libraries, browsing]);
+
+  // entries=[{key,id,url}]，urls 去掉无效 URL
+  const collectSelected = () => ({
+    entries: selectedEntries.map(({ key, id, url }) => ({ key, id, url })),
+    urls: selectedEntries.map((e) => e.url).filter(Boolean),
+  });
+
+  // 从任意库移除一张已选（不限当前库），供底部横条移除钮
+  const removeFromSelection = (key, cid) => {
+    setBrowsing((prev) => {
+      const ids = prev[key]?.selectedIds || [];
+      if (!ids.includes(cid)) return prev;
+      return {
+        ...prev,
+        [key]: {
+          ...(prev[key] || { category: '', keyword: '', selectedIds: [] }),
+          selectedIds: ids.filter((x) => x !== cid),
+        },
+      };
+    });
   };
 
   // 任何关闭方式都先保存浏览/选择状态，避免误点遮罩丢选择；
@@ -285,6 +315,35 @@ export default function GalleryLibraryDialog({
             </div>
           )}
         </div>
+
+        {/* 跨库已选缩略图横条：hover 右上角可移除 */}
+        {selectedTotal > 0 && (
+          <div className="flex items-center gap-2 border-t border-border px-4 py-2">
+            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+              已选 {selectedTotal}
+            </span>
+            <div className="flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+              {selectedEntries.map(({ key, id, title, thumb }) => (
+                <div key={`${key}:${id}`} className="group relative shrink-0" title={`${title} · ${id}`}>
+                  <img
+                    src={thumb}
+                    alt={id}
+                    loading="lazy"
+                    className="h-12 w-9 rounded-sm border border-border object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeFromSelection(key, id)}
+                    aria-label={`移除 ${title} ${id}`}
+                    className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity hover:bg-black/90 group-hover:opacity-100"
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 底部操作 */}
         <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3">

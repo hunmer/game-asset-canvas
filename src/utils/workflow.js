@@ -2,9 +2,27 @@ import { BUILTIN_PLUGIN, EXEC_TOOL } from './constants';
 import { getImageCompression } from './image-ops/cdn';
 import { fillWorkflowSelectDefaults } from './workflow-inputs';
 
-// 同步等待上限 10 分钟（execute_workflow_sync 的 MAX_WORKFLOW_SYNC_TIMEOUT_MS）
-// jimeng/可灵等异步图片生成往往超过默认 120s，必须给足等待时间
-const MAX_WAIT_MS = 600_000;
+// 同步等待上限：execute_workflow_sync 默认仅 120s，jimeng/可灵等异步图片生成
+// 经常超过，必须显式给足等待时间。默认 30 分钟，设置页「工作流超时（分钟）」可调
+// （settings.workflowTimeoutMinutes）；宿主引擎侧另有上限钳制
+// （flow-spaces mini-app-tools 的 MAX_WORKFLOW_SYNC_TIMEOUT_MS）。
+const DEFAULT_TIMEOUT_MINUTES = 30;
+const SETTINGS_CONFIG_PATH = 'settings.json';
+const VIDEO_DOWNLOAD_TIMEOUT_MS = 15_000;
+
+/**
+ * 解析工作流同步等待上限（毫秒）：优先读设置 workflowTimeoutMinutes，
+ * 缺失/非法（未保存过设置、字段尚未写入）时回退默认 30 分钟。
+ * getConfig 为宿主同步缓存读取（与 utils/storage.loadCanvas 同款模式），失败不阻塞执行。
+ */
+function resolveMaxWaitMs() {
+  let minutes = DEFAULT_TIMEOUT_MINUTES;
+  try {
+    const raw = Number(window.AgentSpaces?.getConfig?.(SETTINGS_CONFIG_PATH)?.workflowTimeoutMinutes);
+    if (Number.isFinite(raw) && raw > 0) minutes = raw;
+  } catch { /* 读取失败回退默认 */ }
+  return Math.round(minutes * 60_000);
+}
 
 /**
  * 规范化图片 URL：相对路径（如 /static/uploads/xxx.png）补全为完整 http URL。
@@ -50,14 +68,14 @@ export function isBackendUrl(url) {
  * 把非后端图片 URL 下载落地并替换为可展示的 httpUrl。
  * 单张失败保留原地址（不阻塞整体展示）。
  * @param {string[]} urls 已规范化的完整 http URL 数组
- * @param {{directory?:string, historyId?:string}} [opts]
+ * @param {{directory?:string, historyId?:string, signal?:AbortSignal}} [opts]
  *   - directory：工作区数据目录（宿主机绝对路径）。设了则落到该目录下的 `{historyId}/{index}` 子路径，
  *     返回的 httpUrl 指向该本地文件（走 /local-file 路由），单一文件、无外链过期问题。
  *   - 未设 directory：维持原行为，落到后端 data 目录。
  * @returns {Promise<string[]>} 后端化后的 URL 数组（顺序保持）
  */
 export async function persistImagesToBackend(urls, opts = {}) {
-  const { directory, historyId } = opts;
+  const { directory, historyId, signal } = opts;
   const saveImageToDir = directory ? window.AgentSpaces?.saveImageToDir : null;
   const localFileUrl = window.AgentSpaces?.localFileUrl;
   const out = [];
@@ -74,12 +92,14 @@ export async function persistImagesToBackend(urls, opts = {}) {
       } else {
         const downloadImage = window.AgentSpaces?.downloadImage;
         if (typeof downloadImage !== 'function') throw new Error('宿主 downloadImage 不可用');
-        const res = await downloadImage(url);
+        const res = signal
+          ? await downloadImage(url, undefined, { signal })
+          : await downloadImage(url);
         out.push(res?.httpUrl || url);
       }
     } catch (err) {
       // 下载失败保留原始外链，至少能展示
-      console.warn('persistImagesToBackend failed:', url, err);
+      if (!signal?.aborted) console.warn('persistImagesToBackend failed:', url, err);
       out.push(url);
     }
     idx++;
@@ -322,10 +342,13 @@ export async function runWorkflow(workflowId, input, opts = {}) {
     finalInput = await fillWorkflowSelectDefaults(workflowId, input);
   } catch { /* 保持原 input */ }
 
+  // 同步等待上限从设置读取（默认 30 分钟）；超时提示按实际生效值展示
+  const maxWaitMs = resolveMaxWaitMs();
+  const timeoutMinutes = Math.round(maxWaitMs / 60_000);
   const res = await window.AgentSpaces.callPluginTool(
     BUILTIN_PLUGIN,
     EXEC_TOOL,
-    { workflow_id: workflowId, input: finalInput, fault_tolerance: 'stop', max_wait_ms: MAX_WAIT_MS },
+    { workflow_id: workflowId, input: finalInput, fault_tolerance: 'stop', max_wait_ms: maxWaitMs },
     { meta: { workflowId, ...(opts.meta || {}) } },
   );
 
@@ -352,7 +375,7 @@ export async function runWorkflow(workflowId, input, opts = {}) {
       (s) => s?.nodeType === 'end' && s?.status === 'completed',
     );
     if (endStep?.output) return endStep.output;
-    if (timedOut) throw new Error('工作流执行超时（>10分钟），未返回结果');
+    if (timedOut) throw new Error(`工作流执行超时（>${Math.round(maxWaitMs / 60_000)}分钟），未返回结果`);
     return {};
   }
 
@@ -362,7 +385,7 @@ export async function runWorkflow(workflowId, input, opts = {}) {
 
   // 没提取到结果，按状态报错
   if (timedOut) {
-    throw new Error('工作流执行超时（>10分钟），未返回结果');
+    throw new Error(`工作流执行超时（>${Math.round(maxWaitMs / 60_000)}分钟），未返回结果`);
   }
   // status=completed 但无 output，返回空让调用方处理
   return {};
@@ -527,8 +550,25 @@ export async function generateVideo(workflowId, input, opts = {}) {
     throw new Error(errMsg);
   }
   const normalized = normalizeImageUrl(url);
-  const [persisted] = await persistImagesToBackend([normalized]);
-  return { url: persisted };
+  if (isBackendUrl(normalized)) return { url: normalized };
+
+  // 工作流已经返回可用视频。下载和写入是可选步骤，不能让节点一直处于运行状态。
+  const controller = new AbortController();
+  let timer;
+  try {
+    const [persisted] = await Promise.race([
+      persistImagesToBackend([normalized], { signal: controller.signal }),
+      new Promise((resolve) => {
+        timer = setTimeout(() => {
+          resolve([normalized]);
+          controller.abort();
+        }, VIDEO_DOWNLOAD_TIMEOUT_MS);
+      }),
+    ]);
+    return { url: persisted };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ============ 视觉 Agent（agent_run + 多图）============
