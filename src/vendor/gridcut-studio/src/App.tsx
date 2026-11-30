@@ -20,9 +20,9 @@ import {
   clampCellForVideoCrop,
   computeTabCells,
   dataUrlToFile,
-  exportCanvasSourceZip,
+  downloadExportResultZip,
+  exportAllTabsZip,
   exportSlicesToDataUrls,
-  exportVideoSlicesZip,
   generateDemoVideoBlob,
   mediaAssetToDataUrl,
   pad2,
@@ -59,7 +59,8 @@ function createDefaultEditState(tab: Pick<MediaAsset, 'width' | 'height'>): File
     aspectPreset: 'free',
     cropRect: { x: 0, y: 0, width: tab.width, height: tab.height },
     imageFormat: 'png',
-    videoExportMode: 'frame',
+    videoExportMode: 'video',
+    cellInset: 0,
   };
 }
 
@@ -105,7 +106,9 @@ function normalizeEditState(raw: unknown, tab: MediaAsset): FileEditState {
       r.imageFormat === 'png' || r.imageFormat === 'jpeg' || r.imageFormat === 'webp'
         ? r.imageFormat
         : 'png',
-    videoExportMode: r.videoExportMode === 'video' ? 'video' : 'frame',
+    // 默认导出视频（用户预期「视频导入导出视频」）；显式存过 frame 的保留，可切回
+    videoExportMode: r.videoExportMode === 'frame' ? 'frame' : 'video',
+    cellInset: clampInt(r.cellInset, 0, 40, 0),
   };
 }
 
@@ -411,8 +414,12 @@ export default function App() {
   /**
    * 嵌入模式导出：图片 tab 本地渲染切片 dataUrl；视频 tab 把 cell（偶数钳制）发给父页
    * 做 ffmpeg 画面裁切（整段重编码输出 mp4），逐项等待回填后合成 exported 结果。
+   * holdExportingWindow：导出窗口（isExporting/进度）不自动收尾，由调用方延续使用
+   * （嵌入模式「下载 ZIP 压缩包」复用本链路后接着打包下载）。
    */
-  const runExportToCanvas = async (): Promise<GridCutExportResult> => {
+  const runExportToCanvas = async (opts?: {
+    holdExportingWindow?: boolean;
+  }): Promise<GridCutExportResult> => {
     if (isExporting) throw new Error('正在导出中，请稍候');
     if (tabs.length === 0) throw new Error('尚无文件可导出');
 
@@ -494,10 +501,12 @@ export default function App() {
       }
       return { images, videos };
     } finally {
-      window.setTimeout(() => {
-        setIsExporting(false);
-        setExportProgress(0);
-      }, 450);
+      if (!opts?.holdExportingWindow) {
+        window.setTimeout(() => {
+          setIsExporting(false);
+          setExportProgress(0);
+        }, 450);
+      }
     }
   };
 
@@ -661,29 +670,56 @@ export default function App() {
       }
       return;
     }
-    if (!activeTab || slices.length === 0 || isExporting) return;
+    await handleDownloadZipAll();
+  };
+
+  /** 下载 ZIP 压缩包：全部文件（tab）打包成一个 zip 触发浏览器下载。
+   *  嵌入模式与「导出到画布」共用同一数据链——图片本地渲染 + 视频经父页 ffmpeg
+   *  画面裁切成 mp4（而非首帧 PNG），末端改为打包下载；独立模式走本地
+   *  MediaRecorder 录制（videoExportMode='video' 时）或当前帧渲染。 */
+  const handleDownloadZipAll = async () => {
+    if (isEmbedded()) {
+      try {
+        // runExportToCanvas 自带 isExporting 防重入/进度/错误文案；holdExportingWindow
+        // 让导出窗口延续到打包下载结束，避免按钮中途复原
+        const result = await runExportToCanvas({ holdExportingWindow: true });
+        try {
+          await downloadExportResultZip({
+            images: result.images ?? [],
+            videos: result.videos ?? [],
+          });
+        } finally {
+          window.setTimeout(() => {
+            setIsExporting(false);
+            setExportProgress(0);
+          }, 450);
+        }
+      } catch (err) {
+        setExportError(err instanceof Error ? err.message : '导出失败');
+        window.setTimeout(() => {
+          setIsExporting(false);
+          setExportProgress(0);
+        }, 450);
+      }
+      return;
+    }
+    if (isExporting) return;
+    if (totalSliceCount === 0) {
+      setExportError('没有可导出的切片（请先调整网格/裁切）');
+      return;
+    }
     setIsExporting(true);
     setExportProgress(0);
     setExportError(null);
     try {
-      if (activeTab.kind === 'video' && activeState.videoExportMode === 'video') {
-        await exportVideoSlicesZip({
-          videoUrl: activeTab.url,
-          cells: slices,
-          baseName: activeTab.name,
-          onProgress: setExportProgress,
-        });
-      } else {
-        const source = mediaElementRef.current;
-        if (!source) throw new Error('媒体未就绪');
-        await exportCanvasSourceZip({
-          source,
-          cells: slices,
-          format: activeTab.kind === 'video' ? 'png' : activeState.imageFormat,
-          baseName: activeTab.name,
-          onProgress: setExportProgress,
-        });
-      }
+      await exportAllTabsZip({
+        tabs,
+        states: editStates,
+        defaultState: createDefaultEditState({ width: 1, height: 1 }),
+        // 激活 tab 用页面当前媒体元素（视频 frame 模式可「暂停到指定帧再导出」）
+        activeElementFor: (tab) => (tab.id === activeTabId ? mediaElementRef.current : null),
+        onProgress: setExportProgress,
+      });
     } catch (err) {
       setExportError(err instanceof Error ? err.message : '导出失败');
     } finally {
@@ -726,6 +762,7 @@ export default function App() {
           cropRect={activeState.cropRect}
           cropAspectRatio={getAspectRatioValue(activeState.aspectPreset)}
           slices={slices}
+          cellInset={activeState.cellInset}
           showGuidesAndGrid={showGuidesAndGrid}
           isEmbedded={isEmbedded()}
           onToggleShowGuidesAndGrid={() => setShowGuidesAndGrid((v) => !v)}
@@ -754,6 +791,7 @@ export default function App() {
           sliceCount={slices.length}
           imageFormat={activeState.imageFormat}
           videoExportMode={activeState.videoExportMode}
+          cellInset={activeState.cellInset}
           isExporting={isExporting}
           exportProgress={exportProgress}
           exportError={exportError}
@@ -774,7 +812,9 @@ export default function App() {
           onResetCrop={handleResetCrop}
           onChangeImageFormat={(imageFormat) => updateActiveState({ imageFormat })}
           onChangeVideoExportMode={(videoExportMode) => updateActiveState({ videoExportMode })}
+          onChangeCellInset={(cellInset) => updateActiveState({ cellInset: Math.max(0, Math.min(40, Math.round(cellInset))) })}
           onExportZip={handleExportZip}
+          onDownloadZip={handleDownloadZipAll}
           onTriggerUpload={() => triggerUpload('append')}
           onReplaceMedia={() => triggerUpload('replace')}
           onClearMedia={() => activeTabId && closeTab(activeTabId)}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NodeResizer } from '@xyflow/react';
-import { AudioLines, ChevronLeft, ChevronRight, Mic, Pause, Play, Upload, toast } from '@flow-spaces/ui';
+import { AudioLines, ChevronLeft, ChevronRight, Mic, Pause, Play, RefreshCw, Upload, toast } from '@flow-spaces/ui';
 import useViewportActivation from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
@@ -355,22 +355,37 @@ export default function AudioDisplayNode({ data, selected }) {
         }
       `}</style>
       <NodeHoverMenu
-        actions={current ? [{
-          key: 'separate-vocals',
-          label: separating ? '人声分离中…' : '人声分离',
-          icon: <Mic className="h-3.5 w-3.5" />,
-          disabled: separating,
-          children: [
-            { key: 'separate-fast', label: '快速分离（默认模型）', disabled: separating, onClick: () => handleSeparateVocals() },
-            { key: 'separate-hq', label: '高质量分离（首次需下载模型）', disabled: separating, onClick: () => handleSeparateVocals(SEPARATE_HQ_MODEL) },
-          ],
-        }] : []}
+        actions={[
+          current ? {
+            key: 'separate-vocals',
+            label: separating ? '人声分离中…' : '人声分离',
+            icon: <Mic className="h-3.5 w-3.5" />,
+            disabled: separating,
+            children: [
+              { key: 'separate-fast', label: '快速分离（默认模型）', disabled: separating, onClick: () => handleSeparateVocals() },
+              { key: 'separate-hq', label: '高质量分离（首次需下载模型）', disabled: separating, onClick: () => handleSeparateVocals(SEPARATE_HQ_MODEL) },
+            ],
+          } : null,
+          data?.onClearNodeState ? {
+            key: 'clear-node-state',
+            label: '清空节点状态',
+            icon: <RefreshCw className="h-3.5 w-3.5" />,
+            disabled: separating,
+            destructive: true,
+            onClick: () => {
+              data.onClearNodeState();
+              toast.success('已清空节点状态');
+            },
+          } : null,
+        ].filter(Boolean)}
         visible={(nodeHovered || menuOpen) && selectionCount <= 1}
         open={menuOpen}
         onOpenChange={setMenuOpen}
         onRun={data?.onRunNode}
         onDelete={data?.onDeleteNode}
         running={data?.status === 'running'}
+        files={audios}
+        downloadName={data?.title || data?.label || '音频展示'}
       />
       <NodeTopBadge
         title={data?.title}

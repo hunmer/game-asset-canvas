@@ -8,7 +8,15 @@ import { fillWorkflowSelectDefaults } from './workflow-inputs';
 // （flow-spaces mini-app-tools 的 MAX_WORKFLOW_SYNC_TIMEOUT_MS）。
 const DEFAULT_TIMEOUT_MINUTES = 30;
 const SETTINGS_CONFIG_PATH = 'settings.json';
-const VIDEO_DOWNLOAD_TIMEOUT_MS = 15_000;
+const VIDEO_DOWNLOAD_TIMEOUT_MS = 120_000;
+const VIDEO_EXTENSIONS = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
+  'video/x-m4v': 'm4v',
+  'video/x-matroska': 'mkv',
+  'video/x-msvideo': 'avi',
+};
 
 /**
  * 解析工作流同步等待上限（毫秒）：优先读设置 workflowTimeoutMinutes，
@@ -551,23 +559,30 @@ export async function generateVideo(workflowId, input, opts = {}) {
   }
   const normalized = normalizeImageUrl(url);
   if (isBackendUrl(normalized)) return { url: normalized };
+  const source = new URL(normalized);
+  const isSameOrigin = source.origin === window.location.origin;
+  if (isSameOrigin && source.pathname.startsWith('/static/uploads/')) return { url: normalized };
 
-  // 工作流已经返回可用视频。下载和写入是可选步骤，不能让节点一直处于运行状态。
-  const controller = new AbortController();
-  let timer;
+  // 通过宿主代理读取外链，避开 CDN 的跨域限制，再按视频文件上传到宿主。
   try {
-    const [persisted] = await Promise.race([
-      persistImagesToBackend([normalized], { signal: controller.signal }),
-      new Promise((resolve) => {
-        timer = setTimeout(() => {
-          resolve([normalized]);
-          controller.abort();
-        }, VIDEO_DOWNLOAD_TIMEOUT_MS);
-      }),
-    ]);
-    return { url: persisted };
-  } finally {
-    clearTimeout(timer);
+    const host = window.AgentSpaces;
+    if (!host?.uploadFile) throw new Error('宿主 uploadFile 不可用');
+    const downloadUrl = isSameOrigin ? normalized : host.proxyImageUrl?.(normalized) || normalized;
+    const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(VIDEO_DOWNLOAD_TIMEOUT_MS) });
+    if (!response.ok) throw new Error(`下载视频失败（HTTP ${response.status}）`);
+    const blob = await response.blob();
+    const type = blob.type.split(';')[0].trim();
+    if (!blob.size || (type && !type.startsWith('video/') && type !== 'application/octet-stream')) {
+      throw new Error('下载结果不是视频文件');
+    }
+    const extension = VIDEO_EXTENSIONS[type] || source.pathname.match(/\.(mp4|webm|mov|m4v|mkv|avi)$/i)?.[1] || 'mp4';
+    const uploaded = await host.uploadFile(new File([blob], `generated-video.${extension}`, { type: type || 'video/mp4' }));
+    const localUrl = uploaded?.httpPath || uploaded?.url;
+    if (!localUrl) throw new Error('宿主未返回本地视频地址');
+    return { url: normalizeImageUrl(localUrl) };
+  } catch (err) {
+    console.warn('视频保存到宿主失败，继续使用原地址:', err);
+    return { url: normalized };
   }
 }
 

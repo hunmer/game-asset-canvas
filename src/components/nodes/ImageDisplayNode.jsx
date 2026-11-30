@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { NodeResizer } from '@xyflow/react';
-import { ChevronLeft, ChevronRight, Crop, Download, Expand, FileUpload, Pencil, Popover, PopoverContent, PopoverTrigger, RotateCw, Scissors, Upload, X, toast } from '@flow-spaces/ui';
+import { ChevronLeft, ChevronRight, Crop, Download, Expand, FileUpload, Pencil, Popover, PopoverContent, PopoverTrigger, RefreshCw, RotateCw, Scissors, Upload, X, toast } from '@flow-spaces/ui';
 import useViewportActivation from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
@@ -132,6 +132,17 @@ export default function ImageDisplayNode({ id, data, selected }) {
     showCropButton ? { key: 'crop', label: '裁切图片', icon: <Crop className="h-3.5 w-3.5" />, onClick: () => onCropImages(images, id) } : null,
     images.length > 0 && onExportImages ? { key: 'export', label: '导出到画布', icon: <Upload className="h-3.5 w-3.5" />, onClick: () => onExportImages(images) } : null,
     showDownloadButton ? { key: 'download', label: downloading ? '下载中…' : '下载到本地', icon: <Download className="h-3.5 w-3.5" />, disabled: downloading, onClick: handleDownload } : null,
+    data?.onClearNodeState ? {
+      key: 'clear-node-state',
+      label: '清空节点状态',
+      icon: <RefreshCw className="h-3.5 w-3.5" />,
+      disabled: loading,
+      destructive: true,
+      onClick: () => {
+        data.onClearNodeState();
+        toast.success('已清空节点状态');
+      },
+    } : null,
   ];
 
   return (
@@ -160,6 +171,8 @@ export default function ImageDisplayNode({ id, data, selected }) {
         onRun={data?.onRunNode}
         onDelete={data?.onDeleteNode}
         running={loading}
+        files={images}
+        downloadName={data?.title || data?.label || '图片展示'}
       />
 
       {/* 选中时显示 resize 控件 */}

@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react';
 import { addEdge, MarkerType } from '@xyflow/react';
 import { debugCanvasImageDrag } from '@flow-spaces/ui';
 import { NODE_TYPES, NODE_META, IMAGE_TAGS, WORKFLOWS } from '../utils/constants';
-import { DEFAULT_SIZE, initialData, NODE_PARAMS_SCHEMA, CANVAS_DROP_MIME, IMAGE_REORDER_MIME, NODE_PRESET_MIME } from '../utils/canvas-constants';
+import { DEFAULT_SIZE, initialData, createClearedNodeData, NODE_PARAMS_SCHEMA, CANVAS_DROP_MIME, IMAGE_REORDER_MIME, NODE_PRESET_MIME } from '../utils/canvas-constants';
 import {
   CONNECTION_INPUT_TYPES, getConnectionTargets, getConnectionTargetsByInputType,
   withTextTargetVariables,
@@ -12,6 +12,13 @@ import { genId, autoPosition } from '../utils/canvas-id';
 import { autoLayoutSubset, autoLayoutTopLevel } from '../utils/layout';
 import { downloadJson, serializeCanvas, pickAndParseCanvasFile } from '../utils/export';
 import { addNodeToContextGroup, getContextMenuGroupId } from '../utils/canvas-context-menu';
+// 文件类型识别/文本读取与「导入」路径共用（../utils/file-import），不在本文件维护副本
+import {
+  MEDIA_FILE_TYPE_RE,
+  isDroppableFileType,
+  isTextFileType,
+  readTextFileContent,
+} from '../utils/file-import';
 import {
   getImageDisplayNodeSize,
   loadImageDimensions,
@@ -20,31 +27,6 @@ import {
 } from '../utils/image-display-size';
 
 const debuggedCanvasImageDrags = new WeakSet();
-
-// 拖入画布受支持的媒体文件类型（图片/视频/音频）
-const MEDIA_FILE_TYPE_RE = /^(image|video|audio)\//i;
-// 文本类文件：MIME（text/plain / text/markdown）或扩展名（.txt/.md/.markdown）
-// 多数系统拖拽 .md 不上报 MIME（type 为空），必须按扩展名兜底
-const TEXT_FILE_RE = /\.(txt|md|markdown)$/i;
-const isTextFileType = (file) => file?.type === 'text/plain'
-  || file?.type === 'text/markdown'
-  || TEXT_FILE_RE.test(file?.name || '');
-// 媒体 + 文本（txt/md → 文字节点）都可在落点建节点
-const isDroppableFileType = (type, name) => MEDIA_FILE_TYPE_RE.test(type || '')
-  || type === 'text/plain'
-  || type === 'text/markdown'
-  || TEXT_FILE_RE.test(name || '');
-
-// 读取 txt 文本：优先 UTF-8（带 BOM 按对应 Unicode 解码），出现替换符再按 GBK 兜底
-// （中文 Windows 旧版记事本的 ANSI 文件不是 UTF-8，直接 text() 会乱码）
-async function readTextFileContent(file) {
-  const buffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(buffer);
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(buffer);
-  const utf8 = new TextDecoder('utf-8').decode(buffer);
-  return utf8.includes('\uFFFD') ? new TextDecoder('gbk').decode(buffer) : utf8;
-}
 
 // 外部应用拖拽媒体文件时，浏览器不一定会填充 dataTransfer.files：
 // 部分应用只提供 DataTransfer.items，另一些则仅提供资源 URL 文本。
@@ -682,6 +664,20 @@ export default function useNodeCrud({
     catch (e) { console.error('resetParams saveLastParams failed:', e); }
   }, [updateNodeData, saveLastParams]);
 
+  // 清空节点状态：输出/版本/上传/编辑器恢复数据等运行态一键清空（保留 title/params 等用户配置）。
+  // method:'update' 的函数值整体替换 data（黑名单删除字段必须走替换，merge 会把已删键带回来）。
+  const handleClearNodeState = useCallback((nodeId, nodeType) => {
+    if (!nodeId || !nodeType) return;
+    updateCanvasData?.({
+      source: 'node-clear-state',
+      targetType: 'node',
+      targetId: nodeId,
+      key: 'data',
+      method: 'update',
+      value: (data) => createClearedNodeData(nodeType, data),
+    });
+  }, [updateCanvasData]);
+
   // 从右侧表单弹窗提交：建 loading 占位节点 + submit 入队
   const handleFormSubmit = useCallback((task) => {
     const workflowId = task.nodeType === NODE_TYPES.textToImage
@@ -710,5 +706,6 @@ export default function useNodeCrud({
     handleDeleteNode, focusNode, handleSelectNode, handleLocateNode,
     handleAutoLayout, handleExport, handleImport,
     handleAutoSize, handleAutoSizeToContent, handleFormSubmit, handleResetParams,
+    handleClearNodeState,
   };
 }

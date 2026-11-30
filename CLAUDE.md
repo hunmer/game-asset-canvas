@@ -1,6 +1,6 @@
 # game-asset-canvas（仓库根索引）
 
-Flow Spaces mini-app「游戏资产生成画布」的仓库根。**源码索引在 [src/CLAUDE.md](src/CLAUDE.md)**（轻量索引 + `src/claude/` 12 个详情文件）；逐轮改动查 `src/handoff.md`（活文档，优先级最高）；硬规则见 `src/Memory.md`。本文件只覆盖仓库根的东西。
+Flow Spaces mini-app「游戏资产生成画布」的仓库根。**源码索引在 [src/CLAUDE.md](src/CLAUDE.md)**（轻量索引 + `src/claude/` 12 个详情文件）；交接文档和逐轮改动见 [handoffs/README.md](handoffs/README.md)；硬规则见 `src/Memory.md`。本文件只覆盖仓库根的东西。
 
 ## 根目录速览
 
@@ -13,8 +13,8 @@ Flow Spaces mini-app「游戏资产生成画布」的仓库根。**源码索引�
 | `icon.png` / `cover.jpg` | 商店图标/封面 | AI 生成 |
 | `scripts/` | 5 个构建/质检脚本 | build-vendor / check-syntax / scan-named-import-of-default / build-gallery-catalog / build-pixelfx-catalog |
 | `tests/` | 3 个根级 node:test | 画布右键菜单 / 历史 / 边展示 |
-| `docs/` | `feature_map.json` + `feature_map.html` + video-editor-handoff.md | feature map 由 `/Users/Zhuanz/.dsh/skills/init-project/scripts/feature_map.py` 维护 |
-| `handoffs/` | 4 个历史交接文档 | 只读归档 |
+| `docs/` | 功能地图、[如何创建画布节点](docs/如何创建画布节点.md)和视频编辑器交接 | feature map 由 `/Users/Zhuanz/.dsh/skills/init-project/scripts/feature_map.py` 维护 |
+| `handoffs/` | 项目交接与专题记录 | 见 [交接索引](handoffs/README.md) |
 | `dist/` | 构建产物（index.cjs） | 生成物 |
 | `data/` `configs/` `chat/` `tmp/` | 运行时数据（未跟踪） | 多工作区数据在 `configs/workspaces/<id>/` |
 | `src/` | 源码主体 | 见 src/CLAUDE.md |

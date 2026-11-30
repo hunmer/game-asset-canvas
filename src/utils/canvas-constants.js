@@ -10,6 +10,7 @@ import {
   NODE_TYPES, NODE_TYPE_TO_PROCESSOR, defaultProcessorParams, isImageProcessNodeType,
   DEPTH_TASK_BY_TYPE, DEPTH_ENGINE_PARAMS, defaultDepthEngineParams,
 } from './constants';
+import { createClearedNodeData as buildClearedNodeData } from './node-state-clear.js';
 
 import TextToImageNode, { PARAMS_SCHEMA as TEXT_TO_IMAGE_PARAMS } from '../components/nodes/TextToImageNode';
 import EditImageNode, { PARAMS_SCHEMA as EDIT_IMAGE_PARAMS } from '../components/nodes/EditImageNode';
@@ -483,4 +484,10 @@ export function initialData(type) {
   }
   const base = { status: 'idle', output: { images: [] }, uploadedImages: [] };
   return { ...base, params: { prompt: '', model: 'gpt-image-2', aspect: '1:1', size: '1k' } };
+}
+
+// 「清空节点状态」：清运行态/编辑器恢复数据，保留用户配置（纯逻辑在 node-state-clear.js，
+// 此处包装注入该类型的 initialData；入口见 useNodeCrud.handleClearNodeState / 节点更多菜单）
+export function createClearedNodeData(type, data) {
+  return buildClearedNodeData(data, initialData(type));
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   FileArchive,
+  FileVideo,
   Pause,
   Play,
   Repeat,
@@ -41,6 +42,10 @@ interface StepExtractProps {
     onConfirm: () => void;
   }) => void;
   onNotify: (message: string) => void;
+  /** 资产上持久化的抽帧时间范围（null = 完整时长）。 */
+  initialRange?: { start: number; end: number } | null;
+  /** 时间范围变化时回写资产。null 表示完整时长。 */
+  onRangePersist?: (range: { start: number; end: number } | null) => void;
 }
 
 export function StepExtract({
@@ -51,16 +56,24 @@ export function StepExtract({
   onFramesExtracted,
   onRequestConfirm,
   onNotify,
+  initialRange,
+  onRangePersist,
 }: StepExtractProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const getInitialRange = (): { start: number; end: number } => {
+    if (!source) return { start: 0, end: 0 };
+    if (initialRange) return clampRange(initialRange.start, initialRange.end, source.duration);
+    return { start: 0, end: source.duration };
+  };
+
   const [isDragging, setIsDragging] = useState(false);
-  const [rangeStart, setRangeStart] = useState(0);
-  const [rangeEnd, setRangeEnd] = useState(0);
-  const [startText, setStartText] = useState('00:00.00');
-  const [endText, setEndText] = useState('00:00.00');
+  const [rangeStart, setRangeStart] = useState(() => getInitialRange().start);
+  const [rangeEnd, setRangeEnd] = useState(() => getInitialRange().end);
+  const [startText, setStartText] = useState(() => formatTimecode(getInitialRange().start));
+  const [endText, setEndText] = useState(() => formatTimecode(getInitialRange().end));
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [loopPlayback, setLoopPlayback] = useState(true);
@@ -72,7 +85,11 @@ export function StepExtract({
   }>({ stage: 'parsing', current: 0, total: 0 });
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // 换源（导入新视频 / 清空）时重置范围；挂载时保留资产上持久化的范围。
+  const prevSourceRef = useRef<VideoSourceMeta | null>(source);
   useEffect(() => {
+    if (prevSourceRef.current === source) return;
+    prevSourceRef.current = source;
     if (!source) {
       setRangeStart(0);
       setRangeEnd(0);
@@ -80,6 +97,7 @@ export function StepExtract({
       setEndText('00:00.00');
       setCurrentTime(0);
       setIsPlaying(false);
+      onRangePersist?.(null);
       return;
     }
     setRangeStart(0);
@@ -88,6 +106,8 @@ export function StepExtract({
     setEndText(formatTimecode(source.duration));
     setCurrentTime(0);
     setIsPlaying(false);
+    onRangePersist?.({ start: 0, end: source.duration });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source]);
 
   // Real <video> playback sync
@@ -243,6 +263,7 @@ export function StepExtract({
     setRangeStart(clamped.start);
     setStartText(formatTimecode(clamped.start));
     setCurrentTime(clamped.start);
+    onRangePersist?.({ start: clamped.start, end: rangeEnd });
     const video = videoRef.current;
     if (video) {
       // While dragging the start handle, freeze the player on the current drag position
@@ -256,6 +277,7 @@ export function StepExtract({
     const clamped = clampRange(rangeStart, val, source.duration);
     setRangeEnd(clamped.end);
     setEndText(formatTimecode(clamped.end));
+    onRangePersist?.({ start: rangeStart, end: clamped.end });
     const video = videoRef.current;
     if (video) {
       // While dragging the end handle, freeze the player on the current drag position
@@ -421,6 +443,26 @@ export function StepExtract({
             <span aria-hidden="true">·</span>
             <span>≤ 500MB</span>
           </div>
+        </div>
+      ) : !source.url ? (
+        // 恢复的工作区：本地选择的大视频源不会随画布持久化（仅保留元信息）。
+        <div className="rounded-xl border-2 border-dashed border-[#CBDDF8] bg-[#FAFCFF] px-6 py-10 flex flex-col items-center justify-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+            <FileVideo className="w-5 h-5" />
+          </div>
+          <div className="text-sm font-medium text-[#0F2140]">源视频未随画布持久化</div>
+          <p className="text-xs text-[#4A658C] text-center max-w-md leading-relaxed">
+            该素材的源视频来自本地大文件，重新打开时未随画布保存；已提取的帧仍在
+            「编辑与整理」阶段可用。重新选择一个视频可继续抽帧（已提取的帧不会丢失）。
+          </p>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap"
+          >
+            <Upload className="w-4 h-4" />
+            重新选择视频
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

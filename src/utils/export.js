@@ -411,23 +411,27 @@ export async function exportAssetLibraryZip(categories, opts = {}) {
 }
 
 /**
- * 下载图片集合：单张直接下载原图，多张打包成 zip。
+ * 下载文件集合：单个直接下载原文件，多个打包成 zip。
  * 文件名从 url 用 extractFileNameFromUrl 解析（后端 url 真名藏在 query 里），同 url 重复时加 _2/_3 后缀。
+ * 通用版：url 可以是图片/视频/音频等任意后端文件 url。
  *
- * @param {string[]} urls 图片 url 数组
- * @param {{onProgress?:(done:number,total:number)=>void, forceZip?:boolean}} [opts]
- *   - forceZip: 单张也打包成 zip（供「下载 ZIP」入口保证产物一定是 zip）
+ * @param {string[]} urls 文件 url 数组
+ * @param {{label?:string, zipPrefix?:string, onProgress?:(done:number,total:number)=>void, forceZip?:boolean}} [opts]
+ *   - label: 报错文案里的名词（默认「文件」；downloadImages 固定「图片」）
+ *   - zipPrefix: zip 文件名前缀（默认取 label），文件名非法字符替换为 _
+ *   - forceZip: 单个也打包成 zip（供「下载 ZIP」入口保证产物一定是 zip）
  * @returns {Promise<{total:number, ok:number, failed:number}>}
  * @throws {Error} 全部失败时抛错（调用方负责 toast）
  */
-export async function downloadImages(urls, opts = {}) {
+export async function downloadFiles(urls, opts = {}) {
+  const label = opts.label || '文件';
   const list = (Array.isArray(urls) ? urls : []).filter(Boolean);
-  if (list.length === 0) throw new Error('没有可下载的图片');
+  if (list.length === 0) throw new Error(`没有可下载的${label}`);
 
   const total = list.length;
   const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : null;
 
-  // 单张：直接 fetch + 原图下载，不打包（forceZip 时仍打包）
+  // 单个：直接 fetch + 原文件下载，不打包（forceZip 时仍打包）
   if (total === 1 && !opts.forceZip) {
     let ok = 0;
     let failed = 0;
@@ -442,11 +446,11 @@ export async function downloadImages(urls, opts = {}) {
       failed = 1;
     }
     if (onProgress) onProgress(ok, total);
-    if (ok === 0) throw new Error('图片下载失败');
+    if (ok === 0) throw new Error(`${label}下载失败`);
     return { total, ok, failed };
   }
 
-  // 多张：打包 zip（复用素材库导出的打包逻辑）
+  // 多个：打包 zip（复用素材库导出的打包逻辑）
   const JSZip = await getJSZip();
   const zip = new JSZip();
   let ok = 0;
@@ -474,15 +478,25 @@ export async function downloadImages(urls, opts = {}) {
     }
   }
 
-  if (ok === 0) throw new Error('图片全部下载失败，无法生成 zip');
+  if (ok === 0) throw new Error(`${label}全部下载失败，无法生成 zip`);
 
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  const zipPrefix = String(opts.zipPrefix || label).replace(/[\\/:*?"<>|]/g, '_') || label;
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-  downloadBlob(blob, `图片-${stamp}.zip`);
+  downloadBlob(blob, `${zipPrefix}-${stamp}.zip`);
 
   return { total, ok, failed };
+}
+
+/**
+ * downloadFiles 的图片语义包装：旧调用点沿用，报错文案与 zip 前缀固定「图片」。
+ * @param {string[]} urls 图片 url 数组
+ * @param {{onProgress?:(done:number,total:number)=>void, forceZip?:boolean, zipPrefix?:string}} [opts]
+ */
+export function downloadImages(urls, opts = {}) {
+  return downloadFiles(urls, { label: '图片', ...opts });
 }
 
 /**

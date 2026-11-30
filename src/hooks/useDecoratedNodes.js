@@ -60,7 +60,7 @@ export default function useDecoratedNodes({
       makeOnUpdate, onGenerate, onGenerateMedia, onExportImages,
       onProcessImage, onProcessLocal, onCutout, onDepthEngine, onCancelProcess,
       onPixelBuilding,
-      onPromptReverse, onEditImages, onAutoSize, onAutoSizeToContent, onResetParams,
+      onPromptReverse, onEditImages, onAutoSize, onAutoSizeToContent, onResetParams, onClearNodeState,
       onCropImages,
       onCreateActionTable, onGenerateActionTableVideo,
       onAddToAssets,
@@ -126,6 +126,10 @@ export default function useDecoratedNodes({
         if (upVids.isDisplay) {
           data.source = 'upstream';
         }
+      }
+      if (nd.type === NODE_TYPES.frameEditor) {
+        data.images = up?.images ?? [];
+        data.videos = upVids?.videos ?? [];
       }
       if (upAudios) {
         data.audios = upAudios.audios;
@@ -224,6 +228,8 @@ export default function useDecoratedNodes({
           onResetParams: (data?.params != null && typeof data.params === 'object')
             ? () => onResetParams?.(nd.id, nd.type)
             : undefined,
+          // 清空节点状态回调（输出/版本/上传/编辑器恢复数据）：所有节点注入，展示节点也用
+          onClearNodeState: onClearNodeState ? () => onClearNodeState(nd.id, nd.type) : undefined,
           // 添加到素材库：节点产出图右上角按钮用（节点 ImageResult 通过 data.onAddToAssets 取）
           onAddToAssets,
           // 产出区添加/删除单张/清空（绑定 nodeId，写 data.output.images；节点 ImageResult 透传）

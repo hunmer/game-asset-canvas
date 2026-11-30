@@ -16,6 +16,7 @@ function loadWorkflowModule() {
       return { BUILTIN_PLUGIN: '@flow-spaces/builtin', EXEC_TOOL: 'execute_workflow_sync' };
     }
     if (id === './image-ops/cdn') return { getImageCompression: async () => null };
+    if (id === './workflow-inputs') return { fillWorkflowSelectDefaults: async (_workflowId, input) => input };
     throw new Error(`Unexpected import: ${id}`);
   };
   new Function('exports', 'require', code)(exports, localRequire);
@@ -54,6 +55,48 @@ test('runWorkflow rejects failed executions before extracting stale input images
       runWorkflow('edit-image', { images: ['/static/uploads/composite.png'] }),
       /upload failed/,
     );
+  } finally {
+    globalThis.window = previousWindow;
+  }
+});
+
+test('generateVideo persists a signed URL without a filename through the host upload', async (t) => {
+  const { generateVideo } = loadWorkflowModule();
+  const onlineUrl = 'https://cdn.example.com/render?signature=abc';
+  const localUrl = '/static/uploads/generated-video-123.webm';
+  const bytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]);
+  const proxyUrl = '/api/mini-apps/canvas/proxy-image';
+  const previousWindow = globalThis.window;
+  let resultUrl = onlineUrl;
+  globalThis.window = {
+    location: { origin: 'http://localhost:3000' },
+    AgentSpaces: {
+      callPluginTool: async () => ({
+        status: 'completed',
+        steps: [{ nodeType: 'end', status: 'completed', output: { result: { data: { videoUrl: resultUrl } } } }],
+      }),
+      proxyImageUrl: t.mock.fn(() => proxyUrl),
+      uploadFile: t.mock.fn(async () => ({ url: localUrl })),
+    },
+  };
+  const host = globalThis.window.AgentSpaces;
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(bytes, {
+    headers: { 'content-type': 'video/webm' },
+  }));
+
+  try {
+    assert.deepEqual(await generateVideo('video-workflow', {}), { url: `http://localhost:3000${localUrl}` });
+    assert.equal(host.proxyImageUrl.mock.calls[0].arguments[0], onlineUrl);
+    assert.equal(fetchMock.mock.calls[0].arguments[0], proxyUrl);
+    const file = host.uploadFile.mock.calls[0].arguments[0];
+    assert.equal(file.name, 'generated-video.webm');
+    assert.equal(file.type, 'video/webm');
+    assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
+
+    resultUrl = localUrl;
+    assert.deepEqual(await generateVideo('video-workflow', {}), { url: `http://localhost:3000${localUrl}` });
+    assert.equal(host.uploadFile.mock.callCount(), 1);
+    assert.equal(fetchMock.mock.callCount(), 1);
   } finally {
     globalThis.window = previousWindow;
   }

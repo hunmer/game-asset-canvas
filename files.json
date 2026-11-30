@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "6c5a330fb8d49e7c7471e68352387bba",
+  "md5": "cd72247dd6985945ddfc4ec412534c88",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "src/CLAUDE.md",
-      "md5": "2249a0ed7726327464ab1add4df0849a"
+      "md5": "0fa03d0f103672e0f9c4ddf6d8add231"
     },
     {
       "path": "src/Memory.md",
@@ -338,7 +338,7 @@
     },
     {
       "path": "src/claude/conventions.md",
-      "md5": "4639c5cc437a399106712cde720fb7ff"
+      "md5": "c79e74b3785d465aeb44387452c24373"
     },
     {
       "path": "src/claude/data-model.md",
@@ -410,11 +410,11 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "f0dc5a90d456c8c70938006a972d18a6"
+      "md5": "bdab5f515314edd4cd98c36999502078"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
-      "md5": "c9ec1689dc316763f9d6b8a127e16262"
+      "md5": "499d1b83d0427075706353110e662a40"
     },
     {
       "path": "src/components/CanvasNodePickerDialog.jsx",
@@ -498,7 +498,7 @@
     },
     {
       "path": "src/components/FrameEditorDialog.jsx",
-      "md5": "e4197ffdde6c71b4393d0cd5010e46d3"
+      "md5": "70b9fd3f3802989879c2a6b97f1a1a11"
     },
     {
       "path": "src/components/FrameSequencePlayer.jsx",
@@ -514,7 +514,7 @@
     },
     {
       "path": "src/components/GridCutStudioDialog.jsx",
-      "md5": "93fda2c76d6ceb487422882eac09e80f"
+      "md5": "eebc6ec62b0ac332fe4757cd9a30b620"
     },
     {
       "path": "src/components/GridStitchDialog.jsx",
@@ -670,7 +670,7 @@
     },
     {
       "path": "src/components/Toolbar.jsx",
-      "md5": "0ebaa1152e864c11564d864f011befd0"
+      "md5": "0a1b38cd22d47cb76377e85ef83abb7b"
     },
     {
       "path": "src/components/TrimVideoDialog.jsx",
@@ -694,7 +694,7 @@
     },
     {
       "path": "src/components/canvas/CanvasContextMenu.jsx",
-      "md5": "64cf65547639ea8502071acc2edfa1f7"
+      "md5": "583c6aee3d0874d6c0fcd3b341facd5c"
     },
     {
       "path": "src/components/canvas/CanvasOverlayDialogs.jsx",
@@ -710,7 +710,7 @@
     },
     {
       "path": "src/components/canvas/ConversationView.jsx",
-      "md5": "4eb4227351a3db50229e942c80280de2"
+      "md5": "4137caa783a00d65255971d1653c8ce5"
     },
     {
       "path": "src/components/canvas/DropNodeMenu.jsx",
@@ -762,7 +762,7 @@
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
-      "md5": "f5522d8e4b226b014aafd5f4da62d862"
+      "md5": "3716b963ee38435298574354c2ca46c9"
     },
     {
       "path": "src/components/nodes/CampBuilderNode.jsx",
@@ -802,7 +802,7 @@
     },
     {
       "path": "src/components/nodes/FrameEditorNode.jsx",
-      "md5": "047740dd90e73fdf6cc794f9bac6dfe9"
+      "md5": "e1140042c81b8fee7ab94f8a58d77be9"
     },
     {
       "path": "src/components/nodes/FramePlayer.jsx",
@@ -838,7 +838,7 @@
     },
     {
       "path": "src/components/nodes/ImageDisplayNode.jsx",
-      "md5": "f4259a66b33b573582720fc798c64269"
+      "md5": "30308c64b9d2d7b30f429400b6c46899"
     },
     {
       "path": "src/components/nodes/ImageProcessNode.jsx",
@@ -886,11 +886,11 @@
     },
     {
       "path": "src/components/nodes/NodeHoverMenu.jsx",
-      "md5": "123d5b2261da038d91b1f750a271fd83"
+      "md5": "64d8c6ac471e07b45c0da59d1c3a6f85"
     },
     {
       "path": "src/components/nodes/NodeOutput.jsx",
-      "md5": "fafab7f694f20c65bc3f496d03ac9408"
+      "md5": "7fe9acada3d472efee06b2c0b26f935f"
     },
     {
       "path": "src/components/nodes/NodePresentationContext.jsx",
@@ -898,7 +898,7 @@
     },
     {
       "path": "src/components/nodes/NodeShell.jsx",
-      "md5": "11db505b5f86e387985aa992be69acda"
+      "md5": "010e59b89661d05e019dc15791d32898"
     },
     {
       "path": "src/components/nodes/NodeShellToolbar.test.js",
@@ -1018,7 +1018,7 @@
     },
     {
       "path": "src/components/nodes/VideoDisplayNode.jsx",
-      "md5": "b851944e2e18f6d345751e56eca2b9f7"
+      "md5": "049b15b56a0abc9748d5754f9994c7e7"
     },
     {
       "path": "src/components/nodes/VideoGeneratorNode.jsx",
@@ -1026,7 +1026,7 @@
     },
     {
       "path": "src/components/nodes/VideoResult.jsx",
-      "md5": "9a7f8815f3d7656ce3878b47f660725f"
+      "md5": "06665a6e6eac701faac01cd8f4a5f1a5"
     },
     {
       "path": "src/components/nodes/WorkflowExecutionButton.jsx",
@@ -1086,7 +1086,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "b733486a01e14617acd7e5597986e412"
+      "md5": "7d523dce410e23783198f6cbae9b07f3"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1126,7 +1126,7 @@
     },
     {
       "path": "src/hooks/useDecoratedNodes.js",
-      "md5": "f38961d3952a8d2c5d554968240e11a4"
+      "md5": "33b00dc32e57e6e2c2d26daab2bad9f6"
     },
     {
       "path": "src/hooks/useDownloadQueue.js",
@@ -1150,7 +1150,7 @@
     },
     {
       "path": "src/hooks/useImageOutputs.js",
-      "md5": "23496dfb7c41c3a722eb8b0392842b69"
+      "md5": "8a0fb01ee1cb36da4bf050a661c081d0"
     },
     {
       "path": "src/hooks/useImageOutputs.test.mjs",
@@ -1161,8 +1161,8 @@
       "md5": "d556d6f57348add964ee484f6369ab36"
     },
     {
-      "path": "src/hooks/useImportImagesPicker.js",
-      "md5": "b55a5bd8b8e767d55ddfb35523beebb4"
+      "path": "src/hooks/useImportFilesPicker.js",
+      "md5": "4ceb8df8c4bbd4e7020d01fbd9a58163"
     },
     {
       "path": "src/hooks/useLastParams.js",
@@ -1170,7 +1170,7 @@
     },
     {
       "path": "src/hooks/useNodeCrud.js",
-      "md5": "b386eb97cc6ea75e28f59f496f75ba07"
+      "md5": "ab43eacd80cc107c53aed1aa5815a2c1"
     },
     {
       "path": "src/hooks/useNodeExecutions.js",
@@ -1318,7 +1318,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "a2cf51e4bb3d25fceb3afa8d6118d381"
+      "md5": "913514a93973147d5cb8590f95c7f2ee"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1450,7 +1450,19 @@
     },
     {
       "path": "src/utils/export.js",
-      "md5": "ed8cd06f5885c5147357f4dd867e79a8"
+      "md5": "23a4c8587c0028d4ecec0aba28edcc71"
+    },
+    {
+      "path": "src/utils/file-import.js",
+      "md5": "814b6e6adb6e7d9a3b29c95a6c58fccf"
+    },
+    {
+      "path": "src/utils/frame-editor-inputs.js",
+      "md5": "3205686f026a9dec9a38daa75a5ed280"
+    },
+    {
+      "path": "src/utils/frame-editor-inputs.test.js",
+      "md5": "bd4b7ff0285017bbb421c1f460fe4256"
     },
     {
       "path": "src/utils/gallery-libraries.js",
@@ -1609,6 +1621,14 @@
       "md5": "4ba009dffa7834fad4fb86fc1df9dbfd"
     },
     {
+      "path": "src/utils/node-state-clear.js",
+      "md5": "67dd9fef635b840933c35525f7e88de3"
+    },
+    {
+      "path": "src/utils/node-state-clear.test.js",
+      "md5": "84ea7f6e2d1a88e7f3151bec6b5f2285"
+    },
+    {
       "path": "src/utils/output-resources.js",
       "md5": "48a47ae2884fff236e345979935e6ee0"
     },
@@ -1698,11 +1718,11 @@
     },
     {
       "path": "src/utils/workflow.js",
-      "md5": "e945a3cd310e6bf13785e3d5801b2e9a"
+      "md5": "b26b13e30fbf7795745b97a07581785f"
     },
     {
       "path": "src/utils/workflow.test.js",
-      "md5": "718837cc3e89c4b01d60dc6bbfcf97a7"
+      "md5": "cdd828d3bbf2a3710cf27cfc0b0a2e1c"
     },
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/BUILD-NOTES.md",
@@ -2077,16 +2097,16 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-DPgGiPZE.css",
-      "md5": "47d40781c35553461228b8a687001957"
+      "path": "src/vendor/framepacker/dist/assets/index-BnB_V3Bo.js",
+      "md5": "036ff92297f3a75d106d5dd08e82827c"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-wDLNyfXT.js",
-      "md5": "f459cd698e39fb76031c4a57572e54ab"
+      "path": "src/vendor/framepacker/dist/assets/index-Bnw2YSY5.css",
+      "md5": "e01d1d3552cba240faab250f5bd420b1"
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "7eff0953f9d378831835fd7cb5aa2f94"
+      "md5": "c662d21e9b2b86bcd30e9a0ed253dd01"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -2149,16 +2169,16 @@
       "md5": "94b92116d781726b2d2ba8683846982d"
     },
     {
-      "path": "src/vendor/gridcut-studio/dist/assets/index-Dp557RVD.js",
-      "md5": "bd66d076bfb079350178cf9066d663d1"
+      "path": "src/vendor/gridcut-studio/dist/assets/index-D5XaTiZs.js",
+      "md5": "ba8b335b2166a2579fa6ee8f1ff6f1a9"
     },
     {
-      "path": "src/vendor/gridcut-studio/dist/assets/index-v-b65p5G.css",
-      "md5": "e6217f4c0b6ae75f1ba99e526512e97b"
+      "path": "src/vendor/gridcut-studio/dist/assets/index-DTcIkI4l.css",
+      "md5": "28d8d958cf447ef1e0e01f12ff69a8bb"
     },
     {
       "path": "src/vendor/gridcut-studio/dist/index.html",
-      "md5": "2dc21fe56885bf943eb9d012a2693a2a"
+      "md5": "97250e14e6387d61ccdc8ab416186c31"
     },
     {
       "path": "src/vendor/gridcut-studio/dist/src/assets/images/demo_architecture_grid_1796005243662.jpg",
@@ -5816,11 +5836,15 @@
     },
     {
       "path": "src/vendor/framepacker/src/App.tsx",
-      "md5": "fa6a04db70b2273063c8a35ea4ec4a89"
+      "md5": "16728952a78a248bda3237a0d854cea1"
+    },
+    {
+      "path": "src/vendor/framepacker/src/components/ApplyParamsDialog.tsx",
+      "md5": "ccb010d71b428fc4d158ce83825d2d4d"
     },
     {
       "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
-      "md5": "71b406fb09c7d17457a9adccaa639870"
+      "md5": "142a4f965e2aaa6e3fd140498cff8ba5"
     },
     {
       "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
@@ -5828,7 +5852,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
-      "md5": "af1cbb9d8e8dc15d105d077055159978"
+      "md5": "8153c129adf6a6dc341901df2ee39af8"
     },
     {
       "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
@@ -5836,11 +5860,11 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExport.tsx",
-      "md5": "ad2518e2ab90934a512705d54cdd8991"
+      "md5": "8bb3b53199066776b0e8a78da47b6b9d"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
-      "md5": "c7f963c126653cb28141bd53a86240ef"
+      "md5": "130f9c8c73ed038559d8fcfa39ca9e01"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
@@ -5848,7 +5872,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/index.css",
-      "md5": "3168767f1d03f19c55c7fffa151ce541"
+      "md5": "a155ca5e03db652fbf159fa741b1c194"
     },
     {
       "path": "src/vendor/framepacker/src/main.tsx",
@@ -5856,11 +5880,15 @@
     },
     {
       "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
-      "md5": "3fc62c0ab054776b9e90a7ec96caa591"
+      "md5": "46474d842c07540ff8fcc02e975759ee"
     },
     {
       "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
       "md5": "5c2b5bc3b9b69eba57972f697bcaad47"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/applyParams.ts",
+      "md5": "88ce07b15fe9244ebea566408312e6a5"
     },
     {
       "path": "src/vendor/framepacker/src/utils/core.test.ts",
@@ -5876,7 +5904,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
-      "md5": "f5d1394c89010ed13b09b6284a8f63b0"
+      "md5": "60e241887227d453a9d2dd32a764776d"
     },
     {
       "path": "src/vendor/framepacker/src/utils/similarity.ts",
@@ -5885,6 +5913,10 @@
     {
       "path": "src/vendor/framepacker/src/utils/timecode.ts",
       "md5": "8fc9b53f2bf992a5485f06f7cffa1cbc"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/workspaceState.ts",
+      "md5": "6df34be9bad1b2de22c15a36e855bc21"
     },
     {
       "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",
@@ -5956,7 +5988,7 @@
     },
     {
       "path": "src/vendor/gridcut-studio/src/App.tsx",
-      "md5": "05d91bbc23207441a7c3669104824138"
+      "md5": "4087e7f167113f58ce1506da2af022bf"
     },
     {
       "path": "src/vendor/gridcut-studio/src/assets/images/demo_architecture_grid_1796005243662.jpg",
@@ -5964,7 +5996,7 @@
     },
     {
       "path": "src/vendor/gridcut-studio/src/components/ControlPanel.tsx",
-      "md5": "4d8fa9277e8c672184ab2ec55588500e"
+      "md5": "b1c602cb269b42a68c691e96b4c3690f"
     },
     {
       "path": "src/vendor/gridcut-studio/src/components/FileTabs.tsx",
@@ -5972,7 +6004,7 @@
     },
     {
       "path": "src/vendor/gridcut-studio/src/components/MediaStage.tsx",
-      "md5": "df5ad493f43dfbe3137185264df62cbc"
+      "md5": "a393e142d4d434406b1ed9774dd5fd6e"
     },
     {
       "path": "src/vendor/gridcut-studio/src/components/RulerBar.tsx",
@@ -5992,11 +6024,11 @@
     },
     {
       "path": "src/vendor/gridcut-studio/src/types/studio.ts",
-      "md5": "94380f2e676af7beb728b2334b46ee14"
+      "md5": "f88a32f5b156587ba8b013745e0a31df"
     },
     {
       "path": "src/vendor/gridcut-studio/src/utils/exportZip.ts",
-      "md5": "1d4dfb07546e9e64f1406152e1faea36"
+      "md5": "f21db280900ddf8a01f55a70f5352c81"
     },
     {
       "path": "src/vendor/gridcut-studio/src/utils/slicingMath.test.ts",
@@ -6004,7 +6036,7 @@
     },
     {
       "path": "src/vendor/gridcut-studio/src/utils/slicingMath.ts",
-      "md5": "44e8e226197f533eec0e9e437d18f551"
+      "md5": "b45d5e98ffcaaedbc3d82f174e180ec9"
     },
     {
       "path": "src/vendor/gridcut-studio/tsconfig.json",

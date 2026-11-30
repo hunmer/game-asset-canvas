@@ -26,7 +26,7 @@ import useExecutionQueue from '../hooks/useExecutionQueue';
 import useDownloadQueue from '../hooks/useDownloadQueue';
 import useWorkspaces from '../hooks/useWorkspaces';
 import usePanelLayout from '../hooks/usePanelLayout';
-import useImageOutputs, { useVideoOutputs, useAudioOutputs } from '../hooks/useImageOutputs';
+import useImageOutputs, { useVideoOutputs, useAudioOutputs, useImportNodes } from '../hooks/useImageOutputs';
 import useSelectionClipboard from '../hooks/useSelectionClipboard';
 import useGroupOperations from '../hooks/useGroupOperations';
 import useGroupExecution from '../hooks/useGroupExecution';
@@ -36,7 +36,8 @@ import useLastParams from '../hooks/useLastParams';
 import useCanvasDragAutoPan from '../hooks/useCanvasDragAutoPan';
 import useCanvasPreviewExport from '../hooks/useCanvasPreviewExport';
 import useAlignmentGuides from '../hooks/useAlignmentGuides';
-import { generateImageResources, normalizeImageUrls } from '../utils/workflow';
+import { generateImageResources, normalizeImageUrls, normalizeImageUrl } from '../utils/workflow';
+import { getFileImportKind, readTextFileContent } from '../utils/file-import';
 import { WORKFLOWS } from '../utils/constants';
 import useCanvasAgentRpc, { buildNodeExecution } from '../hooks/useCanvasAgentRpc';
 import useDecoratedNodes from '../hooks/useDecoratedNodes';
@@ -299,6 +300,8 @@ export default function Canvas({ hostConfig }) {
   const { addVideoNodesFromUrls, handleExportVideos } = useVideoOutputs({ setNodes });
   // —— 音频节点批量产出（提取音频导出到画布）——
   const { addAudioNodesFromUrls } = useAudioOutputs({ setNodes });
+  // —— 「导入」混合批次（图片/视频/文本）一次落画布 ——
+  const { addNodesFromImportFiles } = useImportNodes({ setNodes, onPendingChange: changePendingCanvasOperations });
   // 视频提取音频 → 在源节点右侧插入音频展示节点（opts.titles 可带每轨标题，如人声/伴奏）
   const handleExportAudios = useCallback((sourceNode, audios, opts = {}) => {
     if (!audios?.length) return;
@@ -918,7 +921,7 @@ export default function Canvas({ hostConfig }) {
     else handleCancelProcess(nodeId, target);
   }, [cancel, groupExecution.getExecutionTargetForNode, handleCancelProcess, jobs]);
   const { handleAutoSize, handleAutoSizeToContent } = crud;
-  const { handleResetParams } = crud;
+  const { handleResetParams, handleClearNodeState } = crud;
 
   // —— 添加到素材库：节点产出图 / 生成记录图 共用的分组选择器 ——
   const { addAsset, createCategory, categories: assetCategories } = useAssetLibrary(activeId);
@@ -1269,24 +1272,49 @@ export default function Canvas({ hostConfig }) {
     addImageNodesGrouped(list, { source: 'assets', groupName: opts.groupName || '' });
   }, [addImageNodesFromUrls, addImageNodesGrouped]);
 
-  // —— 「导入图片」（工具栏 文件▸导入… 与 画布右键菜单「导入」共用）：
-  // 把本地图片文件上传到后端拿 http URL，每张图建一个 imageDisplay 节点。
-  // 上传走 window.AgentSpaces.uploadFile（返回 {url}），URL 用 normalizeImageUrls 补全 origin。
-  // position：右键菜单入口传入的落点（画布坐标，首图左上角）；缺省时自动找空位。
-  const handleImportImages = useCallback(async (files, position = null) => {
+  // —— 「导入文件」（工具栏 文件▸导入… 与 画布右键菜单「导入」共用）：
+  // 本地文件按类型分流（getFileImportKind）：图片/视频上传后端拿 http URL 建对应展示节点，
+  // txt/md 本地读取内容建「文字」节点（无需上传）。URL 用 normalizeImageUrl 补全 origin
+  // （url 缺失时兜底 httpPath，与拖拽上传一致）。
+  // position：右键菜单入口传入的落点（画布坐标，首节点左上角）；缺省时自动找空位。
+  const handleImportFiles = useCallback(async (files, position = null) => {
     const AS = window.AgentSpaces;
-    if (!AS?.uploadFile) {
+    const list = Array.from(files || []);
+    // 媒体（图片/视频）导入需要宿主上传能力；纯文本导入本地读取即可，无需上传。
+    const needsUpload = list.some((file) => {
+      const kind = getFileImportKind(file);
+      return kind === 'image' || kind === 'video';
+    });
+    if (needsUpload && !AS?.uploadFile) {
       throw new Error('宿主 uploadFile 能力不可用');
     }
+    const images = [];
+    const videos = [];
+    const texts = [];
     let ok = 0;
     let failed = 0;
-    const urls = [];
-    await Promise.all(files.map(async (file) => {
+    await Promise.all(list.map(async (file) => {
+      const kind = getFileImportKind(file);
+      if (!kind) {
+        failed += 1;
+        return;
+      }
+      if (kind === 'text') {
+        try {
+          const content = await readTextFileContent(file);
+          texts.push({ title: file.name, content });
+          ok += 1;
+        } catch {
+          failed += 1;
+        }
+        return;
+      }
       try {
         const res = await AS.uploadFile(file);
-        const url = normalizeImageUrls(res?.url);
+        const url = normalizeImageUrl(res?.url || res?.httpPath);
         if (url) {
-          urls.push(url);
+          // 文件名作为节点名称（上方名称徽标展示），与拖入文件创建一致
+          (kind === 'video' ? videos : images).push({ url, title: file.name });
           ok += 1;
         } else {
           failed += 1;
@@ -1295,15 +1323,15 @@ export default function Canvas({ hostConfig }) {
         failed += 1;
       }
     }));
-    if (urls.length) {
-      addImageNodesFromUrls(urls, { source: 'import', position: position || undefined });
+    if (images.length || videos.length || texts.length) {
+      await addNodesFromImportFiles({ images, videos, texts }, { source: 'import', position: position || undefined });
     }
     return { ok, failed };
-  }, [addImageNodesFromUrls]);
+  }, [addNodesFromImportFiles]);
   // 导入入口（工具栏 / 右键菜单共用）：套上画布忙碌态计数。
-  const importImages = useCallback(
-    (files, position = null) => runCanvasOperation(() => handleImportImages(files, position)),
-    [runCanvasOperation, handleImportImages],
+  const importFiles = useCallback(
+    (files, position = null) => runCanvasOperation(() => handleImportFiles(files, position)),
+    [runCanvasOperation, handleImportFiles],
   );
 
   // —— 生成记录「插入到画布」菜单：包装 crud.handleInsertHistory 支持分组 ——
@@ -1888,6 +1916,8 @@ export default function Canvas({ hostConfig }) {
     onAutoSize: handleAutoSize,
     onAutoSizeToContent: handleAutoSizeToContent,
     onResetParams: handleResetParams,
+    // 清空节点状态：输出/版本/上传/编辑器恢复数据一键清空（所有节点都注入，展示节点也要清）
+    onClearNodeState: handleClearNodeState,
     onAddToAssets: handleAddToAssets,
     // 产出区操作（写 data.output.images）
     onAddOutputImages: handleAddOutputImages,
@@ -1924,7 +1954,7 @@ export default function Canvas({ hostConfig }) {
     makeOnUpdate, handleScopedGenerate, handleScopedGenerateMedia, handleProcessImage,
     handleScopedProcessLocal, handleScopedCutout, handleScopedDepthEngine,
     handleScopedCancelProcess, handleScopedPromptReverse,
-    handleExportImagesWithPicker, handleAutoSize, handleAutoSizeToContent, handleResetParams,
+    handleExportImagesWithPicker, handleAutoSize, handleAutoSizeToContent, handleResetParams, handleClearNodeState,
     handleAddToAssets, handleAddOutputImages, handleRemoveOutputImage, handleRemoveVersionImages, handleClearOutputImages, handleReorderOutputImages,
     handleSwitchVersion, handleDeleteUpstreamImage, handleExportVideosWithPicker, handleExportAudios,
     groupExecution.requestPropertyApply,
@@ -2265,7 +2295,7 @@ export default function Canvas({ hostConfig }) {
             onImportAssetLibrary: handleImportAssetLibrary,
             onExportWorkspace: handleExportWorkspace,
             onImportWorkspace: handleImportWorkspace,
-            onImportImages: importImages,
+            onImportFiles: importFiles,
             onOpenSettings: () => setSettingsOpen(true),
             onOpenVersions: () => setVersionsOpen(true),
             onOpenPromptManager: () => setPromptManagerOpen(true),
@@ -2319,8 +2349,8 @@ export default function Canvas({ hostConfig }) {
           }}
           canvasContextMenuProps={{
             onPick: crud.handleAddAtMenu,
-            // 右键菜单「导入」：复用导入图片逻辑，图片落在右键处（首图左上角）
-            onImportImages: importImages,
+            // 右键菜单「导入」：复用导入文件逻辑（图片/视频/文本），节点落在右键处（首节点左上角）
+            onImportFiles: importFiles,
             contextMenuPosition: contextMenu
               ? { x: contextMenu.flowX, y: contextMenu.flowY }
               : null,

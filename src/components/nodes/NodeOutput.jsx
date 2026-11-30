@@ -136,7 +136,7 @@ export default function NodeOutput({
               workflowExecution={workflowExecution}
             />
           ) : (
-            <VideoResult videos={videos} />
+            <VideoResult videos={videos} fileName={fileName} />
           )}
         </div>
       )}

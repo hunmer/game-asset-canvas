@@ -64,6 +64,8 @@ export interface FileEditState {
   cropRect: CropRect;
   imageFormat: ImageExportFormat;
   videoExportMode: VideoExportMode;
+  /** 裁切内边距：每个导出切片四边各内缩的像素数（去除素材自带的网格线等边缘残留） */
+  cellInset: number;
 }
 
 /** 宿主桥注入的输入文件 */

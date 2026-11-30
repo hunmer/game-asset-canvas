@@ -148,6 +148,8 @@ export default function ConversationView({ nodes, history, onEditRecord, onRunNo
           onRun={onRunNode ? () => onRunNode(record.editorNodeId) : undefined}
           onDelete={onDeleteNode ? () => onDeleteNode(record.editorNodeId) : undefined}
           running={running}
+          files={record.images || []}
+          downloadName={NODE_META[record.nodeType]?.label || '节点输出'}
         />
         <div className="mb-2 flex shrink-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <span className="min-w-0 truncate font-medium text-foreground">{NODE_META[record.nodeType]?.icon} {NODE_META[record.nodeType]?.label || '节点执行'}</span>

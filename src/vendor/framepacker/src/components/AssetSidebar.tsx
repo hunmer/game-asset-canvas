@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
+  ClipboardCopy,
   FileArchive,
   FileVideo,
   Image as ImageIcon,
+  Loader2,
   Plus,
   Trash2,
   Upload,
@@ -13,17 +15,23 @@ import { formatTimecode } from '../utils/timecode';
 interface AssetSidebarProps {
   assets: WorkspaceAsset[];
   activeAssetId: string | null;
+  /** 正在后台应用参数（应用到其他素材）的素材 id，卡片显示 loader。 */
+  processingAssetIds?: string[];
   onSelectAsset: (id: string) => void;
   onRemoveAsset: (id: string) => void;
   onImportFiles: (files: FileList | File[]) => void;
+  /** 点击素材卡片上的「应用到其他素材」图标。 */
+  onApplyParams: (id: string) => void;
 }
 
 export function AssetSidebar({
   assets,
   activeAssetId,
+  processingAssetIds = [],
   onSelectAsset,
   onRemoveAsset,
   onImportFiles,
+  onApplyParams,
 }: AssetSidebarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -113,6 +121,7 @@ export function AssetSidebar({
         ) : (
           assets.map((asset) => {
             const active = asset.id === activeAssetId;
+            const processing = processingAssetIds.includes(asset.id);
             const thumb =
               asset.frames[0]?.editedThumbUrl ??
               asset.frames[0]?.originalThumbUrl ??
@@ -125,6 +134,8 @@ export function AssetSidebar({
                 key={asset.id}
                 data-testid={`asset-item-${asset.id}`}
                 data-active={active ? 'true' : 'false'}
+                data-processing={processing ? 'true' : 'false'}
+                aria-busy={processing ? 'true' : undefined}
                 className={`group relative rounded-xl border transition-colors ${
                   active
                     ? 'bg-[#EFF6FF] border-[#2563EB]'
@@ -134,9 +145,11 @@ export function AssetSidebar({
                 <button
                   type="button"
                   onClick={() => onSelectAsset(asset.id)}
-                  className="w-full p-2.5 pr-8 flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl"
+                  className={`w-full p-2.5 flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl ${
+                    assets.length > 1 ? 'pr-14' : 'pr-8'
+                  }`}
                 >
-                  <div className="w-14 h-11 rounded-lg border border-[#D9E6FA] checkerboard-bg overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="relative w-14 h-11 rounded-lg border border-[#D9E6FA] checkerboard-bg overflow-hidden flex items-center justify-center shrink-0">
                     {thumb ? (
                       <img
                         src={thumb}
@@ -145,6 +158,14 @@ export function AssetSidebar({
                       />
                     ) : (
                       getKindIcon(asset.kind)
+                    )}
+                    {processing && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#0F2140]/45 flex items-center justify-center"
+                      >
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      </span>
                     )}
                   </div>
 
@@ -172,21 +193,49 @@ export function AssetSidebar({
                           </span>
                         </>
                       )}
+                      {processing && (
+                        <span className="text-[#2563EB] font-medium">应用中…</span>
+                      )}
                     </div>
                   </div>
                 </button>
 
-                <button
-                  type="button"
-                  aria-label={`移除 ${asset.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRemoveAsset(asset.id);
-                  }}
-                  className="absolute top-2.5 right-2 p-1 rounded-md text-[#738EB5] opacity-0 group-hover:opacity-100 hover:bg-[#DBEAFE] hover:text-[#1D4ED8] transition-all"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                {processing && (
+                  <div
+                    data-testid={`asset-processing-bar-${asset.id}`}
+                    className="absolute bottom-0 left-2 right-2 h-[3px] rounded-full overflow-hidden bg-[#DBEAFE]"
+                  >
+                    <div className="fs-indeterminate-bar" />
+                  </div>
+                )}
+
+                <div className="absolute top-2.5 right-2 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-all">
+                  {assets.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`将 ${asset.name} 的参数应用到其他素材`}
+                      title="应用到其他素材"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onApplyParams(asset.id);
+                      }}
+                      className="p-1 rounded-md text-[#738EB5] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] transition-all"
+                    >
+                      <ClipboardCopy className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`移除 ${asset.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRemoveAsset(asset.id);
+                    }}
+                    className="p-1 rounded-md text-[#738EB5] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] transition-all"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             );
           })

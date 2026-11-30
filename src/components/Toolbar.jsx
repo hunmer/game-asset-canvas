@@ -29,7 +29,7 @@ import {
   toast,
 } from '@flow-spaces/ui';
 import { TOOLBAR_RADIUS, TOOLBAR_SHADOW } from './floatingStyles';
-import useImportImagesPicker from '../hooks/useImportImagesPicker';
+import useImportFilesPicker from '../hooks/useImportFilesPicker';
 
 /**
  * 顶部工具栏：标题 + Menubar + 右侧插槽（工作区切换/执行队列/节点数）。
@@ -37,14 +37,14 @@ import useImportImagesPicker from '../hooks/useImportImagesPicker';
  * Menubar 布局：
  *   文件▾(导出[JSON/素材库]/导入[JSON/素材库]) | 画布▾(自动布局[横向/垂直]/清空) | 工具▾(...) | 选择▾(全选/反选/取消选择)
  *
- * @param {{ onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportImages, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
+ * @param {{ onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportFiles, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
  *           edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
  *           bgVariant, snapEnabled, onCanvasStyleChange,
  *           onSelectAll, onInvertSelect, onClearSelection,
  *           operationHistory, onUndo, onRedo, canUndo, canRedo, onOpenVersions, downloadQueueSlot, queueSlot, workspaceSlot }} props
  */
 export default function Toolbar({
-  onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportImages, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
+  onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportFiles, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
   edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
   bgVariant, snapEnabled, onCanvasStyleChange,
   onSelectAll, onInvertSelect, onClearSelection,
@@ -59,8 +59,8 @@ export default function Toolbar({
   const [debugBusy, setDebugBusy] = useState(false);
   // 清空画布需二次确认，防止误触清空全部节点。
   const [confirmClear, setConfirmClear] = useState(false);
-  // 「导入图片」：隐藏 file input + toast 进度，与画布右键菜单「导入」共用同一套逻辑。
-  const importImagesPicker = useImportImagesPicker(onImportImages);
+  // 「导入文件」：隐藏 file input + toast 进度，与画布右键菜单「导入」共用同一套逻辑。
+  const importFilesPicker = useImportFilesPicker(onImportFiles);
 
   // 导出素材库：toast.loading 实时反馈进度，完成/失败切 success/error。
   // 空库/全部失败由工具函数抛错，这里 catch 后 toast.error。
@@ -252,10 +252,10 @@ export default function Toolbar({
                 </MenubarItem>
                 <MenubarSeparator />
                 <MenubarItem
-                  disabled={importImagesPicker.importing || !onImportImages}
-                  onClick={() => importImagesPicker.pick()}
+                  disabled={importFilesPicker.importing || !onImportFiles}
+                  onClick={() => importFilesPicker.pick()}
                 >
-                  {importImagesPicker.importing ? '导入图片中…' : '导入图片'}
+                  {importFilesPicker.importing ? '导入文件中…' : '导入文件'}
                 </MenubarItem>
               </MenubarSubContent>
             </MenubarSub>
@@ -343,7 +343,7 @@ export default function Toolbar({
         </MenubarMenu>
       </Menubar>
 
-      <input {...importImagesPicker.inputProps} />
+      <input {...importFilesPicker.inputProps} />
 
       <div className="ml-auto flex items-center gap-2">
         <button

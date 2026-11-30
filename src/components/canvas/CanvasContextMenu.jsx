@@ -7,7 +7,7 @@ import {
 import { createNodePickerOptions } from './AddNodeMenuItems';
 import ImageSelectionMenuItems from './ImageSelectionMenuItems';
 import { groupContextMenuOptions } from '../../utils/canvas-context-menu';
-import useImportImagesPicker from '../../hooks/useImportImagesPicker';
+import useImportFilesPicker from '../../hooks/useImportFilesPicker';
 
 /**
  * 画布右键菜单。
@@ -24,8 +24,8 @@ import useImportImagesPicker from '../../hooks/useImportImagesPicker';
  * ContextMenuTrigger 用 render prop 包裹画布容器（Base UI 的 render 自动合并 ref/props/children）。
  * onContextMenu 只记录右键处的画布坐标供建节点（浮层定位/关闭由 Base UI 管）。
  *
- * 菜单项「导入」（仅空白处右键出现）：复用工具栏「导入图片」逻辑（useImportImagesPicker），
- * 导入的图片落在打开菜单的右键位置。
+ * 菜单项「导入」（仅空白处右键出现）：复用工具栏「导入文件」逻辑（useImportFilesPicker），
+ * 支持图片/视频/文本（txt/md → 文字节点），导入的节点落在打开菜单的右键位置。
  *
  * @param {object} props
  * @param {React.ReactElement} props.triggerElement  画布容器 div（带 ref/onDrop/onDragOver/onContextMenu）
@@ -33,17 +33,17 @@ import useImportImagesPicker from '../../hooks/useImportImagesPicker';
  * @param {Function} props.onPick  (type, dataPatch?) => void  右键选中节点类型后在右键位置建节点
  * @param {object} props.imageSelectionMenuProps 图片选择共享动作参数
  * @param {(nodeId:string,url:string)=>void} props.onSelectContextImage 确保右键图片进入选择集
- * @param {(files: File[], position?: {x:number,y:number}) => Promise} [props.onImportImages]
- *   导入图片并建节点；缺省（宿主无上传能力）时「导入」项禁用
- * @param {{x:number,y:number}|null} [props.contextMenuPosition] 打开菜单时右键处的画布坐标（导入图片的落点）
+ * @param {(files: File[], position?: {x:number,y:number}) => Promise} [props.onImportFiles]
+ *   导入文件（图片/视频/文本）并建节点；缺省（宿主无上传能力）时「导入」项禁用
+ * @param {{x:number,y:number}|null} [props.contextMenuPosition] 打开菜单时右键处的画布坐标（导入文件的落点）
  */
 export default function CanvasContextMenu({
   triggerElement, children, onPick, imageSelectionMenuProps, onSelectContextImage,
-  groupMenuProps, onImportImages, contextMenuPosition,
+  groupMenuProps, onImportFiles, contextMenuPosition,
 }) {
   const [open, setOpen] = useState(false);
   const [showImageMenu, setShowImageMenu] = useState(false);
-  const importImagesPicker = useImportImagesPicker(onImportImages);
+  const importFilesPicker = useImportFilesPicker(onImportFiles);
 
   const handleOpenChange = (nextOpen, eventDetails) => {
     if (!nextOpen) {
@@ -153,20 +153,20 @@ export default function CanvasContextMenu({
         )}
         {!showImageMenu && (
           <ContextMenuItem
-            disabled={importImagesPicker.importing || !onImportImages}
+            disabled={importFilesPicker.importing || !onImportFiles}
             onClick={() => {
               setOpen(false);
               // 必须用箭头函数包装 pick：直接传 pick 会把 click event 当成 position。
-              importImagesPicker.pick(contextMenuPosition);
+              importFilesPicker.pick(contextMenuPosition);
             }}
           >
-            {importImagesPicker.importing ? '导入中…' : '导入'}
+            {importFilesPicker.importing ? '导入中…' : '导入'}
           </ContextMenuItem>
         )}
       </ContextMenuContent>
     </ContextMenu>
     {/* 导入用的隐藏 file input：放在菜单外部，菜单关闭/卸载不影响它，且不占布局 */}
-    <input {...importImagesPicker.inputProps} />
+    <input {...importFilesPicker.inputProps} />
     </>
   );
 }

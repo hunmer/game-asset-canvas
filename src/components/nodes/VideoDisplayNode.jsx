@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NodeResizer } from '@xyflow/react';
 import {
   AudioLines, Camera, ChevronLeft, ChevronRight, Crop, Maximize, Pause, Play,
-  Upload, Volume2, VolumeX, toast,
+  Upload, Volume2, VolumeX, RefreshCw, toast,
 } from '@flow-spaces/ui';
 import useViewportActivation from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
@@ -292,12 +292,25 @@ export default function VideoDisplayNode({ id, data, selected }) {
               disabled: extractingAudio || !onExportAudios,
               onClick: handleExtractAudio,
             },
+            data?.onClearNodeState ? {
+              key: 'clear-node-state',
+              label: '清空节点状态',
+              icon: <RefreshCw className="h-3.5 w-3.5" />,
+              disabled: extractingAudio,
+              destructive: true,
+              onClick: () => {
+                data.onClearNodeState();
+                toast.success('已清空节点状态');
+              },
+            } : null,
           ] : []}
           visible={(nodeHovered || menuOpen) && selectionCount <= 1}
           open={menuOpen}
           onOpenChange={setMenuOpen}
           onRun={data?.onRunNode}
           onDelete={data?.onDeleteNode}
+          files={videos}
+          downloadName={data?.title || data?.label || '视频展示'}
           running={data?.status === 'running'}
       />
 

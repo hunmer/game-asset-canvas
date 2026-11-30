@@ -1,27 +1,29 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
-import { ExportConfig, FrameItem } from '../types/FrameStudio';
+import { ExportConfig, WorkspaceAsset } from '../types/FrameStudio';
 import { StepExport } from './StepExport';
 
 interface ExportModalProps {
   open: boolean;
-  assetName: string;
-  frames: FrameItem[];
-  config: ExportConfig;
-  onConfigChange: (config: ExportConfig) => void;
+  /** 可导出素材列表（frames.length > 0） */
+  assets: WorkspaceAsset[];
+  /** 打开时默认选中的素材 id */
+  defaultAssetId: string | null;
+  onConfigChange: (assetId: string, config: ExportConfig) => void;
   onClose: () => void;
   onNotify: (message: string) => void;
 }
 
 export function ExportModal({
   open,
-  assetName,
-  frames,
-  config,
+  assets,
+  defaultAssetId,
   onConfigChange,
   onClose,
   onNotify,
 }: ExportModalProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -31,7 +33,21 @@ export function ExportModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  // 打开时或素材列表变化后，保证选中素材仍然有效
+  useEffect(() => {
+    if (!open || assets.length === 0) return;
+    setSelectedId((prev) => {
+      if (prev && assets.some((a) => a.id === prev)) return prev;
+      return defaultAssetId && assets.some((a) => a.id === defaultAssetId)
+        ? defaultAssetId
+        : (assets[0]?.id ?? null);
+    });
+  }, [open, assets, defaultAssetId]);
+
   if (!open) return null;
+
+  const asset =
+    assets.find((a) => a.id === selectedId) ?? assets[0] ?? null;
 
   return (
     <div
@@ -55,7 +71,8 @@ export function ExportModal({
               导出
             </h2>
             <span className="text-xs font-mono text-[#738EB5] truncate">
-              · {assetName}
+              · {asset?.name ?? ''}
+              {assets.length > 1 ? `（${assets.indexOf(asset!) + 1}/${assets.length}）` : ''}
             </span>
           </div>
 
@@ -70,12 +87,15 @@ export function ExportModal({
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-5 pt-2">
-          <StepExport
-            frames={frames}
-            config={config}
-            onConfigChange={onConfigChange}
-            onNotify={onNotify}
-          />
+          {asset && (
+            <StepExport
+              assets={assets}
+              activeAssetId={asset.id}
+              onSelectAsset={setSelectedId}
+              onConfigChange={onConfigChange}
+              onNotify={onNotify}
+            />
+          )}
         </div>
       </div>
     </div>

@@ -280,6 +280,8 @@ export function computeSliceRects(params: {
   colSplits: number[];
   guides: GuideLine[];
   includeGuides?: boolean;
+  /** 裁切内边距：每个切片四边各内缩 N 像素（默认 0 不内缩）。内缩后尺寸 ≤0 的格被丢弃。 */
+  cellInset?: number;
 }): SliceCell[] {
   const {
     mediaW,
@@ -290,6 +292,7 @@ export function computeSliceRects(params: {
     colSplits,
     guides,
     includeGuides = true,
+    cellInset = 0,
   } = params;
 
   if (mediaW <= 0 || mediaH <= 0) return [];
@@ -314,12 +317,19 @@ export function computeSliceRects(params: {
 
   const cells: SliceCell[] = [];
   let index = 1;
+  const inset = cellInset > 0 ? cellInset : 0;
   for (let r = 0; r < yStops.length - 1; r++) {
     for (let c = 0; c < xStops.length - 1; c++) {
-      const x = xStops[c];
-      const y = yStops[r];
-      const width = xStops[c + 1] - x;
-      const height = yStops[r + 1] - y;
+      let x = xStops[c];
+      let y = yStops[r];
+      let width = xStops[c + 1] - x;
+      let height = yStops[r + 1] - y;
+      if (inset > 0) {
+        x += inset;
+        y += inset;
+        width -= inset * 2;
+        height -= inset * 2;
+      }
       if (width > 0 && height > 0) {
         cells.push({
           row: r + 1,

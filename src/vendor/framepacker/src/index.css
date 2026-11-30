@@ -49,6 +49,32 @@
   background-position: 0 0, 0 7px, 7px -7px, -7px 0;
 }
 
+/* 素材卡片「应用参数中」的不确定进度条（loader 加载条） */
+@keyframes fs-indeterminate {
+  0% {
+    left: -40%;
+    width: 40%;
+  }
+  60% {
+    left: 100%;
+    width: 55%;
+  }
+  100% {
+    left: 100%;
+    width: 55%;
+  }
+}
+
+.fs-indeterminate-bar {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, #60A5FA, #2563EB);
+  animation: fs-indeterminate 1.15s ease-in-out infinite;
+}
+
 input[type="range"].fp-slider {
   -webkit-appearance: none;
   appearance: none;

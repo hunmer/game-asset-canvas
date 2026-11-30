@@ -1,5 +1,6 @@
 import {
   Download,
+  FileArchive,
   Film,
   Image as ImageIcon,
   Minus,
@@ -30,6 +31,8 @@ interface ControlPanelProps {
   sliceCount: number;
   imageFormat: ImageExportFormat;
   videoExportMode: VideoExportMode;
+  /** 裁切内边距：每个导出切片四边各内缩的像素数 */
+  cellInset: number;
   isExporting: boolean;
   exportProgress: number;
   exportError: string | null;
@@ -52,7 +55,10 @@ interface ControlPanelProps {
   onResetCrop: () => void;
   onChangeImageFormat: (fmt: ImageExportFormat) => void;
   onChangeVideoExportMode: (mode: VideoExportMode) => void;
+  onChangeCellInset: (px: number) => void;
   onExportZip: () => void;
+  /** 下载 ZIP 压缩包：全部文件切片打包成 zip 触发浏览器下载（独立/嵌入模式通用） */
+  onDownloadZip?: () => void;
   onTriggerUpload: () => void;
   /** 替换当前文件（多文件模式下替换激活 tab，保留其余文件） */
   onReplaceMedia?: () => void;
@@ -89,6 +95,7 @@ export function ControlPanel({
   sliceCount,
   imageFormat,
   videoExportMode,
+  cellInset,
   isExporting,
   exportProgress,
   exportError,
@@ -109,7 +116,9 @@ export function ControlPanel({
   onResetCrop,
   onChangeImageFormat,
   onChangeVideoExportMode,
+  onChangeCellInset,
   onExportZip,
+  onDownloadZip,
   onTriggerUpload,
   onReplaceMedia,
   onClearMedia,
@@ -308,6 +317,38 @@ export function ControlPanel({
                 </button>
               );
             })}
+          </div>
+
+          {/* Cell inset slider：导出切片四边内缩，去掉素材自带网格线 */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="cell-inset-range"
+                className="block text-[11px] font-medium text-slate-500 dark:text-slate-400"
+              >
+                裁切内边距
+              </label>
+              <span className="text-[11px] font-mono-num font-semibold text-blue-600 dark:text-blue-400">
+                {cellInset} px
+              </span>
+            </div>
+            <input
+              id="cell-inset-range"
+              type="range"
+              min={0}
+              max={40}
+              step={1}
+              value={cellInset}
+              disabled={!media}
+              onChange={(e) => {
+                const n = parseInt(e.target.value, 10);
+                if (!Number.isNaN(n)) onChangeCellInset(n);
+              }}
+              className="w-full h-1.5 accent-blue-600 cursor-pointer disabled:opacity-40"
+            />
+            <p className="text-[10px] leading-4 text-slate-400 dark:text-slate-500">
+              导出切片四边各内缩该像素数，用于清除素材自带的网格线；画布叠加层实时预览内缩范围。
+            </p>
           </div>
         </div>
 
@@ -550,13 +591,13 @@ export function ControlPanel({
 
         {isEmbedded && (
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            将导出全部文件的切片到画布节点输出
+            将导出全部文件的切片到画布节点输出，或下载 ZIP 压缩包（视频切片为 mp4）
           </p>
         )}
 
         <button
           type="button"
-          disabled={!media || (isEmbedded ? totalSliceCount === 0 : sliceCount === 0) || isExporting}
+          disabled={!media || totalSliceCount === 0 || isExporting}
           onClick={onExportZip}
           className="w-full h-10 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-45 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
@@ -566,9 +607,21 @@ export function ControlPanel({
               ? `导出中 ${exportProgress}%`
               : isEmbedded
                 ? `导出到画布 (${totalSliceCount})`
-                : `导出 ZIP (${sliceCount})`}
+                : `导出 ZIP (${totalSliceCount})`}
           </span>
         </button>
+
+        {isEmbedded && (
+          <button
+            type="button"
+            disabled={totalSliceCount === 0 || isExporting}
+            onClick={onDownloadZip}
+            className="w-full h-10 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-white dark:bg-blue-950/30 hover:bg-blue-50 dark:hover:bg-blue-900/30 active:bg-blue-100 disabled:opacity-45 text-blue-700 dark:text-blue-300 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            <FileArchive className="w-4 h-4" />
+            <span>下载 ZIP 压缩包</span>
+          </button>
+        )}
       </div>
     </aside>
   );

@@ -1,7 +1,7 @@
 import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { NodeResizer, useUpdateNodeInternals } from '@xyflow/react';
 import {
-  Badge, ChevronDown, ClipboardCopy, Download, FolderPlus, Loader, RotateCcw, Skeleton, toast,
+  Badge, ChevronDown, ClipboardCopy, Download, FolderPlus, Loader, RefreshCw, RotateCcw, Skeleton, toast,
   ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger,
 } from '@flow-spaces/ui';
 import BorderBeam from '../BorderBeam';
@@ -147,6 +147,19 @@ function CanvasNodeShell({
   const outputImages = data?.output?.images?.length ? data.output.images : (data?.images || []);
   const previewImages = data?.output?.images || [];
   const previewVideos = Array.isArray(data?.output?.videos) ? data.output.videos.filter(Boolean) : [];
+  // hover 菜单可下载输出：产出图 + 产出视频 + resources 里独立于 images 的产物文件（如 WebM/.pfx.json）
+  const outputResources = data?.output?.resources || [];
+  const downloadableFiles = useMemo(() => {
+    const urls = [...outputImages, ...previewVideos];
+    const seen = new Set(urls);
+    for (const resource of outputResources) {
+      if (resource?.url && !seen.has(resource.url)) {
+        urls.push(resource.url);
+        seen.add(resource.url);
+      }
+    }
+    return urls;
+  }, [outputImages, previewVideos, outputResources]);
   const canPreviewOutput = previewImages.length > 0 || previewVideos.length > 0 || status === 'running';
   const outputPreviewEnabled = data?.outputPreviewMode === true && canPreviewOutput;
   const onUpdate = data?.onUpdate;
@@ -185,6 +198,7 @@ function CanvasNodeShell({
   };
   const onExportImages = data?.onExportImages;
   const onResetParams = data?.onResetParams;
+  const onClearNodeState = data?.onClearNodeState;
   // 多选（选中数 > 1）时隐藏节点 toolbar：避免每个被选节点都冒出一排按钮，干扰多选操作
   const selectionCount = data?.selectionCount ?? 1;
   const [toolbarHovered, setToolbarHovered] = useState(false);
@@ -385,6 +399,18 @@ function CanvasNodeShell({
       icon: <RotateCcw className="h-3.5 w-3.5" />,
       onClick: onResetParams,
     } : null,
+    onClearNodeState ? {
+      key: 'clear-node-state',
+      label: '清空节点状态',
+      icon: <RefreshCw className="h-3.5 w-3.5" />,
+      // 运行中禁用：晚到的执行结果会立刻把产出写回，清了也白清
+      disabled: isRunning,
+      destructive: true,
+      onClick: () => {
+        onClearNodeState();
+        toast.success('已清空节点状态');
+      },
+    } : null,
     {
       key: 'copy-node-info',
       label: '复制节点信息',
@@ -468,6 +494,8 @@ function CanvasNodeShell({
           onRun={onRun || data?.onRunNode}
           onDelete={data?.onDeleteNode}
           running={isRunning}
+          files={downloadableFiles}
+          downloadName={customTitle || meta.label}
         />
         {resizable && (
           <NodeResizer
@@ -574,6 +602,8 @@ function CanvasNodeShell({
         onRun={onRun || data?.onRunNode}
         onDelete={data?.onDeleteNode}
         running={isRunning}
+        files={downloadableFiles}
+        downloadName={customTitle || meta.label}
       />
       {resizable && (
         <NodeResizer

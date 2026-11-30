@@ -40,6 +40,14 @@ export default function FrameEditorNode({ id, data, selected }) {
     [onUpdate]
   );
 
+  // 关闭对话框时：保存编辑器工作区快照（httpUrl 引用 + 参数），重开时恢复
+  const handlePersistState = useCallback(
+    (snapshot) => {
+      onUpdate?.({ editorState: snapshot });
+    },
+    [onUpdate]
+  );
+
   const exportFiles = data?.exportFiles || [];
   const hasOutput = (data?.output?.images?.length || 0) + (data?.output?.videos?.length || 0) > 0;
 
@@ -120,6 +128,8 @@ export default function FrameEditorNode({ id, data, selected }) {
         open={editorOpen}
         onExport={handleExport}
         onClose={() => setEditorOpen(false)}
+        onPersistState={handlePersistState}
+        editorState={data?.editorState}
         inputImages={upstreamImages}
         inputVideos={upstreamVideos}
       />

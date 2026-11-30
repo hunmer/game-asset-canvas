@@ -5,6 +5,41 @@ import { normalizeImageUrl } from '../utils/workflow';
 const FFMPEG_PLUGIN_ID = 'workflow.ffmpeg';
 const FFMPEG_CUSTOM = 'ffmpeg_custom';
 
+/** 宿主上传文件名的 uuid 后缀：`<原名>-<uuid>.<ext>` */
+const UUID_SUFFIX_RE = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[^./\\]+)?$/i;
+
+/**
+ * 从宿主 URL 提取可读文件名（优先 data/file?path= 的真实文件段，去掉 uuid 后缀），
+ * 用作 tab 展示名与导出编号名前缀；路由末段（如 `file`）不算文件名，返回 null。
+ */
+function extractReadableFileName(url) {
+  const s = String(url);
+  // 仅处理绝对/根相对 URL（裸字符串不当作文件地址）
+  if (!/^(https?:)?\/\//i.test(s) && !s.startsWith('/')) return null;
+  try {
+    const u = new URL(s, window.location.origin);
+    let last = '';
+    const pathParam = u.searchParams.get('path') || u.searchParams.get('url');
+    if (pathParam) {
+      const segs = decodeURIComponent(pathParam).split(/[\\/]/).filter(Boolean);
+      last = segs[segs.length - 1] || '';
+    }
+    if (!last) {
+      const segs = u.pathname.split('/').filter(Boolean);
+      last = segs[segs.length - 1] || '';
+      // pathname 段是百分号编码（CJK 文件名），需解码
+      if (last) {
+        try { last = decodeURIComponent(last); } catch { /* 保留原样 */ }
+      }
+    }
+    if (!last || /^(file|local-file|proxy-image|src|data)$/i.test(last)) return null;
+    const cleaned = last.replace(UUID_SUFFIX_RE, '$1');
+    return cleaned || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 网格拆分工作台对话框：iframe 加载本地 GridCut Studio 构建产物
  * （vendor/gridcut-studio/dist/index.html）。
@@ -26,8 +61,8 @@ const FFMPEG_CUSTOM = 'ffmpeg_custom';
  *       逐项回填，全部到齐后 vendor 合成最终导出结果
  *   - iframe→父 `gridcut:exported`：
  *       payload = { images: [{ dataUrl, fileName }], videos: [{ url, fileName }] }
- *       图片 dataUrl 经宿主 uploadFile 转 http URL；视频 url 已是宿主产物直通。
- *       合并后回调 onSave({ images, videos })
+ *       图片 dataUrl 与视频 url（ffmpeg 产物）都经宿主 uploadFile 落盘成可读编号名
+ *       （`<文件名>_r{行}_c{列}.<ext>`）的 http URL，再回调 onSave({ images, videos })
  *   - iframe→父 `gridcut:state`（去抖）：
  *       payload = { tabs: [{ id, name, kind }], states }
  *       存 ref，关闭时经 onPersistState 回写节点（下次打开恢复）
@@ -117,7 +152,8 @@ export default function GridCutStudioDialog({
         files.push({
           id,
           dataUrl: await urlToDataUrl(inputs[i]),
-          fileName: `输入文件-${i + 1}`,
+          // 可读文件名（去 uuid 后缀）：tab 名与导出编号名前缀更友好，失败回退序号
+          fileName: extractReadableFileName(inputs[i]) || `输入文件-${i + 1}`,
         });
         sourceMap.set(id, inputs[i]);
       }
@@ -196,7 +232,7 @@ export default function GridCutStudioDialog({
           console.error('[gridcut-parent] handleVideoCellSlicing failed:', err);
         });
       } else if (msg.type === 'gridcut:exported') {
-        // 导出列表：图片 dataUrl → uploadFile → http URL；视频 url 已是宿主产物直通
+        // 导出列表：图片 dataUrl、视频 url 都经 uploadFile 落盘（视频用编号名重上传）
         const images = msg.payload?.images || [];
         const videos = msg.payload?.videos || [];
         if (!images.length && !videos.length) {
@@ -218,7 +254,25 @@ export default function GridCutStudioDialog({
             if (httpUrl) imageUrls.push(httpUrl);
             setStatusMsg(`导出中 ${i + 1}/${images.length}…`);
           }
-          const videoUrls = videos.map((v) => v?.url).filter(Boolean);
+          const videoUrls = [];
+          for (let i = 0; i < videos.length; i++) {
+            const rawUrl = videos[i]?.url;
+            if (!rawUrl) continue;
+            // 重上传落盘：ffmpeg 产物 URL 是 video-output/<时间戳>_<随机>.mp4（不可区分），
+            // 用 vendor 已算好的编号名（*_r{行}_c{列}.mp4）重新上传，得到可读且唯一的 URL
+            const fileName = videos[i]?.fileName || `gridcut-video-${i + 1}.mp4`;
+            try {
+              const blob = await (await fetch(rawUrl)).blob();
+              const file = new File([blob], fileName, { type: blob.type || 'video/mp4' });
+              const uploaded = await AS.uploadFile(file);
+              const httpUrl = uploaded?.url || uploaded?.httpPath;
+              videoUrls.push(httpUrl || rawUrl);
+            } catch (err) {
+              console.warn('[gridcut-parent] video re-upload failed, fallback raw url:', err);
+              videoUrls.push(rawUrl);
+            }
+            setStatusMsg(`视频切片上传 ${i + 1}/${videos.length}…`);
+          }
           setExporting(false);
           if (imageUrls.length || videoUrls.length) {
             setStatusMsg(`已导出 ${imageUrls.length} 张图片切片 / ${videoUrls.length} 个视频切片`);

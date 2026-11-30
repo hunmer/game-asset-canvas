@@ -47,6 +47,7 @@ export interface GlobalLayerConfig {
 
 export interface FrameItem {
   uid: string;
+  upstreamUrl?: string;
   originalIndex: number;
   timestamp: number;
   width: number;
@@ -86,10 +87,13 @@ export interface ExtractionStats {
 
 export interface WorkspaceAsset {
   id: string;
+  upstreamUrl?: string | null;
   name: string;
   kind: 'video' | 'images' | 'zip';
   thumbUrl: string | null;
   source: VideoSourceMeta | null;
+  /** 抽帧时选中的时间范围（秒）。null = 完整时长。 */
+  extractRange?: { start: number; end: number } | null;
   stage: AssetStage;
   fps: number;
   frames: FrameItem[];

@@ -1,14 +1,42 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, MoreVertical, Play, Trash2 } from '@flow-spaces/ui';
+import { useCallback, useState } from 'react';
+import { Download, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Loader, MoreVertical, Play, Trash2, toast } from '@flow-spaces/ui';
+import { downloadFiles } from '../../utils/export';
 
 /**
- * 节点 hover 工具菜单：右上角纵向小图标列（运行/删除/更多），
+ * 节点 hover 工具菜单：右上角纵向小图标列（运行/下载/删除/更多），
  * 点「更多」弹出宿主 DropdownMenu 菜单；action.children 用 DropdownMenuSub
  * 渲染子菜单（hover 展开，交互由组件内置）。
+ *
+ * 下载图标：传入 files（节点输出文件 url 列表，图片/视频/音频均可）即显示——
+ * 单个文件直接下载原文件，多个自动打包成 zip（zip 名前缀取 downloadName）。
  */
-export default function NodeHoverMenu({ actions = [], visible, open, onOpenChange, onRun, onDelete, running = false }) {
+export default function NodeHoverMenu({ actions = [], visible, open, onOpenChange, onRun, onDelete, running = false, files = [], downloadName }) {
+  const [downloading, setDownloading] = useState(false);
   const availableActions = actions.filter(Boolean);
-  if (availableActions.length === 0 && !onRun && !onDelete) return null;
+  const downloadList = Array.isArray(files) ? files.filter(Boolean) : [];
+  const hasDownload = downloadList.length > 0;
+
+  const handleDownload = useCallback(async () => {
+    if (downloading || downloadList.length === 0) return;
+    setDownloading(true);
+    try {
+      const { ok, total, failed } = await downloadFiles(downloadList, { zipPrefix: downloadName || '输出' });
+      if (failed > 0) toast.warning(`下载完成：${ok} 成功，${failed} 失败`);
+      else toast.success(total > 1 ? `已下载 ${total} 个文件（ZIP）` : '已下载文件');
+    } catch (err) {
+      toast.error(err?.message || '下载失败');
+    } finally {
+      setDownloading(false);
+    }
+  }, [downloading, downloadList, downloadName]);
+
+  if (availableActions.length === 0 && !onRun && !onDelete && !hasDownload) return null;
   const buttonClass = 'flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-primary disabled:cursor-not-allowed disabled:opacity-50';
+  const downloadTitle = downloading
+    ? '下载中…'
+    : downloadList.length > 1
+      ? `下载 ${downloadList.length} 个文件（打包 ZIP）`
+      : '下载输出文件';
 
   const renderItemChildren = (item) => (
     <>
@@ -40,6 +68,21 @@ export default function NodeHoverMenu({ actions = [], visible, open, onOpenChang
           }}
         >
           <Play className="h-3.5 w-3.5" />
+        </button>
+      )}
+      {hasDownload && (
+        <button
+          type="button"
+          title={downloadTitle}
+          aria-label="下载节点输出"
+          disabled={downloading}
+          className={buttonClass}
+          onClick={(event) => {
+            event.stopPropagation();
+            handleDownload();
+          }}
+        >
+          {downloading ? <Loader className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
         </button>
       )}
       {onDelete && (

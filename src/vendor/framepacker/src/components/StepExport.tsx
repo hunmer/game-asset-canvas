@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Boxes,
+  ChevronDown,
   Download,
   FileArchive,
   Film,
@@ -13,17 +15,34 @@ import {
   Upload,
   Video,
 } from 'lucide-react';
-import { ExportConfig, ExportFormat, FrameItem } from '../types/FrameStudio';
+import { ExportConfig, ExportFormat, FrameItem, WorkspaceAsset } from '../types/FrameStudio';
 import { calculateSpriteLayout } from '../utils/imageProcessing';
-import { exportFramesBundle, loadImageFromUrl, triggerBlobDownload } from '../utils/mediaEngine';
+import {
+  buildMergedZip,
+  exportFramesBundle,
+  blobToDataUrl,
+  expandBundleForNode,
+  loadImageFromUrl,
+  triggerBlobDownload,
+  MergedExportEntry,
+  NodeExportFile,
+} from '../utils/mediaEngine';
 import { formatFileSize } from '../utils/timecode';
 
 interface StepExportProps {
-  frames: FrameItem[];
-  config: ExportConfig;
-  onConfigChange: (config: ExportConfig) => void;
+  /** 可导出素材列表（frames.length > 0），当前配置/预览随选中素材切换 */
+  assets: WorkspaceAsset[];
+  /** 当前选中的素材 id */
+  activeAssetId: string;
+  /** 点击缩略图切换当前素材 */
+  onSelectAsset: (id: string) => void;
+  /** 修改指定素材的导出配置 */
+  onConfigChange: (assetId: string, config: ExportConfig) => void;
   onNotify: (message: string) => void;
 }
+
+type SingleExportMode = 'download' | 'node';
+type ExportAction = 'file' | 'node' | 'all-file' | 'all-node';
 
 const FORMAT_OPTIONS: Array<{
   id: ExportFormat;
@@ -39,23 +58,78 @@ const FORMAT_OPTIONS: Array<{
   { id: 'mp4', label: 'MP4', ext: 'H.264', icon: <Video className="w-4 h-4" /> },
 ];
 
-export function StepExport({ frames, config, onConfigChange, onNotify }: StepExportProps) {
+/** 合并导出的 zip 文件名：批量导出_时间戳.zip（避免多次导出同名） */
+const buildMergedZipFilename = (): string => {
+  const d = new Date();
+  const p = (v: number) => String(v).padStart(2, '0');
+  return `批量导出_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.zip`;
+};
+
+export function StepExport({
+  assets,
+  activeAssetId,
+  onSelectAsset,
+  onConfigChange,
+  onNotify,
+}: StepExportProps) {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewPlaying, setPreviewPlaying] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [busyLabel, setBusyLabel] = useState('导出中');
   const [progress, setProgress] = useState(0);
-  const [sendingToHost, setSendingToHost] = useState(false);
-
-  // 嵌入宿主画布（iframe）时才显示「导出到节点」
-  const isEmbedded =
-    typeof window !== 'undefined' && window.self !== window.top;
+  const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
   const [lastExport, setLastExport] = useState<{
     filename: string;
     size: number;
     blob: Blob;
     durationMs: number;
   } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // 嵌入宿主画布（iframe）时才提供「导出到节点」
+  const isEmbedded =
+    typeof window !== 'undefined' && window.self !== window.top;
+
+  const asset = useMemo(
+    () => assets.find((a) => a.id === activeAssetId) ?? assets[0],
+    [assets, activeAssetId]
+  );
+
+  const frames: FrameItem[] = asset?.frames ?? [];
+  const config: ExportConfig = asset?.exportConfig ?? ({} as ExportConfig);
+  const changeConfig = (next: ExportConfig) => {
+    if (asset) onConfigChange(asset.id, next);
+  };
+
+  // 切换素材时重置预览帧序号
+  useEffect(() => {
+    setPreviewIndex(0);
+  }, [asset?.id]);
+
+  // 点击菜单外部 / Escape 关闭导出下拉菜单
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      // 菜单打开时 Escape 只关菜单，不再冒泡到导出窗口的 Escape 关闭逻辑
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointer, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   const selectedFrames = useMemo(() => frames.filter((f) => f.selected), [frames]);
   const targetFrames = config.scope === 'selected' ? selectedFrames : frames;
@@ -174,18 +248,21 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
   const handleScaleChange = (axis: 'x' | 'y', pct: number) => {
     const ratio = Math.max(0.1, Math.min(2, pct / 100));
     if (config.lockAspect) {
-      onConfigChange({ ...config, scaleX: ratio, scaleY: ratio });
+      changeConfig({ ...config, scaleX: ratio, scaleY: ratio });
     } else if (axis === 'x') {
-      onConfigChange({ ...config, scaleX: ratio });
+      changeConfig({ ...config, scaleX: ratio });
     } else {
-      onConfigChange({ ...config, scaleY: ratio });
+      changeConfig({ ...config, scaleY: ratio });
     }
   };
 
-  const handleExport = async () => {
+  /** 导出当前选中素材（下载到本机 / 发送到画布节点） */
+  const handleExportCurrent = async (mode: SingleExportMode) => {
     if (targetFrames.length === 0) return;
-    setExporting(true);
+    setBusy(true);
+    setBusyLabel(mode === 'download' ? '导出中' : '发送中');
     setProgress(0);
+    setBatchProgress(null);
     try {
       const res = await exportFramesBundle(frames, config, setProgress);
       setLastExport({
@@ -194,66 +271,280 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
         blob: res.blob,
         durationMs: res.durationMs,
       });
-      triggerBlobDownload(res.blob, res.filename);
-      onNotify(`已导出 ${res.filename}`);
+      if (mode === 'download') {
+        triggerBlobDownload(res.blob, res.filename);
+        onNotify(`已导出 ${res.filename}`);
+      } else {
+        // 嵌入态：展开为节点可消费的文件（PNG 序列 zip → 逐张 PNG），单次 postMessage 发给宿主
+        const nodeFiles = await expandBundleForNode({
+          blob: res.blob,
+          filename: res.filename,
+        });
+        const files: Array<{ name: string; mimeType: string; dataUrl: string }> = [];
+        for (const f of nodeFiles) {
+          files.push({
+            name: f.name,
+            mimeType: f.mimeType,
+            dataUrl: await blobToDataUrl(f.blob),
+          });
+        }
+        window.parent.postMessage(
+          { type: 'framestudio:export-to-node', payload: { files } },
+          window.location.origin
+        );
+        onNotify(
+          files.length > 1
+            ? `已发送 ${files.length} 个文件到画布节点`
+            : `已发送到画布节点：${files[0].name}`
+        );
+      }
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : '导出失败');
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const blobToDataUrl = (blob: Blob) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = () => reject(new Error('读取导出内容失败'));
-      reader.readAsDataURL(blob);
-    });
-
-  // 嵌入态：按当前配置打包产物，postMessage 发给宿主画布节点（不上传、不下载）
-  const handleExportToNode = async () => {
-    if (targetFrames.length === 0) return;
-    setSendingToHost(true);
-    setProgress(0);
-    try {
-      const res = await exportFramesBundle(frames, config, setProgress);
-      setLastExport({
-        filename: res.filename,
-        size: res.blob.size,
-        blob: res.blob,
-        durationMs: res.durationMs,
-      });
-      const dataUrl = await blobToDataUrl(res.blob);
-      window.parent.postMessage(
-        {
-          type: 'framestudio:export-to-node',
-          payload: {
-            files: [
-              {
-                name: res.filename,
-                mimeType: res.blob.type || 'application/octet-stream',
-                dataUrl,
-              },
-            ],
-          },
-        },
-        window.location.origin
+      onNotify(
+        err instanceof Error
+          ? err.message
+          : mode === 'download'
+            ? '导出失败'
+            : '发送到节点失败'
       );
-      onNotify(`已发送到画布节点：${res.filename}`);
-    } catch (err) {
-      onNotify(err instanceof Error ? err.message : '发送到节点失败');
     } finally {
-      setSendingToHost(false);
+      setBusy(false);
     }
+  };
+
+  /** 批量导出全部素材：统一使用当前对话框展示的导出设置。下载 = 合并为一个 zip（每素材一个文件夹）；发送到节点 = 展开为逐个文件（不打包 zip，节点不支持 zip）。 */
+  const handleExportAll = async (mode: SingleExportMode) => {
+    if (busy || assets.length === 0) return;
+    const total = assets.length;
+    setBusy(true);
+    setBusyLabel(mode === 'download' ? '打包中' : '发送中');
+    setProgress(0);
+    setBatchProgress({ done: 0, total });
+    const collected: MergedExportEntry[] = [];
+    const nodeFiles: NodeExportFile[] = [];
+    const usedNames = new Set<string>();
+    const dedupeName = (raw: string): string => {
+      let name = raw;
+      let n = 2;
+      const dot = raw.lastIndexOf('.');
+      const stem = dot > 0 ? raw.slice(0, dot) : raw;
+      const ext = dot > 0 ? raw.slice(dot) : '';
+      while (usedNames.has(name)) {
+        name = `${stem}_${n++}${ext}`;
+      }
+      usedNames.add(name);
+      return name;
+    };
+    let failed = 0;
+    try {
+      for (let i = 0; i < assets.length; i++) {
+        const a = assets[i];
+        // 批量导出统一走「当前的导出设置」（格式/缩放/帧率等）；
+        // 文件前缀保持每素材自己的（导入时已按素材名生成），避免合并 zip 里文件夹与文件名错位。
+        const ownCfg = a.exportConfig;
+        const prefix = !ownCfg.prefix || ownCfg.prefix === 'frame' ? a.name : ownCfg.prefix;
+        try {
+          const res = await exportFramesBundle(a.frames, { ...config, prefix }, (pct) => {
+            // 每素材打包占 0-85%，合成 zip / 转换 dataUrl 占 85-100%
+            setProgress(Math.round(((i * 100 + pct) * 0.85) / total));
+          });
+          if (mode === 'download') {
+            collected.push({ assetName: a.name, blob: res.blob, filename: res.filename });
+          } else {
+            for (const f of await expandBundleForNode({
+              blob: res.blob,
+              filename: res.filename,
+            })) {
+              nodeFiles.push({ ...f, name: dedupeName(f.name) });
+            }
+          }
+        } catch {
+          failed += 1; // 单素材失败跳过，继续其余
+        }
+        setBatchProgress({ done: i + 1, total });
+      }
+
+      if (mode === 'download') {
+        if (collected.length === 0) {
+          onNotify(failed > 0 ? '批量导出失败' : '没有可导出的素材');
+          return;
+        }
+
+        // 合并为单个 zip：素材 A 的 PNG 序列 → A/xxx_0001.png；视频/GIF 等 → A/文件名
+        const mergedBlob = await buildMergedZip(collected, (pct) => {
+          setProgress(85 + Math.round(pct * 0.15));
+        });
+        const mergedName = buildMergedZipFilename();
+        setLastExport({
+          filename: mergedName,
+          size: mergedBlob.size,
+          blob: mergedBlob,
+          durationMs: 0,
+        });
+        triggerBlobDownload(mergedBlob, mergedName);
+        onNotify(
+          failed > 0
+            ? `已导出 ${collected.length} 个素材到 ${mergedName}（${failed} 个失败）`
+            : `已导出 ${collected.length} 个素材到 ${mergedName}`
+        );
+      } else {
+        if (nodeFiles.length === 0) {
+          onNotify(failed > 0 ? '批量导出失败' : '没有可导出的素材');
+          return;
+        }
+
+        // 发送到节点：不打包 zip，逐个文件单次 postMessage（宿主逐个上传）
+        const assetCount = total - failed;
+        const files: Array<{ name: string; mimeType: string; dataUrl: string }> = [];
+        for (let j = 0; j < nodeFiles.length; j++) {
+          const f = nodeFiles[j];
+          files.push({
+            name: f.name,
+            mimeType: f.mimeType,
+            dataUrl: await blobToDataUrl(f.blob),
+          });
+          setProgress(85 + Math.round(((j + 1) / nodeFiles.length) * 0.15 * 100));
+        }
+        window.parent.postMessage(
+          { type: 'framestudio:export-to-node', payload: { files } },
+          window.location.origin
+        );
+        const failedSuffix = failed > 0 ? `，${failed} 个失败` : '';
+        onNotify(
+          files.length > 1
+            ? `已发送 ${files.length} 个文件到画布节点（${assetCount} 个素材${failedSuffix}）`
+            : `已发送到画布节点：${files[0].name}`
+        );
+      }
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : '批量导出失败');
+    } finally {
+      setBusy(false);
+      setBatchProgress(null);
+    }
+  };
+
+  const runExport = (action: ExportAction) => {
+    if (busy) return;
+    if (action === 'file') void handleExportCurrent('download');
+    else if (action === 'node') void handleExportCurrent('node');
+    else if (action === 'all-file') void handleExportAll('download');
+    else void handleExportAll('node');
   };
 
   const needsFps = ['gif', 'apng', 'webm', 'mp4'].includes(config.format);
   const needsAlpha = ['gif', 'apng', 'webm'].includes(config.format);
   const isSprite = config.format === 'spritesheet';
+  const hasMultipleAssets = assets.length > 1;
+
+  if (!asset) return null;
+
+  const menuItems: Array<{
+    action: ExportAction;
+    label: string;
+    icon: React.ReactNode;
+    title: string;
+    testid: string;
+    divider?: boolean;
+  }> = [
+    {
+      action: 'file',
+      label: '导出文件',
+      icon: <Download className="w-4 h-4" />,
+      title: '打包当前素材并下载到本机',
+      testid: 'export-menu-file',
+    },
+    ...(isEmbedded
+      ? [
+          {
+            action: 'node' as ExportAction,
+            label: '导出到节点',
+            icon: <Upload className="w-4 h-4" />,
+            title: '发送当前素材到画布节点（PNG 序列会展开为逐张图片）',
+            testid: 'export-menu-node',
+          },
+        ]
+      : []),
+    ...(hasMultipleAssets
+      ? [
+          {
+            action: 'all-file' as ExportAction,
+            label: '全部导出文件',
+            icon: <Boxes className="w-4 h-4" />,
+            title: '按当前导出设置打包全部素材，合并为一个 zip 下载到本机',
+            testid: 'export-menu-all-file',
+            divider: true,
+          },
+          ...(isEmbedded
+            ? [
+                {
+                  action: 'all-node' as ExportAction,
+                  label: '全部导出到节点',
+                  icon: <Boxes className="w-4 h-4" />,
+                  title:
+                    '按当前导出设置逐个文件发送全部素材到画布节点（不打包 zip，PNG 序列展开为逐张图片）',
+                  testid: 'export-menu-all-node',
+                },
+              ]
+            : []),
+        ]
+      : []),
+  ];
 
   return (
     <div className="pt-3 space-y-5">
+      {/* 素材缩略图横向滚动列表：点击切换当前配置的素材 */}
+      {hasMultipleAssets && (
+        <div className="flex items-start gap-2.5">
+          <span className="text-xs font-medium text-[#4A658C] whitespace-nowrap shrink-0 pt-1.5">
+            素材
+          </span>
+          <div
+            data-testid="export-asset-strip"
+            className="flex-1 min-w-0 flex gap-2 overflow-x-auto pb-1"
+          >
+            {assets.map((a) => {
+              const active = a.id === asset.id;
+              const thumb =
+                a.frames[0]?.editedThumbUrl ??
+                a.frames[0]?.originalThumbUrl ??
+                a.thumbUrl;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  data-testid={`export-asset-${a.id}`}
+                  title={a.name}
+                  onClick={() => onSelectAsset(a.id)}
+                  className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 w-[76px] shrink-0 transition-colors ${
+                    active
+                      ? 'border-[#2563EB] bg-[#F4F8FF]'
+                      : 'border-[#D9E6FA] bg-white hover:bg-[#F8FAFF]'
+                  }`}
+                >
+                  <span className="w-full h-11 rounded overflow-hidden checkerboard-bg flex items-center justify-center">
+                    {thumb ? (
+                      <img src={thumb} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-[10px] text-[#738EB5]">无预览</span>
+                    )}
+                  </span>
+                  <span
+                    className={`text-[10px] font-medium truncate w-full text-center ${
+                      active ? 'text-[#1D4ED8]' : 'text-[#0F2140]'
+                    }`}
+                  >
+                    {a.name}
+                  </span>
+                  <span className="text-[10px] font-mono text-[#738EB5] tabular-nums whitespace-nowrap">
+                    {a.frames.length} 帧
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Format Selector Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {FORMAT_OPTIONS.map((fmt) => {
@@ -263,7 +554,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
               key={fmt.id}
               type="button"
               aria-pressed={active}
-              onClick={() => onConfigChange({ ...config, format: fmt.id })}
+              onClick={() => changeConfig({ ...config, format: fmt.id })}
               className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-colors ${
                 active
                   ? 'bg-[#2563EB] text-white border-[#2563EB]'
@@ -297,7 +588,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
               <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#EFF6FF]">
                 <button
                   type="button"
-                  onClick={() => onConfigChange({ ...config, scope: 'all' })}
+                  onClick={() => changeConfig({ ...config, scope: 'all' })}
                   className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap tabular-nums ${
                     config.scope === 'all'
                       ? 'bg-white text-[#1D4ED8] shadow-xs'
@@ -309,7 +600,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                 <button
                   type="button"
                   disabled={selectedFrames.length === 0}
-                  onClick={() => onConfigChange({ ...config, scope: 'selected' })}
+                  onClick={() => changeConfig({ ...config, scope: 'selected' })}
                   className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap tabular-nums disabled:opacity-40 ${
                     config.scope === 'selected'
                       ? 'bg-white text-[#1D4ED8] shadow-xs'
@@ -328,7 +619,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                 type="text"
                 aria-label="文件前缀"
                 value={config.prefix}
-                onChange={(e) => onConfigChange({ ...config, prefix: e.target.value })}
+                onChange={(e) => changeConfig({ ...config, prefix: e.target.value })}
                 className="w-full px-3 py-2 text-xs font-mono text-[#0F2140] bg-[#FAFCFF] border border-[#D9E6FA] rounded-lg focus:outline-none focus:border-[#2563EB]"
               />
             </label>
@@ -344,7 +635,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                   aria-label="锁定比例"
                   aria-pressed={config.lockAspect}
                   onClick={() =>
-                    onConfigChange({
+                    changeConfig({
                       ...config,
                       lockAspect: !config.lockAspect,
                       scaleY: !config.lockAspect ? config.scaleX : config.scaleY,
@@ -429,7 +720,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                   max={60}
                   value={config.fps}
                   onChange={(e) =>
-                    onConfigChange({ ...config, fps: Number(e.target.value) })
+                    changeConfig({ ...config, fps: Number(e.target.value) })
                   }
                   className="fp-slider w-full"
                 />
@@ -451,7 +742,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                   max={255}
                   value={config.alphaThreshold}
                   onChange={(e) =>
-                    onConfigChange({ ...config, alphaThreshold: Number(e.target.value) })
+                    changeConfig({ ...config, alphaThreshold: Number(e.target.value) })
                   }
                   className="fp-slider w-full"
                 />
@@ -469,7 +760,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                     max={Math.max(1, targetFrames.length)}
                     value={config.columns}
                     onChange={(e) =>
-                      onConfigChange({
+                      changeConfig({
                         ...config,
                         columns: Math.max(1, Number(e.target.value) || 1),
                       })
@@ -487,7 +778,7 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                     max={64}
                     value={config.padding}
                     onChange={(e) =>
-                      onConfigChange({
+                      changeConfig({
                         ...config,
                         padding: Math.max(0, Number(e.target.value) || 0),
                       })
@@ -501,10 +792,13 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
 
           {/* Export Action + Progress */}
           <div className="pt-3 border-t border-[#EDF3FC] space-y-3">
-            {exporting && (
+            {busy && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs tabular-nums">
-                  <span className="font-medium text-[#1D4ED8]">打包中</span>
+                  <span className="font-medium text-[#1D4ED8]">
+                    {busyLabel}
+                    {batchProgress ? ` ${batchProgress.done}/${batchProgress.total}` : ''}
+                  </span>
                   <span className="font-mono text-[#4A658C]">{progress}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-[#E2ECFA] overflow-hidden">
@@ -531,27 +825,54 @@ export function StepExport({ frames, config, onConfigChange, onNotify }: StepExp
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              {/* 统一「导出」下拉按钮：当前素材两项 + 多素材时增加「全部」两项 */}
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
-                  disabled={exporting || sendingToHost || targetFrames.length === 0}
-                  onClick={() => void handleExport()}
+                  data-testid="export-action-btn"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  disabled={busy || targetFrames.length === 0}
+                  onClick={() => setMenuOpen((o) => !o)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap disabled:opacity-40"
                 >
                   <Download className="w-4 h-4" />
-                  {exporting ? '导出中' : '导出文件'}
+                  {busy ? busyLabel : '导出'}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+                  />
                 </button>
-                {isEmbedded && (
-                  <button
-                    type="button"
-                    disabled={exporting || sendingToHost || targetFrames.length === 0}
-                    onClick={() => void handleExportToNode()}
-                    title="打包当前配置的产物并发送到画布节点，作为节点输出"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg hover:bg-[#DBEAFE] transition-colors whitespace-nowrap disabled:opacity-40"
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="导出选项"
+                    data-testid="export-action-menu"
+                    className="absolute right-0 bottom-full mb-2 w-56 rounded-xl bg-white border border-[#D9E6FA] shadow-xl py-1.5 z-10"
                   >
-                    <Upload className="w-4 h-4" />
-                    {sendingToHost ? '发送中' : '导出到节点'}
-                  </button>
+                    {menuItems.map((item) => (
+                      <React.Fragment key={item.action}>
+                        {item.divider && (
+                          <div className="my-1.5 border-t border-[#EDF3FC]" aria-hidden="true" />
+                        )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          data-testid={item.testid}
+                          title={item.title}
+                          disabled={busy}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            runExport(item.action);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-[#0F2140] hover:bg-[#EFF6FF] hover:text-[#1D4ED8] transition-colors text-left disabled:opacity-40"
+                        >
+                          <span className="text-[#2563EB] shrink-0">{item.icon}</span>
+                          {item.label}
+                        </button>
+                      </React.Fragment>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>

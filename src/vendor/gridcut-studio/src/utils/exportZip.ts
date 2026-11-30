@@ -140,12 +140,42 @@ export async function exportVideoSlicesZip(params: {
   const { videoUrl, cells, baseName, onProgress } = params;
   if (cells.length === 0) return 0;
 
+  const cleanName = sanitizeBaseName(baseName);
+  const zip = new JSZip();
+  await recordVideoCellSlices({
+    videoUrl,
+    cells,
+    baseName: cleanName,
+    addFile: (base, ext, blob) => zip.file(`${base}.${ext}`, blob),
+    onProgress,
+  });
+
+  const zipBlob = await zip.generateAsync({ type: 'blob' }, (meta) => {
+    onProgress?.(82 + Math.round(meta.percent * 0.18));
+  });
+
+  triggerDownload(zipBlob, `${cleanName}_video_slices_${cells.length}.zip`);
+  onProgress?.(100);
+  return cells.length;
+}
+
+/**
+ * MediaRecorder 逐 cell 录制视频切片核心（exportVideoSlicesZip 与 exportAllTabsZip 共用）：
+ * 创建源 video 元件整段播放，每 cell 一个 captureStream 画布同步裁切录制，产物经 addFile 落位。
+ */
+async function recordVideoCellSlices(params: {
+  videoUrl: string;
+  cells: SliceCell[];
+  baseName: string;
+  addFile: (base: string, ext: string, blob: Blob) => void;
+  onProgress?: (percent: number) => void;
+}): Promise<void> {
+  const { videoUrl, cells, baseName, addFile, onProgress } = params;
+
   const mime = pickSupportedWebmMime();
   if (!mime) {
     throw new Error('Browser does not support WebM video recording');
   }
-
-  const cleanName = sanitizeBaseName(baseName);
 
   const video = document.createElement('video');
   video.src = videoUrl;
@@ -244,19 +274,9 @@ export async function exportVideoSlicesZip(params: {
   }
 
   const blobs = await Promise.all(tilePipelines.map((p) => p.stopped));
-  const zip = new JSZip();
   tilePipelines.forEach((p, idx) => {
-    const filename = `${cleanName}_r${pad2(p.cell.row)}_c${pad2(p.cell.col)}.webm`;
-    zip.file(filename, blobs[idx]);
+    addFile(`${baseName}_r${pad2(p.cell.row)}_c${pad2(p.cell.col)}`, 'webm', blobs[idx]);
   });
-
-  const zipBlob = await zip.generateAsync({ type: 'blob' }, (meta) => {
-    onProgress?.(82 + Math.round(meta.percent * 0.18));
-  });
-
-  triggerDownload(zipBlob, `${cleanName}_video_slices_${cells.length}.zip`);
-  onProgress?.(100);
-  return cells.length;
 }
 
 /**
@@ -351,7 +371,7 @@ export async function dataUrlToFile(dataUrl: string, fileName: string): Promise<
   return new File([blob], fileName, { type: blob.type || 'application/octet-stream' });
 }
 
-/** 按某 tab 的编辑态计算切片 cell 列表（导出/计数共用口径） */
+/** 按某 tab 的编辑态计算切片 cell 列表（导出/计数/画布叠加层共用口径，含裁切内边距） */
 export function computeTabCells(tab: MediaAsset, st: FileEditState): SliceCell[] {
   return computeSliceRects({
     mediaW: tab.width,
@@ -362,6 +382,7 @@ export function computeTabCells(tab: MediaAsset, st: FileEditState): SliceCell[]
     colSplits: st.colSplits,
     guides: st.guides,
     includeGuides: true,
+    cellInset: st.cellInset,
   });
 }
 
@@ -444,33 +465,14 @@ export async function exportSlicesToDataUrls(params: {
 
   const totalSlices = tabs.reduce((sum, tab) => {
     const st = states[tab.id] ?? defaultState;
-    const cells = computeSliceRects({
-      mediaW: tab.width,
-      mediaH: tab.height,
-      cropEnabled: st.cropEnabled,
-      cropRect: st.cropRect,
-      rowSplits: st.rowSplits,
-      colSplits: st.colSplits,
-      guides: st.guides,
-      includeGuides: true,
-    });
-    return sum + cells.length;
+    return sum + computeTabCells(tab, st).length;
   }, 0);
   if (totalSlices === 0) return out;
 
   let done = 0;
   for (const tab of tabs) {
     const st = states[tab.id] ?? defaultState;
-    const cells = computeSliceRects({
-      mediaW: tab.width,
-      mediaH: tab.height,
-      cropEnabled: st.cropEnabled,
-      cropRect: st.cropRect,
-      rowSplits: st.rowSplits,
-      colSplits: st.colSplits,
-      guides: st.guides,
-      includeGuides: true,
-    });
+    const cells = computeTabCells(tab, st);
     if (cells.length === 0) continue;
     const source = await loadOffscreenSource(tab);
     const format: ImageExportFormat = tab.kind === 'video' ? 'png' : st.imageFormat;
@@ -487,4 +489,142 @@ export async function exportSlicesToDataUrls(params: {
     }
   }
   return out;
+}
+
+/**
+ * 全部文件（tab）打包成一个 ZIP 并触发浏览器下载（编辑器「下载 ZIP 压缩包」按钮，独立/嵌入模式通用）。
+ *
+ * 命名规则与导出到画布一致：`{文件名去扩展}_r{行}_c{列}.{ext}`（1 起始补零），
+ * 跨文件同名条目自动加 `-2/-3` 后缀。图片 tab 按各自格式渲染切片；视频 tab 按
+ * 各自 videoExportMode：'video' 走 MediaRecorder 整段录制切片（webm），'frame'
+ * 取首帧 PNG（激活 tab 可传当前媒体元素，保留「暂停到指定帧再导出」能力）。
+ */
+export async function exportAllTabsZip(params: {
+  tabs: MediaAsset[];
+  states: Record<string, FileEditState>;
+  defaultState: FileEditState;
+  activeElementFor?: (tab: MediaAsset) => HTMLImageElement | HTMLVideoElement | null;
+  onProgress?: (percent: number) => void;
+}): Promise<number> {
+  const { tabs, states, defaultState, activeElementFor, onProgress } = params;
+
+  const jobs = tabs
+    .map((tab) => {
+      const st = states[tab.id] ?? defaultState;
+      return { tab, st, cells: computeTabCells(tab, st) };
+    })
+    .filter((job) => job.cells.length > 0);
+  if (jobs.length === 0) throw new Error('没有可导出的切片（请先调整网格/裁切）');
+
+  const totalCells = jobs.reduce((sum, job) => sum + job.cells.length, 0);
+  const zip = new JSZip();
+  const used = new Set<string>();
+  const addEntry = (base: string, ext: string, blob: Blob) => {
+    let name = `${base}.${ext}`;
+    if (used.has(name)) {
+      let n = 2;
+      while (used.has(`${base}-${n}.${ext}`)) n += 1;
+      name = `${base}-${n}.${ext}`;
+    }
+    used.add(name);
+    zip.file(name, blob);
+  };
+
+  let done = 0;
+  for (const { tab, st, cells } of jobs) {
+    const base = sanitizeBaseName(tab.name);
+    if (tab.kind === 'video' && st.videoExportMode === 'video') {
+      const before = done;
+      await recordVideoCellSlices({
+        videoUrl: tab.url,
+        cells,
+        baseName: base,
+        addFile: addEntry,
+        // 该视频内部进度（0-82 录制段）映射到全局已导出 cell 数
+        onProgress: (pct) => onProgress?.(Math.round(((before + (pct / 100) * cells.length) / totalCells) * 90)),
+      });
+      done += cells.length;
+      onProgress?.(Math.round((done / totalCells) * 90));
+      continue;
+    }
+    const source = activeElementFor?.(tab) ?? (await loadOffscreenSource(tab));
+    const format: ImageExportFormat = tab.kind === 'video' ? 'png' : st.imageFormat;
+    const ext = formatExt(format);
+    for (const cell of cells) {
+      const blob = await renderCellToBlob(source, cell, format);
+      addEntry(`${base}_r${pad2(cell.row)}_c${pad2(cell.col)}`, ext, blob);
+      done += 1;
+      onProgress?.(Math.round((done / totalCells) * 90));
+    }
+  }
+
+  const zipBlob = await zip.generateAsync({ type: 'blob' }, (meta) => {
+    onProgress?.(90 + Math.round(meta.percent * 0.1));
+  });
+  triggerDownload(zipBlob, `网格拆分切片_${totalCells}.zip`);
+  onProgress?.(100);
+  return totalCells;
+}
+
+/**
+ * 把「导出到画布」产物（图片 dataUrl + 视频 ffmpeg mp4 URL）打包成 zip 触发浏览器下载。
+ * 嵌入模式「下载 ZIP 压缩包」专用：视频切片为 mp4，与导出到画布走完全相同的 ffmpeg
+ * 画面裁切链路（URL 由父页回传，跨域 fetch 在画布页已验证可过）；独立模式仍走
+ * exportAllTabsZip（本地 MediaRecorder 录制 webm）。
+ */
+export async function downloadExportResultZip(params: {
+  images: { dataUrl: string; fileName: string }[];
+  videos: { url: string; fileName: string }[];
+  onProgress?: (percent: number) => void;
+}): Promise<number> {
+  const { images, videos, onProgress } = params;
+  const total = images.length + videos.length;
+  if (total === 0) throw new Error('没有可导出的切片（请先调整网格/裁切）');
+
+  const zip = new JSZip();
+  const used = new Set<string>();
+  const addEntry = (fileName: string, blob: Blob) => {
+    let name = fileName;
+    if (used.has(name)) {
+      const dot = name.lastIndexOf('.');
+      const base = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot + 1) : '';
+      let n = 2;
+      while (used.has(ext ? `${base}-${n}.${ext}` : `${base}-${n}`)) n += 1;
+      name = ext ? `${base}-${n}.${ext}` : `${base}-${n}`;
+    }
+    used.add(name);
+    zip.file(name, blob);
+  };
+
+  // 抓取阶段 0-80%（图片 dataUrl 本地解析；视频 ffmpeg 产物跨域 fetch）
+  let done = 0;
+  const report = () => onProgress?.(Math.round((done / total) * 80));
+  for (const img of images) {
+    const blob = await (await fetch(img.dataUrl)).blob();
+    addEntry(img.fileName, blob);
+    done += 1;
+    report();
+  }
+  for (const v of videos) {
+    let blob: Blob;
+    try {
+      const res = await fetch(v.url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      blob = await res.blob();
+    } catch (err) {
+      throw new Error(`视频切片下载失败 → ${v.fileName}（${err instanceof Error ? err.message : String(err)}）`);
+    }
+    if (blob.size === 0) throw new Error(`视频切片下载失败 → ${v.fileName}（空文件）`);
+    addEntry(v.fileName, blob);
+    done += 1;
+    report();
+  }
+
+  const zipBlob = await zip.generateAsync({ type: 'blob' }, (meta) => {
+    onProgress?.(80 + Math.round(meta.percent * 0.2));
+  });
+  triggerDownload(zipBlob, `网格拆分切片_${total}.zip`);
+  onProgress?.(100);
+  return total;
 }

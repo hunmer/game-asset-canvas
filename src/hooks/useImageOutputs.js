@@ -34,6 +34,7 @@ const rightAnchorOf = (sourceNode, gap) => {
  *   - sourceNode: 来源节点（决定右侧锚点；缺省用画布左上角）
  *   - source:     来源标记
  *   - tags:       标签数组
+ *   - titles:     与 urls 等长的标题数组（导入/拖入时为文件名，节点上方名称徽标展示）；缺省不写
  * @returns {{ additions: Array, positions: Array }} 新节点数组 + 对应位置
  */
 function buildImageNodes(prevNodes, urls, opts) {
@@ -42,6 +43,7 @@ function buildImageNodes(prevNodes, urls, opts) {
   const meta = NODE_META[NODE_TYPES.imageDisplay];
   const source = opts.source || 'queue';
   const tags = dedupeTags(opts.tags);
+  const titles = Array.isArray(opts.titles) ? opts.titles : null;
   const dimensions = opts.dimensions || [];
   const sizes = urls.map((_, i) => {
     const value = dimensions[i];
@@ -76,6 +78,7 @@ function buildImageNodes(prevNodes, urls, opts) {
         source,
         tags,
         label: meta.label,
+        ...(titles?.[i] ? { title: titles[i] } : {}),
         ...(dimensions[i] ? { imageSize: dimensions[i] } : {}),
         ...(opts.autoSize === false ? { autoSize: false } : {}),
       },
@@ -86,6 +89,7 @@ function buildImageNodes(prevNodes, urls, opts) {
 
 /**
  * 视频版 buildImageNodes：构造 videoDisplay 节点（对称逻辑，data.videos 字段）。
+ * opts.position：右键菜单「导入」的落点（首视频左上角），给定时不避让已有节点。
  */
 function buildVideoNodes(prevNodes, urls, opts) {
   if (!urls?.length) return { additions: [], positions: [] };
@@ -93,12 +97,17 @@ function buildVideoNodes(prevNodes, urls, opts) {
   const meta = NODE_META[NODE_TYPES.videoDisplay];
   const source = opts.source || 'queue';
   const tags = dedupeTags(opts.tags);
+  const titles = Array.isArray(opts.titles) ? opts.titles : null;
   const gap = 40;
-  const anchor = opts.sourceNode
-    ? rightAnchorOf(opts.sourceNode, gap)
-    : { x: 420, y: 120 };
+  const anchor = opts.position
+    ? opts.position
+    : opts.sourceNode
+      ? rightAnchorOf(opts.sourceNode, gap)
+      : { x: 420, y: 120 };
+  // 指定落点时不避让：与 buildImageNodes 右键导入语义一致。
+  const obstacles = opts.position ? [] : prevNodes;
   const positions = findFreePositions(
-    anchor, size.w, size.h, urls.length, prevNodes,
+    anchor, size.w, size.h, urls.length, obstacles,
     { gap, direction: 'right', cols: Math.min(3, Math.max(1, urls.length)) },
   );
   const additions = urls.map((url, i) => ({
@@ -113,6 +122,7 @@ function buildVideoNodes(prevNodes, urls, opts) {
       source,
       tags,
       label: meta.label,
+      ...(titles?.[i] ? { title: titles[i] } : {}),
     },
   }));
   return { additions, positions };
@@ -141,6 +151,43 @@ function buildAudioNodes(prevNodes, urls, opts) {
       tags: dedupeTags(opts.tags),
       label: NODE_META[NODE_TYPES.audioDisplay].label,
       ...(titles?.[index] ? { title: titles[index] } : {}),
+    },
+  }));
+  return { additions, positions };
+}
+
+/**
+ * 文本版 buildImageNodes：构造 text 节点（「导入」的 txt/md 文件内容展示）。
+ * 正文进 data.output.text（可连线传递），文件名进 data.title（节点上方名称徽标）。
+ * texts 为 { content, title? } 数组；position 语义与 buildImageNodes 一致（给定时不避让）。
+ */
+function buildTextNodes(prevNodes, texts, opts) {
+  if (!texts?.length) return { additions: [], positions: [] };
+  const size = DEFAULT_SIZE[NODE_TYPES.text];
+  const meta = NODE_META[NODE_TYPES.text];
+  const gap = 40;
+  const anchor = opts.position
+    ? opts.position
+    : { x: 420, y: 120 };
+  // 指定落点时不避让：与 buildImageNodes 右键导入语义一致。
+  const obstacles = opts.position ? [] : prevNodes;
+  const positions = findFreePositions(
+    anchor, size.w, size.h, texts.length, obstacles,
+    { gap, direction: 'right', cols: Math.min(3, Math.max(1, texts.length)) },
+  );
+  const additions = texts.map((text, i) => ({
+    id: genId(NODE_TYPES.text),
+    type: NODE_TYPES.text,
+    position: positions[i],
+    width: size.w, height: size.h,
+    style: { width: size.w, height: size.h },
+    data: {
+      ...initialData(NODE_TYPES.text),
+      output: { text: typeof text?.content === 'string' ? text.content : '' },
+      source: opts.source || 'import',
+      tags: dedupeTags(opts.tags),
+      label: meta.label,
+      ...(text?.title ? { title: text.title } : {}),
     },
   }));
   return { additions, positions };
@@ -277,4 +324,78 @@ export function useAudioOutputs({ setNodes }) {
   }, [setNodes]);
 
   return { addAudioNodesFromUrls };
+}
+
+/**
+ * 「导入」混合批次落画布：图片/视频/文本节点一次 setNodes 建齐
+ * （Canvas.handleImportFiles 上传/读取完成后调用）。
+ *
+ * 布局按 图片 → 视频 → 文本 分块：
+ * - 给定 position（右键菜单落点）：首块左上角对齐 position、不避让已有节点，
+ *   后续块沿 y 轴链式下移（上一块底边 + 40，间距与网格 gap 一致）；
+ * - 缺省（工具栏入口）：统一锚点 {x:420, y:120}，后续块把已新增节点并入障碍互相避让。
+ *
+ * @param {object} deps
+ * @param {Function} deps.setNodes
+ * @param {Function} [deps.onPendingChange] 画布忙碌态计数（图片尺寸探测期间）
+ * @returns {{ addNodesFromImportFiles: Function }}
+ */
+export function useImportNodes({ setNodes, onPendingChange }) {
+  // batch: { images: {url, title?}[], videos: {url, title?}[], texts: {content, title?}[] }
+  // opts: source / tags / position（右键落点）；返回新建节点 id 数组（图片→视频→文本顺序）。
+  const addNodesFromImportFiles = useCallback(async (batch, opts = {}) => {
+    const imageItems = (batch?.images || []).filter((item) => item?.url);
+    const videoItems = (batch?.videos || []).filter((item) => item?.url);
+    const textItems = (batch?.texts || []).filter((item) => item && typeof item.content === 'string');
+    if (!imageItems.length && !videoItems.length && !textItems.length) return [];
+    onPendingChange?.(1);
+    try {
+      // 图片节点按真实宽高定尺寸（与 addImageNodesFromUrls 一致）；视频/文本用类型默认尺寸。
+      const dimensions = await Promise.all(imageItems.map((item) => loadImageDimensions(item.url)));
+      const imageIds = imageItems.map(() => genId(NODE_TYPES.imageDisplay));
+      const videoIds = videoItems.map(() => genId(NODE_TYPES.videoDisplay));
+      const textIds = textItems.map(() => genId(NODE_TYPES.text));
+      setNodes((prev) => {
+        const additions = [];
+        let obstacles = opts.position ? [] : prev;
+        let anchor = opts.position ? { ...opts.position } : { x: 420, y: 120 };
+        const appendBlock = (block, ids) => {
+          if (!block.additions.length) return;
+          block.additions.forEach((node, i) => { node.id = ids[i]; });
+          additions.push(...block.additions);
+          if (opts.position) {
+            // 右键落点：块间沿 y 链式下移（块底 + 间距），不避让已有节点
+            const bottom = Math.max(...block.additions.map((node) => node.position.y + node.height));
+            anchor = { x: anchor.x, y: bottom + 40 };
+          } else {
+            // 默认锚点：后续块把已新增节点并入障碍，互相避让
+            obstacles = [...obstacles, ...block.additions];
+          }
+        };
+        if (imageItems.length) {
+          appendBlock(buildImageNodes(obstacles, imageItems.map((item) => item.url), {
+            ...opts, dimensions, titles: imageItems.map((item) => item.title),
+            position: opts.position ? anchor : undefined,
+          }), imageIds);
+        }
+        if (videoItems.length) {
+          appendBlock(buildVideoNodes(obstacles, videoItems.map((item) => item.url), {
+            ...opts, titles: videoItems.map((item) => item.title),
+            position: opts.position ? anchor : undefined,
+          }), videoIds);
+        }
+        if (textItems.length) {
+          appendBlock(buildTextNodes(obstacles, textItems, {
+            ...opts, position: opts.position ? anchor : undefined,
+          }), textIds);
+        }
+        return [...prev, ...additions];
+      });
+      return [...imageIds, ...videoIds, ...textIds];
+    } finally {
+      onPendingChange?.(-1);
+    }
+  }, [setNodes, onPendingChange]);
+
+  return { addNodesFromImportFiles };
 }

@@ -37,6 +37,8 @@ interface MediaStageProps {
   cropRect: CropRect;
   cropAspectRatio: number | null;
   slices: SliceCell[];
+  /** 裁切内边距：在每条网格/参考线两侧及外边界内侧画半透明虚线，标示导出内裁切范围 */
+  cellInset?: number;
   showGuidesAndGrid: boolean;
   onToggleShowGuidesAndGrid: () => void;
   onChangeRowSplits: (splits: number[]) => void;
@@ -111,6 +113,7 @@ export function MediaStage({
   cropRect,
   cropAspectRatio,
   slices,
+  cellInset = 0,
   showGuidesAndGrid,
   onToggleShowGuidesAndGrid,
   onChangeRowSplits,
@@ -582,6 +585,69 @@ export function MediaStage({
                         </span>
                       </div>
                     ))}
+
+                  {/* 裁切内边距范围虚线：每条切线（网格/参考线/外边界）两侧各一条半透明虚线 */}
+                  {showGuidesAndGrid &&
+                    cellInset > 0 &&
+                    layout.mediaW > 0 &&
+                    layout.mediaH > 0 && (
+                      <div className="absolute inset-0 z-10 pointer-events-none">
+                        {(() => {
+                          const insetX = cellInset * scaleX;
+                          const insetY = cellInset * scaleY;
+                          const hCuts: number[] = [
+                            boundsScreen.top,
+                            ...rowSplits.map((t) => boundsScreen.top + t * boundsScreen.height),
+                            ...guides.filter((g) => g.orientation === 'h').map((g) => g.position * scaleY),
+                            boundsScreen.top + boundsScreen.height,
+                          ];
+                          const vCuts: number[] = [
+                            boundsScreen.left,
+                            ...colSplits.map((t) => boundsScreen.left + t * boundsScreen.width),
+                            ...guides.filter((g) => g.orientation === 'v').map((g) => g.position * scaleX),
+                            boundsScreen.left + boundsScreen.width,
+                          ];
+                          const lines: import('react').JSX.Element[] = [];
+                          hCuts.forEach((y) => {
+                            for (const dir of [-1, 1] as const) {
+                              const top = y + dir * insetY;
+                              if (top > boundsScreen.top && top < boundsScreen.top + boundsScreen.height) {
+                                lines.push(
+                                  <div
+                                    key={`inset-h-${Math.round(y * 2)}-${dir}`}
+                                    className="absolute border-t border-dashed border-blue-500/45 dark:border-blue-300/40"
+                                    style={{
+                                      left: boundsScreen.left,
+                                      width: boundsScreen.width,
+                                      top,
+                                    }}
+                                  />
+                                );
+                              }
+                            }
+                          });
+                          vCuts.forEach((x) => {
+                            for (const dir of [-1, 1] as const) {
+                              const left = x + dir * insetX;
+                              if (left > boundsScreen.left && left < boundsScreen.left + boundsScreen.width) {
+                                lines.push(
+                                  <div
+                                    key={`inset-v-${Math.round(x * 2)}-${dir}`}
+                                    className="absolute border-l border-dashed border-blue-500/45 dark:border-blue-300/40"
+                                    style={{
+                                      top: boundsScreen.top,
+                                      height: boundsScreen.height,
+                                      left,
+                                    }}
+                                  />
+                                );
+                              }
+                            }
+                          });
+                          return lines;
+                        })()}
+                      </div>
+                    )}
 
                   {/* Crop Scrim & Interactive Handles */}
                   {cropEnabled && (

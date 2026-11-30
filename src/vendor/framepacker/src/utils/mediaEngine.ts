@@ -409,7 +409,8 @@ export async function importGifAsFrames(file: File): Promise<FrameItem[]> {
 
 export async function importImagesAsFrames(
   files: File[],
-  startIndex = 0
+  startIndex = 0,
+  getUpstreamUrl?: (file: File) => string | undefined
 ): Promise<FrameItem[]> {
   const sorted = [...files].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true })
@@ -432,6 +433,7 @@ export async function importImagesAsFrames(
         (startIndex + results.length) / 20,
         'import'
       );
+      frame.upstreamUrl = getUpstreamUrl?.(file);
       results.push(frame);
     } finally {
       URL.revokeObjectURL(tmpUrl);
@@ -802,4 +804,99 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
   a.click();
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export interface MergedExportEntry {
+  /** 素材名（作为合并 zip 内的文件夹名，重名自动加序号） */
+  assetName: string;
+  /** 该素材的导出产物 */
+  blob: Blob;
+  /** 产物文件名（zip 产物会被解包到素材文件夹，其余文件直接放入） */
+  filename: string;
+}
+
+/** 批量导出合并：把多个素材的导出产物打进一个 zip —— 每个素材一个文件夹；PNG 序列 zip 解包为文件夹内图片，其余格式（gif/webm/mp4/精灵图等）作为单个文件放入。 */
+export async function buildMergedZip(
+  entries: MergedExportEntry[],
+  onProgress: (pct: number) => void
+): Promise<Blob> {
+  const outer = new JSZip();
+  const usedFolders = new Set<string>();
+
+  for (const entry of entries) {
+    const raw = entry.assetName.replace(/[\\/]/g, '_').trim() || 'asset';
+    let folder = raw;
+    let n = 2;
+    while (usedFolders.has(folder)) {
+      folder = `${raw}_${n++}`;
+    }
+    usedFolders.add(folder);
+
+    if (entry.filename.toLowerCase().endsWith('.zip')) {
+      // PNG 序列 zip：解包后逐个文件放入素材文件夹（避免 zip 套 zip）
+      const inner = await JSZip.loadAsync(entry.blob);
+      const innerFiles: Array<{ path: string; data: Promise<Uint8Array> }> = [];
+      inner.forEach((path, file) => {
+        if (!file.dir) innerFiles.push({ path, data: file.async('uint8array') });
+      });
+      for (const f of innerFiles) {
+        outer.file(`${folder}/${f.path}`, await f.data);
+      }
+    } else {
+      outer.file(`${folder}/${entry.filename}`, entry.blob);
+    }
+  }
+
+  return outer.generateAsync({ type: 'blob' }, (meta) => {
+    onProgress(Math.round(meta.percent));
+  });
+}
+
+/** Blob → dataURL（导出到节点 / 快照序列化共用）。 */
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('读取导出内容失败'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export interface NodeExportFile {
+  name: string;
+  mimeType: string;
+  blob: Blob;
+}
+
+/** 把导出产物展开为画布节点可直接消费的文件列表：PNG 序列 zip 解包成逐张 PNG（节点不支持 zip），其余格式（精灵图/GIF/视频/APNG）原样单文件。 */
+export async function expandBundleForNode(bundle: {
+  blob: Blob;
+  filename: string;
+}): Promise<NodeExportFile[]> {
+  if (!bundle.filename.toLowerCase().endsWith('.zip')) {
+    return [
+      {
+        name: bundle.filename,
+        mimeType: bundle.blob.type || 'application/octet-stream',
+        blob: bundle.blob,
+      },
+    ];
+  }
+  const inner = await JSZip.loadAsync(bundle.blob);
+  const paths = Object.keys(inner.files)
+    .filter((p) => !inner.files[p].dir)
+    .sort();
+  const files: NodeExportFile[] = [];
+  for (const p of paths) {
+    const data = await inner.files[p].async('arraybuffer');
+    files.push({
+      name: p.split('/').pop() || p,
+      mimeType: 'image/png',
+      blob: new Blob([data], { type: 'image/png' }),
+    });
+  }
+  if (files.length === 0) {
+    throw new Error('导出内容为空');
+  }
+  return files;
 }

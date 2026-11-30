@@ -24,6 +24,12 @@ import { StepExtract } from './components/StepExtract';
 import { StepOrganize } from './components/StepOrganize';
 import { ExportModal } from './components/ExportModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { ApplyParamsDialog } from './components/ApplyParamsDialog';
+import {
+  ApplyParamFields,
+  applyParamsToAsset,
+  mergeAppliedAsset,
+} from './utils/applyParams';
 import {
   captureVideoPosterThumb,
   importGifAsFrames,
@@ -33,6 +39,14 @@ import {
   revokeFrameUrls,
 } from './utils/mediaEngine';
 import { formatTimecode } from './utils/timecode';
+import {
+  getFileOrigin,
+  registerFileOrigin,
+  registerSourceHttpUrl,
+  restoreWorkspace,
+  serializeWorkspace,
+  SerializedWorkspace,
+} from './utils/workspaceState';
 
 const MAX_FILE_BYTES = 500 * 1024 * 1024;
 
@@ -57,10 +71,32 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // 「应用到其他素材」弹窗：记录来源素材 id；后台应用期间按素材 id 显示 loader。
+  const [applySourceId, setApplySourceId] = useState<string | null>(null);
+  const [applyProcessingIds, setApplyProcessingIds] = useState<string[]>([]);
+  // 是否已有一个应用流程在后台执行（防止并发应用互相覆盖）。
+  const applyInFlightRef = useRef(false);
+  // 异步应用循环期间以 ref 为唯一数据源，避免闭包读到旧 assets。
+  const assetsRef = useRef<WorkspaceAsset[]>(assets);
+  // 已从宿主注入过的上游输入 URL（用于持久化去重，防止重开对话框时重复导入）。
+  const importedInputsRef = useRef<string[]>([]);
+  // message 监听器闭包需要读取「当前」激活素材 id。
+  const activeAssetIdRef = useRef<string | null>(activeAssetId);
 
   const activeAsset = useMemo(
     () => assets.find((a) => a.id === activeAssetId) ?? null,
     [assets, activeAssetId]
+  );
+
+  const applySourceAsset = useMemo(
+    () => (applySourceId ? assets.find((a) => a.id === applySourceId) ?? null : null),
+    [assets, applySourceId]
+  );
+
+  // 有帧、可批量导出的素材。
+  const exportableAssets = useMemo(
+    () => assets.filter((a) => a.frames.length > 0),
+    [assets]
   );
 
   const notify = useCallback((message: string) => {
@@ -89,6 +125,14 @@ export default function App() {
     []
   );
 
+  useEffect(() => {
+    assetsRef.current = assets;
+  }, [assets]);
+
+  useEffect(() => {
+    activeAssetIdRef.current = activeAssetId;
+  }, [activeAssetId]);
+
   const handleImportFiles = useCallback(
     async (fileList: FileList | File[]) => {
       const files = Array.from(fileList);
@@ -114,6 +158,7 @@ export default function App() {
           const newAsset: WorkspaceAsset = {
             id,
             name: zf.name,
+            upstreamUrl: getFileOrigin(zf) ?? null,
             kind: 'zip',
             thumbUrl: imported[0]?.originalThumbUrl ?? null,
             source: null,
@@ -150,9 +195,11 @@ export default function App() {
           const meta = await probeVideoMetadata(vf);
           const poster = await captureVideoPosterThumb(meta.url);
           const id = makeAssetId();
+          const origin = getFileOrigin(vf);
           const newAsset: WorkspaceAsset = {
             id,
             name: meta.name,
+            upstreamUrl: origin ?? null,
             kind: 'video',
             thumbUrl: poster,
             source: meta,
@@ -168,6 +215,8 @@ export default function App() {
           };
           setAssets((prev) => [...prev, newAsset]);
           setActiveAssetId(id);
+          // 宿主注入的视频：登记来源 httpUrl，持久化时直接复用。
+          if (origin) registerSourceHttpUrl(id, origin);
         } catch (err) {
           notify(err instanceof Error ? err.message : '视频加载失败');
         }
@@ -187,6 +236,7 @@ export default function App() {
           const newAsset: WorkspaceAsset = {
             id,
             name: gf.name,
+            upstreamUrl: getFileOrigin(gf) ?? null,
             kind: 'images',
             thumbUrl: imported[0]?.originalThumbUrl ?? null,
             source: null,
@@ -222,7 +272,7 @@ export default function App() {
       );
       if (imageFiles.length > 0) {
         try {
-          const imported = await importImagesAsFrames(imageFiles);
+          const imported = await importImagesAsFrames(imageFiles, 0, getFileOrigin);
           if (imported.length > 0) {
             const id = makeAssetId();
             const label =
@@ -232,6 +282,7 @@ export default function App() {
             const newAsset: WorkspaceAsset = {
               id,
               name: label,
+              upstreamUrl: null,
               kind: 'images',
               thumbUrl: imported[0]?.originalThumbUrl ?? null,
               source: null,
@@ -269,13 +320,22 @@ export default function App() {
   // 独立（非嵌入）打开时 window.parent === window，跳过握手避免自导入。
   const importFromHost = useCallback(
     async (files: Array<{ name: string; url: string }>) => {
+      // 登记已注入的输入 URL，序列化进 importedInputs 防止下次重开重复导入。
+      for (const f of files) {
+        if (!importedInputsRef.current.includes(f.url)) {
+          importedInputsRef.current = [...importedInputsRef.current, f.url];
+        }
+      }
       const fetched: File[] = [];
       for (const f of files) {
         try {
           const res = await fetch(f.url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const blob = await res.blob();
-          fetched.push(new File([blob], f.name, { type: blob.type || 'application/octet-stream' }));
+          const file = new File([blob], f.name, { type: blob.type || 'application/octet-stream' });
+          // 登记原始 httpUrl：视频源建资产后序列化直接复用该引用，避免重传。
+          registerFileOrigin(file, f.url);
+          fetched.push(file);
         } catch {
           notify(`上游输入拉取失败：${f.name}`);
         }
@@ -283,6 +343,31 @@ export default function App() {
       if (fetched.length > 0) await handleImportFiles(fetched);
     },
     [handleImportFiles, notify]
+  );
+
+  // 宿主注入编辑状态快照（对话框重开时）：恢复工作区并回执 state-restored。
+  const handleRestoreState = useCallback(
+    async (snapshot: SerializedWorkspace) => {
+      try {
+        const restored = await restoreWorkspace(snapshot);
+        setAssets(restored.assets);
+        setActiveAssetId(
+          restored.assets.some((a) => a.id === snapshot.activeAssetId)
+            ? snapshot.activeAssetId
+            : restored.assets[0]?.id ?? null
+        );
+        importedInputsRef.current = [...restored.importedInputs];
+        if (restored.assets.length > 0) {
+          notify(`已恢复 ${restored.assets.length} 个素材`);
+        }
+      } catch (err) {
+        notify(err instanceof Error ? err.message : '编辑状态恢复失败');
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'framestudio:state-restored' }, '*');
+      }
+    },
+    [notify]
   );
 
   useEffect(() => {
@@ -296,14 +381,45 @@ export default function App() {
       if (event.source !== window.parent) return;
       const data = event.data;
       if (!data || typeof data !== 'object' || typeof (data as { type?: unknown }).type !== 'string') return;
-      const msg = data as { type: string; payload?: { files?: Array<{ name: string; url: string }> } };
+      const msg = data as {
+        type: string;
+        payload?: {
+          files?: Array<{ name: string; url: string }>;
+          snapshot?: SerializedWorkspace;
+        };
+      };
       if (msg.type === 'framestudio:import-from-node' && Array.isArray(msg.payload?.files)) {
         void importFromHost(msg.payload!.files!);
+        return;
+      }
+      if (msg.type === 'framestudio:restore-state' && msg.payload?.snapshot) {
+        void handleRestoreState(msg.payload.snapshot);
+        return;
+      }
+      if (msg.type === 'framestudio:collect-state') {
+        // 关闭对话框前宿主来收集工作区快照（blob 内联为 dataUrl，由宿主上传替换）。
+        void (async () => {
+          try {
+            const snapshot = await serializeWorkspace(
+              assetsRef.current,
+              activeAssetIdRef.current,
+              importedInputsRef.current
+            );
+            post({ type: 'framestudio:collected-state', payload: { snapshot } });
+          } catch (err) {
+            post({
+              type: 'framestudio:collected-state',
+              payload: {
+                error: err instanceof Error ? err.message : '工作区序列化失败',
+              },
+            });
+          }
+        })();
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [importFromHost]);
+  }, [importFromHost, handleRestoreState]);
 
   const handleRemoveAsset = (id: string) => {
     const target = assets.find((a) => a.id === id);
@@ -365,6 +481,62 @@ export default function App() {
     notify(`已提取 ${newFrames.length} 帧`);
   };
 
+  // 抽帧时间范围回写资产（供「应用到其他素材」与切换素材后恢复）
+  const handleActiveRangePersist = useCallback(
+    (range: { start: number; end: number } | null) => {
+      if (!activeAssetId) return;
+      updateAsset(activeAssetId, (prev) => ({ ...prev, extractRange: range }));
+    },
+    [activeAssetId, updateAsset]
+  );
+
+  const handleApplyParams = useCallback(
+    async (sourceId: string, targetIds: string[], fields: ApplyParamFields) => {
+      if (applyInFlightRef.current) {
+        notify('正在应用参数，请等待完成后再试');
+        return;
+      }
+      const source = assetsRef.current.find((a) => a.id === sourceId);
+      if (!source || targetIds.length === 0) return;
+      applyInFlightRef.current = true;
+      // 立即关闭对话框，处理转入后台：素材列表逐个显示 loader，完成后缩略图自动刷新。
+      setApplySourceId(null);
+      setApplyProcessingIds(targetIds);
+      let applied = 0;
+      try {
+        for (const targetId of targetIds) {
+          const target = assetsRef.current.find((a) => a.id === targetId);
+          if (!target) {
+            // 处理期间被删除的素材直接跳过。
+            setApplyProcessingIds((prev) => prev.filter((id) => id !== targetId));
+            continue;
+          }
+          try {
+            const appliedAsset = await applyParamsToAsset(target, source, fields);
+            // 写回时按 uid 合并：对话框已关闭，用户可能在此期间继续编辑素材。
+            const current = assetsRef.current.find((a) => a.id === targetId);
+            if (current) {
+              const merged = mergeAppliedAsset(current, appliedAsset, fields);
+              assetsRef.current = assetsRef.current.map((a) => (a.id === merged.id ? merged : a));
+              setAssets(assetsRef.current);
+              applied++;
+            }
+          } finally {
+            setApplyProcessingIds((prev) => prev.filter((id) => id !== targetId));
+          }
+        }
+        notify(`已应用到 ${applied} 个素材`);
+      } catch (err) {
+        notify(err instanceof Error ? err.message : '应用参数失败');
+        // 出错时清掉剩余 loader，避免素材卡片一直转圈。
+        setApplyProcessingIds([]);
+      } finally {
+        applyInFlightRef.current = false;
+      }
+    },
+    [notify]
+  );
+
   const activeMetaWidth = activeAsset?.frames[0]?.width ?? activeAsset?.source?.width;
   const activeMetaHeight = activeAsset?.frames[0]?.height ?? activeAsset?.source?.height;
 
@@ -388,9 +560,11 @@ export default function App() {
         <AssetSidebar
           assets={assets}
           activeAssetId={activeAssetId}
+          processingAssetIds={applyProcessingIds}
           onSelectAsset={setActiveAssetId}
           onRemoveAsset={handleRemoveAsset}
           onImportFiles={(fl) => void handleImportFiles(fl)}
+          onApplyParams={setApplySourceId}
         />
 
         {/* Right Panel: Active Asset Workspace */}
@@ -490,7 +664,7 @@ export default function App() {
               <button
                 type="button"
                 data-testid="open-export-modal-btn"
-                disabled={!activeAsset || activeAsset.frames.length === 0}
+                disabled={exportableAssets.length === 0}
                 onClick={() => setExportModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
               >
@@ -569,6 +743,8 @@ export default function App() {
                   onFramesExtracted={handleActiveFramesExtracted}
                   onRequestConfirm={setConfirmReq}
                   onNotify={notify}
+                  initialRange={activeAsset.extractRange ?? null}
+                  onRangePersist={handleActiveRangePersist}
                 />
               </div>
             </div>
@@ -607,15 +783,13 @@ export default function App() {
         </main>
       </div>
 
-      {/* Export Dialog triggered by top-right Export button */}
+      {/* Export Dialog triggered by top-right Export button（多素材：缩略图切换 + 统一导出下拉） */}
       <ExportModal
-        open={exportModalOpen && Boolean(activeAsset && activeAsset.frames.length > 0)}
-        assetName={activeAsset?.name ?? ''}
-        frames={activeAsset?.frames ?? []}
-        config={activeAsset?.exportConfig ?? DEFAULT_EXPORT_CONFIG}
-        onConfigChange={(nextConfig: ExportConfig) => {
-          if (!activeAsset) return;
-          updateAsset(activeAsset.id, (prev) => ({
+        open={exportModalOpen && exportableAssets.length > 0}
+        assets={exportableAssets}
+        defaultAssetId={activeAsset?.id ?? null}
+        onConfigChange={(assetId: string, nextConfig: ExportConfig) => {
+          updateAsset(assetId, (prev) => ({
             ...prev,
             exportConfig: nextConfig,
           }));
@@ -623,6 +797,18 @@ export default function App() {
         onClose={() => setExportModalOpen(false)}
         onNotify={notify}
       />
+
+      {/* Apply Params Dialog: 把当前素材的参数覆盖到其他素材（应用后立即转后台处理） */}
+      {applySourceAsset && (
+        <ApplyParamsDialog
+          source={applySourceAsset}
+          assets={assets}
+          onClose={() => setApplySourceId(null)}
+          onApply={(targetIds, fields) => {
+            void handleApplyParams(applySourceAsset.id, targetIds, fields);
+          }}
+        />
+      )}
 
       {/* Shortcuts Modal (PRD S2-19) */}
       {shortcutsOpen && (
