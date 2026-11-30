@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>立绘转台 · Sprite Turntable</title>
-  <script type="module" crossorigin src="./assets/index-aqg1ECXT.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CsPdH1gS.css">
+  <script type="module" crossorigin src="./assets/index-B5-KQJwc.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BF9FM84M.css">
 </head>
-<body class="bg-dark">
+<body class="bg-dark" data-ui-theme="light">
   <div class="topbar">
     <div class="badge">
       <span class="dot"></span>
       <span id="badge-title">立绘转台</span>
     </div>
     <div class="actions">
+      <button id="theme-btn" class="btn" type="button" title="切换暗色主题">🌙</button>
       <div class="bg-swatches" role="group" aria-label="舞台背景">
         <button class="swatch swatch-dark active" data-bg="dark" type="button" title="暗黑舞台"></button>
         <button class="swatch swatch-light" data-bg="light" type="button" title="暖白舞台"></button>
@@ -42,8 +43,7 @@
         <span>参考图</span>
         <span class="kbd-tip">人物立绘输入</span>
       </div>
-      <div id="ref-list" class="ref-list"></div>
-      <div id="ref-empty" class="sidebar-empty">从画布连线上游图片，或点右上「＋ 参考图」上传</div>
+      <div id="ref-widget" class="ref-widget"></div>
     </div>
   </aside>
 
