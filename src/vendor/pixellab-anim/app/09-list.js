@@ -68,6 +68,7 @@
         '</span>' +
         '<span class="fav-star' + (favs[m.value] ? " on" : "") + '" role="button" tabindex="0" aria-label="' + escapeHtml(T().favAria) + '">' + STAR_SVG + '</span>';
       if (has) b.addEventListener("click", function () {
+        activeBatchItem = null; // 从动作库打开预览，可以继续添加新的队列条目
         loadAnim(m.value, state.dir);
         document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
         b.classList.add("active");
@@ -126,27 +127,49 @@
     });
   }
 
+  function directionAngle(dir) {
+    return DIRECTIONS.findIndex(function (d) { return d[0] === dir; }) * 45;
+  }
+
+  function normalizeRotation(angle) {
+    return ((angle % 360) + 360) % 360;
+  }
+
+  function syncRotationControls() {
+    // 动画数据已经包含基准朝向，state.rotation 保存相对该朝向的偏移。
+    var angle = normalizeRotation(directionAngle(state.dir) + state.rotation);
+    if (ui.rotationSlider) ui.rotationSlider.value = String(angle);
+    var value = document.getElementById("free-rotation-angle");
+    if (value) value.textContent = angle + "°";
+    var avail = availableDirs();
+    document.querySelectorAll("#dir-group .dir-btn").forEach(function (b) {
+      b.disabled = avail.indexOf(b.dataset.dir) < 0;
+      var active = !b.disabled && angle === directionAngle(b.dataset.dir);
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function buildDirs() {
     var root = document.getElementById("dir-group");
     root.innerHTML = "";
-    var avail = availableDirs();
     DIRECTIONS.forEach(function (d) {
-      var on = avail.indexOf(d[0]) >= 0;
       var b = document.createElement("button");
-      b.className = "dir-btn" + (state.dir === d[0] ? " active" : "");
-      b.dataset.dir = d[0]; // loadAnim 的高亮同步按此属性定位（不依赖文案语言）
-      b.disabled = !on;
+      b.className = "dir-btn";
+      b.dataset.dir = d[0];
       b.textContent = tDir(d[0]);
-      if (on) b.addEventListener("click", function () {
+      b.addEventListener("click", function () {
         if (state.animId) {
-          var ok = loadAnim(state.animId, d[0]);
-          if (!ok) return;
-        } else state.dir = d[0];
-        document.querySelectorAll(".dir-btn.active").forEach(function (el) { el.classList.remove("active"); });
-        b.classList.add("active");
+          if (loadAnim(state.animId, d[0], 0)) saveActiveBatchItem();
+        } else {
+          state.dir = d[0];
+          state.rotation = 0;
+          syncRotationControls();
+        }
       });
       root.appendChild(b);
     });
+    syncRotationControls();
   }
 
   function buildTabs() {

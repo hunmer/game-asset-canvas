@@ -7,6 +7,7 @@ import {
   FileVideo,
   Gauge,
   Image as ImageIcon,
+  ListChecks,
   Square,
   SlidersHorizontal,
   X,
@@ -33,6 +34,7 @@ const FIELD_META: {
 }[] = [
   { key: 'timeRange', label: '时间范围', icon: <Clock className="w-3.5 h-3.5" /> },
   { key: 'fps', label: '帧率', icon: <Gauge className="w-3.5 h-3.5" /> },
+  { key: 'frameSelection', label: '选中帧数', icon: <ListChecks className="w-3.5 h-3.5" /> },
   { key: 'editParams', label: '帧编辑参数', icon: <SlidersHorizontal className="w-3.5 h-3.5" /> },
 ];
 
@@ -51,6 +53,7 @@ export function ApplyParamsDialog({
   const [fields, setFields] = useState<ApplyParamFields>({
     timeRange: true,
     fps: true,
+    frameSelection: true,
     editParams: true,
   });
   // 目标素材默认全选
@@ -73,6 +76,7 @@ export function ApplyParamsDialog({
       ? `${formatTimecode(source.extractRange.start)} – ${formatTimecode(source.extractRange.end)}`
       : '完整时长',
     fps: `${source.fps} FPS`,
+    frameSelection: `${source.frames.filter((frame) => frame.selected).length} / ${source.frames.length} 帧 · 仅同总帧数`,
     editParams: sourceEdit
       ? `来自第 ${sourceEdit.frameIndex + 1} 帧的编辑`
       : '无编辑（目标将还原为原始画面）',

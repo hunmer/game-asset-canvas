@@ -365,11 +365,11 @@
     <div id="import-row">
       <button id="import-btn" class="hdr-btn" data-testid="import-motion-btn">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 13V5m0 0L5 8m3-3l3 3M3 2.5h10"/></svg>
-        <span id="import-btn-label">导入动作</span>
+        <span id="import-btn-label">导入动作文件</span>
       </button>
       <button id="store-btn" class="hdr-btn" data-testid="store-btn" hidden>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 2.5h2.2l2 8.5h7.6l2-6.5H4.6"/><circle cx="7" cy="13.5" r="1.2"/><circle cx="12.5" cy="13.5" r="1.2"/></svg>
-        <span id="store-btn-label">动捕列表</span>
+        <span id="store-btn-label">BVH 商店</span>
       </button>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
     </div>
@@ -4600,7 +4600,6 @@ version 0.6.9
     rig.group.traverse(function (node) {
       if (node.isSkinnedMesh) node.material = enabled ? rig.partMaterial : rig.material;
     });
-    renderFrame();
   }
 
   function buildRig(modelId) {
@@ -4700,6 +4699,8 @@ version 0.6.9
         loadAnim(targetId, state.dir);
       } else {
         state.animId = null; state.anim = null;
+        activeBatchItem = null;
+        renderBatchBar();
         if (!opts || !opts.silentNotify) notifySelection();
       }
     }
@@ -4829,7 +4830,7 @@ version 0.6.9
     if (MODELS_DATA[m] && MODELS_DATA[m].anims && MODELS_DATA[m].anims[key]) return MODELS_DATA[m].anims[key];
     return (MODELS_DATA.mannequin && MODELS_DATA.mannequin.anims && MODELS_DATA.mannequin.anims[key]) || null;
   }
-  function loadAnim(id, dir) {
+  function loadAnim(id, dir, rotation) {
     state.editJoints = null; // 换动画丢弃未保存的姿势编辑
     var animDir = dir;
     if (!getAnim(id, animDir)) { // 该方向缺失时回退任意可用方向（如导入动画仅 south）
@@ -4840,7 +4841,11 @@ version 0.6.9
     }
     var a = getAnim(id, animDir);
     if (!a) return false;
-    state.animId = id; state.dir = dir; state.anim = a;
+    state.animId = id; state.dir = animDir; state.anim = a;
+    if (rotation !== undefined) state.rotation = rotation;
+    if (!batchActive && activeBatchItem && (activeBatchItem.id !== id || activeBatchItem.model !== state.model)) {
+      activeBatchItem = null;
+    }
     state.frame = 0;
     frameCamera(a);
     renderFrame();
@@ -4880,9 +4885,7 @@ version 0.6.9
     }
     document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
     if (btn) btn.classList.add("active");
-    document.querySelectorAll(".dir-btn").forEach(function (el) {
-      el.classList.toggle("active", el.dataset.dir === state.dir);
-    });
+    syncRotationControls();
   }
   function renderFrame() {
     if (!state.anim || !rig) return;
@@ -4970,14 +4973,14 @@ version 0.6.9
       missingDirections: "当前动作缺少方向数据：", exportError: "方向图导出失败：",
       downloadBtn: "下载", importBtn: "导入到画布",
       resetEditBtn: "重置", editReset: "已恢复原始姿势",
-      importFileBtn: "导入动作文件（临时播放）",
+      importFileBtn: "导入动作",
       importedSuffix: "（已导入）",
       errImportFmt: "无法识别的动作文件：需要包含 rest+frames（Pixellab 导出）或 t+r+f（预览内建格式）的 JSON",
       errImportJoints: "动作文件的关节数据与模板骨架不匹配：",
       exporting: "正在导出",
       errNoRecorder: "当前浏览器不支持 WebM 视频录制，请改用 Chrome / Edge，或选择导出序列帧",
       // BVH 动捕商店
-      storeBtn: "BVH 动捕商店",
+      storeBtn: "动捕列表",
       storeTitle: "BVH 动捕商店",
       storeSub: "浏览在线动捕仓库的动作索引，按需获取并导入到「动捕」分类（获取单个动作需联网）",
       storeClose: "关闭",
@@ -5325,6 +5328,7 @@ version 0.6.9
         '</span>' +
         '<span class="fav-star' + (favs[m.value] ? " on" : "") + '" role="button" tabindex="0" aria-label="' + escapeHtml(T().favAria) + '">' + STAR_SVG + '</span>';
       if (has) b.addEventListener("click", function () {
+        activeBatchItem = null; // 从动作库打开预览，可以继续添加新的队列条目
         loadAnim(m.value, state.dir);
         document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
         b.classList.add("active");
@@ -5383,27 +5387,49 @@ version 0.6.9
     });
   }
 
+  function directionAngle(dir) {
+    return DIRECTIONS.findIndex(function (d) { return d[0] === dir; }) * 45;
+  }
+
+  function normalizeRotation(angle) {
+    return ((angle % 360) + 360) % 360;
+  }
+
+  function syncRotationControls() {
+    // 动画数据已经包含基准朝向，state.rotation 保存相对该朝向的偏移。
+    var angle = normalizeRotation(directionAngle(state.dir) + state.rotation);
+    if (ui.rotationSlider) ui.rotationSlider.value = String(angle);
+    var value = document.getElementById("free-rotation-angle");
+    if (value) value.textContent = angle + "°";
+    var avail = availableDirs();
+    document.querySelectorAll("#dir-group .dir-btn").forEach(function (b) {
+      b.disabled = avail.indexOf(b.dataset.dir) < 0;
+      var active = !b.disabled && angle === directionAngle(b.dataset.dir);
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function buildDirs() {
     var root = document.getElementById("dir-group");
     root.innerHTML = "";
-    var avail = availableDirs();
     DIRECTIONS.forEach(function (d) {
-      var on = avail.indexOf(d[0]) >= 0;
       var b = document.createElement("button");
-      b.className = "dir-btn" + (state.dir === d[0] ? " active" : "");
-      b.dataset.dir = d[0]; // loadAnim 的高亮同步按此属性定位（不依赖文案语言）
-      b.disabled = !on;
+      b.className = "dir-btn";
+      b.dataset.dir = d[0];
       b.textContent = tDir(d[0]);
-      if (on) b.addEventListener("click", function () {
+      b.addEventListener("click", function () {
         if (state.animId) {
-          var ok = loadAnim(state.animId, d[0]);
-          if (!ok) return;
-        } else state.dir = d[0];
-        document.querySelectorAll(".dir-btn.active").forEach(function (el) { el.classList.remove("active"); });
-        b.classList.add("active");
+          if (loadAnim(state.animId, d[0], 0)) saveActiveBatchItem();
+        } else {
+          state.dir = d[0];
+          state.rotation = 0;
+          syncRotationControls();
+        }
       });
       root.appendChild(b);
     });
+    syncRotationControls();
   }
 
   function buildTabs() {
@@ -6367,55 +6393,75 @@ version 0.6.9
       input.addEventListener("blur", function () { finish(true); });
     });
   }
+  function setRotationAngle(angle) {
+    state.rotation = normalizeRotation(angle - directionAngle(state.dir));
+    syncRotationControls();
+    renderFrame();
+    saveActiveBatchItem();
+    notifySelection();
+  }
+
+  function syncCameraHeightControl() {
+    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(state.cameraHeight);
+    var value = document.getElementById("camera-height-value");
+    if (value) value.textContent = state.cameraHeight + "°";
+  }
+
+  function setCameraHeight(angle) {
+    state.cameraHeight = angle;
+    syncCameraHeightControl();
+    if (state.anim) frameCamera(state.anim);
+    renderFrame();
+    saveActiveBatchItem();
+    notifySelection();
+  }
+
+  function applyLightLevel(percent) {
+    hemiLight.intensity = 1.6 * percent / 100;
+    dirLight.intensity = 2.2 * percent / 100;
+    ui.lightSlider.value = String(percent);
+    document.getElementById("light-value").textContent = percent + "%";
+  }
+
+  function setLightLevel(percent) {
+    applyLightLevel(percent);
+    renderFrame();
+    saveActiveBatchItem();
+  }
+
   function buildControls() {
     ui.playBtn = document.getElementById("play-btn");
     ui.slider = document.getElementById("frame-slider");
     ui.frameLabel = document.getElementById("frame-label");
-    var colorsToggle = document.getElementById("body-colors-toggle");
-    if (colorsToggle) colorsToggle.addEventListener("change", function () { setBodyPartColors(colorsToggle.checked); });
+    ui.colorsToggle = document.getElementById("body-colors-toggle");
+    ui.colorsToggle.addEventListener("change", function () {
+      setBodyPartColors(ui.colorsToggle.checked);
+      renderFrame();
+      saveActiveBatchItem();
+    });
     ui.rotationSlider = document.getElementById("free-rotation-slider");
     if (ui.rotationSlider) ui.rotationSlider.addEventListener("input", function () {
-      state.rotation = parseInt(ui.rotationSlider.value, 10);
-      var angle = document.getElementById("free-rotation-angle");
-      if (angle) angle.textContent = state.rotation + "°";
-      renderFrame();
-      notifySelection(); // 视图参数变化也上报（父页面持久化）
+      setRotationAngle(parseInt(ui.rotationSlider.value, 10));
     });
     makeNumEditable(document.getElementById("free-rotation-angle"), {
       min: 0, max: 359,
-      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); notifySelection(); }
+      apply: setRotationAngle
     });
     ui.cameraHeightSlider = document.getElementById("camera-height-slider");
     if (ui.cameraHeightSlider) ui.cameraHeightSlider.addEventListener("input", function () {
-      state.cameraHeight = parseInt(ui.cameraHeightSlider.value, 10);
-      var v = document.getElementById("camera-height-value");
-      if (v) v.textContent = state.cameraHeight + "°";
-      if (state.anim) frameCamera(state.anim);
-      renderFrame();
-      notifySelection(); // 视图参数变化也上报（父页面持久化）
+      setCameraHeight(parseInt(ui.cameraHeightSlider.value, 10));
     });
     makeNumEditable(document.getElementById("camera-height-value"), {
       min: -45, max: 45,
-      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); notifySelection(); }
+      apply: setCameraHeight
     });
-    var lightSlider = document.getElementById("light-slider");
-    if (lightSlider) lightSlider.addEventListener("input", function () {
-      var pct = parseInt(lightSlider.value, 10) / 100;
-      hemiLight.intensity = 1.6 * pct;
-      dirLight.intensity = 2.2 * pct;
-      var lightValue = document.getElementById("light-value");
-      if (lightValue) lightValue.textContent = lightSlider.value + "%";
-      renderFrame(); // 无动画循环（手动渲染），灯光变化需立即重绘
+    ui.lightSlider = document.getElementById("light-slider");
+    ui.lightSlider.addEventListener("input", function () {
+      setLightLevel(parseInt(ui.lightSlider.value, 10));
     });
     makeNumEditable(document.getElementById("light-value"), {
       min: 0, max: 100, suffix: "%",
-      apply: function (v) {
-        var pct = v / 100;
-        hemiLight.intensity = 1.6 * pct;
-        dirLight.intensity = 2.2 * pct;
-        lightSlider.value = String(v);
-        renderFrame();
-      }
+      apply: setLightLevel
     });
     var exclusiveToggle = document.getElementById("exclusive-toggle");
     if (exclusiveToggle) exclusiveToggle.addEventListener("change", function () {
@@ -6888,7 +6934,8 @@ version 0.6.9
   }
 
   // ---------- 批量导出（header 左侧缩略图队列：+ 添加当前动作，hover 右上角×删除，>1 时显示「导出全部」）----------
-  var batchList = [];        // [{id, dir, model}]：加入队列时的动作、方向与模型
+  var batchList = [];
+  var activeBatchItem = null; // 通过队列缩略图选中后，参数修改只写入这个条目
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
   var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
@@ -6896,6 +6943,52 @@ version 0.6.9
     var list = getMeta(modelId, true);
     for (var i = 0; i < list.length; i++) if (list[i].value === id) return list[i];
     return null;
+  }
+  function readBatchItem() {
+    return {
+      id: state.animId, dir: state.dir, model: state.model, rotation: state.rotation,
+      cameraHeight: state.cameraHeight, light: Number(ui.lightSlider.value), colors: ui.colorsToggle.checked
+    };
+  }
+  function loadBatchItem(item) {
+    state.cameraHeight = item.cameraHeight;
+    syncCameraHeightControl();
+    applyLightLevel(item.light);
+    ui.colorsToggle.checked = item.colors;
+    setBodyPartColors(item.colors);
+    return loadAnim(item.id, item.dir, item.rotation);
+  }
+  function batchItemTitle(item) {
+    var m = batchMeta(item.id, item.model);
+    var angle = normalizeRotation(directionAngle(item.dir) + item.rotation);
+    return (m ? m.label : item.id) + " · " + angle + "° · " + T().batchClickTip;
+  }
+  function captureBatchThumb() {
+    // 与 renderFrame 在同一事件中复制，避免 WebGL 在浏览器合成后清空缓冲区。
+    var source = renderer.domElement;
+    if (!source.width || !source.height || renderer.getContext().isContextLost()) return "";
+    try {
+      var thumb = document.createElement("canvas");
+      var scale = 96 / Math.max(source.width, source.height);
+      thumb.width = Math.max(1, Math.round(source.width * scale));
+      thumb.height = Math.max(1, Math.round(source.height * scale));
+      thumb.getContext("2d").drawImage(source, 0, 0, thumb.width, thumb.height);
+      return thumb.toDataURL("image/png");
+    } catch (e) {
+      return "";
+    }
+  }
+  function saveActiveBatchItem() {
+    if (!activeBatchItem || batchActive || exporting) return;
+    Object.assign(activeBatchItem, readBatchItem());
+    var el = document.querySelector("#batch-list .batch-item.on");
+    if (el) el.title = batchItemTitle(activeBatchItem);
+    var thumb = captureBatchThumb();
+    if (!thumb) return;
+    activeBatchItem.thumb = thumb;
+    var img = el && el.querySelector("img");
+    if (img) img.src = thumb;
+    else if (el) renderBatchBar();
   }
   function batchSummary() {
     var names = batchList.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
@@ -6908,30 +7001,29 @@ version 0.6.9
     if (!listEl) return;
     listEl.innerHTML = "";
     batchList.forEach(function (item, i) {
-      var m = batchMeta(item.id, item.model);
-      var label = m ? m.label : item.id;
       var el = document.createElement("div");
-      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir && (item.model || "mannequin") === state.model ? " on" : "");
+      el.className = "batch-item" + (item === activeBatchItem ? " on" : "");
       el.dataset.testid = "batch-item";
-      el.title = label + " · " + tDir(item.dir) + " · " + T().batchClickTip;
-      var thumb = getThumb(item.id, item.model);
+      el.title = batchItemTitle(item);
+      var thumb = item.thumb || getThumb(item.id, item.model);
       el.innerHTML = (thumb
         ? '<img src="' + thumb + '" alt="" draggable="false">'
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
-      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该模型与动作（加入时朝向）
+      el.addEventListener("click", function () {
         if (batchActive) return;
         var itemModel = item.model || "mannequin";
         if (itemModel !== state.model) {
           switchModel(itemModel, { skipReload: true });
           buildTabs(); buildDirs(); buildList();
         }
-        loadAnim(item.id, item.dir);
-        renderBatchBar();
+        activeBatchItem = item;
+        loadBatchItem(item);
       });
       el.querySelector(".batch-x").addEventListener("click", function (e) {
         e.stopPropagation();
         if (batchActive) return;
+        if (activeBatchItem === item) activeBatchItem = null;
         batchList.splice(i, 1);
         renderBatchBar();
       });
@@ -6946,15 +7038,19 @@ version 0.6.9
     add.setAttribute("aria-label", T().batchAddTip);
     add.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
     add.addEventListener("click", function () {
-      if (batchActive || !state.animId) return;
+      if (batchActive || exporting || !state.anim) return;
+      var item = readBatchItem();
       for (var j = 0; j < batchList.length; j++) {
-        if (batchList[j].id === state.animId && batchList[j].dir === state.dir && (batchList[j].model || "mannequin") === state.model) { // 重复添加：闪一下已有项
+        var queued = batchList[j];
+        if (Object.keys(item).every(function (key) { return queued[key] === item[key]; })) {
           var exist = listEl.children[j];
           if (exist) { exist.classList.remove("flash"); void exist.offsetWidth; exist.classList.add("flash"); }
           return;
         }
       }
-      batchList.push({ id: state.animId, dir: state.dir, model: state.model });
+      renderFrame();
+      item.thumb = captureBatchThumb();
+      batchList.push(item);
       renderBatchBar();
     });
     listEl.appendChild(add);
@@ -7001,11 +7097,10 @@ version 0.6.9
     batchActive = true;
     batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
     renderBatchBar(); // 禁用队列按钮
-    var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
-      model: state.model, animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
-      rotation: state.rotation, cameraHeight: state.cameraHeight,
+    var saved = Object.assign(readBatchItem(), {
+      frame: state.frame,
       playing: was, standing: state.standing, editJoints: state.editJoints
-    };
+    });
     var sub = document.getElementById("dlg-sub");
     var i = 0;
     modalEl().classList.add("show");
@@ -7018,12 +7113,10 @@ version 0.6.9
           buildTabs(); buildDirs(); buildList();
         }
         state.playing = saved.playing; state.standing = saved.standing;
-        loadAnim(saved.animId, saved.dir); // 内部含 frameCamera+renderFrame+restartTimer+updateAnimDesc
-        state.frame = saved.frame; state.rotation = saved.rotation;
-        state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
-        if (ui.rotationSlider) ui.rotationSlider.value = String(state.rotation || 0);
-        if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(state.cameraHeight || 0);
-        if (state.anim) { frameCamera(state.anim); renderFrame(); }
+        loadBatchItem(saved);
+        state.frame = saved.frame;
+        state.editJoints = saved.editJoints;
+        renderFrame();
         if (ui.playBtn) ui.playBtn.classList.toggle("paused", !state.playing);
         hideProgress();
         modalEl().classList.remove("show");
@@ -7034,14 +7127,22 @@ version 0.6.9
       var item = list[i]; i++;
       var itemModel = item.model || "mannequin";
       if (itemModel !== state.model) switchModel(itemModel, { skipReload: true, silentPersist: true, silentNotify: true });
-      if (!loadAnim(item.id, item.dir)) { next(); return; }
+      if (!loadBatchItem(item)) { next(); return; }
       pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
       if (sub) sub.textContent = (mode === "action-table" ? T().actionTableExport : batchSummary()) + " · " + i + " / " + list.length;
       if (kind === "four" || kind === "eight") {
         var n = state.anim.f.length;
         state.frame = Math.floor((n - 1) / 2); // 批量方向图取中间帧（与缩略图一致）
       }
-      exportDoneCb = next; // 单项导出完成后续接下一项
+      var firstFile = batchCollect.files.length;
+      exportDoneCb = function () {
+        // 同动作、同基准朝向的条目可能产出同名文件，按队列顺序加前缀。
+        var prefix = String(i).padStart(2, "0") + ".";
+        for (var j = firstFile; j < batchCollect.files.length; j++) {
+          batchCollect.files[j].name = prefix + batchCollect.files[j].name;
+        }
+        next();
+      };
       if (kind === "video") exportVideo(mode);
       else if (kind === "frames") exportFrames(mode);
       else if (kind === "sheet") exportSpriteSheet(mode);
@@ -7067,7 +7168,7 @@ version 0.6.9
     tableButton.addEventListener("click", function () {
       if (!state.animId) return;
       if (batchList.length > 9) { alert(T().actionTableLimit); return; }
-      var items = batchList.length ? batchList : [{ id: state.animId, dir: state.dir, model: state.model }];
+      var items = batchList.length ? batchList : [readBatchItem()];
       document.getElementById("dlg-title").textContent = T().actionTableExport;
       runBatch("video", "action-table", items);
     });
@@ -7129,7 +7230,7 @@ version 0.6.9
     var bootMeta = getMeta();
     var first = bootMeta[0];
     // URL 参数恢复上次选择（宿主重开对话框时经 buildPixellabAnimUrl(selection) 传入）：
-    // anim=动作id dir=朝向 rot=自由旋转(0-359) cam=相机高度(-45..45)；非法值静默回退默认
+    // anim=动作id dir=基准朝向 rot=旋转偏移(0-359) cam=相机高度(-45..45)；非法值静默回退默认
     var boot = { anim: first ? first.value : "", dir: "south", rot: 0, cam: 0 };
     var bootRawAnim = "";
     try {
@@ -7148,10 +7249,7 @@ version 0.6.9
       }
     } catch (e) { /* URLSearchParams 不可用时用默认值 */ }
     state.rotation = boot.rot; state.cameraHeight = boot.cam; // 先置视图参数，loadAnim 的 frameCamera/renderFrame 即按此取景
-    if (ui.rotationSlider) ui.rotationSlider.value = String(boot.rot);
-    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(boot.cam);
-    var _fa = document.getElementById("free-rotation-angle"); if (_fa) _fa.textContent = boot.rot + "°";
-    var _cv = document.getElementById("camera-height-value"); if (_cv) _cv.textContent = boot.cam + "°";
+    syncCameraHeightControl();
     if (!loadAnim(boot.anim, boot.dir)) {
       // 商店动作此时尚未从 IndexedDB 恢复（restoreStoreMotions 异步在 start() 之后落地）：
       // 登记待恢复目标，恢复完成且 getAnim 命中时由 10a-bvh-store 补加载
@@ -7209,6 +7307,7 @@ version 0.6.9
         state.animId = saved.animId; state.dir = saved.dir; state.anim = saved.anim;
         state.frame = saved.frame; state.playing = saved.playing; state.standing = saved.standing;
         state.rotation = saved.rotation; state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
+        syncRotationControls();
         camera.copy(savedCamera);
         if (state.anim) { frameCamera(state.anim); renderFrame(); }
         restartTimer();

@@ -39,6 +39,8 @@ interface StepExportProps {
   /** 修改指定素材的导出配置 */
   onConfigChange: (assetId: string, config: ExportConfig) => void;
   onNotify: (message: string) => void;
+  /** 宿主预设锁：导出格式不可改（立绘转台要求 PNG 序列）。 */
+  formatLocked?: boolean;
 }
 
 type SingleExportMode = 'download' | 'node';
@@ -71,6 +73,7 @@ export function StepExport({
   onSelectAsset,
   onConfigChange,
   onNotify,
+  formatLocked,
 }: StepExportProps) {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
@@ -546,6 +549,11 @@ export function StepExport({
       )}
 
       {/* Format Selector Grid */}
+      {formatLocked && (
+        <div className="text-xs text-[#1D4ED8] pb-1">
+          🔒 导出格式已由节点锁定（PNG 序列）
+        </div>
+      )}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {FORMAT_OPTIONS.map((fmt) => {
           const active = config.format === fmt.id;
@@ -554,8 +562,9 @@ export function StepExport({
               key={fmt.id}
               type="button"
               aria-pressed={active}
+              disabled={formatLocked && !active}
               onClick={() => changeConfig({ ...config, format: fmt.id })}
-              className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-colors ${
+              className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 active
                   ? 'bg-[#2563EB] text-white border-[#2563EB]'
                   : 'bg-white text-[#0F2140] border-[#D9E6FA] hover:bg-[#F4F8FF] hover:border-[#93C5FD]'

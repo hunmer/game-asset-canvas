@@ -14,12 +14,14 @@ import { clampRange } from './timecode';
 export interface ApplyParamFields {
   timeRange: boolean;
   fps: boolean;
+  frameSelection: boolean;
   editParams: boolean;
 }
 
 export const APPLY_PARAM_FIELD_LABELS: { key: keyof ApplyParamFields; label: string }[] = [
   { key: 'timeRange', label: '时间范围' },
   { key: 'fps', label: '帧率' },
+  { key: 'frameSelection', label: '选中帧数' },
   { key: 'editParams', label: '帧编辑参数' },
 ];
 
@@ -176,10 +178,12 @@ export async function applyParamsToAsset(
  *   帧保留当前值；被应用到的帧以处理结果为准（应用即覆盖）。
  * - 目标原本没有帧而处理产生了帧（视频后台自动提取）→ 整体写回帧与
  *   提取统计，避免 uid 对不上而丢帧。
+ * - 选中帧数在写回时按顺序同步，仅在源和目标的总帧数相同时生效。
  */
 export function mergeAppliedAsset(
   current: WorkspaceAsset,
   applied: WorkspaceAsset,
+  source: WorkspaceAsset,
   fields: ApplyParamFields
 ): WorkspaceAsset {
   let next: WorkspaceAsset = current;
@@ -211,9 +215,22 @@ export function mergeAppliedAsset(
       next = {
         ...next,
         thumbUrl: applied.frames[0]?.editedThumbUrl ?? applied.frames[0]?.originalThumbUrl ?? next.thumbUrl,
-        frames: next.frames.map((f) => appliedFrameById.get(f.uid) ?? f),
+        frames: next.frames.map((frame) => {
+          const appliedFrame = appliedFrameById.get(frame.uid);
+          return appliedFrame ? { ...appliedFrame, selected: frame.selected } : frame;
+        }),
       };
     }
+  }
+
+  if (fields.frameSelection && next.frames.length > 0 && next.frames.length === source.frames.length) {
+    next = {
+      ...next,
+      frames: next.frames.map((frame, index) => ({
+        ...frame,
+        selected: source.frames[index].selected,
+      })),
+    };
   }
 
   return next;

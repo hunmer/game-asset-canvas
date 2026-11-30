@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "169be41ace995b1c3ef5678607153631",
+  "md5": "4a8cb386bafe678448211abe981b56f1",
   "files": [
     {
       "path": "manifest.json",
@@ -498,7 +498,7 @@
     },
     {
       "path": "src/components/FrameEditorDialog.jsx",
-      "md5": "70b9fd3f3802989879c2a6b97f1a1a11"
+      "md5": "fdb3d31c2f751384b496a7a61c796e08"
     },
     {
       "path": "src/components/FrameSequencePlayer.jsx",
@@ -662,7 +662,7 @@
     },
     {
       "path": "src/components/SpriteTurntableDialog.jsx",
-      "md5": "bc44419bcb4be0ca055a9daf4cf3e401"
+      "md5": "2b364cb84261342d379dfa7d8a44d037"
     },
     {
       "path": "src/components/StoryboardGenerationDialog.jsx",
@@ -2113,16 +2113,16 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-BnB_V3Bo.js",
-      "md5": "036ff92297f3a75d106d5dd08e82827c"
+      "path": "src/vendor/framepacker/dist/assets/index-BwU_gOQH.css",
+      "md5": "cb770e9770f65edca69deef061b5476d"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-Bnw2YSY5.css",
-      "md5": "e01d1d3552cba240faab250f5bd420b1"
+      "path": "src/vendor/framepacker/dist/assets/index-CEAIhFcT.js",
+      "md5": "6b24148e8056afe08ad4d2e1cc760cd5"
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "c662d21e9b2b86bcd30e9a0ed253dd01"
+      "md5": "cb61d09e699d18d7eb390e47416a57b0"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -4090,7 +4090,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/03-rig.js",
-      "md5": "fc924d9009355aca3d95d26008571454"
+      "md5": "be1647d877d4157d7a48f431d1c6344a"
     },
     {
       "path": "src/vendor/pixellab-anim/app/04-camera.js",
@@ -4098,7 +4098,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/05-player.js",
-      "md5": "e7ff3156b3289ae818ce6548ced0db3c"
+      "md5": "5671019ae2cda939ef0e0570cb8f64cd"
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
@@ -4114,7 +4114,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/09-list.js",
-      "md5": "f1bade43d33383f34a2f94416dc0179d"
+      "md5": "327d6ad5e1a18a9fd4666e5c27c701f2"
     },
     {
       "path": "src/vendor/pixellab-anim/app/10-import.js",
@@ -4126,7 +4126,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/11-controls.js",
-      "md5": "a17d07302c8e459b6d928ba33cbca784"
+      "md5": "a3df837d03e2dbdf49723edf23b97b1d"
     },
     {
       "path": "src/vendor/pixellab-anim/app/12-apply-lang.js",
@@ -4134,11 +4134,11 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/13-export.js",
-      "md5": "767e9080a42cc0e7e833900eb87e7087"
+      "md5": "afd69b192edfd31cca7360a704f63b89"
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
-      "md5": "00229ca76cb39dcaf5750022f118a7e4"
+      "md5": "cad7ae2967fb172df5a4b5dee05c280a"
     },
     {
       "path": "src/vendor/pixellab-anim/build.cjs",
@@ -4698,7 +4698,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
-      "md5": "97739a611c540f55715e164a5c995842"
+      "md5": "fbd94d5e3a724d94ffa43ee2c0c69f61"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.md",
@@ -5441,16 +5441,16 @@
       "md5": "daf1914361ffc2ddd2583c9510209cab"
     },
     {
-      "path": "src/vendor/sprite-turntable/dist/assets/index-CsPdH1gS.css",
-      "md5": "069a3534581c99ac6929799354e4892b"
+      "path": "src/vendor/sprite-turntable/dist/assets/index-B5-KQJwc.js",
+      "md5": "40ba86371e344e5b44c14014b58267f0"
     },
     {
-      "path": "src/vendor/sprite-turntable/dist/assets/index-aqg1ECXT.js",
-      "md5": "913dd1285b4f3f4ec311227d37893bc4"
+      "path": "src/vendor/sprite-turntable/dist/assets/index-BF9FM84M.css",
+      "md5": "6721b55297eb8bf14db788d2882f642e"
     },
     {
       "path": "src/vendor/sprite-turntable/dist/index.html",
-      "md5": "95e7a7f1a8ea5fcbced7c0acbac6baab"
+      "md5": "c26957a27e98cd68a4b2b8a6f4aad5f6"
     },
     {
       "path": "src/vendor/spritestage/dist/assets/index-A3-s7m8N.css",
@@ -5812,15 +5812,15 @@
     },
     {
       "path": "src/vendor/framepacker/src/App.tsx",
-      "md5": "16728952a78a248bda3237a0d854cea1"
+      "md5": "b0f11a57cc53a090e51a3e76dd11b239"
     },
     {
       "path": "src/vendor/framepacker/src/components/ApplyParamsDialog.tsx",
-      "md5": "ccb010d71b428fc4d158ce83825d2d4d"
+      "md5": "75510cc38ad7e42f86a0eafc2a77b58e"
     },
     {
       "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
-      "md5": "142a4f965e2aaa6e3fd140498cff8ba5"
+      "md5": "43a6ccfdf1ee19f189237f8108f2202b"
     },
     {
       "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
@@ -5828,7 +5828,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
-      "md5": "8153c129adf6a6dc341901df2ee39af8"
+      "md5": "d5caa44b069b06614fbcf2248564b54b"
     },
     {
       "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
@@ -5836,15 +5836,15 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExport.tsx",
-      "md5": "8bb3b53199066776b0e8a78da47b6b9d"
+      "md5": "e93350fdb40c02e9fceaf945f809ba0e"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
-      "md5": "130f9c8c73ed038559d8fcfa39ca9e01"
+      "md5": "e1ebb6ab1a1d0baa32cee484c3b2b205"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
-      "md5": "09f60a574f94d675b35827bb4c46946c"
+      "md5": "419ae1b4887eab100374e6b53a1579ef"
     },
     {
       "path": "src/vendor/framepacker/src/index.css",
@@ -5864,7 +5864,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/applyParams.ts",
-      "md5": "88ce07b15fe9244ebea566408312e6a5"
+      "md5": "fc419f74d147735497a85353653d9d08"
     },
     {
       "path": "src/vendor/framepacker/src/utils/core.test.ts",
@@ -5884,7 +5884,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/similarity.ts",
-      "md5": "79759c9e9525466394fd83c24c19fa6b"
+      "md5": "9beececfa8db4c122b7b971b6d401955"
     },
     {
       "path": "src/vendor/framepacker/src/utils/timecode.ts",
@@ -6956,7 +6956,7 @@
     },
     {
       "path": "src/vendor/sprite-turntable/index.html",
-      "md5": "a6287256ff9904ca6d919c26733a5934"
+      "md5": "9ae679ec0a17d6421e093c7e83b005b1"
     },
     {
       "path": "src/vendor/sprite-turntable/package-lock.json",
@@ -6968,11 +6968,11 @@
     },
     {
       "path": "src/vendor/sprite-turntable/src/main.js",
-      "md5": "e12332c3c572ff53da14e5bdea4800ff"
+      "md5": "0aafb1c139a5de701672360fd29536e8"
     },
     {
       "path": "src/vendor/sprite-turntable/src/styles.css",
-      "md5": "1aba28b9d200dab775eee8c69d4cbd5a"
+      "md5": "b1b79d07151db74a4fdafe07f26e8f89"
     },
     {
       "path": "src/vendor/sprite-turntable/vite.config.js",

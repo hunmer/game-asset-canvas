@@ -57,6 +57,20 @@ interface ConfirmRequest {
   onConfirm: () => void;
 }
 
+/**
+ * 宿主注入的预设参数（FrameEditorDialog 的 framestudio:apply-params）：
+ * - fps / frameCount：抽帧帧率（frameCount 按视频时长换算，如 72 = 每 5° 一帧）
+ * - format：导出格式 id（如 'png-zip'）
+ * - lockFps / lockFormat：锁死对应控件（立绘转台等场景：帧数与格式必须匹配消费端）
+ */
+interface HostPresetParams {
+  fps?: number;
+  frameCount?: number;
+  format?: string;
+  lockFps?: boolean;
+  lockFormat?: boolean;
+}
+
 function makeAssetId(): string {
   return `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -82,6 +96,10 @@ export default function App() {
   const importedInputsRef = useRef<string[]>([]);
   // message 监听器闭包需要读取「当前」激活素材 id。
   const activeAssetIdRef = useRef<string | null>(activeAssetId);
+  // 宿主注入的预设参数（可选；立绘转台等消费端锁死帧率/导出格式）。
+  const [hostPreset, setHostPreset] = useState<HostPresetParams | null>(null);
+  // 已应用过预设的素材 id（每素材只应用一次，避免覆盖用户后续手动调整）。
+  const presetAppliedIdsRef = useRef<Set<string>>(new Set());
 
   const activeAsset = useMemo(
     () => assets.find((a) => a.id === activeAssetId) ?? null,
@@ -132,6 +150,34 @@ export default function App() {
   useEffect(() => {
     activeAssetIdRef.current = activeAssetId;
   }, [activeAssetId]);
+
+  // ===== 宿主预设参数：应用到「尚未抽帧的视频素材」（新导入/重开恢复皆覆盖） =====
+  // frameCount 模式按视频时长换算 fps（如 72 帧 / 6s = 12fps），clamp 到抽帧控件 1-60。
+  // 已抽帧的素材不动（保留用户已完成的抽取结果与导出配置）。
+  useEffect(() => {
+    if (!hostPreset) return;
+    setAssets((prev) => {
+      let changed = false;
+      const next = prev.map((a) => {
+        if (presetAppliedIdsRef.current.has(a.id)) return a;
+        if (a.frames.length > 0 || !a.source) return a;
+        presetAppliedIdsRef.current.add(a.id);
+        const patch: Partial<WorkspaceAsset> = {};
+        if (typeof hostPreset.fps === 'number' && hostPreset.fps > 0) {
+          patch.fps = Math.round(hostPreset.fps);
+        } else if (typeof hostPreset.frameCount === 'number' && hostPreset.frameCount > 0 && a.source.duration > 0) {
+          patch.fps = Math.max(1, Math.min(60, Math.round(hostPreset.frameCount / a.source.duration)));
+        }
+        if (hostPreset.format) {
+          patch.exportConfig = { ...a.exportConfig, format: hostPreset.format as ExportConfig['format'] };
+        }
+        if (Object.keys(patch).length === 0) return a;
+        changed = true;
+        return { ...a, ...patch };
+      });
+      return changed ? next : prev;
+    });
+  }, [assets, hostPreset]);
 
   const handleImportFiles = useCallback(
     async (fileList: FileList | File[]) => {
@@ -396,6 +442,16 @@ export default function App() {
         void handleRestoreState(msg.payload.snapshot);
         return;
       }
+      if (msg.type === 'framestudio:apply-params' && msg.payload) {
+        // 宿主预设（可选）：立绘转台等消费端锁帧率/导出格式，见 HostPresetParams。
+        const p = msg.payload as {
+          preset?: HostPresetParams;
+        };
+        if (p.preset && typeof p.preset === 'object') {
+          setHostPreset(p.preset);
+        }
+        return;
+      }
       if (msg.type === 'framestudio:collect-state') {
         // 关闭对话框前宿主来收集工作区快照（blob 内联为 dataUrl，由宿主上传替换）。
         void (async () => {
@@ -516,10 +572,12 @@ export default function App() {
             // 写回时按 uid 合并：对话框已关闭，用户可能在此期间继续编辑素材。
             const current = assetsRef.current.find((a) => a.id === targetId);
             if (current) {
-              const merged = mergeAppliedAsset(current, appliedAsset, fields);
-              assetsRef.current = assetsRef.current.map((a) => (a.id === merged.id ? merged : a));
-              setAssets(assetsRef.current);
-              applied++;
+              const merged = mergeAppliedAsset(current, appliedAsset, source, fields);
+              if (merged !== current) {
+                assetsRef.current = assetsRef.current.map((a) => (a.id === merged.id ? merged : a));
+                setAssets(assetsRef.current);
+                applied++;
+              }
             }
           } finally {
             setApplyProcessingIds((prev) => prev.filter((id) => id !== targetId));
@@ -745,6 +803,7 @@ export default function App() {
                   onNotify={notify}
                   initialRange={activeAsset.extractRange ?? null}
                   onRangePersist={handleActiveRangePersist}
+                  fpsLocked={Boolean(hostPreset?.lockFps)}
                 />
               </div>
             </div>
@@ -777,6 +836,7 @@ export default function App() {
                 }
                 onRequestConfirm={setConfirmReq}
                 onNotify={notify}
+                fpsLocked={Boolean(hostPreset?.lockFps)}
               />
             </div>
           )}
@@ -796,6 +856,7 @@ export default function App() {
         }}
         onClose={() => setExportModalOpen(false)}
         onNotify={notify}
+        formatLocked={Boolean(hostPreset?.lockFormat)}
       />
 
       {/* Apply Params Dialog: 把当前素材的参数覆盖到其他素材（应用后立即转后台处理） */}

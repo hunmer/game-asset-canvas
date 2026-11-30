@@ -10,6 +10,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { ExtractionStats, FrameItem, VideoSourceMeta } from '../types/FrameStudio';
+import { selectUniformFrames } from '../utils/similarity';
 import {
   clampRange,
   estimateFrameCount,
@@ -46,6 +47,8 @@ interface StepExtractProps {
   initialRange?: { start: number; end: number } | null;
   /** 时间范围变化时回写资产。null 表示完整时长。 */
   onRangePersist?: (range: { start: number; end: number } | null) => void;
+  /** 宿主预设锁：帧率不可改（立绘转台等消费端要求固定帧数）。 */
+  fpsLocked?: boolean;
 }
 
 export function StepExtract({
@@ -58,6 +61,7 @@ export function StepExtract({
   onNotify,
   initialRange,
   onRangePersist,
+  fpsLocked,
 }: StepExtractProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -330,7 +334,7 @@ export function StepExtract({
       );
 
       if (result.frames.length > 0) {
-        onFramesExtracted(result.frames, result.stats);
+        onFramesExtracted(selectUniformFrames(result.frames, Math.round(fps)), result.stats);
         if (controller.signal.aborted) {
           onNotify(`已保留 ${result.frames.length} 帧`);
         }
@@ -612,7 +616,7 @@ export function StepExtract({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label htmlFor="extract-fps-num" className="text-xs font-medium text-[#0F2140]">
-                  帧率 (FPS)
+                  帧率 (FPS){fpsLocked && <span className="ml-1 text-[#2563EB]">🔒 已锁定</span>}
                 </label>
                 <input
                   id="extract-fps-num"
@@ -620,11 +624,12 @@ export function StepExtract({
                   min={1}
                   max={60}
                   value={fps}
+                  disabled={fpsLocked}
                   onChange={(e) => {
                     const v = Math.max(1, Math.min(60, Number(e.target.value) || 1));
                     onFpsChange(v);
                   }}
-                  className="w-16 px-2 py-1 text-right font-mono text-xs text-[#0F2140] bg-[#FAFCFF] border border-[#D9E6FA] rounded-md tabular-nums focus:outline-none focus:border-[#2563EB]"
+                  className="w-16 px-2 py-1 text-right font-mono text-xs text-[#0F2140] bg-[#FAFCFF] border border-[#D9E6FA] rounded-md tabular-nums focus:outline-none focus:border-[#2563EB] disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <input
@@ -633,8 +638,9 @@ export function StepExtract({
                 min={1}
                 max={60}
                 value={fps}
+                disabled={fpsLocked}
                 onChange={(e) => onFpsChange(Number(e.target.value))}
-                className="fp-slider w-full"
+                className="fp-slider w-full disabled:opacity-60 disabled:cursor-not-allowed"
               />
             </div>
 

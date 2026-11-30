@@ -45,6 +45,13 @@ export default function FrameEditorDialog({
   onPersistState,
   onExport,
   onClose,
+  /**
+   * 宿主预设参数（可选，透传 framestudio:apply-params 给 iframe）：
+   * { fps?, frameCount?, format?, lockFps?, lockFormat? }
+   * - frameCount：按视频时长换算 fps（如 72 = 每 5° 一帧，立绘转台用）
+   * - lockFps/lockFormat：锁死帧编辑器对应控件，防止与消费端约定错位
+   */
+  presetParams,
 }) {
   const [loaded, setLoaded] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
@@ -62,6 +69,8 @@ export default function FrameEditorDialog({
   onPersistStateRef.current = onPersistState;
   const editorStateRef = useRef(editorState);
   editorStateRef.current = editorState;
+  const presetParamsRef = useRef(presetParams);
+  presetParamsRef.current = presetParams;
 
   // 上游输入文件清单（url → iframe fetch 成 File），name 从 URL 尾段提取
   const inputFiles = useMemo(
@@ -143,6 +152,14 @@ export default function FrameEditorDialog({
     readyRef.current = true;
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
+    // 宿主预设（可选）：锁帧率/导出格式。先于导入/恢复下发——iframe 会把预设
+    // 存为状态并应用到后续导入的素材，与消息时序解耦。
+    if (presetParamsRef.current && typeof presetParamsRef.current === 'object') {
+      win.postMessage(
+        { type: 'framestudio:apply-params', payload: { preset: presetParamsRef.current } },
+        window.location.origin,
+      );
+    }
     const files = pendingInputRef.current;
     const { snapshot, hiddenAssets } = projectFrameEditorState(
       editorStateRef.current,

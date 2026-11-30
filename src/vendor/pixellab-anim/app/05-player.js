@@ -42,7 +42,7 @@
     if (MODELS_DATA[m] && MODELS_DATA[m].anims && MODELS_DATA[m].anims[key]) return MODELS_DATA[m].anims[key];
     return (MODELS_DATA.mannequin && MODELS_DATA.mannequin.anims && MODELS_DATA.mannequin.anims[key]) || null;
   }
-  function loadAnim(id, dir) {
+  function loadAnim(id, dir, rotation) {
     state.editJoints = null; // 换动画丢弃未保存的姿势编辑
     var animDir = dir;
     if (!getAnim(id, animDir)) { // 该方向缺失时回退任意可用方向（如导入动画仅 south）
@@ -53,7 +53,11 @@
     }
     var a = getAnim(id, animDir);
     if (!a) return false;
-    state.animId = id; state.dir = dir; state.anim = a;
+    state.animId = id; state.dir = animDir; state.anim = a;
+    if (rotation !== undefined) state.rotation = rotation;
+    if (!batchActive && activeBatchItem && (activeBatchItem.id !== id || activeBatchItem.model !== state.model)) {
+      activeBatchItem = null;
+    }
     state.frame = 0;
     frameCamera(a);
     renderFrame();
@@ -93,9 +97,7 @@
     }
     document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
     if (btn) btn.classList.add("active");
-    document.querySelectorAll(".dir-btn").forEach(function (el) {
-      el.classList.toggle("active", el.dataset.dir === state.dir);
-    });
+    syncRotationControls();
   }
   function renderFrame() {
     if (!state.anim || !rig) return;

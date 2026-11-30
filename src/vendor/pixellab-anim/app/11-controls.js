@@ -39,55 +39,75 @@
       input.addEventListener("blur", function () { finish(true); });
     });
   }
+  function setRotationAngle(angle) {
+    state.rotation = normalizeRotation(angle - directionAngle(state.dir));
+    syncRotationControls();
+    renderFrame();
+    saveActiveBatchItem();
+    notifySelection();
+  }
+
+  function syncCameraHeightControl() {
+    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(state.cameraHeight);
+    var value = document.getElementById("camera-height-value");
+    if (value) value.textContent = state.cameraHeight + "°";
+  }
+
+  function setCameraHeight(angle) {
+    state.cameraHeight = angle;
+    syncCameraHeightControl();
+    if (state.anim) frameCamera(state.anim);
+    renderFrame();
+    saveActiveBatchItem();
+    notifySelection();
+  }
+
+  function applyLightLevel(percent) {
+    hemiLight.intensity = 1.6 * percent / 100;
+    dirLight.intensity = 2.2 * percent / 100;
+    ui.lightSlider.value = String(percent);
+    document.getElementById("light-value").textContent = percent + "%";
+  }
+
+  function setLightLevel(percent) {
+    applyLightLevel(percent);
+    renderFrame();
+    saveActiveBatchItem();
+  }
+
   function buildControls() {
     ui.playBtn = document.getElementById("play-btn");
     ui.slider = document.getElementById("frame-slider");
     ui.frameLabel = document.getElementById("frame-label");
-    var colorsToggle = document.getElementById("body-colors-toggle");
-    if (colorsToggle) colorsToggle.addEventListener("change", function () { setBodyPartColors(colorsToggle.checked); });
+    ui.colorsToggle = document.getElementById("body-colors-toggle");
+    ui.colorsToggle.addEventListener("change", function () {
+      setBodyPartColors(ui.colorsToggle.checked);
+      renderFrame();
+      saveActiveBatchItem();
+    });
     ui.rotationSlider = document.getElementById("free-rotation-slider");
     if (ui.rotationSlider) ui.rotationSlider.addEventListener("input", function () {
-      state.rotation = parseInt(ui.rotationSlider.value, 10);
-      var angle = document.getElementById("free-rotation-angle");
-      if (angle) angle.textContent = state.rotation + "°";
-      renderFrame();
-      notifySelection(); // 视图参数变化也上报（父页面持久化）
+      setRotationAngle(parseInt(ui.rotationSlider.value, 10));
     });
     makeNumEditable(document.getElementById("free-rotation-angle"), {
       min: 0, max: 359,
-      apply: function (v) { state.rotation = v; ui.rotationSlider.value = String(v); renderFrame(); notifySelection(); }
+      apply: setRotationAngle
     });
     ui.cameraHeightSlider = document.getElementById("camera-height-slider");
     if (ui.cameraHeightSlider) ui.cameraHeightSlider.addEventListener("input", function () {
-      state.cameraHeight = parseInt(ui.cameraHeightSlider.value, 10);
-      var v = document.getElementById("camera-height-value");
-      if (v) v.textContent = state.cameraHeight + "°";
-      if (state.anim) frameCamera(state.anim);
-      renderFrame();
-      notifySelection(); // 视图参数变化也上报（父页面持久化）
+      setCameraHeight(parseInt(ui.cameraHeightSlider.value, 10));
     });
     makeNumEditable(document.getElementById("camera-height-value"), {
       min: -45, max: 45,
-      apply: function (v) { state.cameraHeight = v; ui.cameraHeightSlider.value = String(v); if (state.anim) frameCamera(state.anim); renderFrame(); notifySelection(); }
+      apply: setCameraHeight
     });
-    var lightSlider = document.getElementById("light-slider");
-    if (lightSlider) lightSlider.addEventListener("input", function () {
-      var pct = parseInt(lightSlider.value, 10) / 100;
-      hemiLight.intensity = 1.6 * pct;
-      dirLight.intensity = 2.2 * pct;
-      var lightValue = document.getElementById("light-value");
-      if (lightValue) lightValue.textContent = lightSlider.value + "%";
-      renderFrame(); // 无动画循环（手动渲染），灯光变化需立即重绘
+    ui.lightSlider = document.getElementById("light-slider");
+    ui.lightSlider.addEventListener("input", function () {
+      setLightLevel(parseInt(ui.lightSlider.value, 10));
     });
     makeNumEditable(document.getElementById("light-value"), {
       min: 0, max: 100, suffix: "%",
-      apply: function (v) {
-        var pct = v / 100;
-        hemiLight.intensity = 1.6 * pct;
-        dirLight.intensity = 2.2 * pct;
-        lightSlider.value = String(v);
-        renderFrame();
-      }
+      apply: setLightLevel
     });
     var exclusiveToggle = document.getElementById("exclusive-toggle");
     if (exclusiveToggle) exclusiveToggle.addEventListener("change", function () {

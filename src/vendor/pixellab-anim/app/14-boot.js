@@ -30,7 +30,7 @@
     var bootMeta = getMeta();
     var first = bootMeta[0];
     // URL 参数恢复上次选择（宿主重开对话框时经 buildPixellabAnimUrl(selection) 传入）：
-    // anim=动作id dir=朝向 rot=自由旋转(0-359) cam=相机高度(-45..45)；非法值静默回退默认
+    // anim=动作id dir=基准朝向 rot=旋转偏移(0-359) cam=相机高度(-45..45)；非法值静默回退默认
     var boot = { anim: first ? first.value : "", dir: "south", rot: 0, cam: 0 };
     var bootRawAnim = "";
     try {
@@ -49,10 +49,7 @@
       }
     } catch (e) { /* URLSearchParams 不可用时用默认值 */ }
     state.rotation = boot.rot; state.cameraHeight = boot.cam; // 先置视图参数，loadAnim 的 frameCamera/renderFrame 即按此取景
-    if (ui.rotationSlider) ui.rotationSlider.value = String(boot.rot);
-    if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(boot.cam);
-    var _fa = document.getElementById("free-rotation-angle"); if (_fa) _fa.textContent = boot.rot + "°";
-    var _cv = document.getElementById("camera-height-value"); if (_cv) _cv.textContent = boot.cam + "°";
+    syncCameraHeightControl();
     if (!loadAnim(boot.anim, boot.dir)) {
       // 商店动作此时尚未从 IndexedDB 恢复（restoreStoreMotions 异步在 start() 之后落地）：
       // 登记待恢复目标，恢复完成且 getAnim 命中时由 10a-bvh-store 补加载
@@ -110,6 +107,7 @@
         state.animId = saved.animId; state.dir = saved.dir; state.anim = saved.anim;
         state.frame = saved.frame; state.playing = saved.playing; state.standing = saved.standing;
         state.rotation = saved.rotation; state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
+        syncRotationControls();
         camera.copy(savedCamera);
         if (state.anim) { frameCamera(state.anim); renderFrame(); }
         restartTimer();

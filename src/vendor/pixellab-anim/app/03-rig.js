@@ -159,7 +159,6 @@
     rig.group.traverse(function (node) {
       if (node.isSkinnedMesh) node.material = enabled ? rig.partMaterial : rig.material;
     });
-    renderFrame();
   }
 
   function buildRig(modelId) {
@@ -259,6 +258,8 @@
         loadAnim(targetId, state.dir);
       } else {
         state.animId = null; state.anim = null;
+        activeBatchItem = null;
+        renderBatchBar();
         if (!opts || !opts.silentNotify) notifySelection();
       }
     }

@@ -29,6 +29,7 @@ import {
   detectJumpFrames,
   detectLoopTail,
   selectEveryNthIndices,
+  selectUniformFrames,
 } from '../utils/similarity';
 import { formatFileSize, formatTimecode } from '../utils/timecode';
 import { applyEditsToFrameItem, importImagesAsFrames, importZipAsFrames } from '../utils/mediaEngine';
@@ -48,6 +49,8 @@ interface StepOrganizeProps {
     onConfirm: () => void;
   }) => void;
   onNotify: (message: string) => void;
+  /** 宿主预设锁：帧率不可改（预览帧率同步写回资产 fps/exportConfig.fps）。 */
+  fpsLocked?: boolean;
 }
 
 export function StepOrganize({
@@ -59,6 +62,7 @@ export function StepOrganize({
   onGlobalLayerChange,
   onRequestConfirm,
   onNotify,
+  fpsLocked,
 }: StepOrganizeProps) {
   const appendInputRef = useRef<HTMLInputElement | null>(null);
   // Anchor frame index for shift-range selection in the organize grid
@@ -284,18 +288,9 @@ export function StepOrganize({
     closeDecimateMenu();
   };
 
-  // Pick `count` frames evenly spaced across the current list
-  const pickUniformIndices = (total: number, count: number): number[] => {
-    if (total <= 0 || count <= 0) return [];
-    if (count >= total) return Array.from({ length: total }, (_, i) => i);
-    if (count === 1) return [Math.floor((total - 1) / 2)];
-    return Array.from({ length: count }, (_, i) => Math.round((i * (total - 1)) / (count - 1)));
-  };
-
   const applyPickFrames = (count: number) => {
-    const kept = new Set(pickUniformIndices(frames.length, count));
-    onFramesChange(frames.map((f, i) => ({ ...f, selected: kept.has(i) })));
-    onNotify(`已选中 ${kept.size} 帧 (指定 ${count} 帧)`);
+    onFramesChange(selectUniformFrames(frames, count));
+    onNotify(`已选中 ${count} 帧 (指定 ${count} 帧)`);
     closeDecimateMenu();
   };
 
@@ -974,19 +969,22 @@ export function StepOrganize({
               </div>
 
               <div className="flex items-center gap-3 flex-1 max-w-xs">
-                <span className="text-xs text-[#4A658C] whitespace-nowrap">预览帧率</span>
+                <span className="text-xs text-[#4A658C] whitespace-nowrap">
+                  预览帧率{fpsLocked && ' 🔒'}
+                </span>
                 <input
                   type="range"
                   aria-label="预览帧率"
                   min={1}
                   max={60}
                   value={previewFps}
+                  disabled={fpsLocked}
                   onChange={(e) => {
                     const v = Number(e.target.value);
                     setPreviewFps(v);
                     onFpsChange(v);
                   }}
-                  className="fp-slider flex-1"
+                  className="fp-slider flex-1 disabled:opacity-60 disabled:cursor-not-allowed"
                 />
                 <span className="font-mono text-xs font-medium text-[#0F2140] w-12 text-right tabular-nums">
                   {previewFps} FPS

@@ -164,3 +164,18 @@ export function selectEveryNthIndices(count: number, stepN: number): number[] {
   }
   return kept;
 }
+
+/** 按当前帧顺序均匀选中指定数量。仅选一帧时取中间帧。 */
+export function selectUniformFrames<T extends { selected: boolean }>(
+  frames: T[],
+  requestedCount: number
+): T[] {
+  const count = Math.min(frames.length, Math.max(1, Math.trunc(requestedCount)));
+  const lastIndex = frames.length - 1;
+  const kept = new Set(
+    count === 1
+      ? [Math.floor(lastIndex / 2)]
+      : Array.from({ length: count }, (_, index) => Math.round((index * lastIndex) / (count - 1)))
+  );
+  return frames.map((frame, index) => ({ ...frame, selected: kept.has(index) }));
+}

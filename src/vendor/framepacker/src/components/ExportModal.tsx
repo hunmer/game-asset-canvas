@@ -12,6 +12,8 @@ interface ExportModalProps {
   onConfigChange: (assetId: string, config: ExportConfig) => void;
   onClose: () => void;
   onNotify: (message: string) => void;
+  /** 宿主预设锁：导出格式不可改，透传给 StepExport。 */
+  formatLocked?: boolean;
 }
 
 export function ExportModal({
@@ -21,6 +23,7 @@ export function ExportModal({
   onConfigChange,
   onClose,
   onNotify,
+  formatLocked,
 }: ExportModalProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -94,6 +97,7 @@ export function ExportModal({
               onSelectAsset={setSelectedId}
               onConfigChange={onConfigChange}
               onNotify={onNotify}
+              formatLocked={formatLocked}
             />
           )}
         </div>

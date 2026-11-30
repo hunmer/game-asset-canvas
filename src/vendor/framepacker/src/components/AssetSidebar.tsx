@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ClipboardCopy,
   FileArchive,
@@ -24,6 +24,64 @@ interface AssetSidebarProps {
   onApplyParams: (id: string) => void;
 }
 
+function getKindIcon(kind: WorkspaceAsset['kind']) {
+  switch (kind) {
+    case 'video':
+      return <FileVideo className="w-4 h-4 text-[#2563EB]" />;
+    case 'zip':
+      return <FileArchive className="w-4 h-4 text-[#2563EB]" />;
+    default:
+      return <ImageIcon className="w-4 h-4 text-[#2563EB]" />;
+  }
+}
+
+function AssetThumbnail({ asset, processing }: { asset: WorkspaceAsset; processing: boolean }) {
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const previewing = previewIndex !== null && asset.stage === 'organize' && !processing;
+  const previewFrames = useMemo(() => {
+    if (!previewing) return [];
+    const selected = asset.frames.filter((frame) => frame.selected);
+    return selected.length > 0 ? selected : asset.frames;
+  }, [asset.frames, previewing]);
+  const frameCount = previewFrames.length;
+
+  useEffect(() => {
+    if (frameCount <= 1) return;
+    const intervalMs = Math.max(16, Math.round(1000 / Math.max(1, asset.fps)));
+    const timer = window.setInterval(() => {
+      setPreviewIndex((index) => index === null ? null : (index + 1) % frameCount);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [asset.fps, frameCount]);
+
+  const frame = previewIndex !== null && frameCount > 0
+    ? previewFrames[previewIndex % frameCount]
+    : asset.frames[0];
+  const thumb = frame?.editedThumbUrl ?? frame?.originalThumbUrl ?? asset.thumbUrl;
+
+  return (
+    <div
+      onMouseEnter={() => setPreviewIndex(0)}
+      onMouseLeave={() => setPreviewIndex(null)}
+      className="relative w-14 h-11 rounded-lg border border-[#D9E6FA] checkerboard-bg overflow-hidden flex items-center justify-center shrink-0"
+    >
+      {thumb ? (
+        <img src={thumb} alt={asset.name} className="w-full h-full object-cover" />
+      ) : (
+        getKindIcon(asset.kind)
+      )}
+      {processing && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-[#0F2140]/45 flex items-center justify-center"
+        >
+          <Loader2 className="w-4 h-4 text-white animate-spin" />
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function AssetSidebar({
   assets,
   activeAssetId,
@@ -35,17 +93,6 @@ export function AssetSidebar({
 }: AssetSidebarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-
-  const getKindIcon = (kind: WorkspaceAsset['kind']) => {
-    switch (kind) {
-      case 'video':
-        return <FileVideo className="w-4 h-4 text-[#2563EB]" />;
-      case 'zip':
-        return <FileArchive className="w-4 h-4 text-[#2563EB]" />;
-      default:
-        return <ImageIcon className="w-4 h-4 text-[#2563EB]" />;
-    }
-  };
 
   return (
     <aside
@@ -122,10 +169,6 @@ export function AssetSidebar({
           assets.map((asset) => {
             const active = asset.id === activeAssetId;
             const processing = processingAssetIds.includes(asset.id);
-            const thumb =
-              asset.frames[0]?.editedThumbUrl ??
-              asset.frames[0]?.originalThumbUrl ??
-              asset.thumbUrl;
             const width = asset.frames[0]?.width ?? asset.source?.width;
             const height = asset.frames[0]?.height ?? asset.source?.height;
 
@@ -149,25 +192,7 @@ export function AssetSidebar({
                     assets.length > 1 ? 'pr-14' : 'pr-8'
                   }`}
                 >
-                  <div className="relative w-14 h-11 rounded-lg border border-[#D9E6FA] checkerboard-bg overflow-hidden flex items-center justify-center shrink-0">
-                    {thumb ? (
-                      <img
-                        src={thumb}
-                        alt={asset.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      getKindIcon(asset.kind)
-                    )}
-                    {processing && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[#0F2140]/45 flex items-center justify-center"
-                      >
-                        <Loader2 className="w-4 h-4 text-white animate-spin" />
-                      </span>
-                    )}
-                  </div>
+                  <AssetThumbnail asset={asset} processing={processing} />
 
                   <div className="min-w-0 flex-1 space-y-1">
                     <div

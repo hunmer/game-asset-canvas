@@ -338,7 +338,8 @@
   }
 
   // ---------- 批量导出（header 左侧缩略图队列：+ 添加当前动作，hover 右上角×删除，>1 时显示「导出全部」）----------
-  var batchList = [];        // [{id, dir, model}]：加入队列时的动作、方向与模型
+  var batchList = [];
+  var activeBatchItem = null; // 通过队列缩略图选中后，参数修改只写入这个条目
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
   var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
@@ -346,6 +347,52 @@
     var list = getMeta(modelId, true);
     for (var i = 0; i < list.length; i++) if (list[i].value === id) return list[i];
     return null;
+  }
+  function readBatchItem() {
+    return {
+      id: state.animId, dir: state.dir, model: state.model, rotation: state.rotation,
+      cameraHeight: state.cameraHeight, light: Number(ui.lightSlider.value), colors: ui.colorsToggle.checked
+    };
+  }
+  function loadBatchItem(item) {
+    state.cameraHeight = item.cameraHeight;
+    syncCameraHeightControl();
+    applyLightLevel(item.light);
+    ui.colorsToggle.checked = item.colors;
+    setBodyPartColors(item.colors);
+    return loadAnim(item.id, item.dir, item.rotation);
+  }
+  function batchItemTitle(item) {
+    var m = batchMeta(item.id, item.model);
+    var angle = normalizeRotation(directionAngle(item.dir) + item.rotation);
+    return (m ? m.label : item.id) + " · " + angle + "° · " + T().batchClickTip;
+  }
+  function captureBatchThumb() {
+    // 与 renderFrame 在同一事件中复制，避免 WebGL 在浏览器合成后清空缓冲区。
+    var source = renderer.domElement;
+    if (!source.width || !source.height || renderer.getContext().isContextLost()) return "";
+    try {
+      var thumb = document.createElement("canvas");
+      var scale = 96 / Math.max(source.width, source.height);
+      thumb.width = Math.max(1, Math.round(source.width * scale));
+      thumb.height = Math.max(1, Math.round(source.height * scale));
+      thumb.getContext("2d").drawImage(source, 0, 0, thumb.width, thumb.height);
+      return thumb.toDataURL("image/png");
+    } catch (e) {
+      return "";
+    }
+  }
+  function saveActiveBatchItem() {
+    if (!activeBatchItem || batchActive || exporting) return;
+    Object.assign(activeBatchItem, readBatchItem());
+    var el = document.querySelector("#batch-list .batch-item.on");
+    if (el) el.title = batchItemTitle(activeBatchItem);
+    var thumb = captureBatchThumb();
+    if (!thumb) return;
+    activeBatchItem.thumb = thumb;
+    var img = el && el.querySelector("img");
+    if (img) img.src = thumb;
+    else if (el) renderBatchBar();
   }
   function batchSummary() {
     var names = batchList.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
@@ -358,30 +405,29 @@
     if (!listEl) return;
     listEl.innerHTML = "";
     batchList.forEach(function (item, i) {
-      var m = batchMeta(item.id, item.model);
-      var label = m ? m.label : item.id;
       var el = document.createElement("div");
-      el.className = "batch-item" + (item.id === state.animId && item.dir === state.dir && (item.model || "mannequin") === state.model ? " on" : "");
+      el.className = "batch-item" + (item === activeBatchItem ? " on" : "");
       el.dataset.testid = "batch-item";
-      el.title = label + " · " + tDir(item.dir) + " · " + T().batchClickTip;
-      var thumb = getThumb(item.id, item.model);
+      el.title = batchItemTitle(item);
+      var thumb = item.thumb || getThumb(item.id, item.model);
       el.innerHTML = (thumb
         ? '<img src="' + thumb + '" alt="" draggable="false">'
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
-      el.addEventListener("click", function () { // 点击队列缩略图 = 切换到该模型与动作（加入时朝向）
+      el.addEventListener("click", function () {
         if (batchActive) return;
         var itemModel = item.model || "mannequin";
         if (itemModel !== state.model) {
           switchModel(itemModel, { skipReload: true });
           buildTabs(); buildDirs(); buildList();
         }
-        loadAnim(item.id, item.dir);
-        renderBatchBar();
+        activeBatchItem = item;
+        loadBatchItem(item);
       });
       el.querySelector(".batch-x").addEventListener("click", function (e) {
         e.stopPropagation();
         if (batchActive) return;
+        if (activeBatchItem === item) activeBatchItem = null;
         batchList.splice(i, 1);
         renderBatchBar();
       });
@@ -396,15 +442,19 @@
     add.setAttribute("aria-label", T().batchAddTip);
     add.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
     add.addEventListener("click", function () {
-      if (batchActive || !state.animId) return;
+      if (batchActive || exporting || !state.anim) return;
+      var item = readBatchItem();
       for (var j = 0; j < batchList.length; j++) {
-        if (batchList[j].id === state.animId && batchList[j].dir === state.dir && (batchList[j].model || "mannequin") === state.model) { // 重复添加：闪一下已有项
+        var queued = batchList[j];
+        if (Object.keys(item).every(function (key) { return queued[key] === item[key]; })) {
           var exist = listEl.children[j];
           if (exist) { exist.classList.remove("flash"); void exist.offsetWidth; exist.classList.add("flash"); }
           return;
         }
       }
-      batchList.push({ id: state.animId, dir: state.dir, model: state.model });
+      renderFrame();
+      item.thumb = captureBatchThumb();
+      batchList.push(item);
       renderBatchBar();
     });
     listEl.appendChild(add);
@@ -451,11 +501,10 @@
     batchActive = true;
     batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
     renderBatchBar(); // 禁用队列按钮
-    var saved = { // 在 runBatch 首行 pauseForExport 之后才快照：playing 用其返回值（原始播放态）
-      model: state.model, animId: state.animId, dir: state.dir, anim: state.anim, frame: state.frame,
-      rotation: state.rotation, cameraHeight: state.cameraHeight,
+    var saved = Object.assign(readBatchItem(), {
+      frame: state.frame,
       playing: was, standing: state.standing, editJoints: state.editJoints
-    };
+    });
     var sub = document.getElementById("dlg-sub");
     var i = 0;
     modalEl().classList.add("show");
@@ -468,12 +517,10 @@
           buildTabs(); buildDirs(); buildList();
         }
         state.playing = saved.playing; state.standing = saved.standing;
-        loadAnim(saved.animId, saved.dir); // 内部含 frameCamera+renderFrame+restartTimer+updateAnimDesc
-        state.frame = saved.frame; state.rotation = saved.rotation;
-        state.cameraHeight = saved.cameraHeight; state.editJoints = saved.editJoints;
-        if (ui.rotationSlider) ui.rotationSlider.value = String(state.rotation || 0);
-        if (ui.cameraHeightSlider) ui.cameraHeightSlider.value = String(state.cameraHeight || 0);
-        if (state.anim) { frameCamera(state.anim); renderFrame(); }
+        loadBatchItem(saved);
+        state.frame = saved.frame;
+        state.editJoints = saved.editJoints;
+        renderFrame();
         if (ui.playBtn) ui.playBtn.classList.toggle("paused", !state.playing);
         hideProgress();
         modalEl().classList.remove("show");
@@ -484,14 +531,22 @@
       var item = list[i]; i++;
       var itemModel = item.model || "mannequin";
       if (itemModel !== state.model) switchModel(itemModel, { skipReload: true, silentPersist: true, silentNotify: true });
-      if (!loadAnim(item.id, item.dir)) { next(); return; }
+      if (!loadBatchItem(item)) { next(); return; }
       pauseForExport(); // loadAnim 内部 restartTimer，这里再次停播
       if (sub) sub.textContent = (mode === "action-table" ? T().actionTableExport : batchSummary()) + " · " + i + " / " + list.length;
       if (kind === "four" || kind === "eight") {
         var n = state.anim.f.length;
         state.frame = Math.floor((n - 1) / 2); // 批量方向图取中间帧（与缩略图一致）
       }
-      exportDoneCb = next; // 单项导出完成后续接下一项
+      var firstFile = batchCollect.files.length;
+      exportDoneCb = function () {
+        // 同动作、同基准朝向的条目可能产出同名文件，按队列顺序加前缀。
+        var prefix = String(i).padStart(2, "0") + ".";
+        for (var j = firstFile; j < batchCollect.files.length; j++) {
+          batchCollect.files[j].name = prefix + batchCollect.files[j].name;
+        }
+        next();
+      };
       if (kind === "video") exportVideo(mode);
       else if (kind === "frames") exportFrames(mode);
       else if (kind === "sheet") exportSpriteSheet(mode);
@@ -517,7 +572,7 @@
     tableButton.addEventListener("click", function () {
       if (!state.animId) return;
       if (batchList.length > 9) { alert(T().actionTableLimit); return; }
-      var items = batchList.length ? batchList : [{ id: state.animId, dir: state.dir, model: state.model }];
+      var items = batchList.length ? batchList : [readBatchItem()];
       document.getElementById("dlg-title").textContent = T().actionTableExport;
       runBatch("video", "action-table", items);
     });

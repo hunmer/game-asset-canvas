@@ -11,8 +11,8 @@
  *   iframe→父  turntable:generate-video { reference }            请求生成 360° 环绕视频
  *   iframe→父  turntable:export-character { character }          输出角色转身帧到节点
  *   iframe→父  turntable:request-add-references {}               请求上传参考图
- *   iframe→父  turntable:collected-state { characters, settings } 关闭前状态回传
- *   父→iframe  turntable:init { references, characters, settings } 初始化全量状态
+ *   iframe→父  turntable:collected-state { characters, settings } 关闭前状态回传（settings 含 bgTheme/uiTheme）
+ *   父→iframe  turntable:init { references, characters, settings } 初始化全量状态（settings 恢复 bgTheme/uiTheme）
  *   父→iframe  turntable:references { references }               参考图列表更新
  *   父→iframe  turntable:progress { busy, message, referenceId }  生成流程进度
  *   父→iframe  turntable:character-added { character }           新角色加入
@@ -56,6 +56,7 @@ const state = {
 const view = {
   mode: 'cutout', // 'cutout' | 'video'
   bgTheme: 'dark',
+  uiTheme: 'light', // 'light' | 'dark'（UI 主题；舞台背景 bgTheme 独立）
   yaw: 0,
   zoom: 1,
   panY: 0,
@@ -93,10 +94,10 @@ const exportBtn = $('export-btn');
 const hintEl = $('hint');
 const charListEl = $('char-list');
 const charEmptyEl = $('char-empty');
-const refListEl = $('ref-list');
-const refEmptyEl = $('ref-empty');
+const refWidgetEl = $('ref-widget');
 const badgeTitleEl = $('badge-title');
 const stageGuideEl = $('stage-guide');
+const themeBtn = $('theme-btn');
 const swatches = Array.from(document.querySelectorAll('.swatch'));
 
 /* ---------------- 几何 / 角度 ---------------- */
@@ -372,27 +373,53 @@ function renderHUD() {
 /* ---------------- 列表渲染 ---------------- */
 
 function renderRefList() {
-  refListEl.innerHTML = '';
-  refEmptyEl.style.display = state.references.length ? 'none' : '';
-  state.references.forEach((ref) => {
-    const busyOnThis = state.busy.active && state.busy.referenceId === ref.id;
-    const busyAny = state.busy.active;
-    const card = document.createElement('div');
-    card.className = 'ref-card' + (busyOnThis ? ' processing' : '');
-    card.dataset.id = ref.id;
-    card.innerHTML = `
-      <div class="ref-thumb"><img src="${escapeHtml(ref.url)}" alt="" loading="lazy" draggable="false"></div>
-      <div class="ref-meta"><span class="ref-name" title="${escapeHtml(ref.name)}">${escapeHtml(ref.name)}</span></div>
-      <button class="ref-gen btn small" type="button" ${busyAny ? 'disabled' : ''}>${busyOnThis ? '⏳ 处理中' : '🎬 生成视频'}</button>
+  refWidgetEl.classList.toggle('processing', state.busy.active);
+  if (!state.references.length) {
+    refWidgetEl.innerHTML = `
+      <div class="ref-drop" role="button" tabindex="0" title="上传人物参考图">
+        <span class="drop-icon">＋</span>
+        <span>上传人物参考图</span>
+        <span class="drop-sub">点击选择 · 正面立绘、纯色背景更佳</span>
+      </div>
     `;
-    card.querySelector('.ref-gen').addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (state.busy.active) return;
-      postToHost('turntable:generate-video', {
-        reference: { id: ref.id, url: ref.url, name: ref.name },
-      });
+    const drop = refWidgetEl.querySelector('.ref-drop');
+    const pick = () => postToHost('turntable:request-add-references', {});
+    drop.addEventListener('click', pick);
+    drop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pick();
+      }
     });
-    refListEl.appendChild(card);
+    return;
+  }
+  // 单一上传组件：只展示最新一张参考图（不展示历史列表）
+  const ref = state.references[state.references.length - 1];
+  const total = state.references.length;
+  const busyAny = state.busy.active;
+  refWidgetEl.innerHTML = `
+    <div class="ref-current">
+      <div class="ref-thumb"><img src="${escapeHtml(ref.url)}" alt="" loading="lazy" draggable="false"></div>
+      <div class="ref-meta">
+        <span class="ref-name" title="${escapeHtml(ref.name)}">${escapeHtml(ref.name)}</span>
+        ${total > 1 ? `<span class="ref-count">共 ${total} 张 · 使用最新</span>` : ''}
+      </div>
+    </div>
+    <div class="ref-actions">
+      <button class="btn primary small" type="button" ${busyAny ? 'disabled' : ''}>${busyAny ? '⏳ 生成中…' : '🎬 生成视频'}</button>
+      <button class="btn small" type="button" ${busyAny ? 'disabled' : ''}>更换</button>
+    </div>
+  `;
+  const [genBtn, changeBtn] = refWidgetEl.querySelectorAll('.ref-actions .btn');
+  genBtn.addEventListener('click', () => {
+    if (state.busy.active) return;
+    postToHost('turntable:generate-video', {
+      reference: { id: ref.id, url: ref.url, name: ref.name },
+    });
+  });
+  changeBtn.addEventListener('click', () => {
+    if (state.busy.active) return;
+    postToHost('turntable:request-add-references', {});
   });
 }
 
@@ -578,6 +605,7 @@ function applyInit(payload) {
   frameCache.clear();
   state.activeIndex = state.characters.length ? 0 : -1;
   if (payload?.settings?.bgTheme) setBgTheme(payload.settings.bgTheme);
+  setUiTheme(payload?.settings?.uiTheme);
   const char = state.characters[state.activeIndex];
   if (char) {
     ensureCutoutLoaded(char);
@@ -614,6 +642,13 @@ function setBgTheme(theme) {
   document.body.classList.remove('bg-dark', 'bg-light', 'bg-aurora', 'bg-checker');
   document.body.classList.add(`bg-${theme}`);
   swatches.forEach((s) => s.classList.toggle('active', s.dataset.bg === theme));
+}
+
+function setUiTheme(theme) {
+  view.uiTheme = theme === 'dark' ? 'dark' : 'light';
+  document.body.dataset.uiTheme = view.uiTheme;
+  themeBtn.textContent = view.uiTheme === 'dark' ? '☀️' : '🌙';
+  themeBtn.title = view.uiTheme === 'dark' ? '切换亮色主题' : '切换暗色主题';
 }
 
 /* ---------------- 视图杂项 ---------------- */
@@ -754,6 +789,8 @@ swatches.forEach((s) => {
   s.addEventListener('click', () => setBgTheme(s.dataset.bg));
 });
 
+themeBtn.addEventListener('click', () => setUiTheme(view.uiTheme === 'dark' ? 'light' : 'dark'));
+
 window.addEventListener('resize', () => {
   resizeCanvas();
 });
@@ -789,7 +826,7 @@ window.addEventListener('message', (event) => {
           direction: c.direction || 1,
           sourceVideo: c.sourceVideo || null,
         })),
-        settings: { bgTheme: view.bgTheme },
+        settings: { bgTheme: view.bgTheme, uiTheme: view.uiTheme },
       });
       break;
     }
@@ -806,5 +843,6 @@ renderRefList();
 renderCharList();
 updateBadge();
 updateStageGuide();
+setUiTheme(view.uiTheme);
 modeBtn.classList.add('active');
 postToHost('turntable:ready', {});

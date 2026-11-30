@@ -44,8 +44,11 @@ import useSettings from '../hooks/useSettings';
 /** 默认环绕提示词：demo 验证过的「瞬间冻结 + 相机环绕」策略（首尾同帧 360°） */
 const DEFAULT_ORBIT_PROMPT = [
   '环绕镜头 360°：人物保持完全静止，只有镜头绕人物匀速旋转一周，首帧与尾帧是同一个正面画面。',
-  '人物姿态、服装、配色、光照与纯色背景全程保持完全一致，无镜头推拉，无运动模糊。',
-  'One frozen instant. Only the camera moves.',
+  '全程使用均匀的纯绿幕背景（chroma key green #00FF00），绿幕平整无褶皱、无暗角，人物不与绿幕边缘相交。',
+  '绿幕必须铺满整个画幅：每一帧从上到下、从左到右所有边缘都是纯绿色，不允许黑边、白边或任何画幅留白（letterbox/pillarbox），画幅比例按设定比例完整输出。',
+  '人物姿态、服装、配色、光照全程保持完全一致，无镜头推拉，无运动模糊。',
+  '人物全身无投影：脚底无接触阴影，绿幕上无人物影子，无地面反射，人物底部完整悬浮于纯绿幕中，便于抠像。',
+  'One frozen instant. Only the camera moves. Chroma green fills the entire frame edge to edge — no black bars, no letterbox, no shadows.',
 ].join('\n');
 
 /** 环绕提示词的 HTML 形态（TextVariableEditor 按 HTML 解析，换行需转 <br>） */
@@ -332,15 +335,22 @@ export default function SpriteTurntableDialog({
     }
   }, [settings, postToIframe]);
 
-  /** 视频表单关闭（取消 / 提交成功后 NodeExecuteDialog 自动 onClose）：仅 params 阶段回落 idle */
+  /**
+   * 视频表单关闭。两个触发源要区分（闭包里的 phase 可能还是提交前的 'params'，
+   * 不能用它判断——setPhase('matting') 是排队中的异步更新）：
+   * - 提交成功后 NodeExecuteDialog 自动 onClose：pipeline 已有 videoUrl（或生成仍在途
+   *   generatingRef），保留流水线让它进入抠绿幕；函数式 setPhase 不覆盖已排队的 'matting'
+   * - 用户主动取消（未产出视频）：终止流水线回 idle
+   */
   const closeParamsForm = useCallback(() => {
-    if (phase === 'params') {
+    setPhase((p) => (p === 'matting' ? p : 'idle'));
+    const pipeline = pipelineRef.current;
+    if (pipeline && !pipeline.videoUrl && !generatingRef.current) {
       pipelineRef.current = null;
       setPendingReference(null);
-      setPhase('idle');
     }
     setErrorMsg('');
-  }, [phase]);
+  }, []);
 
   // ---------------- 帧编辑器（抠绿幕）回传 ----------------
 
@@ -563,6 +573,13 @@ export default function SpriteTurntableDialog({
           editorState={editorState?.frameStates?.[pipelineRef.current.charId]}
           inputImages={[]}
           inputVideos={pipelineRef.current?.videoUrl ? [pipelineRef.current.videoUrl] : []}
+          presetParams={{
+            // 转台按「总帧数均分 360°」查表：72 帧 = 每 5° 一帧；帧率由视频时长换算
+            frameCount: 72,
+            format: 'png-zip',
+            lockFps: true,
+            lockFormat: true,
+          }}
         />
       )}
     </>
