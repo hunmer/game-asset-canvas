@@ -22,11 +22,15 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "d794225fe7b24a801f2d47e94d743eab",
+  "md5": "169be41ace995b1c3ef5678607153631",
   "files": [
     {
       "path": "manifest.json",
       "md5": "3dff535db1c63b3c5179170e62000e33"
+    },
+    {
+      "path": "dist/index.cjs",
+      "md5": "d5175c22b00ecf9887e45bbe683b0a9e"
     },
     {
       "path": "src/CLAUDE.md",
@@ -2129,58 +2133,6 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/gpt-anime-denoise/.gitignore",
-      "md5": "3591244ad1935b7d721d7edcbdd6fd2b"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/LICENSE",
-      "md5": "9ffb49636782a5bccc519738687ebeeb"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/README.md",
-      "md5": "8cfd15f4ea05bc4db05fe17e13e2eee8"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/SKILL.md",
-      "md5": "d6785b67ae06cdf523d597066439634c"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/anime_denoise_node.py",
-      "md5": "81d25473bd9ec92756f6d376f285347a"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/animeseg.py",
-      "md5": "b41e8b881a70064056297ea0130f4c5d"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/app/icon.ico",
-      "md5": "32750f628128132c5c7f4c47c3626366"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/app/index.html",
-      "md5": "d70685a3d26f9c85dc8a69a72ff1a552"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/denoise.py",
-      "md5": "41b540bf1afab5becd35097d4727dff8"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/denoise_app.py",
-      "md5": "d89df06a2353c46740fb57fa7129a1f1"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/requirements.txt",
-      "md5": "9c20c3a406da6f085ef3498617516411"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/setup_env.py",
-      "md5": "e9349a2a8b042e051e21a78ef1adf9a6"
-    },
-    {
-      "path": "src/vendor/gpt-anime-denoise/去噪工具.bat",
-      "md5": "94b92116d781726b2d2ba8683846982d"
-    },
-    {
       "path": "src/vendor/gridcut-studio/dist/assets/index-D5XaTiZs.js",
       "md5": "ba8b335b2166a2579fa6ee8f1ff6f1a9"
     },
@@ -4121,18 +4073,6 @@
       "md5": "7558e3220f8044cea46b0a99be7157df"
     },
     {
-      "path": "src/vendor/pixellab-anim/.store-cache/bandai-tree.json",
-      "md5": "85ddc87eba58d35d2396e38f2eaa55ba"
-    },
-    {
-      "path": "src/vendor/pixellab-anim/.store-cache/cmu-index.json",
-      "md5": "bda3c7926ba42994be24c870c80963f8"
-    },
-    {
-      "path": "src/vendor/pixellab-anim/.store-cache/cmu-tree.json",
-      "md5": "4eb6d2bd41b78dfa584ab68dcbb12416"
-    },
-    {
       "path": "src/vendor/pixellab-anim/README.md",
       "md5": "17a9afc66ac2304de687b2c39db773c6"
     },
@@ -5614,7 +5554,7 @@
     },
     {
       "path": "README.md",
-      "md5": "d2621f8e4484e7ce04cee981d24fb848"
+      "md5": "fa03bf5c4f53841e2ead928868954eb4"
     }
   ],
   "development": [

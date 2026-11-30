@@ -18,8 +18,13 @@ Flow Spaces 会拉取仓库根的 `manifest.json`（轻量元数据），安装�
 
 ## 构建产物
 
+在画布仓库执行，`--dir` 填写 Flow Spaces 主仓库路径。
+
 ```bash
-node pack.mjs   # 或 pnpm build
+pnpm --dir "/absolute/path/to/flow_spaces" mini-app:build "$PWD"
+node pack.mjs
 ```
 
-读取现有 `manifest.json`，生成 `files.json` 文件清单和 `checksums.json`。清单覆盖 manifest.json + src/** + README.md + 图标资产。修改源码后请重跑并提交这两个产物。
+先将新增的运行资源纳入 Git，再运行 `pack.mjs`。发布时一起提交 `dist/`、`files.json` 和 `checksums.json`。商店默认使用 `dist/index.cjs`，安装开发版时可下载源码。
+
+图片去噪引擎依赖 `src/vendor/gpt-anime-denoise` 子模块。本地开发使用已检出该子模块的画布目录。

@@ -12,6 +12,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from '
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const repoDir = fileURLToPath(new URL('.', import.meta.url));
 
@@ -25,7 +26,7 @@ const KEEP_FIELDS = [
   'enabledPlugins', 'enableAgents', 'icon', 'avatarUrl', 'backgroundUrl',
 ];
 
-// ---- Folder walk（跳过运行时数据/依赖/构建产物） ----
+// ---- Folder walk（跳过运行时数据和本地依赖） ----
 // examples：上游 demo 图（gpt-anime-denoise 16MB，运行时不需要）；__pycache__/venv/outputs：Python 运行产物
 // data：运行时数据目录（src/data、根 data 205M）不进安装包；但 vendor 应用的 dist/data
 // 是随构建产物发布的静态资产（如 spine-editor 的角色库 mainData.json），必须保留。
@@ -52,12 +53,22 @@ function walkFiles(root) {
 const diskManifest = JSON.parse(readFileSync(join(repoDir, 'manifest.json'), 'utf-8'));
 
 // 安装文件清单：manifest.json（磁盘原版——GitHub raw 上即此文件，本地运行需要）
-// + src/** + README.md + manifest 引用的松散资产（icon / avatar / background）
+// + 根目录 dist + 已纳入 Git 的 src 文件 + README.md + manifest 引用的资产
 const entries = [
   { name: 'manifest.json', data: readFileSync(join(repoDir, 'manifest.json')) },
 ];
+for (const asset of ['index.cjs', 'index.css']) {
+  const name = `dist/${asset}`;
+  const path = join(repoDir, name);
+  if (existsSync(path)) entries.push({ name, data: readFileSync(path) });
+}
+// GitHub raw 只能获取本仓库文件。忽略缓存和子模块内的文件，避免安装时请求到 404。
+const publishedSrc = new Set(execFileSync('git', ['ls-files', '-z', '--', 'src'], {
+  cwd: repoDir, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
+}).split('\0'));
 for (const { rel, full } of walkFiles(join(repoDir, 'src'))) {
-  entries.push({ name: `src/${rel}`, data: readFileSync(full) });
+  const name = `src/${rel}`;
+  if (publishedSrc.has(name)) entries.push({ name, data: readFileSync(full) });
 }
 for (const extra of ['README.md']) {
   const p = join(repoDir, extra);
