@@ -42,6 +42,7 @@
   function setRotationAngle(angle) {
     state.rotation = normalizeRotation(angle - directionAngle(state.dir));
     syncRotationControls();
+    if (state.anim) frameCamera(state.anim);
     renderFrame();
     saveActiveBatchItem();
     notifySelection();
@@ -84,6 +85,15 @@
       setBodyPartColors(ui.colorsToggle.checked);
       renderFrame();
       saveActiveBatchItem();
+    });
+    var groundToggle = document.getElementById("ground-toggle");
+    var groundKey = "pixellab-anim-show-ground";
+    try { state.showGround = localStorage.getItem(groundKey) === "1"; } catch (e) {}
+    groundToggle.checked = state.showGround;
+    groundToggle.addEventListener("change", function () {
+      state.showGround = groundToggle.checked;
+      try { localStorage.setItem(groundKey, state.showGround ? "1" : "0"); } catch (e) {}
+      renderFrame();
     });
     ui.rotationSlider = document.getElementById("free-rotation-slider");
     if (ui.rotationSlider) ui.rotationSlider.addEventListener("input", function () {

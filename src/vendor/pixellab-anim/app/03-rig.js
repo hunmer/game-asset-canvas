@@ -1,6 +1,6 @@
 /* ===== app/03-rig.js · FBX 骨架构建、克隆重绑、分区着色与姿态应用 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // ---------- FBX 骨架（照搬 MannequinBody，扩展多模型支持：mannequin / chibi）----------
-  var rig = null; // 当前激活 rig: {id, group, bones, map, restPose, legLength, bodyHeight, hipHeightRatio, scaleMode, cameraPad, material, partMaterial}
+  var rig = null; // 当前激活骨架与模型
   var rigs = {};  // modelId → rig 缓存（按需构建，切模型零重复解析）
   var MIXAMO_MAP = {
     root: "mixamorigHips", neck: "mixamorigNeck", head: "mixamorigHead",
@@ -12,7 +12,6 @@
   var RIG_PROFILES = {
     mannequin: {
       scaleMode: "leg",
-      cameraPad: 1,
       map: {
         root: "rootx", neck: "neckx", head: "headx",
         thighL: "thigh_stretchl", legL: "leg_stretchl", footL: "footl",
@@ -25,7 +24,6 @@
       scaleMode: "height",
       heightOverLeg: 2.8778, // 对齐标准人偶总高（mannequin 226.32 / 78.64）
       targetHipRatio: 0.370, // 标准人偶髋高占总高比，用于脚底对齐同一地平面
-      cameraPad: 1.12,
       skipShoulderAlign: true, // 二头身锁骨保持 rest 角度，避免上翻拉扯胸腔两侧
       cleanTorsoWeights: true, // 清洗 Mixamo T-Pose 渗入腋下/肋部的手臂与锁骨权重，消除两侧凸起
       map: MIXAMO_MAP
@@ -34,14 +32,12 @@
       scaleMode: "height",
       heightOverLeg: 2.8778,
       targetHipRatio: 0.370,
-      cameraPad: 1.06,
       map: MIXAMO_MAP
     },
     normal: {
       scaleMode: "height",
       heightOverLeg: 2.8778,
       targetHipRatio: 0.370,
-      cameraPad: 1.06,
       map: MIXAMO_MAP
     }
   };
@@ -209,7 +205,6 @@
       scaleMode: profile.scaleMode || "leg",
       heightOverLeg: profile.heightOverLeg || 2.8778,
       targetHipRatio: profile.targetHipRatio || 0.370,
-      cameraPad: profile.cameraPad || 1,
       skipShoulderAlign: !!profile.skipShoulderAlign,
       material: mat, partMaterial: partMaterial
     };
@@ -276,13 +271,9 @@
       bones[k].position.copy(rig.restPose[k].position);
     });
     rig.group.position.set(0, 0, 0);
-    var legLen = function (side) {
-      return joints[side + " HIP"].distanceTo(joints[side + " KNEE"]) + joints[side + " KNEE"].distanceTo(joints[side + " LEG"]);
-    };
-    var avgLeg = (legLen("LEFT") + legLen("RIGHT")) / 2;
     var scale = rig.scaleMode === "height"
-      ? (avgLeg * rig.heightOverLeg) / rig.bodyHeight
-      : avgLeg / rig.legLength;
+      ? (REFERENCE_LEG_LENGTH * rig.heightOverLeg) / rig.bodyHeight
+      : REFERENCE_LEG_LENGTH / rig.legLength;
     rig.group.scale.setScalar(scale);
     rig.group.updateMatrixWorld(true);
 

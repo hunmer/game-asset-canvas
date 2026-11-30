@@ -26,6 +26,7 @@
     if (camLbl) camLbl.textContent = T().cameraHeight;
     var bodyLbl = document.getElementById("body-colors-label");
     if (bodyLbl) bodyLbl.textContent = T().bodyColors;
+    document.getElementById("ground-label").textContent = T().showGround;
     var standBtn = document.getElementById("stand-btn");
     if (standBtn) { standBtn.title = T().standBtn; standBtn.setAttribute("aria-label", T().standBtn); }
     var jointTitle = document.getElementById("joint-panel-title");

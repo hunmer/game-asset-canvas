@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "efdeb902b0324e9105f19d391839ac26",
+  "md5": "4bd0b649069efe5d6840b54d762eb413",
   "files": [
     {
       "path": "manifest.json",
@@ -4082,27 +4082,27 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/01-math.js",
-      "md5": "2ccfe4b1f837117de41de9eb45f90335"
+      "md5": "34c5698ae16788ea803914fc25bb3afc"
     },
     {
       "path": "src/vendor/pixellab-anim/app/02-scene.js",
-      "md5": "fd6c09c7005dace7f031fcfd3e808ebb"
+      "md5": "f7dec0d0e3a41e288942ddc3724de848"
     },
     {
       "path": "src/vendor/pixellab-anim/app/03-rig.js",
-      "md5": "be1647d877d4157d7a48f431d1c6344a"
+      "md5": "6868b3a944ca997cdf03ae6a6cf5d7f9"
     },
     {
       "path": "src/vendor/pixellab-anim/app/04-camera.js",
-      "md5": "bd851e4c4624dbe583d8e8fa26028fb9"
+      "md5": "dea38382978afd9bb80b8230300343a8"
     },
     {
       "path": "src/vendor/pixellab-anim/app/05-player.js",
-      "md5": "d7495cabb29ca5405c2ce98ba345341c"
+      "md5": "a202a28b15149a9744fc6b8345886bf1"
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
-      "md5": "6e919f71767a070e24b61a982aa99a24"
+      "md5": "330b967801501aadb5d355a19e5e1e85"
     },
     {
       "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
@@ -4118,7 +4118,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/10-import.js",
-      "md5": "f2a4c1a09848f64177393d759269a2ee"
+      "md5": "0b727ca99d0bce0a1b3a7a99404c1960"
     },
     {
       "path": "src/vendor/pixellab-anim/app/10a-bvh-store.js",
@@ -4126,19 +4126,19 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/11-controls.js",
-      "md5": "a3df837d03e2dbdf49723edf23b97b1d"
+      "md5": "13de773d95eea589c25731619f759c89"
     },
     {
       "path": "src/vendor/pixellab-anim/app/12-apply-lang.js",
-      "md5": "14b044bea5bf967da5282443ad4b6c49"
+      "md5": "cae4ff58135127d7aa8b522cef6f92cd"
     },
     {
       "path": "src/vendor/pixellab-anim/app/13-export.js",
-      "md5": "62c857650976021fc4082dba405d6f82"
+      "md5": "c538ce9204deba99bcb3b2263d7dc5e3"
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
-      "md5": "b66c5819d06013a5c8162ee7900a8840"
+      "md5": "02456177e837e647d74a23bb420f4308"
     },
     {
       "path": "src/vendor/pixellab-anim/build.cjs",
@@ -4698,7 +4698,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
-      "md5": "62752ccf9b707a7b432353d252d5977d"
+      "md5": "401a5e08d5add88a2886e9482a1ac6ef"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.md",
@@ -4766,7 +4766,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/template.html",
-      "md5": "3f9df27a5d375fff86840b21e44bc993"
+      "md5": "da7a2ca242c247a50af0f6a1090b66fe"
     },
     {
       "path": "src/vendor/pixellab-anim/thumbs/archery-shot.png",

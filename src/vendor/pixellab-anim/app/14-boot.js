@@ -74,7 +74,7 @@
     window.__switchModel = function (id) { return switchModel(id); };
     // 缩略图截取钩子（供 gen-thumbs.cjs 无头批量生成用，也可手动调试）：
     // __captureThumb(id, frameIdx?, size?) → dataURL；frameIdx 省略时取中间帧；
-    // 取景只按当前帧包围球收紧（不按整段动画），保证缩略图主体大小一致。
+    // 取景按当前帧居中，缩放与预览一致。
     window.__captureThumb = function (id, frameIdx, size, modelId) {
       var S = size || 128;
       var saved = {
@@ -96,8 +96,8 @@
         renderer.setSize(S, S, false);
         var n = state.anim.f.length;
         state.frame = (frameIdx != null) ? Math.max(0, Math.min(frameIdx, n - 1)) : Math.floor((n - 1) / 2); // 中间时间点
-        frameCamera({ t: state.anim.t, f: [state.anim.f[state.frame]] }); // 仅按当前帧取景
-        renderFrame();
+        frameCamera({ t: state.anim.t, f: [state.anim.f[state.frame]] }, 1);
+        renderFrame(true);
         return renderer.domElement.toDataURL("image/png");
       } finally {
         if (saved.model && saved.model !== state.model) switchModel(saved.model, { skipReload: true, silentPersist: true, silentNotify: true });

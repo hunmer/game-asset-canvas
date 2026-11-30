@@ -58,8 +58,8 @@
   function closeExport() { if (!exporting && !batchActive) modalEl().classList.remove("show"); }
 
   function finishExport(was) {
-    state.frame = 0; renderFrame();
     exporting = false;
+    state.frame = 0; renderFrame();
     if (!batchActive) { // 批量模式下不关对话框、不恢复播放，交给循环继续下一项
       hideProgress();
       modalEl().classList.remove("show");
@@ -134,6 +134,8 @@
     if (!mime) { alert(T().errNoRecorder); return; }
     exporting = true;
     var was = pauseForExport();
+    state.frame = 0;
+    renderFrame(); // 开始捕获前先绘制不带预览地面的画面
     var stream = renderer.domElement.captureStream(60);
     var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
     var chunks = [];
@@ -332,8 +334,8 @@
       renderer.setPixelRatio(ratio);
       renderer.setSize(size.x, size.y, false);
       camera.copy(savedCamera);
-      renderFrame();
       exporting = false;
+      renderFrame();
       if (!batchActive) resumeAfterExport(was);
       notifyExportDone();
     }

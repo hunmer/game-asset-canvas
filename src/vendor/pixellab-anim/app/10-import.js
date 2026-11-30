@@ -28,6 +28,13 @@
   }
   function registerImportedMotion(id, anim, model) {
     var data = getModelData(model);
+    var legLength = averageLegLength(toMap(anim.r));
+    if (Number.isFinite(legLength) && legLength > 0 && Math.abs(legLength - REFERENCE_LEG_LENGTH) > 1e-6) {
+      // 把外部动作的坐标单位对齐到内置动作，队列恢复时无需再次缩放。
+      var scale = REFERENCE_LEG_LENGTH / legLength;
+      function scaleFrame(frame) { return frame.map(function (value) { return value * scale; }); }
+      anim = { t: anim.t, r: scaleFrame(anim.r), f: anim.f.map(scaleFrame) };
+    }
     data.anims[animKey(id, "south")] = anim;
     var entry = { value: id, label: id.slice("import:".length) + T().importedSuffix, category: "Custom" };
     var at = data.meta.findIndex(function (m) { return m.value === id; });

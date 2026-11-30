@@ -1,5 +1,6 @@
 /* ===== app/01-math.js · 向量/四元数工具与骨骼对齐算法 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // ---------- 工具 ----------
+  var REFERENCE_LEG_LENGTH = 0.236; // 标准人偶动作库的站姿平均腿长
   function toMap(flat) { // 54 长扁平数组 → {label: Vector3}
     var out = {};
     for (var i = 0; i < LABELS.length; i++)
@@ -7,6 +8,13 @@
     return out;
   }
   function mid(a, b) { return a.clone().add(b).multiplyScalar(0.5); }
+  function averageLegLength(joints) {
+    function legLength(side) {
+      var knee = joints[side + " KNEE"];
+      return joints[side + " HIP"].distanceTo(knee) + knee.distanceTo(joints[side + " LEG"]);
+    }
+    return (legLength("LEFT") + legLength("RIGHT")) / 2;
+  }
   function headCenter(m) {
     var v = new THREE.Vector3();
     for (var i = 0; i < HEAD_LABELS.length; i++) v.add(m[HEAD_LABELS[i]]);

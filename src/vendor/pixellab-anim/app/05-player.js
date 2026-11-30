@@ -2,7 +2,7 @@
   // ---------- 状态与播放（照搬 ez 预览组件：125ms/帧）----------
   var state = {
     animId: null, dir: "south", model: "mannequin", exclusiveOnly: false, rotation: 0, cameraHeight: 0,
-    frame: 0, playing: true, standing: false, timer: null, speed: 1, stageRatio: 1,
+    frame: 0, playing: true, standing: false, timer: null, speed: 1, stageRatio: 1, showGround: false,
     editJoints: null, draggingJoint: null,
     anim: null // 当前动画数据 {t, r, f}
   };
@@ -100,7 +100,7 @@
     if (btn) btn.classList.add("active");
     syncRotationControls();
   }
-  function renderFrame() {
+  function renderFrame(omitGround) {
     if (!state.anim || !rig) return;
     var joints = state.editJoints || toMap(state.standing ? state.anim.r : state.anim.f[state.frame]);
     rig.group.rotation.y = 0;
@@ -109,6 +109,7 @@
     updateJointPanel(joints);
     rig.group.rotation.y = THREE.MathUtils.degToRad(state.rotation || 0); // 附加旋转：任何方向下生效
     rig.group.updateMatrixWorld(true);
+    previewGround.visible = state.showGround && !omitGround && !exporting && !batchActive;
     renderer.render(scene, camera);
     if (ui.slider) {
       if (ui.slider.max !== String(state.anim.f.length)) ui.slider.max = String(state.anim.f.length);

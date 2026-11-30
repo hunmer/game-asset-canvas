@@ -419,7 +419,14 @@
   </div>
   <div id="right">
     <div id="dir-row"><span class="lbl" id="dir-lbl">Direction</span><span id="dir-group" style="display:contents"></span><select id="model-select" data-testid="model-select" title="展示模型" aria-label="Model"><option value="mannequin" selected>标准人偶</option><option value="chibi">二头身</option><option value="head45">4.5头身</option><option value="normal">正常头身</option></select><select id="ratio-select" title="舞台比例" aria-label="Stage ratio"><option value="1" selected>1:1</option><option value="1.3333">4:3</option><option value="1.5">3:2</option><option value="1.7778">16:9</option><option value="0.75">3:4</option><option value="0.5625">9:16</option></select></div>
-    <div id="canvas-wrap"><div id="stage-box"><canvas id="scene"></canvas></div><aside id="joint-panel" aria-live="polite"><h2 id="joint-panel-title">关节角度</h2><div class="joint-list" id="joint-list"></div><div id="free-rotation-control"><div class="joint-row"><div class="joint-row-head"><span id="free-rotation-label">自由旋转</span><span class="joint-row-value" id="free-rotation-angle">0°</span></div><input type="range" id="free-rotation-slider" min="0" max="359" value="0" step="1" aria-label="Free rotation angle"></div></div><div class="joint-row" style="margin-top:14px;border-top:1px solid var(--line2);padding-top:12px"><div class="joint-row-head"><span id="camera-height-label">相机高度</span><span class="joint-row-value" id="camera-height-value">0°</span></div><input type="range" id="camera-height-slider" min="-45" max="45" value="0" step="1"></div><div class="joint-row"><div class="joint-row-head"><span id="light-label">灯光</span><span class="joint-row-value" id="light-value">30%</span></div><input type="range" id="light-slider" min="0" max="100" value="30" step="1"></div><label class="joint-row" style="cursor:pointer"><div class="joint-row-head"><span id="body-colors-label">身体分区着色</span><input type="checkbox" id="body-colors-toggle" style="cursor:pointer;accent-color:var(--teal);margin-left:auto;flex:none"></div></label><div class="joint-row" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:12px"><div class="joint-row-head" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="mini-btn" id="reset-edit-btn" type="button">重置</button></div><div id="edit-status" style="font-size:11px;color:var(--teal-text);min-height:15px;margin-top:4px"></div></div></aside></div>
+    <div id="canvas-wrap"><div id="stage-box"><canvas id="scene"></canvas></div><aside id="joint-panel" aria-live="polite"><h2 id="joint-panel-title">关节角度</h2><div class="joint-list" id="joint-list"></div><div id="free-rotation-control"><div class="joint-row"><div class="joint-row-head"><span id="free-rotation-label">自由旋转</span><span class="joint-row-value" id="free-rotation-angle">0°</span></div><input type="range" id="free-rotation-slider" min="0" max="359" value="0" step="1" aria-label="Free rotation angle"></div></div><div class="joint-row" style="margin-top:14px;border-top:1px solid var(--line2);padding-top:12px"><div class="joint-row-head"><span id="camera-height-label">相机高度</span><span class="joint-row-value" id="camera-height-value">0°</span></div><input type="range" id="camera-height-slider" min="-45" max="45" value="0" step="1"></div><div class="joint-row"><div class="joint-row-head"><span id="light-label">灯光</span><span class="joint-row-value" id="light-value">30%</span></div><input type="range" id="light-slider" min="0" max="100" value="30" step="1"></div><label class="joint-row" style="cursor:pointer"><div class="joint-row-head"><span id="body-colors-label">身体分区着色</span><input type="checkbox" id="body-colors-toggle" style="cursor:pointer;accent-color:var(--teal);margin-left:auto;flex:none"></div></label>
+      <label class="joint-row" style="cursor:pointer">
+        <div class="joint-row-head">
+          <span id="ground-label">显示地面</span>
+          <input type="checkbox" id="ground-toggle" style="cursor:pointer;accent-color:var(--teal);margin-left:auto;flex:none">
+        </div>
+      </label>
+      <div class="joint-row" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:12px"><div class="joint-row-head" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="mini-btn" id="reset-edit-btn" type="button">重置</button></div><div id="edit-status" style="font-size:11px;color:var(--teal-text);min-height:15px;margin-top:4px"></div></div></aside></div>
     <div id="controls">
       <button id="play-btn" title="Play / Pause"></button>
       <button id="stand-btn" class="hdr-btn" type="button" title="暂停动作" aria-label="暂停动作"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor"/></svg></button>
@@ -4427,6 +4434,7 @@ version 0.6.9
 
 /* ===== app/01-math.js · 向量/四元数工具与骨骼对齐算法 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // ---------- 工具 ----------
+  var REFERENCE_LEG_LENGTH = 0.236; // 标准人偶动作库的站姿平均腿长
   function toMap(flat) { // 54 长扁平数组 → {label: Vector3}
     var out = {};
     for (var i = 0; i < LABELS.length; i++)
@@ -4434,6 +4442,13 @@ version 0.6.9
     return out;
   }
   function mid(a, b) { return a.clone().add(b).multiplyScalar(0.5); }
+  function averageLegLength(joints) {
+    function legLength(side) {
+      var knee = joints[side + " KNEE"];
+      return joints[side + " HIP"].distanceTo(knee) + knee.distanceTo(joints[side + " LEG"]);
+    }
+    return (legLength("LEFT") + legLength("RIGHT")) / 2;
+  }
   function headCenter(m) {
     var v = new THREE.Vector3();
     for (var i = 0; i < HEAD_LABELS.length; i++) v.add(m[HEAD_LABELS[i]]);
@@ -4475,9 +4490,25 @@ version 0.6.9
   dirLight.position.set(1.5, 3, 2.5);
   scene.add(dirLight);
 
+  var previewGround = new THREE.Group();
+  previewGround.name = "preview-ground";
+  previewGround.position.y = -0.43; // 对齐标准站姿的脚底
+  previewGround.visible = false;
+  var groundSurface = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
+    color: 0x72839b, side: THREE.DoubleSide, transparent: true, opacity: 0.16, depthWrite: false
+  }));
+  groundSurface.rotation.x = -Math.PI / 2;
+  previewGround.add(groundSurface);
+  var groundGrid = new THREE.GridHelper(4, 20, 0x8298b3, 0x55677f);
+  groundGrid.material.transparent = true;
+  groundGrid.material.opacity = 0.55;
+  groundGrid.material.depthWrite = false;
+  groundGrid.renderOrder = 1;
+  previewGround.add(groundGrid);
+  scene.add(previewGround);
 /* ===== app/03-rig.js · FBX 骨架构建、克隆重绑、分区着色与姿态应用 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // ---------- FBX 骨架（照搬 MannequinBody，扩展多模型支持：mannequin / chibi）----------
-  var rig = null; // 当前激活 rig: {id, group, bones, map, restPose, legLength, bodyHeight, hipHeightRatio, scaleMode, cameraPad, material, partMaterial}
+  var rig = null; // 当前激活骨架与模型
   var rigs = {};  // modelId → rig 缓存（按需构建，切模型零重复解析）
   var MIXAMO_MAP = {
     root: "mixamorigHips", neck: "mixamorigNeck", head: "mixamorigHead",
@@ -4489,7 +4520,6 @@ version 0.6.9
   var RIG_PROFILES = {
     mannequin: {
       scaleMode: "leg",
-      cameraPad: 1,
       map: {
         root: "rootx", neck: "neckx", head: "headx",
         thighL: "thigh_stretchl", legL: "leg_stretchl", footL: "footl",
@@ -4502,7 +4532,6 @@ version 0.6.9
       scaleMode: "height",
       heightOverLeg: 2.8778, // 对齐标准人偶总高（mannequin 226.32 / 78.64）
       targetHipRatio: 0.370, // 标准人偶髋高占总高比，用于脚底对齐同一地平面
-      cameraPad: 1.12,
       skipShoulderAlign: true, // 二头身锁骨保持 rest 角度，避免上翻拉扯胸腔两侧
       cleanTorsoWeights: true, // 清洗 Mixamo T-Pose 渗入腋下/肋部的手臂与锁骨权重，消除两侧凸起
       map: MIXAMO_MAP
@@ -4511,14 +4540,12 @@ version 0.6.9
       scaleMode: "height",
       heightOverLeg: 2.8778,
       targetHipRatio: 0.370,
-      cameraPad: 1.06,
       map: MIXAMO_MAP
     },
     normal: {
       scaleMode: "height",
       heightOverLeg: 2.8778,
       targetHipRatio: 0.370,
-      cameraPad: 1.06,
       map: MIXAMO_MAP
     }
   };
@@ -4686,7 +4713,6 @@ version 0.6.9
       scaleMode: profile.scaleMode || "leg",
       heightOverLeg: profile.heightOverLeg || 2.8778,
       targetHipRatio: profile.targetHipRatio || 0.370,
-      cameraPad: profile.cameraPad || 1,
       skipShoulderAlign: !!profile.skipShoulderAlign,
       material: mat, partMaterial: partMaterial
     };
@@ -4753,13 +4779,9 @@ version 0.6.9
       bones[k].position.copy(rig.restPose[k].position);
     });
     rig.group.position.set(0, 0, 0);
-    var legLen = function (side) {
-      return joints[side + " HIP"].distanceTo(joints[side + " KNEE"]) + joints[side + " KNEE"].distanceTo(joints[side + " LEG"]);
-    };
-    var avgLeg = (legLen("LEFT") + legLen("RIGHT")) / 2;
     var scale = rig.scaleMode === "height"
-      ? (avgLeg * rig.heightOverLeg) / rig.bodyHeight
-      : avgLeg / rig.legLength;
+      ? (REFERENCE_LEG_LENGTH * rig.heightOverLeg) / rig.bodyHeight
+      : REFERENCE_LEG_LENGTH / rig.legLength;
     rig.group.scale.setScalar(scale);
     rig.group.updateMatrixWorld(true);
 
@@ -4793,31 +4815,36 @@ version 0.6.9
     rig.group.updateMatrixWorld(true);
   }
 
-/* ===== app/04-camera.js · 相机自动取景（照搬 CameraRig） · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
-  // ---------- 相机自动取景（照搬 CameraRig）----------
+/* ===== app/04-camera.js · 固定比例取景 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
+  // 按动作的投影范围居中，缩放固定，给跳跃、翻滚和倒地保留空间。
+  var CAMERA_HALF_SPAN = 0.68;
   function frameCamera(anim, aspect) {
     var tilt = THREE.MathUtils.degToRad(anim.t + state.cameraHeight);
-    camera.position.set(0, 10 * Math.sin(tilt), 10 * Math.cos(tilt));
+    var sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);
+    camera.position.set(0, 10 * sinTilt, 10 * cosTilt);
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
-    var pts = [];
+    var yaw = THREE.MathUtils.degToRad(state.rotation);
+    var sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     anim.f.forEach(function (fr) {
-      for (var i = 0; i < fr.length; i += 3) pts.push(new THREE.Vector3(fr[i], fr[i + 1], fr[i + 2]));
+      for (var i = 0; i < fr.length; i += 3) {
+        var x = fr[i] * cosYaw + fr[i + 2] * sinYaw;
+        var z = fr[i + 2] * cosYaw - fr[i] * sinYaw;
+        var y = fr[i + 1] * cosTilt - z * sinTilt;
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
     });
-    var center = new THREE.Vector3();
-    pts.forEach(function (p) { center.add(p); });
-    center.multiplyScalar(1 / pts.length);
-    var maxD = 0;
-    pts.forEach(function (p) { maxD = Math.max(maxD, p.distanceTo(center)); });
-    var u = 1.22 * ((rig && rig.cameraPad) || 1) * maxD;
-    var w = canvas.clientWidth, h = Math.max(canvas.clientHeight, 1);
-    var cx = center.x;
-    var cy = center.y * Math.cos(tilt) - center.z * Math.sin(tilt);
+    var w = Math.max(canvas.clientWidth, 1), h = Math.max(canvas.clientHeight, 1);
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     var p = aspect || w / h;
-    camera.left = cx - u * Math.max(p, 1);
-    camera.right = cx + u * Math.max(p, 1);
-    camera.top = cy + u * Math.max(1 / p, 1);
-    camera.bottom = cy - u * Math.max(1 / p, 1);
+    var halfWidth = CAMERA_HALF_SPAN * Math.max(p, 1);
+    var halfHeight = CAMERA_HALF_SPAN * Math.max(1 / p, 1);
+    camera.left = cx - halfWidth;
+    camera.right = cx + halfWidth;
+    camera.top = cy + halfHeight;
+    camera.bottom = cy - halfHeight;
     camera.near = 0.01; camera.far = 50; camera.zoom = 1;
     camera.updateProjectionMatrix();
   }
@@ -4826,7 +4853,7 @@ version 0.6.9
   // ---------- 状态与播放（照搬 ez 预览组件：125ms/帧）----------
   var state = {
     animId: null, dir: "south", model: "mannequin", exclusiveOnly: false, rotation: 0, cameraHeight: 0,
-    frame: 0, playing: true, standing: false, timer: null, speed: 1, stageRatio: 1,
+    frame: 0, playing: true, standing: false, timer: null, speed: 1, stageRatio: 1, showGround: false,
     editJoints: null, draggingJoint: null,
     anim: null // 当前动画数据 {t, r, f}
   };
@@ -4924,7 +4951,7 @@ version 0.6.9
     if (btn) btn.classList.add("active");
     syncRotationControls();
   }
-  function renderFrame() {
+  function renderFrame(omitGround) {
     if (!state.anim || !rig) return;
     var joints = state.editJoints || toMap(state.standing ? state.anim.r : state.anim.f[state.frame]);
     rig.group.rotation.y = 0;
@@ -4933,6 +4960,7 @@ version 0.6.9
     updateJointPanel(joints);
     rig.group.rotation.y = THREE.MathUtils.degToRad(state.rotation || 0); // 附加旋转：任何方向下生效
     rig.group.updateMatrixWorld(true);
+    previewGround.visible = state.showGround && !omitGround && !exporting && !batchActive;
     renderer.render(scene, camera);
     if (ui.slider) {
       if (ui.slider.max !== String(state.anim.f.length)) ui.slider.max = String(state.anim.f.length);
@@ -4988,6 +5016,7 @@ version 0.6.9
       },
       dirs: { "south": "南", "south-east": "东南", "east": "东", "north-east": "东北", "north": "北", "north-west": "西北", "west": "西", "south-west": "西南" },
       rotationLbl: "旋转角度",
+      showGround: "显示地面",
       standBtn: "暂停动作", dirLbl: "方向", cameraHeight: "相机高度", bodyColors: "身体分区着色", jointPanelTitle: "关节角度", lightLbl: "灯光", speedLbl: "播放速度", ratioTitle: "舞台比例", modelTitle: "展示模型", exclusiveOnly: "仅显示专属动作", models: { mannequin: "标准人偶", chibi: "二头身", head45: "4.5头身", normal: "正常头身" },
       joints: { headYaw: "头部摇转", shoulderL: "左肩", elbowL: "左肘", hipL: "左髋", kneeL: "左膝", shoulderR: "右肩", elbowR: "右肘", hipR: "右髋", kneeR: "右膝" },
       note: "角色骨骼绑定在标准假人身体上的预览",
@@ -5052,6 +5081,7 @@ version 0.6.9
       },
       dirs: { "south": "South", "south-east": "South-East", "east": "East", "north-east": "North-East", "north": "North", "north-west": "North-West", "west": "West", "south-west": "South-West" },
       rotationLbl: "Rotation",
+      showGround: "Show ground",
       standBtn: "Stop motion", dirLbl: "Direction", cameraHeight: "Camera height", bodyColors: "Body part colors", jointPanelTitle: "Joint angles", lightLbl: "Lighting", speedLbl: "Speed", ratioTitle: "Stage ratio", modelTitle: "Display model", exclusiveOnly: "Exclusive motions only", models: { mannequin: "Mannequin", chibi: "Chibi (2-head)", head45: "4.5-Head", normal: "Normal" },
       joints: { headYaw: "Head yaw", shoulderL: "Left shoulder", elbowL: "Left elbow", hipL: "Left hip", kneeL: "Left knee", shoulderR: "Right shoulder", elbowR: "Right elbow", hipR: "Right hip", kneeR: "Right knee" },
       note: "Your character's skeleton on a stand-in body",
@@ -5532,6 +5562,13 @@ version 0.6.9
   }
   function registerImportedMotion(id, anim, model) {
     var data = getModelData(model);
+    var legLength = averageLegLength(toMap(anim.r));
+    if (Number.isFinite(legLength) && legLength > 0 && Math.abs(legLength - REFERENCE_LEG_LENGTH) > 1e-6) {
+      // 把外部动作的坐标单位对齐到内置动作，队列恢复时无需再次缩放。
+      var scale = REFERENCE_LEG_LENGTH / legLength;
+      function scaleFrame(frame) { return frame.map(function (value) { return value * scale; }); }
+      anim = { t: anim.t, r: scaleFrame(anim.r), f: anim.f.map(scaleFrame) };
+    }
     data.anims[animKey(id, "south")] = anim;
     var entry = { value: id, label: id.slice("import:".length) + T().importedSuffix, category: "Custom" };
     var at = data.meta.findIndex(function (m) { return m.value === id; });
@@ -6438,6 +6475,7 @@ version 0.6.9
   function setRotationAngle(angle) {
     state.rotation = normalizeRotation(angle - directionAngle(state.dir));
     syncRotationControls();
+    if (state.anim) frameCamera(state.anim);
     renderFrame();
     saveActiveBatchItem();
     notifySelection();
@@ -6480,6 +6518,15 @@ version 0.6.9
       setBodyPartColors(ui.colorsToggle.checked);
       renderFrame();
       saveActiveBatchItem();
+    });
+    var groundToggle = document.getElementById("ground-toggle");
+    var groundKey = "pixellab-anim-show-ground";
+    try { state.showGround = localStorage.getItem(groundKey) === "1"; } catch (e) {}
+    groundToggle.checked = state.showGround;
+    groundToggle.addEventListener("change", function () {
+      state.showGround = groundToggle.checked;
+      try { localStorage.setItem(groundKey, state.showGround ? "1" : "0"); } catch (e) {}
+      renderFrame();
     });
     ui.rotationSlider = document.getElementById("free-rotation-slider");
     if (ui.rotationSlider) ui.rotationSlider.addEventListener("input", function () {
@@ -6605,6 +6652,7 @@ version 0.6.9
     if (camLbl) camLbl.textContent = T().cameraHeight;
     var bodyLbl = document.getElementById("body-colors-label");
     if (bodyLbl) bodyLbl.textContent = T().bodyColors;
+    document.getElementById("ground-label").textContent = T().showGround;
     var standBtn = document.getElementById("stand-btn");
     if (standBtn) { standBtn.title = T().standBtn; standBtn.setAttribute("aria-label", T().standBtn); }
     var jointTitle = document.getElementById("joint-panel-title");
@@ -6697,8 +6745,8 @@ version 0.6.9
   function closeExport() { if (!exporting && !batchActive) modalEl().classList.remove("show"); }
 
   function finishExport(was) {
-    state.frame = 0; renderFrame();
     exporting = false;
+    state.frame = 0; renderFrame();
     if (!batchActive) { // 批量模式下不关对话框、不恢复播放，交给循环继续下一项
       hideProgress();
       modalEl().classList.remove("show");
@@ -6773,6 +6821,8 @@ version 0.6.9
     if (!mime) { alert(T().errNoRecorder); return; }
     exporting = true;
     var was = pauseForExport();
+    state.frame = 0;
+    renderFrame(); // 开始捕获前先绘制不带预览地面的画面
     var stream = renderer.domElement.captureStream(60);
     var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 });
     var chunks = [];
@@ -6971,8 +7021,8 @@ version 0.6.9
       renderer.setPixelRatio(ratio);
       renderer.setSize(size.x, size.y, false);
       camera.copy(savedCamera);
-      renderFrame();
       exporting = false;
+      renderFrame();
       if (!batchActive) resumeAfterExport(was);
       notifyExportDone();
     }
@@ -7530,7 +7580,7 @@ version 0.6.9
     window.__switchModel = function (id) { return switchModel(id); };
     // 缩略图截取钩子（供 gen-thumbs.cjs 无头批量生成用，也可手动调试）：
     // __captureThumb(id, frameIdx?, size?) → dataURL；frameIdx 省略时取中间帧；
-    // 取景只按当前帧包围球收紧（不按整段动画），保证缩略图主体大小一致。
+    // 取景按当前帧居中，缩放与预览一致。
     window.__captureThumb = function (id, frameIdx, size, modelId) {
       var S = size || 128;
       var saved = {
@@ -7552,8 +7602,8 @@ version 0.6.9
         renderer.setSize(S, S, false);
         var n = state.anim.f.length;
         state.frame = (frameIdx != null) ? Math.max(0, Math.min(frameIdx, n - 1)) : Math.floor((n - 1) / 2); // 中间时间点
-        frameCamera({ t: state.anim.t, f: [state.anim.f[state.frame]] }); // 仅按当前帧取景
-        renderFrame();
+        frameCamera({ t: state.anim.t, f: [state.anim.f[state.frame]] }, 1);
+        renderFrame(true);
         return renderer.domElement.toDataURL("image/png");
       } finally {
         if (saved.model && saved.model !== state.model) switchModel(saved.model, { skipReload: true, silentPersist: true, silentNotify: true });

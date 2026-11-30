@@ -11,3 +11,19 @@
   dirLight.position.set(1.5, 3, 2.5);
   scene.add(dirLight);
 
+  var previewGround = new THREE.Group();
+  previewGround.name = "preview-ground";
+  previewGround.position.y = -0.43; // 对齐标准站姿的脚底
+  previewGround.visible = false;
+  var groundSurface = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({
+    color: 0x72839b, side: THREE.DoubleSide, transparent: true, opacity: 0.16, depthWrite: false
+  }));
+  groundSurface.rotation.x = -Math.PI / 2;
+  previewGround.add(groundSurface);
+  var groundGrid = new THREE.GridHelper(4, 20, 0x8298b3, 0x55677f);
+  groundGrid.material.transparent = true;
+  groundGrid.material.opacity = 0.55;
+  groundGrid.material.depthWrite = false;
+  groundGrid.renderOrder = 1;
+  previewGround.add(groundGrid);
+  scene.add(previewGround);
