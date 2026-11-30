@@ -148,6 +148,8 @@
             var meta = batchMeta(state.animId, state.model);
             file.label = meta ? meta.label : state.animId;
             file.description = meta && meta.description || "";
+            file.facingDegrees = normalizeRotation(directionAngle(state.dir) + state.rotation);
+            file.cameraTiltDegrees = state.anim.t + state.cameraHeight;
           }
           batchCollect.files.push(file);
           finishExport(was);
@@ -343,6 +345,65 @@
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
   var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
+  function readBatchQueue() {
+    var imports = new Map();
+    batchList.forEach(function (item) {
+      if (!item.id.startsWith("import:")) return;
+      var motion = getAnim(item.id, item.dir, item.model);
+      if (motion) imports.set(item.model + "|" + item.id, { id: item.id, model: item.model, motion: motion });
+    });
+    return {
+      items: batchList.map(function (item) { return Object.assign({}, item); }),
+      imports: Array.from(imports.values())
+    };
+  }
+  function notifyBatchQueue() {
+    if (window.parent === window) return;
+    window.parent.postMessage({
+      type: "pixellab-anim:queue",
+      payload: readBatchQueue()
+    }, window.location.origin);
+  }
+  function restoreBatchQueue(queue) {
+    if (!queue || !Array.isArray(queue.items)) return;
+    activeBatchItem = null;
+    batchList = queue.items.filter(function (item) {
+      return item && typeof item.id === "string" && item.id && AVAILABLE_MODELS.includes(item.model) && directionAngle(item.dir) >= 0;
+    }).map(function (item) {
+      return {
+        id: item.id, model: item.model, dir: item.dir,
+        rotation: Number.isFinite(item.rotation) ? normalizeRotation(item.rotation) : 0,
+        cameraHeight: Number.isFinite(item.cameraHeight) ? Math.max(-45, Math.min(45, item.cameraHeight)) : 0,
+        light: Number.isFinite(item.light) ? Math.max(0, Math.min(100, item.light)) : 30,
+        colors: item.colors === true,
+        thumb: typeof item.thumb === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.thumb) ? item.thumb : ""
+      };
+    });
+    if (Array.isArray(queue.imports)) {
+      queue.imports.forEach(function (entry) {
+        if (!entry || typeof entry.id !== "string" || !entry.id.startsWith("import:") ||
+            !batchList.some(function (item) { return item.id === entry.id && item.model === entry.model; })) return;
+        try {
+          var anim = normalizeImportedAnim(entry.motion);
+          if (anim && anim.f.length) registerImportedMotion(entry.id, anim, entry.model);
+        } catch (e) { /* 损坏的外部动作数据不影响队列中其他条目 */ }
+      });
+      buildTabs();
+      buildList();
+    }
+    renderBatchBar();
+  }
+  function connectBatchQueue() {
+    if (window.parent === window) return;
+    function receiveQueue(event) {
+      if (event.source !== window.parent || event.origin !== window.location.origin ||
+          !event.data || event.data.type !== "pixellab-anim:restore-queue") return;
+      window.removeEventListener("message", receiveQueue);
+      restoreBatchQueue(event.data.payload);
+    }
+    window.addEventListener("message", receiveQueue);
+    window.parent.postMessage({ type: "pixellab-anim:ready" }, window.location.origin);
+  }
   function batchMeta(id, modelId) {
     var list = getMeta(modelId, true);
     for (var i = 0; i < list.length; i++) if (list[i].value === id) return list[i];
@@ -388,11 +449,13 @@
     var el = document.querySelector("#batch-list .batch-item.on");
     if (el) el.title = batchItemTitle(activeBatchItem);
     var thumb = captureBatchThumb();
-    if (!thumb) return;
-    activeBatchItem.thumb = thumb;
-    var img = el && el.querySelector("img");
-    if (img) img.src = thumb;
-    else if (el) renderBatchBar();
+    if (thumb) {
+      activeBatchItem.thumb = thumb;
+      var img = el && el.querySelector("img");
+      if (img) img.src = thumb;
+      else if (el) renderBatchBar();
+    }
+    notifyBatchQueue();
   }
   function batchSummary() {
     var names = batchList.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
@@ -415,7 +478,7 @@
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
       el.addEventListener("click", function () {
-        if (batchActive) return;
+        if (batchActive || !getAnim(item.id, item.dir, item.model)) return;
         var itemModel = item.model || "mannequin";
         if (itemModel !== state.model) {
           switchModel(itemModel, { skipReload: true });
@@ -430,6 +493,7 @@
         if (activeBatchItem === item) activeBatchItem = null;
         batchList.splice(i, 1);
         renderBatchBar();
+        notifyBatchQueue();
       });
       listEl.appendChild(el);
     });
@@ -456,11 +520,13 @@
       item.thumb = captureBatchThumb();
       batchList.push(item);
       renderBatchBar();
+      notifyBatchQueue();
     });
     listEl.appendChild(add);
     var be = document.getElementById("batch-export-btn");
     if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; }
     document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
+    document.getElementById("batch-preset-add").disabled = batchActive || !batchList.length;
   }
   function updateExportDialogTexts() {
     var t = T();
@@ -555,7 +621,154 @@
     })();
   }
 
+  // ---------- 动作表预设（同浏览器、同源的节点共享）----------
+  async function withBatchPresetStore(mode, operation) {
+    var db = await new Promise(function (resolve, reject) {
+      var request = window.indexedDB.open("pixellab-anim-presets", 1);
+      request.onupgradeneeded = function () {
+        request.result.createObjectStore("presets", { keyPath: "id", autoIncrement: true });
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+    });
+    try {
+      return await new Promise(function (resolve, reject) {
+        var tx = db.transaction("presets", mode);
+        var request = operation(tx.objectStore("presets"));
+        tx.oncomplete = function () { resolve(request.result); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    } finally {
+      db.close();
+    }
+  }
+  function updateBatchPresetLabels() {
+    var t = T().batchPresets;
+    document.getElementById("batch-preset-label").textContent = t.title;
+    document.getElementById("batch-preset-add").textContent = t.add;
+    document.getElementById("batch-preset-submit").textContent = t.save;
+    document.getElementById("batch-preset-cancel").textContent = T().dlgClose;
+    var input = document.getElementById("batch-preset-input");
+    input.setAttribute("aria-label", t.name);
+    input.placeholder = t.name;
+  }
+  function buildBatchPresets() {
+    var details = document.getElementById("batch-presets");
+    var trigger = details.querySelector("summary");
+    var add = document.getElementById("batch-preset-add");
+    var form = document.getElementById("batch-preset-form");
+    var input = document.getElementById("batch-preset-input");
+    var submit = document.getElementById("batch-preset-submit");
+    var cancel = document.getElementById("batch-preset-cancel");
+    var list = document.getElementById("batch-preset-list");
+    var status = document.getElementById("batch-preset-status");
+    var editing = null;
+
+    function editName(preset) {
+      editing = preset;
+      input.value = preset ? preset.name : "";
+      status.textContent = "";
+      form.hidden = false;
+      input.focus();
+      input.select();
+    }
+    function presetButton(name, click) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "hdr-btn";
+      button.textContent = name;
+      button.addEventListener("click", click);
+      return button;
+    }
+    async function refresh() {
+      status.textContent = "";
+      try {
+        var presets = await withBatchPresetStore("readonly", function (store) { return store.getAll(); });
+        list.replaceChildren();
+        var t = T().batchPresets;
+        if (!presets.length) {
+          var empty = document.createElement("p");
+          empty.id = "batch-preset-empty";
+          empty.textContent = t.empty;
+          list.appendChild(empty);
+        }
+        presets.reverse().forEach(function (preset) {
+          var row = document.createElement("div");
+          row.className = "batch-preset-row";
+          var apply = presetButton(preset.name, function () {
+            if (batchActive || exporting) return;
+            restoreBatchQueue(preset.queue);
+            notifyBatchQueue();
+            details.open = false;
+            trigger.focus();
+          });
+          apply.classList.add("batch-preset-name");
+          apply.title = preset.name + " · " + t.apply;
+          var rename = presetButton(t.rename, function () { editName(preset); });
+          var remove = presetButton(t.remove, async function () {
+            if (!window.confirm(t.confirmRemove.replace("{name}", function () { return preset.name; }))) return;
+            remove.disabled = true;
+            try {
+              await withBatchPresetStore("readwrite", function (store) { return store.delete(preset.id); });
+              if (editing === preset) form.hidden = true;
+              await refresh();
+            } catch (e) {
+              status.textContent = T().batchPresets.error;
+              remove.disabled = false;
+            }
+          });
+          row.append(apply, rename, remove);
+          list.appendChild(row);
+        });
+      } catch (e) {
+        status.textContent = T().batchPresets.error;
+      }
+    }
+
+    details.addEventListener("toggle", function () {
+      form.hidden = true;
+      if (details.open) refresh();
+    });
+    document.addEventListener("click", function (event) {
+      if (details.open && !details.contains(event.target)) details.open = false;
+    });
+    details.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      if (!form.hidden) { form.hidden = true; trigger.focus(); }
+      else { details.open = false; trigger.focus(); }
+    });
+    add.addEventListener("click", function () { editName(null); });
+    cancel.addEventListener("click", function () { form.hidden = true; trigger.focus(); });
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var name = input.value.trim();
+      if (!name || submit.disabled || (!editing && !batchList.length)) return;
+      var preset = editing;
+      var queue = preset ? null : readBatchQueue();
+      submit.disabled = true;
+      try {
+        await withBatchPresetStore("readwrite", function (store) {
+          if (!preset) return store.add({ name: name, queue: queue });
+          var request = store.get(preset.id);
+          request.onsuccess = function () {
+            if (request.result) store.put(Object.assign({}, request.result, { name: name }));
+          };
+          return request;
+        });
+        form.hidden = true;
+        if (details.open) trigger.focus();
+        await refresh();
+      } catch (e) {
+        status.textContent = T().batchPresets.error;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   function buildHeader() {
+    buildBatchPresets();
     document.getElementById("lang-btn").addEventListener("click", function () {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();

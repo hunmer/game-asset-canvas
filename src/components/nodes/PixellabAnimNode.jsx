@@ -13,7 +13,7 @@ import { NODE_TYPES } from '../../utils/constants';
  *   视频 → data.output.videos；序列帧/精灵图 → data.output.images。
  * NodeShell 自动渲染产出（NodeShell.jsx:134-136），下游节点可连线消费。
  * 播放器内当前选择（动作/朝向/旋转/相机高度）经 pixellab-anim:selection
- * 协议实时写 data.animState（防抖），重开对话框时从 URL 参数恢复。
+ * 写入 data.animState；顶部队列独立存入 data.animQueue，重开时传回播放器。
  */
 export default function PixellabAnimNode({ id, nodeType, data, selected, sourceHandle }) {
   const [open, setOpen] = useState(false);
@@ -30,14 +30,6 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
       error: undefined,
       statusMsg: '',
     });
-  };
-
-  // 播放器内选择变化（对话框 300ms 防抖后回调）：写 data.animState 持久化，
-  // 重开对话框时经 buildPixellabAnimUrl(selection) 传回播放器恢复。
-  // 动作级字段替换（animState 本身就是完整快照，无合并语义）。
-  const handleSelection = (sel) => {
-    if (!sel?.animId) return;
-    data.onUpdate?.({ animState: sel });
   };
 
   return (
@@ -73,7 +65,7 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         <p className="rounded-md bg-red-500/10 px-2 py-1 text-xs text-red-500">{data.error}</p>
       )}
 
-      <PixellabAnimDialog
+      {open && <PixellabAnimDialog
         open={open}
         onClose={() => setOpen(false)}
         onSave={handleSave}
@@ -82,8 +74,9 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
           setOpen(false);
         }}
         selection={data?.animState}
-        onSelection={handleSelection}
-      />
+        queue={data?.animQueue}
+        onStateChange={data?.onUpdate}
+      />}
     </NodeShell>
   );
 }

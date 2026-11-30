@@ -26,6 +26,15 @@
     }
     return null;
   }
+  function registerImportedMotion(id, anim, model) {
+    var data = getModelData(model);
+    data.anims[animKey(id, "south")] = anim;
+    var entry = { value: id, label: id.slice("import:".length) + T().importedSuffix, category: "Custom" };
+    var at = data.meta.findIndex(function (m) { return m.value === id; });
+    if (at >= 0) data.meta[at] = entry;
+    else data.meta.unshift(entry);
+  }
+
   function importMotionFile(file) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -44,13 +53,7 @@
       }
       var name = file.name.replace(/\.json$/i, "");
       var id = "import:" + name;
-      var animsMap = getAnims();
-      var metaList = getMeta();
-      animsMap[id + "|south"] = anim;
-      var entry = { value: id, label: name + T().importedSuffix, category: "Custom" };
-      var at = -1;
-      for (var k = 0; k < metaList.length; k++) if (metaList[k].value === id) { at = k; break; }
-      if (at >= 0) metaList[at] = entry; else metaList.unshift(entry);
+      registerImportedMotion(id, anim, state.model);
       loadAnim(id, "south"); // 先载入（state 变化），再重建列表以带上 active 高亮
       activeCat = "Custom";
       buildTabs(); buildList();

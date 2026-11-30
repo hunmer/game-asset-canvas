@@ -8,12 +8,12 @@ import { computeInputVideos } from './input-images.js';
 test('action prompt uses edited annotations in the exported grid positions', () => {
   const actions = [
     { name: '行走', note: '朝镜头慢走' },
-    { name: '欢呼', note: '原地跳起，双臂上举' },
+    { name: '欢呼', note: '原地跳起，双臂上举', facingDegrees: 0, cameraTiltDegrees: 30 },
   ];
   const prompt = buildActionTablePrompt(actions, [1, null, null, null, null, null, null, null, 0]);
 
   assert.match(prompt, /@视频1.*@图片1/);
-  assert.match(prompt, /第一行第一格（左上）：欢呼，原地跳起，双臂上举；/);
+  assert.match(prompt, /第一行第一格（左上）：欢呼，原地跳起，双臂上举，动作角度：角色朝向 0°、镜头俯视 30°；/);
   assert.match(prompt, /第一行第二格（中上）：留空，保持纯绿幕。/);
   assert.match(prompt, /第三行第三格（右下）：行走，朝镜头慢走；$/);
   assert.equal(actionPromptToHtml('A&B\n<动作>'), '<p>A&amp;B</p><p>&lt;动作&gt;</p>');

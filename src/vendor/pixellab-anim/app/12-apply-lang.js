@@ -7,6 +7,7 @@
     if (batchLbl) batchLbl.textContent = T().batchExportBtn;
     document.getElementById("action-table-export-btn").textContent = T().actionTableExport;
     renderBatchBar(); // 队列缩略图 title/删除提示随语言刷新
+    updateBatchPresetLabels();
     var impLbl = document.getElementById("import-btn-label");
     if (impLbl) impLbl.textContent = T().importFileBtn;
     var exLbl = document.getElementById("exclusive-label");

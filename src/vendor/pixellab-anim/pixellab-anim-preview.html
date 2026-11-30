@@ -63,10 +63,30 @@
     border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
   }
   .hdr-btn:hover { background: rgba(255,255,255,0.1); }
+  .hdr-btn:disabled { opacity: .45; cursor: default; }
   .hdr-btn[hidden] { display: none !important; } /* hidden 属性优先于 flex 展示 */
   .hdr-btn.primary { background: var(--teal-bg); border-color: var(--teal-line); color: var(--teal-text); }
   .hdr-btn.primary:hover { background: rgba(20,184,166,0.22); }
   .hdr-btn svg { width: 14px; height: 14px; }
+  #batch-presets { position: relative; flex: none; }
+  #batch-presets > summary { list-style: none; }
+  #batch-presets > summary::-webkit-details-marker { display: none; }
+  #batch-preset-panel {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 20;
+    width: min(320px, calc(100vw - 40px)); padding: 8px; border: 1px solid var(--line);
+    border-radius: 10px; background: #232a3a; box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  }
+  #batch-preset-list { max-height: min(320px, 45vh); overflow-y: auto; }
+  .batch-preset-row, #batch-preset-form { display: flex; gap: 5px; align-items: center; margin-top: 6px; }
+  #batch-preset-form[hidden] { display: none; }
+  .batch-preset-name, #batch-preset-input { flex: 1; min-width: 0; }
+  .batch-preset-name { display: block; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #batch-preset-input {
+    padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
+  }
+  #batch-preset-empty, #batch-preset-status { color: var(--dim); font-size: 12px; }
+  #batch-preset-empty, #batch-preset-status:not(:empty) { margin: 6px 2px; }
   /* 导出对话框 */
   #export-modal {
     position: fixed; inset: 0; background: rgba(10, 14, 20, 0.72);
@@ -345,6 +365,22 @@
 </head>
 <body>
 <header>
+  <details id="batch-presets">
+    <summary class="hdr-btn">
+      <span id="batch-preset-label">动作表预设</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </summary>
+    <div id="batch-preset-panel">
+      <button id="batch-preset-add" class="hdr-btn" type="button">保存当前动作表</button>
+      <form id="batch-preset-form" hidden>
+        <input id="batch-preset-input" type="text" maxlength="60" required aria-label="预设名称">
+        <button id="batch-preset-submit" class="hdr-btn primary" type="submit">保存</button>
+        <button id="batch-preset-cancel" class="hdr-btn" type="button">取消</button>
+      </form>
+      <div id="batch-preset-list"></div>
+      <p id="batch-preset-status" role="status"></p>
+    </div>
+  </details>
   <div id="batch-queue" data-testid="batch-queue"><div id="batch-list"></div></div>
   <div class="spacer"></div>
   <div class="hdr-actions">
@@ -4876,12 +4912,13 @@ version 0.6.9
 
   function syncActiveClasses() {
     if (!state.animId) return;
-    var btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    var selector = ".motion-btn[data-testid=" + CSS.escape("anim-type-" + state.animId) + "]";
+    var btn = document.querySelector(selector);
     if (!btn) { // 当前分类页看不到该动作（如队列点击/URL 恢复切换了动作）：切到所属分类页再高亮
       var m = getMeta().filter(function (x) { return x.value === state.animId; })[0];
       var cat = m && CAT_TABS.indexOf(m.category) >= 0 ? m.category : "All";
       if (typeof activeCat !== "undefined" && activeCat !== cat) { activeCat = cat; buildTabs(); buildList(); }
-      btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+      btn = document.querySelector(selector);
     }
     document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
     if (btn) btn.classList.add("active");
@@ -4958,6 +4995,7 @@ version 0.6.9
       exportBtn: "导出", langBtn: "EN",
       dlgTitle: "导出动画", dlgClose: "取消",
       batchExportBtn: "导出全部", actionTableExport: "导出动作表", actionTableLimit: "3×3 动作表最多可导出 9 个动作，请先移除多余动作。", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除", batchClickTip: "点击切换到该动作",
+      batchPresets: { title: "动作表预设", add: "保存当前动作表", name: "预设名称", save: "保存", rename: "改名", remove: "删除", empty: "暂无预设", apply: "应用并替换当前动作表", confirmRemove: "删除预设「{name}」？", error: "无法读取或保存预设，请重试。" },
       dlgTitleBatch: "批量导出动画", batchCountUnit: "个动作", batchSkipAlert: "以下 {n} 个动作缺少所需方向数据，将被跳过：",
       videoTtl: "导出视频", videoDsc: "WebM 格式 · 当前动作连续播放 2 个循环",
       framesTtl: "导出序列帧", framesDsc: "全部帧逐张导出 PNG 图片",
@@ -5021,6 +5059,7 @@ version 0.6.9
       exportBtn: "Export", langBtn: "中文",
       dlgTitle: "Export animation", dlgClose: "Cancel",
       batchExportBtn: "Export all", actionTableExport: "Export motion table", actionTableLimit: "A 3×3 motion table holds up to 9 motions. Remove extra motions first.", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list", batchClickTip: "Click to switch to this motion",
+      batchPresets: { title: "Motion table presets", add: "Save current motion table", name: "Preset name", save: "Save", rename: "Rename", remove: "Delete", empty: "No presets yet", apply: "Apply and replace the current motion table", confirmRemove: "Delete preset “{name}”?", error: "Could not load or save presets. Try again." },
       dlgTitleBatch: "Batch export animations", batchCountUnit: "motions", batchSkipAlert: "{n} motions lack the required direction data and will be skipped: ",
       videoTtl: "Export video", videoDsc: "WebM · plays the current motion for 2 loops",
       framesTtl: "Export frames", framesDsc: "All frames as separate PNG images",
@@ -5491,6 +5530,15 @@ version 0.6.9
     }
     return null;
   }
+  function registerImportedMotion(id, anim, model) {
+    var data = getModelData(model);
+    data.anims[animKey(id, "south")] = anim;
+    var entry = { value: id, label: id.slice("import:".length) + T().importedSuffix, category: "Custom" };
+    var at = data.meta.findIndex(function (m) { return m.value === id; });
+    if (at >= 0) data.meta[at] = entry;
+    else data.meta.unshift(entry);
+  }
+
   function importMotionFile(file) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -5509,13 +5557,7 @@ version 0.6.9
       }
       var name = file.name.replace(/\.json$/i, "");
       var id = "import:" + name;
-      var animsMap = getAnims();
-      var metaList = getMeta();
-      animsMap[id + "|south"] = anim;
-      var entry = { value: id, label: name + T().importedSuffix, category: "Custom" };
-      var at = -1;
-      for (var k = 0; k < metaList.length; k++) if (metaList[k].value === id) { at = k; break; }
-      if (at >= 0) metaList[at] = entry; else metaList.unshift(entry);
+      registerImportedMotion(id, anim, state.model);
       loadAnim(id, "south"); // 先载入（state 变化），再重建列表以带上 active 高亮
       activeCat = "Custom";
       buildTabs(); buildList();
@@ -6544,6 +6586,7 @@ version 0.6.9
     if (batchLbl) batchLbl.textContent = T().batchExportBtn;
     document.getElementById("action-table-export-btn").textContent = T().actionTableExport;
     renderBatchBar(); // 队列缩略图 title/删除提示随语言刷新
+    updateBatchPresetLabels();
     var impLbl = document.getElementById("import-btn-label");
     if (impLbl) impLbl.textContent = T().importFileBtn;
     var exLbl = document.getElementById("exclusive-label");
@@ -6744,6 +6787,8 @@ version 0.6.9
             var meta = batchMeta(state.animId, state.model);
             file.label = meta ? meta.label : state.animId;
             file.description = meta && meta.description || "";
+            file.facingDegrees = normalizeRotation(directionAngle(state.dir) + state.rotation);
+            file.cameraTiltDegrees = state.anim.t + state.cameraHeight;
           }
           batchCollect.files.push(file);
           finishExport(was);
@@ -6939,6 +6984,65 @@ version 0.6.9
   var batchActive = false;   // 批量导出执行中（对话框不可关、队列按钮禁用）
   var dialogBatch = false;   // 导出对话框当前是否处于批量模式（操作作用于整个队列）
   var batchCollect = null;   // 批量执行中的收集器 {kind, mode, count, files:[{name,dataUrl,mime}]}：单项不再直接下载/发消息，末尾统一交付（zip 或一条合并消息）
+  function readBatchQueue() {
+    var imports = new Map();
+    batchList.forEach(function (item) {
+      if (!item.id.startsWith("import:")) return;
+      var motion = getAnim(item.id, item.dir, item.model);
+      if (motion) imports.set(item.model + "|" + item.id, { id: item.id, model: item.model, motion: motion });
+    });
+    return {
+      items: batchList.map(function (item) { return Object.assign({}, item); }),
+      imports: Array.from(imports.values())
+    };
+  }
+  function notifyBatchQueue() {
+    if (window.parent === window) return;
+    window.parent.postMessage({
+      type: "pixellab-anim:queue",
+      payload: readBatchQueue()
+    }, window.location.origin);
+  }
+  function restoreBatchQueue(queue) {
+    if (!queue || !Array.isArray(queue.items)) return;
+    activeBatchItem = null;
+    batchList = queue.items.filter(function (item) {
+      return item && typeof item.id === "string" && item.id && AVAILABLE_MODELS.includes(item.model) && directionAngle(item.dir) >= 0;
+    }).map(function (item) {
+      return {
+        id: item.id, model: item.model, dir: item.dir,
+        rotation: Number.isFinite(item.rotation) ? normalizeRotation(item.rotation) : 0,
+        cameraHeight: Number.isFinite(item.cameraHeight) ? Math.max(-45, Math.min(45, item.cameraHeight)) : 0,
+        light: Number.isFinite(item.light) ? Math.max(0, Math.min(100, item.light)) : 30,
+        colors: item.colors === true,
+        thumb: typeof item.thumb === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.thumb) ? item.thumb : ""
+      };
+    });
+    if (Array.isArray(queue.imports)) {
+      queue.imports.forEach(function (entry) {
+        if (!entry || typeof entry.id !== "string" || !entry.id.startsWith("import:") ||
+            !batchList.some(function (item) { return item.id === entry.id && item.model === entry.model; })) return;
+        try {
+          var anim = normalizeImportedAnim(entry.motion);
+          if (anim && anim.f.length) registerImportedMotion(entry.id, anim, entry.model);
+        } catch (e) { /* 损坏的外部动作数据不影响队列中其他条目 */ }
+      });
+      buildTabs();
+      buildList();
+    }
+    renderBatchBar();
+  }
+  function connectBatchQueue() {
+    if (window.parent === window) return;
+    function receiveQueue(event) {
+      if (event.source !== window.parent || event.origin !== window.location.origin ||
+          !event.data || event.data.type !== "pixellab-anim:restore-queue") return;
+      window.removeEventListener("message", receiveQueue);
+      restoreBatchQueue(event.data.payload);
+    }
+    window.addEventListener("message", receiveQueue);
+    window.parent.postMessage({ type: "pixellab-anim:ready" }, window.location.origin);
+  }
   function batchMeta(id, modelId) {
     var list = getMeta(modelId, true);
     for (var i = 0; i < list.length; i++) if (list[i].value === id) return list[i];
@@ -6984,11 +7088,13 @@ version 0.6.9
     var el = document.querySelector("#batch-list .batch-item.on");
     if (el) el.title = batchItemTitle(activeBatchItem);
     var thumb = captureBatchThumb();
-    if (!thumb) return;
-    activeBatchItem.thumb = thumb;
-    var img = el && el.querySelector("img");
-    if (img) img.src = thumb;
-    else if (el) renderBatchBar();
+    if (thumb) {
+      activeBatchItem.thumb = thumb;
+      var img = el && el.querySelector("img");
+      if (img) img.src = thumb;
+      else if (el) renderBatchBar();
+    }
+    notifyBatchQueue();
   }
   function batchSummary() {
     var names = batchList.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
@@ -7011,7 +7117,7 @@ version 0.6.9
         : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="5.5" r="2.6"/><path d="M12 8.5v6.5M12 10.5l-5-2.5M12 10.5l5-2.5M12 15l-3.5 6M12 15l3.5 6"/></svg>') +
         '<button class="batch-x" type="button" data-testid="batch-remove" aria-label="' + escapeHtml(T().batchRemove) + '" title="' + escapeHtml(T().batchRemove) + '"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>';
       el.addEventListener("click", function () {
-        if (batchActive) return;
+        if (batchActive || !getAnim(item.id, item.dir, item.model)) return;
         var itemModel = item.model || "mannequin";
         if (itemModel !== state.model) {
           switchModel(itemModel, { skipReload: true });
@@ -7026,6 +7132,7 @@ version 0.6.9
         if (activeBatchItem === item) activeBatchItem = null;
         batchList.splice(i, 1);
         renderBatchBar();
+        notifyBatchQueue();
       });
       listEl.appendChild(el);
     });
@@ -7052,11 +7159,13 @@ version 0.6.9
       item.thumb = captureBatchThumb();
       batchList.push(item);
       renderBatchBar();
+      notifyBatchQueue();
     });
     listEl.appendChild(add);
     var be = document.getElementById("batch-export-btn");
     if (be) { be.hidden = batchList.length <= 1; be.disabled = batchActive; }
     document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
+    document.getElementById("batch-preset-add").disabled = batchActive || !batchList.length;
   }
   function updateExportDialogTexts() {
     var t = T();
@@ -7151,7 +7260,154 @@ version 0.6.9
     })();
   }
 
+  // ---------- 动作表预设（同浏览器、同源的节点共享）----------
+  async function withBatchPresetStore(mode, operation) {
+    var db = await new Promise(function (resolve, reject) {
+      var request = window.indexedDB.open("pixellab-anim-presets", 1);
+      request.onupgradeneeded = function () {
+        request.result.createObjectStore("presets", { keyPath: "id", autoIncrement: true });
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+    });
+    try {
+      return await new Promise(function (resolve, reject) {
+        var tx = db.transaction("presets", mode);
+        var request = operation(tx.objectStore("presets"));
+        tx.oncomplete = function () { resolve(request.result); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    } finally {
+      db.close();
+    }
+  }
+  function updateBatchPresetLabels() {
+    var t = T().batchPresets;
+    document.getElementById("batch-preset-label").textContent = t.title;
+    document.getElementById("batch-preset-add").textContent = t.add;
+    document.getElementById("batch-preset-submit").textContent = t.save;
+    document.getElementById("batch-preset-cancel").textContent = T().dlgClose;
+    var input = document.getElementById("batch-preset-input");
+    input.setAttribute("aria-label", t.name);
+    input.placeholder = t.name;
+  }
+  function buildBatchPresets() {
+    var details = document.getElementById("batch-presets");
+    var trigger = details.querySelector("summary");
+    var add = document.getElementById("batch-preset-add");
+    var form = document.getElementById("batch-preset-form");
+    var input = document.getElementById("batch-preset-input");
+    var submit = document.getElementById("batch-preset-submit");
+    var cancel = document.getElementById("batch-preset-cancel");
+    var list = document.getElementById("batch-preset-list");
+    var status = document.getElementById("batch-preset-status");
+    var editing = null;
+
+    function editName(preset) {
+      editing = preset;
+      input.value = preset ? preset.name : "";
+      status.textContent = "";
+      form.hidden = false;
+      input.focus();
+      input.select();
+    }
+    function presetButton(name, click) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "hdr-btn";
+      button.textContent = name;
+      button.addEventListener("click", click);
+      return button;
+    }
+    async function refresh() {
+      status.textContent = "";
+      try {
+        var presets = await withBatchPresetStore("readonly", function (store) { return store.getAll(); });
+        list.replaceChildren();
+        var t = T().batchPresets;
+        if (!presets.length) {
+          var empty = document.createElement("p");
+          empty.id = "batch-preset-empty";
+          empty.textContent = t.empty;
+          list.appendChild(empty);
+        }
+        presets.reverse().forEach(function (preset) {
+          var row = document.createElement("div");
+          row.className = "batch-preset-row";
+          var apply = presetButton(preset.name, function () {
+            if (batchActive || exporting) return;
+            restoreBatchQueue(preset.queue);
+            notifyBatchQueue();
+            details.open = false;
+            trigger.focus();
+          });
+          apply.classList.add("batch-preset-name");
+          apply.title = preset.name + " · " + t.apply;
+          var rename = presetButton(t.rename, function () { editName(preset); });
+          var remove = presetButton(t.remove, async function () {
+            if (!window.confirm(t.confirmRemove.replace("{name}", function () { return preset.name; }))) return;
+            remove.disabled = true;
+            try {
+              await withBatchPresetStore("readwrite", function (store) { return store.delete(preset.id); });
+              if (editing === preset) form.hidden = true;
+              await refresh();
+            } catch (e) {
+              status.textContent = T().batchPresets.error;
+              remove.disabled = false;
+            }
+          });
+          row.append(apply, rename, remove);
+          list.appendChild(row);
+        });
+      } catch (e) {
+        status.textContent = T().batchPresets.error;
+      }
+    }
+
+    details.addEventListener("toggle", function () {
+      form.hidden = true;
+      if (details.open) refresh();
+    });
+    document.addEventListener("click", function (event) {
+      if (details.open && !details.contains(event.target)) details.open = false;
+    });
+    details.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      if (!form.hidden) { form.hidden = true; trigger.focus(); }
+      else { details.open = false; trigger.focus(); }
+    });
+    add.addEventListener("click", function () { editName(null); });
+    cancel.addEventListener("click", function () { form.hidden = true; trigger.focus(); });
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var name = input.value.trim();
+      if (!name || submit.disabled || (!editing && !batchList.length)) return;
+      var preset = editing;
+      var queue = preset ? null : readBatchQueue();
+      submit.disabled = true;
+      try {
+        await withBatchPresetStore("readwrite", function (store) {
+          if (!preset) return store.add({ name: name, queue: queue });
+          var request = store.get(preset.id);
+          request.onsuccess = function () {
+            if (request.result) store.put(Object.assign({}, request.result, { name: name }));
+          };
+          return request;
+        });
+        form.hidden = true;
+        if (details.open) trigger.focus();
+        await refresh();
+      } catch (e) {
+        status.textContent = T().batchPresets.error;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   function buildHeader() {
+    buildBatchPresets();
     document.getElementById("lang-btn").addEventListener("click", function () {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();
@@ -7315,6 +7571,7 @@ version 0.6.9
     };
   }
   start();
+  connectBatchQueue();
 })();
 </script>
 </body>

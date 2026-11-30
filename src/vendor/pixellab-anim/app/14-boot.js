@@ -115,4 +115,5 @@
     };
   }
   start();
+  connectBatchQueue();
 })();

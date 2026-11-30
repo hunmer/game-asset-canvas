@@ -88,12 +88,13 @@
 
   function syncActiveClasses() {
     if (!state.animId) return;
-    var btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+    var selector = ".motion-btn[data-testid=" + CSS.escape("anim-type-" + state.animId) + "]";
+    var btn = document.querySelector(selector);
     if (!btn) { // 当前分类页看不到该动作（如队列点击/URL 恢复切换了动作）：切到所属分类页再高亮
       var m = getMeta().filter(function (x) { return x.value === state.animId; })[0];
       var cat = m && CAT_TABS.indexOf(m.category) >= 0 ? m.category : "All";
       if (typeof activeCat !== "undefined" && activeCat !== cat) { activeCat = cat; buildTabs(); buildList(); }
-      btn = document.querySelector(".motion-btn[data-testid='anim-type-" + state.animId + "']");
+      btn = document.querySelector(selector);
     }
     document.querySelectorAll(".motion-btn.active").forEach(function (el) { el.classList.remove("active"); });
     if (btn) btn.classList.add("active");
