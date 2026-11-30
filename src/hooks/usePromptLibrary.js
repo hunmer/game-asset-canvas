@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAnyConfigChanged } from '../utils/storage';
 import { loadDefaultPrompts } from '../utils/prompts';
 
@@ -60,8 +60,7 @@ export default function usePromptLibrary() {
   }, []);
 
   // 合并：用户库按 id 覆盖默认值，default 独有项保留并标记 builtin，user 独有项标记 custom
-  const mergedPrompts = (() => {
-    const userMap = new Map(customPrompts.map((p) => [p.id, p]));
+  const mergedPrompts = useMemo(() => {
     const seenIds = new Set(customPrompts.map((p) => p.id));
     const result = [];
     // 用户库项（含对内置的覆盖）在前
@@ -75,10 +74,10 @@ export default function usePromptLibrary() {
       result.push({ ...d, custom: false, builtin: true });
     }
     return result;
-  })();
+  }, [customPrompts, defaults]);
 
   // 分类 id 集合（用于 UI 分类筛选 chip）—— 取合并后所有出现过的 category
-  const categories = Array.from(new Set(mergedPrompts.map((p) => p.category).filter(Boolean)));
+  const categories = useMemo(() => Array.from(new Set(mergedPrompts.map((p) => p.category).filter(Boolean))), [mergedPrompts]);
 
   const savePrompt = useCallback(async (item) => {
     await window.AgentSpaces?.invokeService?.('save_prompt', { item });

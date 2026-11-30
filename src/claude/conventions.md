@@ -26,7 +26,7 @@
 9. **边颜色是展示态**：`decorateEdgesForSelection` 按顺序 `getEdgeColor(edge,index)`；变量 Decoration 复用同函数同顺序（{变量} 与边同色）；颜色不写入持久化 edges；label 仅在边关联**选中或 hover** 节点时显示（hoveredNodeId 控制，不持久化）。
 10. **连线路径自动选择**：横纵跨度同时超过 100/80 时使用 `getSmoothStepPath(borderRadius=18)`，否则使用 `getBezierPath`；边和拖拽预览统一复用 `getAutoEdgePath`，不再持久化或提供 pathStyle 四选一。
 11. **自动吸附**：`snapGrid` 开启时先网格吸附，`useAlignmentGuides` 再对齐辅助线（阈值屏幕 6px）；多选拖拽不介入；松手/关闭/离开必须清辅助线。
-12. **拖拽自动平移**：文件/图片拖拽 72px 边缘热区由 `useCanvasDragAutoPan` 接管，位移走受控 `setViewport`（`useReactFlow()` 不保证暴露 panBy）；drop/dragend/离开/卸载都要停动画帧。
+12. **拖拽自动平移**：文件/图片拖拽 72px 边缘热区由 `useCanvasDragAutoPan` 接管，用 React Flow 的 `getViewport` 读取实时位移，再调用 `setViewport`。drop/dragend/离开/卸载都要停动画帧。
 
 ## 数据派生约定（最易踩坑区）
 

@@ -1,8 +1,20 @@
-export default function AlignmentGuides({ guides, viewport }) {
-  const zoom = viewport?.zoom || 1;
-  const vertical = guides?.vertical == null ? null : guides.vertical * zoom + (viewport?.x || 0);
-  const horizontal = guides?.horizontal == null ? null : guides.horizontal * zoom + (viewport?.y || 0);
-  if (vertical == null && horizontal == null) return null;
+import { useLayoutEffect, useState } from 'react';
+import { useReactFlow } from '@xyflow/react';
+
+export default function AlignmentGuides({ guides, viewportListener }) {
+  if (guides?.vertical == null && guides?.horizontal == null) return null;
+  return <GuideLines guides={guides} viewportListener={viewportListener} />;
+}
+
+function GuideLines({ guides, viewportListener }) {
+  const { getViewport } = useReactFlow();
+  const [{ x, y, zoom }, setViewport] = useState(getViewport);
+  useLayoutEffect(() => {
+    viewportListener.current = setViewport;
+    return () => { viewportListener.current = null; };
+  }, [viewportListener]);
+  const vertical = guides.vertical == null ? null : guides.vertical * zoom + x;
+  const horizontal = guides.horizontal == null ? null : guides.horizontal * zoom + y;
 
   const lineStyle = {
     position: 'absolute',

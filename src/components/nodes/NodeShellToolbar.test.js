@@ -31,7 +31,7 @@ test('node actions appear in a vertical top-right menu on node hover', () => {
   assert.match(canvasSource, /onDeleteNode: handleDeleteNodeWithHistoryCheck/);
   assert.match(shellSource, /label: '复制节点信息'/);
   assert.match(shellSource, /navigator\.clipboard\.writeText\(nodeJson\)/);
-  assert.match(decorationSource, /nodeJson: JSON\.stringify\(nd, null, 2\)/);
+  assert.match(decorationSource, /getNodeJson: \(\) => JSON\.stringify\(currentNode\(\), null, 2\)/);
 });
 
 test('depth extract nodes receive the execution callback', () => {

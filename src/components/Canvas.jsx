@@ -106,10 +106,19 @@ export default function Canvas({ hostConfig }) {
   const activeWorkspace = workspaces.find((ws) => ws.id === activeId);
   const {
     nodes, edges, groups, viewport, hasSavedViewport, loaded,
-    setNodes, setEdges, setGroups, setViewport, updateCanvasData, updateNodeData,
+    setNodes, setEdges, setGroups, onViewportChange, updateCanvasData, updateNodeData,
     operationHistory, undo, redo, canUndo, canRedo,
     pages, activePageId, switchPage, createPage, editPage, deletePage,
   } = useCanvasState(activeId);
+  // 位置、尺寸和拖动状态的变化可以复用节点内容和连接派生数据。
+  const graphNodesRef = useRef(nodes);
+  const previousGraphNodes = graphNodesRef.current;
+  if (previousGraphNodes.length !== nodes.length || nodes.some((node, index) => {
+    const previous = previousGraphNodes[index];
+    return node.id !== previous.id || node.type !== previous.type
+      || node.data !== previous.data || node.selected !== previous.selected;
+  })) graphNodesRef.current = nodes;
+  const graphNodes = graphNodesRef.current;
   // 落地策略由 directory 驱动：设了则产图落到工作区目录，否则落 data（详见 useWorkflow/generateImages）
   const runWorkflow = useWorkflow(activeWorkspace?.directory);
   const { history, addHistory: persistHistory, removeHistory, clearHistory } = useGenerationHistory(activeId);
@@ -187,6 +196,19 @@ export default function Canvas({ hostConfig }) {
   const [groupAssetLibraryState, setGroupAssetLibraryState] = useState(null);
 
   const reactFlow = useReactFlow();
+  const [compactNodes, setCompactNodes] = useState(false);
+  const compactNodesRef = useRef(false);
+  const updateCompactNodes = useCallback(({ zoom }) => {
+    const compact = zoom < COMPACT_NODE_ZOOM_THRESHOLD;
+    if (compact === compactNodesRef.current) return;
+    compactNodesRef.current = compact;
+    setCompactNodes(compact);
+  }, []);
+  const handleViewportChange = useCallback((next) => {
+    onViewportChange(next);
+    updateCompactNodes(next);
+  }, [onViewportChange, updateCompactNodes]);
+  const handleFlowInit = useCallback((flow) => updateCompactNodes(flow.getViewport()), [updateCompactNodes]);
   const wrappingRef = useRef(null);
   const canvasPreviewExport = useCanvasPreviewExport(wrappingRef, activeWorkspace?.name);
 
@@ -314,7 +336,7 @@ export default function Canvas({ hostConfig }) {
     settings,
     directory: activeWorkspace?.directory,
   });
-  const groupExecution = useGroupExecution({ groups, nodes, edges, updateCanvasData });
+  const groupExecution = useGroupExecution({ groups, nodes: graphNodes, edges, updateCanvasData });
   const downloadQueue = useDownloadQueue(activeId, activeWorkspace?.directory);
 
   // —— 执行队列（onComplete/onError 用 imageOutputs + updateNodeData + addHistory）——
@@ -501,7 +523,7 @@ export default function Canvas({ hostConfig }) {
     }
     await characterLibrary.saveCharacter({ ...character, designs: [...(character.designs || []), ...fresh] });
     toast.success(`已添加 ${fresh.length} 张到「${character.name || '角色'}」的其他设定图`);
-  }, [characterLibrary]);
+  }, [characterLibrary.characters, characterLibrary.saveCharacter]);
 
   // 预设卡片「+」点击：实例化到视口中心（按预设包围盒居中）
   const handleAddPreset = useCallback((presetId) => {
@@ -546,8 +568,9 @@ export default function Canvas({ hostConfig }) {
     onDropPreset: handleDropPreset,
   });
   const panCanvasBy = useCallback(({ x, y }) => {
-    setViewport((current) => ({ ...current, x: current.x + x, y: current.y + y }));
-  }, [setViewport]);
+    const current = reactFlow.getViewport();
+    void reactFlow.setViewport({ x: current.x + x, y: current.y + y, zoom: current.zoom });
+  }, [reactFlow]);
   const dragAutoPan = useCanvasDragAutoPan({ canvasRef: wrappingRef, onPan: panCanvasBy });
   const handleCanvasDragOver = useCallback((event) => {
     crud.handleDragOver(event);
@@ -616,7 +639,7 @@ export default function Canvas({ hostConfig }) {
     nodes,
     setNodes,
     enabled: settings.snapGrid !== false,
-    zoom: viewport.zoom,
+    getViewport: reactFlow.getViewport,
   });
   const onNodesChange = alignment.onNodesChange;
   const handleNodeDragStop = useCallback((event, node) => {
@@ -773,11 +796,13 @@ export default function Canvas({ hostConfig }) {
 
   const deleteKeyCode = useMemo(() => (['Backspace', 'Delete']), []);
   const nodeTypes = useMemo(() => NODE_COMPONENTS, []);
+  const decoratedEdges = useMemo(
+    () => decorateEdgesForSelection(edges, graphNodes, edgeLineStyle, NODE_PARAMS_SCHEMA, hoveredNodeId),
+    [edgeLineStyle, edges, hoveredNodeId, graphNodes],
+  );
   const floatingEdges = useMemo(
-    () => decorateGroupOutputEdges(decorateEdgesForSelection(
-      edges, nodes, edgeLineStyle, NODE_PARAMS_SCHEMA, hoveredNodeId,
-    ), groupOps.groupOverlayItems),
-    [edgeLineStyle, edges, hoveredNodeId, nodes, groupOps.groupOverlayItems],
+    () => decorateGroupOutputEdges(decoratedEdges, groupOps.groupOverlayItems),
+    [decoratedEdges, groupOps.groupOverlayItems],
   );
   const connectionLineStyle = useMemo(() => ({
     strokeDasharray: edgeLineStyle === 'dashed' ? '6 4' : 'none',
@@ -1104,13 +1129,13 @@ export default function Canvas({ hostConfig }) {
 
     setNodes(nextNodes);
     await Promise.all([
-      saveCanvas(activeId, { nodes: nextNodes, edges: edgesRef.current, groups, viewport }),
+      saveCanvas(activeId, { nodes: nextNodes, edges: edgesRef.current, groups, viewport: reactFlow.getViewport() }),
       AS.invokeService?.('save_generation_history', { workspaceId: activeId, history: nextHistory }),
       AS.invokeService?.('save_asset_library', { workspaceId: activeId, lib: nextLibrary }),
     ]);
 
     return { total, updated: total - failed, failed };
-  }, [activeId, assetCategories, groups, history, setNodes, viewport]);
+  }, [activeId, assetCategories, groups, history, reactFlow, setNodes]);
 
   // 导出当前工作区为 zip（3 个 json + 后端图片落 static/，url 相对化为占位符）。
   // 用 getConfig 同步读三个 path 的缓存（与各 hook 的三重读取同源），传给 exportWorkspaceZip。
@@ -1505,7 +1530,7 @@ export default function Canvas({ hostConfig }) {
       relatedIds: related.map((it) => it.id),
       alsoDeleteHistory: true,
     });
-  }, [crud]);
+  }, [crud.handleDeleteNode]);
   // 确认删除节点：alsoDeleteHistory=true 时逐条 removeHistory，最后删节点。
   const confirmDeleteNodeWithHistory = useCallback((alsoDeleteHistory) => {
     const info = deleteNodeHistoryConfirm;
@@ -1515,7 +1540,7 @@ export default function Canvas({ hostConfig }) {
     }
     crud.handleDeleteNode(info.nodeId);
     setDeleteNodeHistoryConfirm(null);
-  }, [deleteNodeHistoryConfirm, crud, removeHistory]);
+  }, [deleteNodeHistoryConfirm, crud.handleDeleteNode, removeHistory]);
   // 节点右键菜单：记录右键的节点 id + 屏幕坐标，自定义浮层定位。
   // stopPropagation 阻止冒泡到画布级 ContextMenuTrigger（否则画布菜单也会弹出）。
   const handleNodeContextMenu = useCallback((event, node) => {
@@ -1953,6 +1978,7 @@ export default function Canvas({ hostConfig }) {
     handleCreateActionTable, handleGenerateActionTableVideo,
     makeOnUpdate, handleScopedGenerate, handleScopedGenerateMedia, handleProcessImage,
     handleScopedProcessLocal, handleScopedCutout, handleScopedDepthEngine,
+    handleScopedPixelBuilding, handleScopedPixelFx,
     handleScopedCancelProcess, handleScopedPromptReverse,
     handleExportImagesWithPicker, handleAutoSize, handleAutoSizeToContent, handleResetParams, handleClearNodeState,
     handleAddToAssets, handleAddOutputImages, handleRemoveOutputImage, handleRemoveVersionImages, handleClearOutputImages, handleReorderOutputImages,
@@ -1998,7 +2024,7 @@ export default function Canvas({ hostConfig }) {
   });
 
   const { decoratedNodes } = useDecoratedNodes({
-    nodes, edges, propertyApplyNodeIds: groupExecution.propertyApplyNodeIds,
+    nodes, graphNodes, edges, propertyApplyNodeIds: groupExecution.propertyApplyNodeIds,
     protectedImageUrls: groupExecution.protectedImageUrls,
     selectionCount: selection.selectionCount,
     outputPreviewState,
@@ -2155,25 +2181,39 @@ export default function Canvas({ hostConfig }) {
       .forEach((job) => cancel(job.id));
     standaloneRunningNodes.forEach((node) => handleScopedCancelProcess(node.id));
   }, [cancel, handleScopedCancelProcess, jobs, standaloneRunningNodes]);
-  const compactNodes = (viewport?.zoom ?? 1) < COMPACT_NODE_ZOOM_THRESHOLD;
-  const renderedNodes = useMemo(() => decoratedNodes.map((node) => ({
-    ...node,
-    // ReactFlow 选中节点默认提升 1000；hover 时同步提升，让节点外部的产出卡片不被相邻节点遮挡。
-    zIndex: node.id === hoveredNodeId ? Math.max(node.zIndex ?? 1, 1001) : (node.zIndex ?? 1),
-    data: {
-      ...node.data,
-      compactView: compactNodes,
-      queuePosition: queuePositions.get(node.id),
-      queueStatus: queueStatuses.get(node.id),
-    },
-    style: {
-      ...node.style,
-      '--floating-handle-size': (isConnecting || node.selected || node.id === hoveredNodeId) ? '24px' : '0px',
-      '--floating-handle-opacity': (isConnecting || node.selected || node.id === hoveredNodeId) ? '1' : '0',
-      '--floating-handle-visibility': (isConnecting || node.selected || node.id === hoveredNodeId) ? 'visible' : 'hidden',
-      '--floating-handle-pointer-events': (isConnecting || node.selected || node.id === hoveredNodeId) ? 'auto' : 'none',
-    },
-  })), [compactNodes, decoratedNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses]);
+  const renderNodeCache = useMemo(() => ({ nodes: new WeakMap(), data: new WeakMap() }),
+    [compactNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses]);
+  const renderedNodes = useMemo(() => decoratedNodes.map((node) => {
+    const cached = renderNodeCache.nodes.get(node);
+    if (cached) return cached;
+    let data = renderNodeCache.data.get(node.data);
+    if (!data) {
+      data = {
+        ...node.data,
+        compactView: compactNodes,
+        queuePosition: queuePositions.get(node.id),
+        queueStatus: queueStatuses.get(node.id),
+      };
+      renderNodeCache.data.set(node.data, data);
+    }
+    const hovered = node.id === hoveredNodeId;
+    const showHandles = isConnecting || node.selected || hovered;
+    const rendered = {
+      ...node,
+      // 悬停时提升节点，让外部产出卡片显示在邻近节点上方。
+      zIndex: hovered ? Math.max(node.zIndex ?? 1, 1001) : (node.zIndex ?? 1),
+      data,
+      style: {
+        ...node.style,
+        '--floating-handle-size': showHandles ? '24px' : '0px',
+        '--floating-handle-opacity': showHandles ? '1' : '0',
+        '--floating-handle-visibility': showHandles ? 'visible' : 'hidden',
+        '--floating-handle-pointer-events': showHandles ? 'auto' : 'none',
+      },
+    };
+    renderNodeCache.nodes.set(node, rendered);
+    return rendered;
+  }), [compactNodes, decoratedNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses, renderNodeCache]);
 
   const onNodeMouseEnter = useCallback((_event, node) => {
     clearTimeout(nodeHoverHideTimerRef.current);
@@ -2367,8 +2407,9 @@ export default function Canvas({ hostConfig }) {
             colorMode: hostConfig?.colorMode || 'light',
             nodes: renderedNodes,
             edges: floatingEdges,
-            viewport,
-            onViewportChange: setViewport,
+            defaultViewport: viewport,
+            onViewportChange: handleViewportChange,
+            onInit: handleFlowInit,
             onNodesChange,
             onEdgesChange,
             onConnect,
@@ -2402,7 +2443,7 @@ export default function Canvas({ hostConfig }) {
             onDeleteNode: handleDeleteNodeWithHistoryCheck,
           }}
           backgroundVariant={backgroundVariant}
-          alignmentProps={{ guides: alignment.guides, viewport }}
+          alignmentProps={{ guides: alignment.guides }}
           previewControl={{
             enabled: allNodePreviewsEnabled,
             title: allNodePreviewsEnabled ? '关闭所有节点的预览模式' : '开启所有节点的预览模式',

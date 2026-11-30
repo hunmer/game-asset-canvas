@@ -1,5 +1,6 @@
+import { useCallback, useEffect, useRef } from 'react';
 import {
-  Background, Controls, ControlButton, MarkerType, ReactFlow,
+  Background, Controls, ControlButton, MarkerType, ReactFlow, useReactFlow,
 } from '@xyflow/react';
 import {
   ResizablePanelGroup, ResizablePanel, ResizableHandle, Images, MapPinned,
@@ -31,6 +32,21 @@ const DEFAULT_EDGE_OPTIONS = {
   markerEnd: { type: MarkerType.ArrowClosed },
 };
 const SNAP_GRID = [16, 16];
+const FLOW_STYLE = { borderRadius: FLOATING_RADIUS, boxShadow: FLOATING_SHADOW };
+const PRO_OPTIONS = { hideAttribution: true };
+const minimapNodeColor = (node) => NODE_META[node.type]?.color || '#94a3b8';
+
+function RestoreViewport({ viewport }) {
+  const { setViewport } = useReactFlow();
+  const previous = useRef(viewport);
+  useEffect(() => {
+    if (viewport === previous.current) return;
+    previous.current = viewport;
+    // 首次挂载由 defaultViewport 或 fitView 初始化。此处处理同一页的远端更新。
+    void setViewport(viewport);
+  }, [setViewport, viewport]);
+  return null;
+}
 
 export default function CanvasWorkspace({
   activeId,
@@ -57,6 +73,12 @@ export default function CanvasWorkspace({
   conversationProps,
   children,
 }) {
+  const guideViewportListener = useRef(null);
+  const onViewportChange = reactFlowProps.onViewportChange;
+  const handleViewportChange = useCallback((viewport) => {
+    onViewportChange(viewport);
+    guideViewportListener.current?.(viewport);
+  }, [onViewportChange]);
   return (
     <>
       <style>{`.game-asset-canvas-resize-handle {
@@ -104,11 +126,9 @@ export default function CanvasWorkspace({
             <ReactFlow
               key={activeId}
               {...reactFlowProps}
+              onViewportChange={handleViewportChange}
               className="game-asset-canvas-flow h-full w-full overflow-hidden border border-border bg-card"
-              style={{
-                borderRadius: FLOATING_RADIUS,
-                boxShadow: FLOATING_SHADOW,
-              }}
+              style={FLOW_STYLE}
               connectionLineComponent={ConnectionLine}
               connectionRadius={160}
               nodeTypes={reactFlowProps.nodeTypes}
@@ -116,10 +136,11 @@ export default function CanvasWorkspace({
               defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
               snapGrid={SNAP_GRID}
               minZoom={0.01}
-              proOptions={{ hideAttribution: true }}
+              proOptions={PRO_OPTIONS}
             >
+              <RestoreViewport viewport={reactFlowProps.defaultViewport} />
               <Background variant={backgroundVariant} gap={16} size={1} />
-              <AlignmentGuides {...alignmentProps} />
+              <AlignmentGuides {...alignmentProps} viewportListener={guideViewportListener} />
               <Controls>
                 <ControlButton
                   title={previewControl.title}
@@ -143,7 +164,7 @@ export default function CanvasWorkspace({
                   {...minimapProps}
                   pannable
                   zoomable
-                  nodeColor={(node) => NODE_META[node.type]?.color || '#94a3b8'}
+                  nodeColor={minimapNodeColor}
                 />
               )}
               <GroupOverlays {...groupOverlayProps} />

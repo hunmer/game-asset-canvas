@@ -1,0 +1,109 @@
+export type ActionBinding =
+  | 'idle'
+  | 'move_up'
+  | 'move_down'
+  | 'move_left'
+  | 'move_right'
+  | 'jump'
+  | 'skill';
+
+export type StageBackground =
+  | 'grid'
+  | 'checker'
+  | 'solid'
+  | 'arena'
+  | 'studio'
+  | 'image';
+
+export type BackgroundFit = 'cover' | 'contain' | 'tile';
+
+export interface CustomBackgroundSource {
+  name: string;
+  src: string;
+}
+
+export interface AtlasFrame {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  name?: string;
+}
+
+export interface SpriteAction {
+  id: string;
+  name: string;
+  binding: ActionBinding;
+  hotkey?: string;
+  startFrame: number;
+  endFrame: number;
+  fps?: number;
+  loop: boolean;
+  flipX: boolean;
+}
+
+export interface GridConfig {
+  cols: number;
+  rows: number;
+}
+
+export interface StageConfig {
+  fps: number;
+  moveSpeed: number;
+  scale: number;
+  background: StageBackground;
+  backgroundFit: BackgroundFit;
+  pixelated: boolean;
+  autoFlipX: boolean;
+  showGridOverlay: boolean;
+  showOrigin: boolean;
+}
+
+export interface SpriteSheetSource {
+  name: string;
+  src: string;
+  width: number;
+  height: number;
+  /** Optional explicit frame rectangles from Godot .tres / Unity .meta / Atlas JSON */
+  atlasFrames?: AtlasFrame[];
+  sourceFormat?: 'image' | 'godot' | 'unity' | 'atlas' | 'builtin';
+}
+
+export interface StageRuntimeState {
+  x: number;
+  y: number;
+  z: number;
+  vz: number;
+  currentActionId: string | null;
+  activeSkillId: string | null;
+  frameIndex: number;
+  frameTimerMs: number;
+  flipX: boolean;
+  facing: 'down' | 'up' | 'left' | 'right';
+  isMoving: boolean;
+  manualPreviewFrame: number | null;
+}
+
+export interface ParsedAssetPack {
+  format: 'godot' | 'unity' | 'atlas';
+  name: string;
+  atlasFrames: AtlasFrame[];
+  actions: SpriteAction[];
+  inferredGrid?: GridConfig;
+  referencedTextureName?: string;
+}
+
+export interface StagePreset {
+  id: string;
+  name: string;
+  grid: GridConfig;
+  actions: SpriteAction[];
+  config: StageConfig;
+  updatedAt: number;
+}
+
+export interface PersistedWorkspaceState {
+  grid: GridConfig;
+  actions: SpriteAction[];
+  config: StageConfig;
+}

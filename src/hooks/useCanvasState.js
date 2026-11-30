@@ -29,7 +29,8 @@ export default function useCanvasState(workspaceId) {
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [groups, setGroups] = useState([]);
-  const [viewport, setViewport] = useState(DEFAULT_VIEWPORT);
+  // React Flow 管理实时视口。只有加载、切页和远端同步需要更新初始视口。
+  const [viewport, setSavedViewport] = useState(DEFAULT_VIEWPORT);
   const [hasSavedViewport, setHasSavedViewport] = useState(false);
   const [loadedWorkspaceId, setLoadedWorkspaceId] = useState(null);
   const [operationHistory, setOperationHistory] = useState({ entries: [], index: -1 });
@@ -37,11 +38,13 @@ export default function useCanvasState(workspaceId) {
   const [pageDocument, setPageDocument] = useState(null);
   const documentRef = useRef(null);
   const liveStateRef = useRef(null);
-  liveStateRef.current = { nodes, edges, groups, viewport };
+  const viewportRef = useRef(DEFAULT_VIEWPORT);
+  liveStateRef.current = { nodes, edges, groups };
   const remoteRef = useRef(false);
   const lastSavedRef = useRef(null);
   const dirtyRef = useRef(false);
   const operationHistoryRef = useRef(operationHistory);
+  const historyInputsRef = useRef(null);
   const resetOperationHistoryRef = useRef(true);
   const applyingOperationHistoryRef = useRef(false);
   operationHistoryRef.current = operationHistory;
@@ -63,6 +66,13 @@ export default function useCanvasState(workspaceId) {
     if (localSaves.size > 50) localSaves.delete(localSaves.keys().next().value);
     return saveCanvas(workspaceId, { ...state, clientMutationId });
   }, [workspaceId]);
+
+  const restoreViewport = useCallback((value) => {
+    const savedViewport = normalizeViewport(value);
+    viewportRef.current = savedViewport || DEFAULT_VIEWPORT;
+    setSavedViewport(viewportRef.current);
+    setHasSavedViewport(Boolean(savedViewport));
+  }, []);
 
   // 初次加载 + 工作区切换时重新读取
   useEffect(() => {
@@ -89,9 +99,7 @@ export default function useCanvasState(workspaceId) {
         setEdges([]);
         setGroups([]);
       }
-      const savedViewport = normalizeViewport(normalizedState?.viewport);
-      setViewport(savedViewport || DEFAULT_VIEWPORT);
-      setHasSavedViewport(Boolean(savedViewport));
+      restoreViewport(normalizedState?.viewport);
       setLoadedWorkspaceId(workspaceId);
     };
 
@@ -102,7 +110,7 @@ export default function useCanvasState(workspaceId) {
     }
     applyState(loadCanvas(workspaceId));
     return undefined;
-  }, [workspaceId, persistCanvas]);
+  }, [workspaceId, persistCanvas, restoreViewport]);
 
   const loaded = loadedWorkspaceId === workspaceId;
 
@@ -128,22 +136,33 @@ export default function useCanvasState(workspaceId) {
       setNodes(migrateLegacyPreviewMode(normalizedValue).map(migrateLegacyNodeType));
       setEdges(normalizedValue.edges || []);
       setGroups(Array.isArray(normalizedValue.groups) ? normalizedValue.groups : []);
-      const savedViewport = normalizeViewport(normalizedValue.viewport);
-      setViewport(savedViewport || DEFAULT_VIEWPORT);
-      setHasSavedViewport(Boolean(savedViewport));
+      restoreViewport(normalizedValue.viewport);
     });
     return () => { try { unsub(); } catch {} };
-  }, [workspaceId, persistCanvas]);
+  }, [workspaceId, persistCanvas, restoreViewport]);
 
   // 防抖保存（本地改动触发）—— 带上 workspaceId 写到对应隔离目录
   const debouncedSave = useMemo(
-    () => debounce((state) => {
+    () => debounce(() => {
+      const document = documentRef.current;
+      const state = captureCanvasPage(document, { ...document, viewport: viewportRef.current });
+      documentRef.current = state;
       lastSavedRef.current = state;
       dirtyRef.current = false;
       persistCanvas(state).catch((err) => console.warn('saveCanvas failed:', err));
     }, SAVE_DEBOUNCE),
     [persistCanvas],
   );
+
+  const activePageId = pageDocument?.activePageId;
+  const onViewportChange = useCallback((next) => {
+    if (!loaded || activePageId !== documentRef.current?.activePageId) return;
+    const current = viewportRef.current;
+    if (next.x === current.x && next.y === current.y && next.zoom === current.zoom) return;
+    viewportRef.current = next;
+    dirtyRef.current = true;
+    debouncedSave();
+  }, [activePageId, debouncedSave, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -152,15 +171,17 @@ export default function useCanvasState(workspaceId) {
       return;
     }
     dirtyRef.current = true;
-    const state = captureCanvasPage(documentRef.current, { nodes, edges, groups, viewport });
+    const state = captureCanvasPage(documentRef.current, { nodes, edges, groups, viewport: viewportRef.current });
     documentRef.current = state;
-    debouncedSave(state);
-  }, [nodes, edges, groups, viewport, loaded, debouncedSave]);
+    debouncedSave();
+  }, [nodes, edges, groups, loaded, debouncedSave]);
 
   useEffect(() => () => {
     debouncedSave.cancel();
     if (dirtyRef.current && documentRef.current) {
-      persistCanvas(documentRef.current).catch((err) => console.warn('saveCanvas failed:', err));
+      const document = documentRef.current;
+      const state = captureCanvasPage(document, { ...document, viewport: viewportRef.current });
+      persistCanvas(state).catch((err) => console.warn('saveCanvas failed:', err));
     }
   }, [debouncedSave, persistCanvas]);
 
@@ -168,7 +189,7 @@ export default function useCanvasState(workspaceId) {
     if (!documentRef.current) return;
     debouncedSave.cancel();
     const previous = documentRef.current;
-    const next = transform(captureCanvasPage(previous, liveStateRef.current));
+    const next = transform(captureCanvasPage(previous, { ...liveStateRef.current, viewport: viewportRef.current }));
     documentRef.current = next;
     setPageDocument(next);
     lastSavedRef.current = next;
@@ -180,12 +201,11 @@ export default function useCanvasState(workspaceId) {
       setNodes(migrateLegacyPreviewMode(page).map(migrateLegacyNodeType).map((node) => ({ ...node, selected: false })));
       setEdges(page.edges.map((edge) => ({ ...edge, selected: false })));
       setGroups(page.groups);
-      setViewport(normalizeViewport(page.viewport) || DEFAULT_VIEWPORT);
-      setHasSavedViewport(Boolean(normalizeViewport(page.viewport)));
+      restoreViewport(page.viewport);
       liveStateRef.current = page;
     }
     persistCanvas(next).catch((err) => console.warn('saveCanvas pages failed:', err));
-  }, [persistCanvas, debouncedSave]);
+  }, [persistCanvas, debouncedSave, restoreViewport]);
 
   const switchPage = useCallback((id) => changePages((document) => selectCanvasPage(document, id)), [changePages]);
   const createPage = useCallback(({ name, description = '' }) => changePages((document) => {
@@ -209,12 +229,14 @@ export default function useCanvasState(workspaceId) {
 
   useEffect(() => {
     if (!loaded) return;
-    const snapshot = createCanvasSnapshot(nodes, edges, groups);
-    const signature = canvasHistorySignature(snapshot);
     const current = operationHistoryRef.current;
+    const previousInputs = historyInputsRef.current;
+    historyInputsRef.current = { nodes, edges };
 
     if (resetOperationHistoryRef.current || current.index < 0) {
       resetOperationHistoryRef.current = false;
+      const snapshot = createCanvasSnapshot(nodes, edges, groups);
+      const signature = canvasHistorySignature(snapshot);
       const next = { entries: [{ id: 'initial', snapshot, signature, at: Date.now() }], index: 0 };
       operationHistoryRef.current = next;
       setOperationHistory(next);
@@ -225,8 +247,15 @@ export default function useCanvasState(workspaceId) {
       return;
     }
 
+    if (previousInputs?.edges === edges && previousInputs.nodes.length === nodes.length && nodes.every((node, index) => {
+      const before = previousInputs.nodes[index];
+      return node.id === before.id && node.type === before.type && node.data === before.data;
+    })) return;
+
     const previousEntry = current.entries[current.index];
-    if (!previousEntry || previousEntry.signature === signature) return;
+    const snapshot = createCanvasSnapshot(nodes, edges, groups);
+    const signature = canvasHistorySignature(snapshot);
+    if (previousEntry.signature === signature) return;
 
     const change = describeCanvasChange(previousEntry.snapshot, snapshot);
     const now = Date.now();
@@ -343,9 +372,9 @@ export default function useCanvasState(workspaceId) {
 
   return {
     nodes, edges, groups, viewport, hasSavedViewport, loaded,
-    pages: pageDocument?.pages || [], activePageId: pageDocument?.activePageId,
+    pages: pageDocument?.pages || [], activePageId,
     switchPage, createPage, editPage, deletePage,
-    setNodes, setEdges, setGroups, setViewport,
+    setNodes, setEdges, setGroups, onViewportChange,
     updateCanvasData, updateNodeData, undo, redo,
     canUndo: operationHistory.index > 0,
     canRedo: operationHistory.index >= 0 && operationHistory.index < operationHistory.entries.length - 1,

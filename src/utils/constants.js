@@ -52,7 +52,8 @@ export const NODE_TYPES = {
   // 像素特效节点：本地代码驱动像素特效渲染（vendor pixelfx-studio，279 特效/21 分类）
   pixelFx: 'pixelFx',
   lpcCharacter: 'lpcCharacter',
-  // 角色舞台节点：预设/输入精灵表 → 光标移动人物 + 动作列表播放（assets/character-presets 免费合集）
+  // 角色舞台节点：iframe 加载 vendor/spritestage（WASD/技能热键实测精灵图序列帧，
+  // 网格切分 + Godot/Unity/图集导入 + 免费合集预设 assets/character-presets）
   characterStage: 'characterStage',
   // 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物（Pixellab Template Motion 复刻）
   pixellabAnim: 'pixellabAnim',
@@ -420,7 +421,7 @@ export const NODE_META = {
   [NODE_TYPES.pixelBuilding]: { label: '建筑素材生成', subtitle: '参数化像素建筑俯视图', icon: '🏛️', color: '#f59e0b' },
   [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },
   [NODE_TYPES.lpcCharacter]: { label: '角色素材生成', subtitle: 'LPC 通用角色精灵表', icon: '🧙', color: '#22c55e' },
-  [NODE_TYPES.characterStage]: { label: '角色舞台', subtitle: '预设角色移动与动作预览', icon: '🎭', color: '#a855f7' },
+  [NODE_TYPES.characterStage]: { label: '角色舞台', subtitle: 'SpriteStage 精灵图动作测试台', icon: '🎭', color: '#a855f7' },
   [NODE_TYPES.actionTable]: { label: '动作表', subtitle: '编辑动作、拼接并生成视频', icon: '▦', color: '#fb7185' },
   [NODE_TYPES.pixellabAnim]: { label: '动作模板预览', subtitle: 'Pixellab 骨骼动作模板', icon: '🏃', color: '#fb7185' },
   [NODE_TYPES.directorDesk]: { label: '3D导演台', subtitle: '编辑三维镜头', icon: '🎥', color: '#7c3aed' },

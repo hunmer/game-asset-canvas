@@ -66,6 +66,7 @@ function mount(initial = {}) {
   const view = {
     writes,
     get state() { return current; },
+    get needsRender() { return dirty; },
     render(id = workspace) {
       workspace = id;
       for (let attempt = 0; attempt < 15; attempt++) {
@@ -93,13 +94,38 @@ function mount(initial = {}) {
 
 const node = (id) => ({ id, type: 'note', data: { title: id } });
 
+test('连续移动视口只保存最终位置，远端视口仍可恢复', async () => {
+  const view = mount({ a: { nodes: [node('old')], edges: [], groups: [] } });
+  await view.finishWrites();
+  const initialState = view.state;
+  const initialWrites = view.writes.length;
+
+  initialState.onViewportChange({ x: 10, y: 20, zoom: 1 });
+  initialState.onViewportChange({ x: 30, y: 40, zoom: 0.5 });
+  assert.equal(view.needsRender, false);
+  assert.equal(view.writes.length, initialWrites);
+  view.flush();
+  assert.equal(view.writes.length, initialWrites + 1);
+  await view.finishWrites();
+  const saved = view.writes.at(-1).state;
+  assert.deepEqual(saved.viewport, { x: 30, y: 40, zoom: 0.5 });
+  assert.deepEqual(saved.pages[0].viewport, saved.viewport);
+
+  const remoteViewport = { x: 80, y: 100, zoom: 0.25 };
+  view.emit('a', { ...saved, viewport: remoteViewport });
+  assert.deepEqual(view.state.viewport, remoteViewport);
+  view.state.onViewportChange(remoteViewport);
+  view.flush();
+  assert.equal(view.writes.length, initialWrites + 1);
+});
+
 test('旧画布迁移为页面 1，切页前保留防抖窗口内的节点、分组和视图', async () => {
   const view = mount({ a: { nodes: [node('old')], edges: [], groups: [] } });
   await view.finishWrites();
   assert.equal(view.state.pages[0].id, 'page-default');
   view.state.setNodes([node('edited')]);
   view.state.setGroups([{ id: 'group-a', nodeIds: ['edited'] }]);
-  view.state.setViewport({ x: 50, y: 90, zoom: 0.6 });
+  view.state.onViewportChange({ x: 50, y: 90, zoom: 0.6 });
   view.render();
   view.state.createPage({ name: '页面 2', description: '场景' }); view.render();
   assert.deepEqual(view.state.nodes, []);

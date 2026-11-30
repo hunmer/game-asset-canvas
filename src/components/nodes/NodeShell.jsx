@@ -362,7 +362,7 @@ function CanvasNodeShell({
 
   const handleCopyNodeInfo = async () => {
     try {
-      const nodeJson = data?.nodeJson || JSON.stringify({ id, type: nodeType, data }, null, 2);
+      const nodeJson = data?.getNodeJson?.() || JSON.stringify({ id, type: nodeType, data }, null, 2);
       await navigator.clipboard.writeText(nodeJson);
       toast.success('已复制节点信息');
     } catch {

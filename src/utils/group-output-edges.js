@@ -1,5 +1,6 @@
 /** 分组边保留真实 source 参与数据派生，绘制起点使用分组右上角。 */
 export function decorateGroupOutputEdges(edges, items) {
+  if (!items.length || !edges.some((edge) => edge.data?.sourceGroupId)) return edges;
   const points = new Map(items.map(({ group, childNodes }) => {
     if (!childNodes.length) {
       return [group.id, { x: (group.x ?? 50) + (group.width ?? 300), y: group.y ?? 50 }];

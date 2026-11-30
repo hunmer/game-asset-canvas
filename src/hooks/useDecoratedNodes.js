@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { NODE_TYPES, IMAGE_TAGS, modelValuesToOptions } from '../utils/constants';
 import { computeInputAudios, computeInputImages, computeInputTexts, computeInputVideos, computeInputSpineAssets } from '../utils/input-images';
 import { computeTextVariableBindings, computeTextOutputSuggestions } from '../utils/text-variable-bindings.js';
@@ -38,21 +38,23 @@ const DRAG_HANDLE_BY_TYPE = {
  * @returns {{ decoratedNodes: Array }}
  */
 export default function useDecoratedNodes({
-  nodes, edges, propertyApplyNodeIds, protectedImageUrls = [], selectionCount, outputPreviewState,
+  nodes, graphNodes = nodes, edges, propertyApplyNodeIds, protectedImageUrls = [], selectionCount, outputPreviewState,
   onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters = [],
 }) {
-  const upstreamMap = useMemo(() => computeInputImages(nodes, edges), [nodes, edges]);
-  const upstreamTextsMap = useMemo(() => computeInputTexts(nodes, edges), [nodes, edges]);
-  const textVariableBindingsMap = useMemo(() => computeTextVariableBindings(nodes, edges), [nodes, edges]);
-  const textOutputSuggestionsMap = useMemo(() => computeTextOutputSuggestions(nodes, edges), [nodes, edges]);
-  const upstreamVideosMap = useMemo(() => computeInputVideos(nodes, edges), [nodes, edges]);
-  const upstreamAudiosMap = useMemo(() => computeInputAudios(nodes, edges), [nodes, edges]);
-  const upstreamSpineMap = useMemo(() => computeInputSpineAssets(nodes, edges), [nodes, edges]);
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
+  const upstreamMap = useMemo(() => computeInputImages(graphNodes, edges), [graphNodes, edges]);
+  const upstreamTextsMap = useMemo(() => computeInputTexts(graphNodes, edges), [graphNodes, edges]);
+  const textVariableBindingsMap = useMemo(() => computeTextVariableBindings(graphNodes, edges), [graphNodes, edges]);
+  const textOutputSuggestionsMap = useMemo(() => computeTextOutputSuggestions(graphNodes, edges), [graphNodes, edges]);
+  const upstreamVideosMap = useMemo(() => computeInputVideos(graphNodes, edges), [graphNodes, edges]);
+  const upstreamAudiosMap = useMemo(() => computeInputAudios(graphNodes, edges), [graphNodes, edges]);
+  const upstreamSpineMap = useMemo(() => computeInputSpineAssets(graphNodes, edges), [graphNodes, edges]);
 
-  const decoratedNodes = useMemo(() => {
+  const decorations = useMemo(() => {
     const groupAssetUrls = new Set([
       ...protectedImageUrls,
-      ...nodes.flatMap((node) => (
+      ...graphNodes.flatMap((node) => (
         Array.isArray(node.data?.groupAssetInputUrls) ? node.data.groupAssetInputUrls : []
       )),
     ]);
@@ -83,7 +85,7 @@ export default function useDecoratedNodes({
       getLastParams,
       saveLastParams,
     } = callbacks || {};
-    return nodes.map((nd) => {
+    return new Map(graphNodes.map((nd) => {
       const up = upstreamMap.get(nd.id);
       const upTexts = upstreamTextsMap.get(nd.id);
       const upVids = upstreamVideosMap.get(nd.id);
@@ -151,18 +153,12 @@ export default function useDecoratedNodes({
       const preview = outputPreviewState?.[nd.id];
       const previewEnabled = data?.outputPreviewMode === true
         && (data?.output?.images?.length > 0 || data?.status === 'running');
-      const previewHeight = previewEnabled ? preview?.height : null;
-      return {
-        ...nd,
-        ...(previewHeight ? {
-          height: previewHeight,
-          style: { ...nd.style, height: previewHeight },
-        } : {}),
-        // 展示类节点限定拖拽 handle：媒体区域/编辑区可点选播放编辑，不触发整节点拖拽
-        dragHandle: DRAG_HANDLE_BY_TYPE[nd.type] || nd.dragHandle,
+      const currentNode = () => nodesRef.current.find((node) => node.id === nd.id) || nd;
+      return [nd.id, {
+        previewHeight: previewEnabled ? preview?.height : null,
         data: {
           ...data,
-          nodeJson: JSON.stringify(nd, null, 2),
+          getNodeJson: () => JSON.stringify(currentNode(), null, 2),
           selectionCount,
           onOutputPreviewHeight: (height) => onOutputPreviewHeight?.(nd.id, height),
           onOutputPreviewModeChange: (enabled) => onOutputPreviewModeChange?.(nd.id, enabled),
@@ -179,9 +175,9 @@ export default function useDecoratedNodes({
           onGenerateActionTableVideo: nd.type === NODE_TYPES.actionTable
             ? (initial) => onGenerateActionTableVideo?.(nd.id, initial)
             : undefined,
-          onExportImages: (imgs) => onExportImages?.(nd, imgs),
-          onExportVideos: (vids) => onExportVideos?.(nd, vids),
-          onExportAudios: (auds, opts) => onExportAudios?.(nd, auds, opts),
+          onExportImages: (imgs) => onExportImages?.(currentNode(), imgs),
+          onExportVideos: (vids) => onExportVideos?.(currentNode(), vids),
+          onExportAudios: (auds, opts) => onExportAudios?.(currentNode(), auds, opts),
           onProcessImage,
           onProcessLocal,
           onPixelBuilding,
@@ -273,13 +269,29 @@ export default function useDecoratedNodes({
           } : undefined,
           storyboardSettings: nd.type === NODE_TYPES.storyboard ? settings : undefined,
         },
-      };
-    });
+      }];
+    }));
   }, [
-    nodes, upstreamMap, upstreamTextsMap, textVariableBindingsMap, textOutputSuggestionsMap, upstreamVideosMap, upstreamAudiosMap, propertyApplyNodeIds,
+    graphNodes, upstreamMap, upstreamTextsMap, textVariableBindingsMap, textOutputSuggestionsMap, upstreamVideosMap, upstreamAudiosMap, upstreamSpineMap, propertyApplyNodeIds,
     protectedImageUrls, selectionCount, outputPreviewState,
     onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters,
   ]);
+
+  const decorationCache = useMemo(() => new WeakMap(), [decorations]);
+  const decoratedNodes = useMemo(() => nodes.map((node) => {
+    const cached = decorationCache.get(node);
+    if (cached) return cached;
+    const { data, previewHeight } = decorations.get(node.id);
+    const decorated = {
+      ...node,
+      ...(previewHeight ? { height: previewHeight, style: { ...node.style, height: previewHeight } } : {}),
+      // 展示类节点的媒体/编辑区域可以点选和播放。
+      dragHandle: DRAG_HANDLE_BY_TYPE[node.type] || node.dragHandle,
+      data,
+    };
+    decorationCache.set(node, decorated);
+    return decorated;
+  }), [nodes, decorations, decorationCache]);
 
   return { decoratedNodes };
 }

@@ -1,55 +1,135 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { FileUpload, PersonStanding } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
-import CharacterStageDialog, { buildStagePresets, resolveStagePreset } from '../CharacterStageDialog';
+import UpstreamImageList, { orderUpstream } from './UpstreamImageList';
+import SpriteStageDialog from '../SpriteStageDialog';
 import { NODE_TYPES } from '../../utils/constants';
+import { dedupeUrls } from '../../utils/workflow';
+import UploadSection from './UploadSection';
 
 /**
- * 角色舞台节点：接收精灵表图片输入 + 预设角色移动/动作预览面板。
+ * 角色舞台节点：iframe 加载本地 SpriteStage 构建产物（vendor/spritestage），
+ * 用 WASD / 技能热键在舞台上实测精灵图序列帧动作（网格切分、Godot/Unity/图集导入）。
  *
- * - 预设：默认「剑与魔法角色包 · 免费合集」（20 张 64×64×6×13 精灵表，
- *   src/assets/character-presets/free-character-pack）；上游输入图片同样按
- *   6 列 × 13 行网格切帧作为自定义预设。
- * - 面板（CharacterStageDialog）：左侧网格舞台，光标点击/拖动（或 WASD/方向键）
- *   驱动角色四向移动（第 8/9/10 行动画，向右镜像）；右侧 13 行动作列表点击播放。
- * - 预设选择持久化在 data.stagePrefs.sheetId（pack:<i> / input:<i>）。
+ * 输入（可选，作为精灵表载入测试台；多张时载入第一张，可在对话框顶部切换）：
+ * 1. FileUpload 用户上传的图（data.uploadedImages: string[]，持久化）
+ * 2. 上游连线推入的图（data.images: string[]，由 computeInputImages 派生）
+ *
+ * 产出：对话框「导出舞台截图」经 postMessage 回传 dataUrl → uploadFile 落地 →
+ *      写 data.output.images，下游可用。
+ *
+ * 草稿：iframe 防抖推送编辑状态，关闭对话框时回写 data.editorState
+ *      （网格/动作/舞台配置/精灵表身份/背景图），重开时恢复。
  */
-export default function CharacterStageNode({ id, nodeType, data, selected }) {
-  const [open, setOpen] = useState(false);
-  const inputImages = Array.isArray(data?.images) ? data.images.filter(Boolean) : [];
-  const imagesKey = inputImages.join('\n');
-  const stagePrefs = data?.stagePrefs || {};
+export default function CharacterStageNode({ id, data, selected }) {
+  const uploadedImages = Array.isArray(data?.uploadedImages) ? data.uploadedImages : [];
+  const rawUpstream = Array.isArray(data?.images) ? data.images : [];
+  const upstreamOrder = Array.isArray(data?.upstreamOrder) ? data.upstreamOrder : [];
+  const upstreamImages = orderUpstream(rawUpstream, upstreamOrder);
+  const allInputs = dedupeUrls([...uploadedImages, ...upstreamImages]);
+  const uploading = data?.uploading;
+  const onUpdate = data?.onUpdate;
+  const [stageOpen, setStageOpen] = useState(false);
 
-  const presets = useMemo(() => buildStagePresets(inputImages), [imagesKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const preset = resolveStagePreset(presets, stagePrefs.sheetId);
+  const handleFilesChange = useCallback(async (files) => {
+    const AS = window.AgentSpaces;
+    if (!AS?.uploadFile) {
+      console.warn('AgentSpaces.uploadFile 不可用');
+      return;
+    }
+    const list = files || [];
+    if (!list.length) {
+      onUpdate?.({ uploadedImages: [] });
+      return;
+    }
+    const collected = [];
+    const pending = [];
+    for (const it of list) {
+      const f = it?.file;
+      if (!f) continue;
+      const existing = f.uploadedUrl || f.uploadedHttpPath || f.url || f.httpPath;
+      if (existing) { collected.push(existing); continue; }
+      if (f instanceof File) pending.push(f);
+    }
+    onUpdate?.({ uploading: true, uploadError: undefined });
+    try {
+      for (const f of pending) {
+        const uploaded = await AS.uploadFile(f);
+        const httpUrl = uploaded?.url || uploaded?.httpPath;
+        if (httpUrl) collected.push(httpUrl);
+      }
+      onUpdate?.({ uploadedImages: collected, uploading: false, error: undefined });
+    } catch (err) {
+      console.error('CharacterStage upload failed:', err);
+      onUpdate?.({ uploading: false, uploadError: err?.message || String(err) });
+    }
+  }, [onUpdate]);
 
-  // 面板内切换预设 → 写节点 data（局部 patch，遵守 updateNodeData 约定）
-  const handleSheetIdChange = (sheetId) => {
-    data.onUpdate?.({ stagePrefs: { ...stagePrefs, sheetId } });
-  };
+  const handleSave = useCallback((urls) => {
+    onUpdate?.({ status: 'done', output: { images: urls }, error: undefined });
+  }, [onUpdate]);
+
+  const handlePersistState = useCallback((snapshot) => {
+    onUpdate?.({ editorState: snapshot });
+  }, [onUpdate]);
+
+  const fileUploadValue = uploadedImages.map((url, i) => ({
+    id: `up-${i}-${url.slice(-12)}`,
+    file: { name: `sheet-${i + 1}.png`, size: 0, type: 'image/png', url, httpPath: url },
+    preview: url,
+  }));
 
   return (
     <NodeShell
       id={id}
-      nodeType={nodeType || NODE_TYPES.characterStage}
+      nodeType={NODE_TYPES.characterStage}
       data={data}
       selected={selected}
       targetHandle
+      sourceHandle
+      toolbarActions={[
+        { label: '角色舞台', icon: <PersonStanding className="h-3.5 w-3.5" />, title: '打开角色舞台', onClick: () => setStageOpen(true), disabled: uploading },
+      ]}
     >
-      <p className="text-[10px] leading-snug text-muted-foreground">
-        角色舞台：选择预设角色（剑与魔法免费合集 20 套）或上游输入精灵表，光标/WASD 控制人物四向移动，右侧动作列表点击播放
-      </p>
+      <UploadSection>
+        <FileUpload
+        value={fileUploadValue}
+        onChange={handleFilesChange}
+        accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
+        maxFiles={0}
+        sortable
+        placeholder="可选：上传精灵图（6×13 角色表或多行序列帧）"
+        />
+      </UploadSection>
+      {uploading && <p className="text-[10px] text-primary">上传中…</p>}
+      {data?.uploadError && (
+        <p className="text-[10px] text-red-500">上传失败：{data.uploadError}</p>
+      )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-        <span className="truncate">
-          预设：{preset ? `${preset.kind === 'input' ? '📥 ' : ''}${preset.name}` : '无可用预设'}
-        </span>
-        <span className="shrink-0">{inputImages.length > 0 ? `已接收 ${inputImages.length} 张输入图` : '可连线接收精灵表图片'}</span>
+      {upstreamImages.length > 0 && (
+        <UpstreamImageList
+          nodeId={id}
+          urls={upstreamImages}
+          resources={data?.imageResources}
+          sortable
+          onChangeOrder={(next) => onUpdate?.({ upstreamOrder: next })}
+          itemLabel={(i) => `精灵表 ${i + 1}`}
+          onDelete={data?.onDeleteUpstreamImage}
+          nonDeletableUrls={data?.protectedUpstreamImageUrls}
+        />
+      )}
+
+      <div className="text-[11px] text-muted-foreground">
+        {allInputs.length
+          ? `精灵表输入：${allInputs.length} 张（载入第一张）`
+          : '无输入（可用免费合集预设或编辑器内导入）'}
       </div>
 
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        className="w-full rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:bg-primary/90"
+        onClick={() => setStageOpen(true)}
+        disabled={uploading}
+        className="w-full rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         🎭 打开角色舞台
       </button>
@@ -58,12 +138,13 @@ export default function CharacterStageNode({ id, nodeType, data, selected }) {
         <p className="rounded-md bg-red-500/10 px-2 py-1 text-xs text-red-500">{data.error}</p>
       )}
 
-      <CharacterStageDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        inputImages={inputImages}
-        sheetId={stagePrefs.sheetId}
-        onSheetIdChange={handleSheetIdChange}
+      <SpriteStageDialog
+        open={stageOpen}
+        inputs={allInputs}
+        editorState={data?.editorState}
+        onSave={handleSave}
+        onPersistState={handlePersistState}
+        onClose={() => setStageOpen(false)}
       />
     </NodeShell>
   );

@@ -24,7 +24,7 @@ export default function TextNode({ id, data, selected }) {
 
   const handleCopyNodeInfo = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(data?.nodeJson || JSON.stringify({ id, type: NODE_TYPES.text, data }, null, 2));
+      await navigator.clipboard.writeText(data?.getNodeJson?.() || JSON.stringify({ id, type: NODE_TYPES.text, data }, null, 2));
       toast.success('已复制节点信息');
     } catch {
       toast.error('复制节点信息失败');

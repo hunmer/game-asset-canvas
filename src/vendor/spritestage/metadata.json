@@ -1,0 +1,6 @@
+{
+  "name": "SpriteStage — 精灵图动作测试台",
+  "description": "使用 WASD 与自定义技能快捷键在舞台上实时测试精灵图序列帧动作，支持网格切分与 Godot/Unity 资源包导入。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

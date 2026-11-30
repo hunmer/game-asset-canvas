@@ -30,8 +30,8 @@ test('热区内按距离加速，中央和画布外不移动', () => {
   assert.deepEqual(getDragAutoPanDelta(99, 300, rect), { x: 0, y: 0 });
 });
 
-test('画布自动平移使用受控 viewport，不依赖 renderer 的 panBy API', () => {
+test('画布自动平移使用 React Flow 的 getViewport 和 setViewport', () => {
   const canvasSource = readFileSync(new URL('../components/Canvas.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(canvasSource, /reactFlow\.panBy/);
-  assert.match(canvasSource, /setViewport\(\(current\) =>/);
+  assert.match(canvasSource, /reactFlow\.setViewport\(\{ x: current\.x \+ x, y: current\.y \+ y, zoom: current\.zoom \}\)/);
 });

@@ -377,8 +377,9 @@ export function initialData(type) {
     return { status: 'idle', output: { images: [] } };
   }
   if (type === NODE_TYPES.characterStage) {
-    // 角色舞台：预设/输入精灵表移动与动作预览（面板内完成，stagePrefs.sheetId 持久化预设选择）
-    return { status: 'idle', output: { images: [] }, stagePrefs: { sheetId: '' } };
+    // 角色舞台：SpriteStage 测试台（vendor/spritestage iframe 壳节点），
+    // 上传/上游精灵表载入舞台实测动作；编辑草稿（网格/动作/舞台配置/素材身份/背景）存 editorState，重开恢复
+    return { status: 'idle', output: { images: [] }, uploadedImages: [], upstreamOrder: [] };
   }
   if (type === NODE_TYPES.actionTable) {
     return { status: 'idle', actionTemplate: '3x3', actions: [], output: { videos: [] } };

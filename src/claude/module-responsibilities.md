@@ -59,7 +59,7 @@
 | useStoryboardOperations | AI 拆镜、分镜媒体生成、场景输出写回 |
 | useViewportActivation | 节点首次进入视窗后永久激活正文，离屏不卸载已加载图片 |
 | useAlignmentGuides | 单节点拖拽网格吸附后的辅助线对齐（6px 阈值，多选不介入） |
-| useCanvasDragAutoPan | 文件/图片拖拽靠近画布 72px 边缘热区时自动平移（受控 setViewport） |
+| useCanvasDragAutoPan | 文件/图片拖拽靠近画布 72px 边缘热区时通过 React Flow API 自动平移 |
 | useLastParams(workspaceId) | 每工作区每节点类型「上次提交参数」（last-params.json，建节点时合并） |
 | useNodePresets | 节点预设库（全局 node-presets.json，选中子图模板跨工作区复用） |
 

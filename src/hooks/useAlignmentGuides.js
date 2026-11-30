@@ -8,7 +8,7 @@ function sameGuides(a, b) {
   return a.vertical === b.vertical && a.horizontal === b.horizontal;
 }
 
-export default function useAlignmentGuides({ nodes, setNodes, enabled, zoom }) {
+export default function useAlignmentGuides({ nodes, setNodes, enabled, getViewport }) {
   const nodesRef = useRef(nodes);
   const [guides, setGuides] = useState(EMPTY_GUIDES);
   nodesRef.current = nodes;
@@ -33,7 +33,7 @@ export default function useAlignmentGuides({ nodes, setNodes, enabled, zoom }) {
         nodesRef.current,
         moving.id,
         moving.position,
-        zoom,
+        getViewport().zoom,
       );
       nextChanges = changes.map((change) => (
         change === moving ? { ...change, position: aligned.position } : change
@@ -45,7 +45,7 @@ export default function useAlignmentGuides({ nodes, setNodes, enabled, zoom }) {
     }
 
     setNodes((current) => applyNodeChanges(nextChanges, current));
-  }, [clearGuides, enabled, setNodes, zoom]);
+  }, [clearGuides, enabled, getViewport, setNodes]);
 
   return { guides, onNodesChange, clearGuides };
 }
