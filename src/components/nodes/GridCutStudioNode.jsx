@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { FileUpload, LayoutGrid } from '@flow-spaces/ui';
+import { FileUpload, LayoutGrid, X } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
-import { orderUpstream } from './UpstreamImageList';
-import GridCutStudioDialog from '../GridCutStudioDialog';
+import UpstreamImageList, { orderUpstream } from './UpstreamImageList';
+import GridCutStudioDialog, { extractReadableFileName } from '../GridCutStudioDialog';
 import { NODE_TYPES } from '../../utils/constants';
 import { dedupeUrls } from '../../utils/workflow';
+import { occurrenceKeys } from '../../utils/list-keys';
 import UploadSection from './UploadSection';
 
 /**
@@ -13,7 +14,8 @@ import UploadSection from './UploadSection';
  * 顶部文件标签页，每文件独立的网格/参考线/裁切编辑态；
  * 「导出到画布」把全部文件的切片写回 data.output.images。
  *
- * 节点表单只展示上传区，其余编辑统一经底部按钮打开对话框编辑器。
+ * 节点表单展示上传区 + 上游连线输入列表（图片「🔗 来自连线 N 张」缩略图列表、
+ * 视频「🔗 来自连线 N 个视频」紧凑行列表），其余编辑统一经底部按钮打开对话框编辑器。
  *
  * 输入（可选，打开时整批注入为标签页）：
  * 1. FileUpload 用户上传的文件（data.uploadedMedia: string[]，持久化，图片/视频）
@@ -37,6 +39,8 @@ export default function GridCutStudioNode({ id, data, selected }) {
   // 派生到 data.videos（computeInputVideos）；同样作为待拆分文件注入编辑器（视频按首帧切片）
   const upstreamVideos = Array.isArray(data?.videos) ? data.videos : [];
   const allInputs = dedupeUrls([...uploadedMedia, ...upstreamImages, ...upstreamVideos]);
+  // 上游视频列表 key：同一 URL 可能来自多条边，用出现次序区分（同 UpstreamImageList）
+  const videoKeys = occurrenceKeys(upstreamVideos);
   const uploading = data?.uploading;
   const onUpdate = data?.onUpdate;
   const [editorOpen, setEditorOpen] = useState(false);
@@ -114,6 +118,59 @@ export default function GridCutStudioNode({ id, data, selected }) {
           placeholder="上传图片/视频（可多个），打开编辑器逐个拆分"
         />
       </UploadSection>
+
+      {/* 上游连线输入（图片 + 视频）：与网格拼接/帧编辑器一致，节点表单直接展示「来自连线」，
+          不必打开编辑器才知道有没有输入。图片走通用 UpstreamImageList（缩略图 + 排序 + 断连线）；
+          视频无通用列表组件，渲染紧凑行列表（首帧缩略图 + 文件名 + 断连线）。 */}
+      {(upstreamImages.length > 0 || upstreamVideos.length > 0) && (
+        <div className="nodrag nopan flex flex-col gap-1">
+          {upstreamImages.length > 0 && (
+            <UpstreamImageList
+              nodeId={id}
+              urls={upstreamImages}
+              resources={data?.imageResources}
+              sortable
+              onChangeOrder={(next) => onUpdate?.({ upstreamOrder: next })}
+              itemLabel={(i) => `图 ${i + 1}`}
+              onDelete={data?.onDeleteUpstreamImage}
+              nonDeletableUrls={data?.protectedUpstreamImageUrls}
+            />
+          )}
+          {upstreamVideos.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] text-muted-foreground">
+                🔗 来自连线 {upstreamVideos.length} 个视频
+              </span>
+              {upstreamVideos.map((url, i) => {
+                const displayName = extractReadableFileName(url) || `视频 ${i + 1}`;
+                return (
+                  <div
+                    key={videoKeys[i]}
+                    title={displayName}
+                    className="group relative flex items-center gap-2 rounded border border-primary/40 bg-muted/30 px-1.5 py-1"
+                  >
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded bg-black/80">
+                      <video src={url} preload="metadata" muted playsInline draggable={false} className="pointer-events-none h-full w-full object-cover" />
+                    </div>
+                    <span className="flex-1 truncate text-[10px] text-muted-foreground">{displayName}</span>
+                    {/* hover 删除按钮：断开产出该视频的上游连线（对称图片列表的 ×）。 */}
+                    {data?.onDeleteUpstreamVideo && (
+                      <button
+                        type="button"
+                        title="断开该上游连线"
+                        onClick={(e) => { e.stopPropagation(); data.onDeleteUpstreamVideo(url); }}
+                        className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-destructive/30 bg-background text-destructive opacity-0 shadow-sm transition hover:bg-destructive hover:text-destructive-foreground group-hover:opacity-100"
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <button
         type="button"

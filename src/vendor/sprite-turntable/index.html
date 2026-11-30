@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>立绘转台 · Sprite Turntable</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body class="bg-dark">
+  <div class="topbar">
+    <div class="badge">
+      <span class="dot"></span>
+      <span id="badge-title">立绘转台</span>
+    </div>
+    <div class="actions">
+      <div class="bg-swatches" role="group" aria-label="舞台背景">
+        <button class="swatch swatch-dark active" data-bg="dark" type="button" title="暗黑舞台"></button>
+        <button class="swatch swatch-light" data-bg="light" type="button" title="暖白舞台"></button>
+        <button class="swatch swatch-aurora" data-bg="aurora" type="button" title="紫夜渐变"></button>
+        <button class="swatch swatch-checker" data-bg="checker" type="button" title="透明棋盘格"></button>
+      </div>
+      <button id="mode-btn" class="btn" type="button" title="切换 透明抠图 / 原始环绕视频">透明抠图</button>
+      <button id="spin-btn" class="btn" type="button" title="空格键也可切换">自动旋转</button>
+      <button id="reset-btn" class="btn" type="button" title="快捷键 R">重置视角</button>
+      <button id="add-ref-btn" class="btn" type="button" title="上传人物参考图">＋ 参考图</button>
+      <button id="export-btn" class="btn primary" type="button" title="把当前角色的转身动作输出到节点">⤓ 输出当前角色</button>
+    </div>
+  </div>
+
+  <aside class="sidebar" aria-label="角色与参考图">
+    <div class="sidebar-section">
+      <div class="sidebar-header">
+        <span>角色列表</span>
+        <span class="kbd-tip">数字键 1-9 切换</span>
+      </div>
+      <div id="char-list" class="char-list"></div>
+      <div id="char-empty" class="sidebar-empty">尚无角色：用下方参考图生成 360° 环绕视频并抠绿幕后加入</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-header">
+        <span>参考图</span>
+        <span class="kbd-tip">人物立绘输入</span>
+      </div>
+      <div id="ref-list" class="ref-list"></div>
+      <div id="ref-empty" class="sidebar-empty">从画布连线上游图片，或点右上「＋ 参考图」上传</div>
+    </div>
+  </aside>
+
+  <main id="stage" aria-label="360° 交互转台">
+    <canvas id="cutout-canvas"></canvas>
+    <div id="video-wrap">
+      <video id="turntable-video" muted playsinline preload="auto" loop></video>
+    </div>
+    <div id="stage-guide" class="stage-guide">
+      <div class="guide-title">立绘转台</div>
+      <ol class="guide-steps">
+        <li>连线上游节点或上传<b>人物参考图</b>（正面立绘、纯色背景更佳）</li>
+        <li>在左侧参考图上点「🎬 生成视频」→ 选择参数 → 生成 360° 环绕视频</li>
+        <li>自动进入帧编辑器<b>抠绿幕</b> → 导出透明帧 → 角色加入左侧列表</li>
+        <li>拖动旋转 / 空格自动转 / ⤓ 输出把单个角色转身动作输出到节点</li>
+      </ol>
+    </div>
+  </main>
+
+  <div id="hint" class="hint">左右拖动旋转 · 滚轮缩放 · 左侧切换角色 · 空格自动旋转</div>
+
+  <div class="hud">
+    <div class="control">
+      <label for="yaw">水平视角</label>
+      <output id="angle" for="yaw">正面</output>
+      <input id="yaw" type="range" min="-180" max="180" step="1" value="0">
+    </div>
+    <div class="control">
+      <label for="zoom">缩放</label>
+      <output id="scale" for="zoom">1.00×</output>
+      <input id="zoom" type="range" min="1" max="2.5" step="0.01" value="1">
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

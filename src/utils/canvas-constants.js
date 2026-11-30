@@ -43,6 +43,7 @@ import WorkflowRunnerNode, { PARAMS_SCHEMA as WORKFLOW_RUNNER_PARAMS } from '../
 import SpineEditorNode from '../components/nodes/SpineEditorNode';
 import VideoDisplayNode from '../components/nodes/VideoDisplayNode';
 import FrameEditorNode from '../components/nodes/FrameEditorNode';
+import SpriteTurntableNode from '../components/nodes/SpriteTurntableNode';
 import MaskPaintNode from '../components/nodes/MaskPaintNode';
 import NoteNode from '../components/nodes/NoteNode';
 import TextNode from '../components/nodes/TextNode';
@@ -105,6 +106,8 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.uiPrototype]: UiPrototypeNode,
   // 视频编辑器节点已彻底移除（无迁移兼容；旧画布残留 videoEditor 按未知类型渲染 ReactFlow 默认节点）
   [NODE_TYPES.frameEditor]: FrameEditorNode,
+  // 立绘转台：参考图→360°环绕视频→帧编辑器抠绿幕→转台角色列表→输出转身帧
+  [NODE_TYPES.spriteTurntable]: SpriteTurntableNode,
   [NODE_TYPES.maskPaint]: MaskPaintNode,
   [NODE_TYPES.note]: NoteNode,
 };
@@ -171,6 +174,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.spineEditor, category: 'edit' },
   { type: NODE_TYPES.videoDisplay, category: 'media' },
   { type: NODE_TYPES.frameEditor, category: 'media' },
+  { type: NODE_TYPES.spriteTurntable, category: 'media' },
   { type: NODE_TYPES.note, category: 'util' },
 ];
 
@@ -210,6 +214,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.videoDisplay]: { w: 320, h: 240 },
   [NODE_TYPES.audioDisplay]: { w: 320, h: 160 },
   [NODE_TYPES.frameEditor]: { w: 300, h: 320 },
+  [NODE_TYPES.spriteTurntable]: { w: 300, h: 330 },
   [NODE_TYPES.maskPaint]: { w: 300, h: 240 },
   [NODE_TYPES.galleryLibrary]: { w: 300, h: 340 },
   default: { w: 290, h: 240 },
@@ -268,6 +273,12 @@ export function initialData(type) {
     // 帧编辑器（FrameStudio）：对话框入口 + 导出到节点产出
     // （图片 → output.images，视频 → output.videos，归档等其它文件 → exportFiles）
     return { status: 'idle', output: { images: [], videos: [] }, exportFiles: [] };
+  }
+  if (type === NODE_TYPES.spriteTurntable) {
+    // 立绘转台：参考图（连线派生 + uploadedImages）→ 360° 环绕视频（弹表单调视频生成）
+    // → 帧编辑器抠绿幕 → 透明帧注入转台角色列表 → 输出单角色转身帧
+    // editorState：{ characters, frameStates, settings }（关闭编辑器时回写，重开恢复）
+    return { status: 'idle', output: { images: [] }, uploadedImages: [], upstreamOrder: [], editorState: undefined };
   }
   if (type === NODE_TYPES.imageProcess) {
     return {

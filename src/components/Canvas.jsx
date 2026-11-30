@@ -1790,6 +1790,37 @@ export default function Canvas({ hostConfig }) {
     setEdges((prev) => prev.filter((e) => !removeSet.has(e.id)));
   }, [setEdges]);
 
+  // 删除节点的一个上游输入视频：反查产出该 url 的连入边并删除（与 computeInputVideos 的
+  // 产出判定一致：output.videos 优先 → output.video 单值，仅 videoDisplay 透传回退 data.videos；
+  // 连线时选中了具体素材的边按 edge.data.sourceAsset 匹配）。用 ref 读最新值保持稳定引用。
+  const handleDeleteUpstreamVideo = useCallback((nodeId, url) => {
+    if (!nodeId || !url) return;
+    const curNodes = nodesRef.current;
+    const curEdges = edgesRef.current;
+    const byId = new Map(curNodes.map((n) => [n.id, n]));
+    const isVideoDisplayType = (id) => byId.get(id)?.type === NODE_TYPES.videoDisplay;
+    // 某 source 节点作为产出给出的视频集合
+    const sourceVideoSet = (srcId) => {
+      const n = byId.get(srcId);
+      const sd = n?.data || {};
+      const out = Array.isArray(sd.output?.videos) && sd.output.videos.length
+        ? sd.output.videos
+        : (sd.output?.video ? [sd.output.video] : []);
+      if (out.length) return new Set(out);
+      // 仅透传类节点（videoDisplay）无 output 时回退 data.videos；生成类节点无 output 视为无产出
+      return isVideoDisplayType(srcId) ? new Set(Array.isArray(sd.videos) ? sd.videos : []) : new Set();
+    };
+    const toRemove = curEdges
+      .filter((e) => e.target === nodeId && (
+        sourceVideoSet(e.source).has(url)
+        || (e.data?.sourceAsset?.type === 'video' && e.data.sourceAsset.url === url)
+      ))
+      .map((e) => e.id);
+    if (!toRemove.length) return;
+    const removeSet = new Set(toRemove);
+    setEdges((prev) => prev.filter((e) => !removeSet.has(e.id)));
+  }, [setEdges]);
+
   const handleDeleteEdgeById = useCallback((edgeId) => {
     if (!edgeId) return;
     setEdges((prev) => prev.filter((edge) => edge.id !== edgeId));
@@ -1954,6 +1985,8 @@ export default function Canvas({ hostConfig }) {
     onSwitchVersion: handleSwitchVersion,
     // 删除一张上游输入图（断开产出该图的连入边）
     onDeleteUpstreamImage: handleDeleteUpstreamImage,
+    // 删除一个上游输入视频（断开产出该视频的连入边）
+    onDeleteUpstreamVideo: handleDeleteUpstreamVideo,
     // 视频导出到画布（生成 videoDisplay 节点）
     onExportVideos: handleExportVideosWithPicker,
     // 提取音频导出到画布（生成 audioDisplay 节点）
@@ -1982,7 +2015,7 @@ export default function Canvas({ hostConfig }) {
     handleScopedCancelProcess, handleScopedPromptReverse,
     handleExportImagesWithPicker, handleAutoSize, handleAutoSizeToContent, handleResetParams, handleClearNodeState,
     handleAddToAssets, handleAddOutputImages, handleRemoveOutputImage, handleRemoveVersionImages, handleClearOutputImages, handleReorderOutputImages,
-    handleSwitchVersion, handleDeleteUpstreamImage, handleExportVideosWithPicker, handleExportAudios,
+    handleSwitchVersion, handleDeleteUpstreamImage, handleDeleteUpstreamVideo, handleExportVideosWithPicker, handleExportAudios,
     groupExecution.requestPropertyApply,
     storyboardOperations.importStoryboard, storyboardOperations.generateSceneMedia,
     characterLibrary.saveCharacter, characterLibrary.deleteCharacter, handleSpawnCharacterDesign, handleAddImagesToCharacterDesign, handleDeleteEdgeById,

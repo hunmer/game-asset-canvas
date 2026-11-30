@@ -15,7 +15,7 @@ const INJECTED_DATA_KEYS = [
   'onDepthEngine', 'onCancelProcess', 'onPromptReverse', 'onAutoSizeToContent',
   'onResetParams', 'onAddToAssets',
   'onAddOutputImages', 'onRemoveOutputImage', 'onClearOutputImages', 'onReorderOutputImages',
-  'onSwitchVersion', 'onDeleteUpstreamImage', 'onExportVideos', 'onApplyToGroup',
+  'onSwitchVersion', 'onDeleteUpstreamImage', 'onDeleteUpstreamVideo', 'onExportVideos', 'onApplyToGroup',
 ];
 
 // 瞬时数据 key：执行态/产出/运行时标记，不应进入预设模板

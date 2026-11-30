@@ -69,6 +69,7 @@ export default function useDecoratedNodes({
       onAddOutputImages, onRemoveOutputImage, onRemoveVersionImages, onClearOutputImages, onReorderOutputImages,
       onSwitchVersion,
       onDeleteUpstreamImage,
+      onDeleteUpstreamVideo,
       onExportVideos,
       onExportAudios,
       onApplyToGroup,
@@ -240,6 +241,8 @@ export default function useDecoratedNodes({
           onSwitchVersion: onSwitchVersion ? (index) => onSwitchVersion(nd.id, index) : undefined,
           // 删除一张上游输入图（断开产出该图的连入边）
           onDeleteUpstreamImage: onDeleteUpstreamImage ? (url) => onDeleteUpstreamImage(nd.id, url) : undefined,
+          // 删除一个上游输入视频（断开产出该视频的连入边）
+          onDeleteUpstreamVideo: onDeleteUpstreamVideo ? (url) => onDeleteUpstreamVideo(nd.id, url) : undefined,
           onDeleteEdge,
           // 通用输入源选择（UploadSection 内「从画布节点选择输入」）：对选中来源节点程序化建边
           onConnectFromNodeOutput: onConnectFromNodeOutput

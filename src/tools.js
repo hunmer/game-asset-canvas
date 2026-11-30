@@ -49,6 +49,7 @@ const NODE_TYPE_ENUM = [
   'audioDisplay',
   'frameEditor',
   'maskPaint',
+  'spriteTurntable',
   // 素材图库（六库合一，弹窗内切换库与分类；data.library 选库）
   'galleryLibrary',
   'note',
@@ -94,6 +95,7 @@ const NODE_TYPE_DESC = [
   'audioDisplay=音频展示（上传/播放音频，可继续连线）',
   'frameEditor=帧编辑器（FrameStudio：浏览器本地视频转序列帧，提取/去重/整理，导出文件下载本机或「导出到节点」作为画布产出供下游连线，需打开节点对话框操作）',
   'maskPaint=蒙版绘制（fabric画笔/自由套索/矩形选区，产出黑白蒙版图供edit_image等消费）',
+  'spriteTurntable=立绘转台（参考立绘→360°环绕视频生成→帧编辑器抠绿幕→透明转身帧序列；编辑器内左侧角色列表切换/拖拽旋转/双击重命名，输出单角色转身动作帧到节点输出，可连线下游图片节点）',
   'galleryLibrary=素材图库（六库合一参考图库：服装库1407/动画服装库1320/脸型库1499/姿势库1439/深度库1439/二次元库1027，弹窗内切换库与分类浏览，多选设为图片输出或导入画布；data.library=当前库key枚举 costumeGallery|costumeAnimeGallery|portraitGallery|poseGallery|depthGallery|animeGallery，data.browsing={每库{category,keyword,selectedIds}}，应用输出=跨库已选并集）',
   'note=便签（纯文本备注）',
 ].join(' / ');

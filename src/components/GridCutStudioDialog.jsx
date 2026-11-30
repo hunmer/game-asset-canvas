@@ -11,8 +11,9 @@ const UUID_SUFFIX_RE = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 /**
  * 从宿主 URL 提取可读文件名（优先 data/file?path= 的真实文件段，去掉 uuid 后缀），
  * 用作 tab 展示名与导出编号名前缀；路由末段（如 `file`）不算文件名，返回 null。
+ * 导出供 GridCutStudioNode 的上游视频列表复用（同一 URL 口径）。
  */
-function extractReadableFileName(url) {
+export function extractReadableFileName(url) {
   const s = String(url);
   // 仅处理绝对/根相对 URL（裸字符串不当作文件地址）
   if (!/^(https?:)?\/\//i.test(s) && !s.startsWith('/')) return null;

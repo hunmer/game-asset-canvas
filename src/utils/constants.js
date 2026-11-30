@@ -92,6 +92,10 @@ export const NODE_TYPES = {
   // （视频编辑器节点已彻底移除：无迁移兼容，旧画布残留 videoEditor 按未知类型处理）
   // 帧编辑器节点：iframe 加载 vendor/framepacker（FrameStudio），浏览器本地视频转序列帧
   frameEditor: 'frameEditor',
+  // 立绘转台节点：iframe 加载 vendor/sprite-turntable，接收人物参考图 →
+  // 弹表单调视频生成 360° 环绕视频 → 嵌入帧编辑器抠绿幕 → 透明帧注入转台角色列表，
+  // 可输出单个角色的转身动作（透明帧序列）到节点输出
+  spriteTurntable: 'spriteTurntable',
   // 蒙版绘制节点：fabric 画笔/套索/矩形选区，产出黑白蒙版图供下游 edit_image 等消费
   maskPaint: 'maskPaint',
   // 像素工作室（Tessera Pixel Studio）：类型键沿用 pixelAtlasSearch 历史名，旧画布节点直接获得新组件
@@ -160,6 +164,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.imageDenoise,
   NODE_TYPES.characterStage,
   NODE_TYPES.frameEditor,
+  NODE_TYPES.spriteTurntable,
 ];
 
 /** 上述注册表的 Set 形式（O(1) 查询，供白名单判断用） */
@@ -435,6 +440,7 @@ export const NODE_META = {
   [NODE_TYPES.videoDisplay]: { label: '视频展示', subtitle: '展示与传递视频素材', icon: '🎬', color: '#ec4899' },
   [NODE_TYPES.audioDisplay]: { label: '音频展示', subtitle: '展示与传递音频素材', icon: '🔊', color: '#0891b2' },
   [NODE_TYPES.frameEditor]: { label: '帧编辑器', subtitle: '视频转序列帧（FrameStudio）', icon: '🎬', color: '#0ea5e9' },
+  [NODE_TYPES.spriteTurntable]: { label: '立绘转台', subtitle: '参考图→360°环绕→抠绿幕→转台', icon: '🎡', color: '#38bdf8' },
   [NODE_TYPES.maskPaint]: { label: '蒙版绘制', subtitle: '绘制黑白蒙版', icon: '🎭', color: '#0ea5e9' },
   [NODE_TYPES.galleryLibrary]: { label: '素材图库', subtitle: '六库合一，弹窗内切换库与分类', icon: '🖼️', color: '#e879f9' },
   [NODE_TYPES.uiPrototype]: { label: 'UI原型绘制', subtitle: '绘制多页面 UI 原型并导出图片', icon: '🎨', color: '#f472b6' },
@@ -452,6 +458,7 @@ export const IMAGE_TAGS = {
   crop: '裁切',
   imageProcess: '图像处理',
   frameEditor: '帧编辑器',
+  spriteTurntable: '立绘转台',
   pixelEditor: '像素',
   imageSplitter: '图片拆分',
   history: '记录',
