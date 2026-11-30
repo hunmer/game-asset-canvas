@@ -1,0 +1,3214 @@
+{
+  "project": "game-asset-canvas",
+  "description": "Flow Spaces 节点化游戏资产生成画布：37 种节点编排 AI 工作流与本地图像算法，含素材库、分镜、Agent RPC 与多工作区。",
+  "generated": "2026-11-29T20:22:23",
+  "head_commit": "6e03fb8",
+  "codeExcludePrefixes": [
+    "src/vendor/",
+    "dist/"
+  ],
+  "tree": [
+    {
+      "id": "c-canvas",
+      "name": "画布核心",
+      "icon": "🖼️",
+      "children": [
+        {
+          "id": "canvas-shell",
+          "name": "画布编排层",
+          "desc": "入口组件与 Canvas.jsx 编排：装配 hooks、面板、对话框与 ReactFlow 实例。",
+          "files": [
+            {
+              "path": "src/components/Canvas.jsx",
+              "type": "jsx",
+              "lines": 2622,
+              "role": "画布编排层：装配 hooks/ReactFlow/面板/覆盖对话框（~2600 行）"
+            },
+            {
+              "path": "src/components/canvas/CanvasWorkspace.jsx",
+              "type": "jsx",
+              "lines": 174,
+              "role": "工作区容器（页面侧栏 + 画布 + 面板装配）"
+            },
+            {
+              "path": "src/index.jsx",
+              "type": "jsx",
+              "lines": 34,
+              "role": "mini-app 入口：注册 manifest、挂载 Canvas、启动 Agent RPC"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "canvas-state",
+          "name": "画布状态单一数据源",
+          "desc": "useCanvasState 管节点/边/分组状态与 updateCanvasData 局部更新协议。",
+          "files": [
+            {
+              "path": "src/hooks/useCanvasState.js",
+              "type": "js",
+              "lines": 412,
+              "role": "画布状态单一数据源（nodes/edges/groups + updateCanvasData）"
+            },
+            {
+              "path": "src/utils/canvas-constants.js",
+              "type": "js",
+              "lines": 477,
+              "role": "画布常量（snapGrid/默认视口等）"
+            },
+            {
+              "path": "src/utils/canvas-id.js",
+              "type": "js",
+              "lines": 48,
+              "role": "节点 id 单例生成（错落位置）"
+            },
+            {
+              "path": "src/utils/canvas-state-updates.js",
+              "type": "js",
+              "lines": 107,
+              "role": "updateCanvasData 局部更新实现（[CanvasStateUpdate] 日志）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/hooks/useCanvasState.test.mjs",
+              "type": "mjs",
+              "note": "画布状态协议"
+            },
+            {
+              "path": "src/utils/canvas-state-updates.test.js",
+              "type": "js",
+              "note": "局部更新实现"
+            }
+          ]
+        },
+        {
+          "id": "canvas-pages",
+          "name": "画布页面",
+          "desc": "画布多页面（pages[]/activePageId）切换与侧栏。",
+          "files": [
+            {
+              "path": "src/components/canvas/CanvasPagesSidebar.jsx",
+              "type": "jsx",
+              "lines": 79,
+              "role": "画布页面侧栏（增删/切换页面）"
+            },
+            {
+              "path": "src/utils/canvas-pages.js",
+              "type": "js",
+              "lines": 31,
+              "role": "画布页面数据模型（pages[]/activePageId）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "canvas-edges",
+          "name": "连线与边展示",
+          "desc": "FloatingEdge 自动路径、连接线样式与边展示态（颜色/标签不持久化）。",
+          "files": [
+            {
+              "path": "src/components/ConnectionLine.jsx",
+              "type": "jsx",
+              "lines": 75,
+              "role": "ReactFlow 连线拖拽预览样式"
+            },
+            {
+              "path": "src/components/canvas/FloatingEdge.jsx",
+              "type": "jsx",
+              "lines": 181,
+              "role": "浮动边（分组绑定边特殊路径）"
+            },
+            {
+              "path": "src/utils/canvas-edges.js",
+              "type": "js",
+              "lines": 76,
+              "role": "边展示计算（颜色/标签/路径，展示态不持久化）"
+            },
+            {
+              "path": "src/utils/edge-display.js",
+              "type": "js",
+              "lines": 108,
+              "role": "边展示样式（状态色/动画）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/canvas-edges.test.js",
+              "type": "js",
+              "note": "边展示计算"
+            },
+            {
+              "path": "src/utils/edge-display.test.js",
+              "type": "js",
+              "note": "边样式"
+            },
+            {
+              "path": "tests/edge-display.test.mjs",
+              "type": "mjs",
+              "note": "边展示（根级 node:test）"
+            }
+          ]
+        },
+        {
+          "id": "canvas-interact",
+          "name": "画布交互",
+          "desc": "右键菜单、对齐辅助线、拖拽自动平移、视口激活与布局算法。",
+          "files": [
+            {
+              "path": "src/components/canvas/AlignmentGuides.jsx",
+              "type": "jsx",
+              "lines": 26,
+              "role": "对齐辅助线渲染（移动时吸附提示）"
+            },
+            {
+              "path": "src/components/canvas/CanvasContextMenu.jsx",
+              "type": "jsx",
+              "lines": 172,
+              "role": "画布右键菜单（粘贴/导入/分组等）"
+            },
+            {
+              "path": "src/hooks/useAlignmentGuides.js",
+              "type": "js",
+              "lines": 52,
+              "role": "对齐辅助线状态 hook"
+            },
+            {
+              "path": "src/hooks/useCanvasDragAutoPan.js",
+              "type": "js",
+              "lines": 58,
+              "role": "拖拽到边缘自动平移 hook"
+            },
+            {
+              "path": "src/hooks/useViewportActivation.js",
+              "type": "js",
+              "lines": 25,
+              "role": "视口激活 hook（进入视口加载）"
+            },
+            {
+              "path": "src/utils/align-distribute.js",
+              "type": "js",
+              "lines": 161,
+              "role": "多选对齐/分布算法"
+            },
+            {
+              "path": "src/utils/alignment-guides.js",
+              "type": "js",
+              "lines": 68,
+              "role": "辅助线吸附计算"
+            },
+            {
+              "path": "src/utils/canvas-context-menu.js",
+              "type": "js",
+              "lines": 30,
+              "role": "右键菜单结构定义"
+            },
+            {
+              "path": "src/utils/drag-auto-pan.js",
+              "type": "js",
+              "lines": 38,
+              "role": "拖拽自动平移计算"
+            },
+            {
+              "path": "src/utils/layout.js",
+              "type": "js",
+              "lines": 303,
+              "role": "自动布局算法（dagre 排布）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/CanvasContextMenuImport.test.js",
+              "type": "js",
+              "note": "右键菜单导入"
+            },
+            {
+              "path": "src/utils/drag-auto-pan.test.js",
+              "type": "js",
+              "note": "拖拽自动平移"
+            },
+            {
+              "path": "src/utils/layout.test.js",
+              "type": "js",
+              "note": "自动布局"
+            },
+            {
+              "path": "tests/canvas-context-menu.test.mjs",
+              "type": "mjs",
+              "note": "右键菜单（根级 node:test）"
+            }
+          ]
+        },
+        {
+          "id": "canvas-history",
+          "name": "画布版本与快照",
+          "desc": "画布版本快照（undo/redo）与画布预览导出。",
+          "files": [
+            {
+              "path": "src/components/CanvasVersionPanel.jsx",
+              "type": "jsx",
+              "lines": 86,
+              "role": "画布版本面板（快照列表/恢复）"
+            },
+            {
+              "path": "src/hooks/useCanvasPreviewExport.js",
+              "type": "js",
+              "lines": 152,
+              "role": "画布预览导出（整画布截图）"
+            },
+            {
+              "path": "src/utils/canvas-history.js",
+              "type": "js",
+              "lines": 70,
+              "role": "画布版本快照栈（undo/redo）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/canvas-history.test.js",
+              "type": "js",
+              "note": "版本快照栈"
+            },
+            {
+              "path": "tests/canvas-history.test.mjs",
+              "type": "mjs",
+              "note": "画布历史（根级 node:test）"
+            }
+          ]
+        },
+        {
+          "id": "group-ui",
+          "name": "分组与多选",
+          "desc": "分组覆盖层、小地图、输入输出连接点、多选工具栏与分组对话框。",
+          "files": [
+            {
+              "path": "src/components/DeleteGroupDialog.jsx",
+              "type": "jsx",
+              "lines": 47,
+              "role": "删除分组确认（含成员处理选项）"
+            },
+            {
+              "path": "src/components/GroupConfirmDialog.jsx",
+              "type": "jsx",
+              "lines": 101,
+              "role": "分组确认对话框（成组操作确认）"
+            },
+            {
+              "path": "src/components/canvas/GroupMiniMap.jsx",
+              "type": "jsx",
+              "lines": 58,
+              "role": "分组小地图（分组缩略导航）"
+            },
+            {
+              "path": "src/components/canvas/GroupOverlays.jsx",
+              "type": "jsx",
+              "lines": 278,
+              "role": "分组覆盖层（框选/标题栏/绑定连接点）"
+            },
+            {
+              "path": "src/components/canvas/GroupRunSelectionDialog.jsx",
+              "type": "jsx",
+              "lines": 117,
+              "role": "分组运行范围选择对话框"
+            },
+            {
+              "path": "src/components/canvas/MultiSelectToolbar.jsx",
+              "type": "jsx",
+              "lines": 198,
+              "role": "多选节点工具栏（对齐/分布/成组）"
+            },
+            {
+              "path": "src/hooks/useGroupOperations.js",
+              "type": "js",
+              "lines": 330,
+              "role": "分组操作 hook（成组/解组/移动）"
+            },
+            {
+              "path": "src/utils/group-helpers.js",
+              "type": "js",
+              "lines": 86,
+              "role": "分组结构助手（成员/框计算）"
+            },
+            {
+              "path": "src/utils/group-input-connection.js",
+              "type": "js",
+              "lines": 13,
+              "role": "分组输入连接点计算"
+            },
+            {
+              "path": "src/utils/group-minimap.js",
+              "type": "js",
+              "lines": 42,
+              "role": "分组小地图布局计算"
+            },
+            {
+              "path": "src/utils/group-output-edges.js",
+              "type": "js",
+              "lines": 16,
+              "role": "分组绑定边路径（FloatingEdge）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/group-helpers.test.js",
+              "type": "js",
+              "note": "分组结构"
+            },
+            {
+              "path": "src/utils/group-input-connection.test.mjs",
+              "type": "mjs",
+              "note": "分组输入连接点"
+            },
+            {
+              "path": "src/utils/group-minimap.test.js",
+              "type": "js",
+              "note": "分组小地图"
+            },
+            {
+              "path": "src/utils/group-output-edges.test.mjs",
+              "type": "mjs",
+              "note": "分组绑定边"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-nodes",
+      "name": "节点系统",
+      "icon": "🧩",
+      "children": [
+        {
+          "id": "node-shell",
+          "name": "节点外壳与通用件",
+          "desc": "NodeShell 及句柄/标题/悬浮菜单等所有节点复用的展示件。",
+          "files": [
+            {
+              "path": "src/components/nodes/EditableNodeTitle.jsx",
+              "type": "jsx",
+              "lines": 66,
+              "role": "节点标题行内编辑（data.title）"
+            },
+            {
+              "path": "src/components/nodes/FloatingHandle.jsx",
+              "type": "jsx",
+              "lines": 44,
+              "role": "浮动连接句柄（hover 展示）"
+            },
+            {
+              "path": "src/components/nodes/NodeDialogContext.jsx",
+              "type": "jsx",
+              "lines": 84,
+              "role": "节点对话框上下文（节点内打开全局对话框）"
+            },
+            {
+              "path": "src/components/nodes/NodeHandles.jsx",
+              "type": "jsx",
+              "lines": 63,
+              "role": "节点输入输出句柄集"
+            },
+            {
+              "path": "src/components/nodes/NodeHoverMenu.jsx",
+              "type": "jsx",
+              "lines": 125,
+              "role": "节点悬浮快捷菜单（复制/删除/执行）"
+            },
+            {
+              "path": "src/components/nodes/NodePresentationContext.jsx",
+              "type": "jsx",
+              "lines": 34,
+              "role": "节点展示上下文（尺寸/预览模式）"
+            },
+            {
+              "path": "src/components/nodes/NodeShell.jsx",
+              "type": "jsx",
+              "lines": 681,
+              "role": "节点外壳（标题/句柄/选中态/内容槽）"
+            },
+            {
+              "path": "src/components/nodes/NodeTopBadge.jsx",
+              "type": "jsx",
+              "lines": 117,
+              "role": "节点顶部徽标（类型/状态）"
+            },
+            {
+              "path": "src/components/nodes/NoteNode.jsx",
+              "type": "jsx",
+              "lines": 53,
+              "role": "便签节点（note）"
+            },
+            {
+              "path": "src/components/nodes/TextNode.jsx",
+              "type": "jsx",
+              "lines": 97,
+              "role": "文本节点（text）"
+            },
+            {
+              "path": "src/components/nodes/compact-node.js",
+              "type": "js",
+              "lines": 1,
+              "role": "紧凑节点布局计算（选中态收缩）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/NodeShellToolbar.test.js",
+              "type": "js",
+              "note": "节点外壳工具栏"
+            },
+            {
+              "path": "src/utils/compact-node-selection.test.js",
+              "type": "js",
+              "note": "紧凑节点选中态"
+            }
+          ]
+        },
+        {
+          "id": "node-registry",
+          "name": "节点类型注册表",
+          "desc": "utils/constants.js 节点类型单一数据源与 API 侧类型白名单。",
+          "files": [
+            {
+              "path": "src/api/constants.js",
+              "type": "js",
+              "lines": 25,
+              "role": "API 侧 VALID_NODE_TYPES 39 类型白名单"
+            },
+            {
+              "path": "src/utils/constants.js",
+              "type": "js",
+              "lines": 1153,
+              "role": "节点类型单一数据源（NODE_TYPES 全量定义，~1100 行）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "node-crud",
+          "name": "节点增删与建连",
+          "desc": "节点创建/删除/连线目标解析、节点选择器与表单对话框。",
+          "files": [
+            {
+              "path": "src/components/CanvasNodePickerDialog.jsx",
+              "type": "jsx",
+              "lines": 235,
+              "role": "画布节点选择器（建节点时选类型）"
+            },
+            {
+              "path": "src/components/ConnectionTargetDialog.jsx",
+              "type": "jsx",
+              "lines": 152,
+              "role": "连接目标选择（多候选上游时弹窗）"
+            },
+            {
+              "path": "src/components/NodeFormDialog.jsx",
+              "type": "jsx",
+              "lines": 370,
+              "role": "节点参数表单对话框（全字段编辑）"
+            },
+            {
+              "path": "src/components/canvas/AddNodeMenuItems.jsx",
+              "type": "jsx",
+              "lines": 92,
+              "role": "加节点菜单项集合（右键/拖放复用）"
+            },
+            {
+              "path": "src/components/canvas/DropNodeMenu.jsx",
+              "type": "jsx",
+              "lines": 47,
+              "role": "拖放建节点菜单（拖到画布空白处弹出）"
+            },
+            {
+              "path": "src/components/right-panel/AddNodeTab.jsx",
+              "type": "jsx",
+              "lines": 209,
+              "role": "加节点 Tab（类型搜索/分组）"
+            },
+            {
+              "path": "src/components/right-panel/NodeFormTab.jsx",
+              "type": "jsx",
+              "lines": 58,
+              "role": "节点参数 Tab（选中节点全字段）"
+            },
+            {
+              "path": "src/hooks/useNodeCrud.js",
+              "type": "js",
+              "lines": 714,
+              "role": "节点增删改 hook（创建/删除/粘贴入画布）"
+            },
+            {
+              "path": "src/utils/connection-targets.js",
+              "type": "js",
+              "lines": 200,
+              "role": "连接目标解析（类型兼容候选）"
+            },
+            {
+              "path": "src/utils/node-picker.js",
+              "type": "js",
+              "lines": 84,
+              "role": "节点选择器分组/搜索数据"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/CanvasNodePickerDialog.test.js",
+              "type": "js",
+              "note": "节点选择器弹窗"
+            },
+            {
+              "path": "src/utils/connection-targets.test.js",
+              "type": "js",
+              "note": "连接目标解析"
+            },
+            {
+              "path": "src/utils/node-picker.test.js",
+              "type": "js",
+              "note": "节点选择器数据"
+            }
+          ]
+        },
+        {
+          "id": "node-io",
+          "name": "节点输入源",
+          "desc": "上游输出选择、图片导入与输入图片解析（含 NodeOutputPickerDialog）。",
+          "files": [
+            {
+              "path": "src/components/NodeOutputPickerDialog.jsx",
+              "type": "jsx",
+              "lines": 45,
+              "role": "上游节点输出来源选择弹窗"
+            },
+            {
+              "path": "src/components/nodes/NodeOutput.jsx",
+              "type": "jsx",
+              "lines": 145,
+              "role": "节点输出区（产物缩略图列表）"
+            },
+            {
+              "path": "src/components/nodes/UploadSection.jsx",
+              "type": "jsx",
+              "lines": 107,
+              "role": "节点上传区（拖放/选择图片）"
+            },
+            {
+              "path": "src/components/nodes/UpstreamImageList.jsx",
+              "type": "jsx",
+              "lines": 215,
+              "role": "上游图片列表（连线来源缩略图）"
+            },
+            {
+              "path": "src/hooks/useImportImagesPicker.js",
+              "type": "js",
+              "lines": 67,
+              "role": "导入图片共享逻辑（file input+toast，Toolbar/右键复用）"
+            },
+            {
+              "path": "src/utils/input-images.js",
+              "type": "js",
+              "lines": 544,
+              "role": "输入图片解析（上游选择/上传合并）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/input-images.test.js",
+              "type": "js",
+              "note": "输入图片解析"
+            }
+          ]
+        },
+        {
+          "id": "node-fields",
+          "name": "节点参数表单",
+          "desc": "ParamField 参数字段、提示词变量绑定与执行按钮等表单件。",
+          "files": [
+            {
+              "path": "src/components/nodes/CountAndConcurrency.jsx",
+              "type": "jsx",
+              "lines": 61,
+              "role": "数量/并发参数字段（批量生成）"
+            },
+            {
+              "path": "src/components/nodes/ParamField.jsx",
+              "type": "jsx",
+              "lines": 109,
+              "role": "参数字段渲染器（按 schema 渲染表单）"
+            },
+            {
+              "path": "src/components/nodes/PickedPromptBadge.jsx",
+              "type": "jsx",
+              "lines": 60,
+              "role": "已选提示词徽标"
+            },
+            {
+              "path": "src/components/nodes/PromptLibraryField.jsx",
+              "type": "jsx",
+              "lines": 109,
+              "role": "提示词库选择字段（表单内嵌）"
+            },
+            {
+              "path": "src/components/nodes/PromptVariableFormDialog.jsx",
+              "type": "jsx",
+              "lines": 83,
+              "role": "提示词变量表单弹窗（插值填充）"
+            },
+            {
+              "path": "src/components/nodes/TextVariableEditor.jsx",
+              "type": "jsx",
+              "lines": 73,
+              "role": "文本变量编辑器（{{变量}} 提取/填充）"
+            },
+            {
+              "path": "src/components/nodes/WorkflowExecutionButton.jsx",
+              "type": "jsx",
+              "lines": 23,
+              "role": "执行按钮（进度/中断态）"
+            },
+            {
+              "path": "src/utils/text-variable-bindings.js",
+              "type": "js",
+              "lines": 55,
+              "role": "文本变量绑定（{{var}} 提取/替换）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/TextVariableEditor.test.js",
+              "type": "js",
+              "note": "变量编辑器"
+            },
+            {
+              "path": "src/utils/text-variable-bindings.test.js",
+              "type": "js",
+              "note": "变量绑定"
+            }
+          ]
+        },
+        {
+          "id": "node-derive",
+          "name": "派生与输出数据",
+          "desc": "useDecoratedNodes 派生管线与 useImageOutputs 输出协议（images[]/resources[]）。",
+          "files": [
+            {
+              "path": "src/hooks/useDecoratedNodes.js",
+              "type": "js",
+              "lines": 286,
+              "role": "派生节点计算（选中/派生数据注入 ReactFlow）"
+            },
+            {
+              "path": "src/hooks/useImageOutputs.js",
+              "type": "js",
+              "lines": 280,
+              "role": "节点输出协议 hook（images[]/resources[] 派生）"
+            },
+            {
+              "path": "src/utils/list-keys.js",
+              "type": "js",
+              "lines": 9,
+              "role": "occurrenceKeys 列表 key 去重"
+            },
+            {
+              "path": "src/utils/output-resources.js",
+              "type": "js",
+              "lines": 123,
+              "role": "输出协议 resources[]（thumb/groupName/label）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/hooks/useImageOutputs.test.mjs",
+              "type": "mjs",
+              "note": "输出协议派生"
+            },
+            {
+              "path": "src/utils/list-keys.test.js",
+              "type": "js",
+              "note": "occurrenceKeys"
+            },
+            {
+              "path": "src/utils/output-resources.test.js",
+              "type": "js",
+              "note": "resources[] 协议"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-exec",
+      "name": "执行与工作流",
+      "icon": "⚙️",
+      "children": [
+        {
+          "id": "node-exec",
+          "name": "节点执行引擎",
+          "desc": "useNodeExecutions 执行状态机、workflow 提交/超时/中断与并发控制。",
+          "files": [
+            {
+              "path": "src/components/NodeExecuteDialog.jsx",
+              "type": "jsx",
+              "lines": 569,
+              "role": "节点执行对话框（参数表单/生成模式/进度）"
+            },
+            {
+              "path": "src/hooks/useNodeExecutions.js",
+              "type": "js",
+              "lines": 729,
+              "role": "节点执行状态机 hook（提交/进度/中断/写回）"
+            },
+            {
+              "path": "src/hooks/useWorkflow.js",
+              "type": "js",
+              "lines": 20,
+              "role": "工作流提交 hook（runWorkflow 收口/max_wait_ms）"
+            },
+            {
+              "path": "src/hooks/useWorkflowFieldOptions.js",
+              "type": "js",
+              "lines": 27,
+              "role": "工作流动态字段选项 hook（inputFields 优先）"
+            },
+            {
+              "path": "src/utils/batch-run.js",
+              "type": "js",
+              "lines": 27,
+              "role": "批量执行范围排序（分组内串行）"
+            },
+            {
+              "path": "src/utils/concurrency.js",
+              "type": "js",
+              "lines": 44,
+              "role": "并发限制器（p-limit 简版）"
+            },
+            {
+              "path": "src/utils/processing-controllers.js",
+              "type": "js",
+              "lines": 104,
+              "role": "AbortController 注册表（nodeId→取消本地处理）"
+            },
+            {
+              "path": "src/utils/workflow-inputs.js",
+              "type": "js",
+              "lines": 201,
+              "role": "工作流输入组装（inputFields 动态优先）"
+            },
+            {
+              "path": "src/utils/workflow.js",
+              "type": "js",
+              "lines": 752,
+              "role": "工作流收口（runWorkflow/超时 resolveMaxWaitMs/中断）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/batch-run.test.js",
+              "type": "js",
+              "note": "批量执行排序"
+            },
+            {
+              "path": "src/utils/concurrency.test.js",
+              "type": "js",
+              "note": "并发限制器"
+            },
+            {
+              "path": "src/utils/workflow.test.js",
+              "type": "js",
+              "note": "工作流收口/超时"
+            }
+          ]
+        },
+        {
+          "id": "exec-queue",
+          "name": "执行队列",
+          "desc": "全画布执行队列：排队、串行推进、中断清状态与队列弹窗。",
+          "files": [
+            {
+              "path": "src/components/ExecutionQueuePopover.jsx",
+              "type": "jsx",
+              "lines": 216,
+              "role": "执行队列气泡（排队/进度/中断）"
+            },
+            {
+              "path": "src/hooks/useExecutionQueue.js",
+              "type": "js",
+              "lines": 200,
+              "role": "执行队列 hook（串行推进/中断清状态）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "group-exec",
+          "name": "分组多实例执行",
+          "desc": "分组按冻结 executionTarget 多实例执行与输出绑定写回。",
+          "files": [
+            {
+              "path": "src/components/BatchRunConfirmDialog.jsx",
+              "type": "jsx",
+              "lines": 23,
+              "role": "分组批量执行确认对话框"
+            },
+            {
+              "path": "src/components/canvas/GroupExecutionToolbar.jsx",
+              "type": "jsx",
+              "lines": 341,
+              "role": "分组执行工具栏（运行所有/实例管理）"
+            },
+            {
+              "path": "src/components/canvas/GroupOutputBindingDialog.jsx",
+              "type": "jsx",
+              "lines": 149,
+              "role": "分组输出绑定对话框（多实例→输出写回）"
+            },
+            {
+              "path": "src/hooks/useGroupExecution.js",
+              "type": "js",
+              "lines": 631,
+              "role": "分组多实例执行 hook（冻结 executionTarget 写回）"
+            },
+            {
+              "path": "src/utils/group-execution.js",
+              "type": "js",
+              "lines": 437,
+              "role": "分组执行实例模型（冻结 target/写回 patch）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/group-output-binding.test.js",
+              "type": "js",
+              "note": "分组输出绑定写回"
+            }
+          ]
+        },
+        {
+          "id": "workflow-runner",
+          "name": "工作流运行节点",
+          "desc": "workflowRunner 节点：把任意后端工作流当节点跑。",
+          "files": [
+            {
+              "path": "src/components/nodes/WorkflowRunnerNode.jsx",
+              "type": "jsx",
+              "lines": 455,
+              "role": "工作流运行节点（任意工作流）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-gen",
+      "name": "AI 生成",
+      "icon": "🎨",
+      "children": [
+        {
+          "id": "ai-image",
+          "name": "图像生成节点",
+          "desc": "文生图/图生图/图像处理/提示词反推四类 AI 图像节点。",
+          "files": [
+            {
+              "path": "src/components/nodes/EditImageNode.jsx",
+              "type": "jsx",
+              "lines": 430,
+              "role": "图生图/编辑节点（editImage 工作流）"
+            },
+            {
+              "path": "src/components/nodes/ImageProcessNode.jsx",
+              "type": "jsx",
+              "lines": 463,
+              "role": "图像处理节点（imageProcess 工作流）"
+            },
+            {
+              "path": "src/components/nodes/PromptReverseNode.jsx",
+              "type": "jsx",
+              "lines": 166,
+              "role": "提示词反推节点（promptReverse）"
+            },
+            {
+              "path": "src/components/nodes/TextToImageNode.jsx",
+              "type": "jsx",
+              "lines": 305,
+              "role": "文生图节点（text_to_image 工作流）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/ImageProcessNode.test.mjs",
+              "type": "mjs",
+              "note": "图像处理节点"
+            }
+          ]
+        },
+        {
+          "id": "ai-media",
+          "name": "视频与语音生成",
+          "desc": "videoGenerator 与 textToVoice 节点（onGenerateMedia + returnRawEndOutput）。",
+          "files": [
+            {
+              "path": "src/components/nodes/TextToVoiceNode.jsx",
+              "type": "jsx",
+              "lines": 434,
+              "role": "文生语音节点（text_to_voice）"
+            },
+            {
+              "path": "src/components/nodes/VideoGeneratorNode.jsx",
+              "type": "jsx",
+              "lines": 452,
+              "role": "视频生成节点（video_generator，VIDEO_MODE_OPTIONS）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "ai-prototype",
+          "name": "UI 原型生成",
+          "desc": "uiPrototype 节点：提示词生成界面原型图。",
+          "files": [
+            {
+              "path": "src/components/UiPrototypeDialog.jsx",
+              "type": "jsx",
+              "lines": 558,
+              "role": "UI 原型生成对话框"
+            },
+            {
+              "path": "src/components/nodes/UiPrototypeNode.jsx",
+              "type": "jsx",
+              "lines": 204,
+              "role": "UI 原型生成节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "action-table",
+          "name": "动作表生成",
+          "desc": "九宫格动作表提示词构建 + GridStitch 拼图预览（角色动作素材表）。",
+          "files": [
+            {
+              "path": "src/components/nodes/ActionTableNode.jsx",
+              "type": "jsx",
+              "lines": 103,
+              "role": "动作表节点（九宫格提示词+GridStitch 拼图预览）"
+            },
+            {
+              "path": "src/utils/action-table.js",
+              "type": "js",
+              "lines": 36,
+              "role": "动作表提示词构建（3x3 模板/位置文案）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/action-table.test.js",
+              "type": "js",
+              "note": "动作表提示词构建"
+            }
+          ]
+        },
+        {
+          "id": "prompt-engineering",
+          "name": "提示词库",
+          "desc": "提示词库（内置基准 + 用户库）、变量插值与优化弹窗。",
+          "files": [
+            {
+              "path": "src/components/PromptOptimizeDialog.jsx",
+              "type": "jsx",
+              "lines": 189,
+              "role": "提示词 AI 优化弹窗"
+            },
+            {
+              "path": "src/components/PromptPickerDialog.jsx",
+              "type": "jsx",
+              "lines": 678,
+              "role": "提示词库选择弹窗（分类/搜索）"
+            },
+            {
+              "path": "src/hooks/usePromptLibrary.js",
+              "type": "js",
+              "lines": 105,
+              "role": "提示词库 hook（用户库读写）"
+            },
+            {
+              "path": "src/utils/prompts.js",
+              "type": "js",
+              "lines": 119,
+              "role": "提示词库合并（内置基准+用户库）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-agent",
+      "name": "Agent 与 RPC",
+      "icon": "🤖",
+      "children": [
+        {
+          "id": "agent-api",
+          "name": "Agent 画布 API",
+          "desc": "api.js 对外 ~15 个 Agent 工具（增删节点/连线/执行等）。",
+          "files": [
+            {
+              "path": "src/api.js",
+              "type": "js",
+              "lines": 1269,
+              "role": "Agent 对外 API：add_node/connect_nodes/execute_node 等 ~15 工具实现"
+            },
+            {
+              "path": "src/api/assets.js",
+              "type": "js",
+              "lines": 64,
+              "role": "assetReferences 素材引用工具（getAssetType）"
+            },
+            {
+              "path": "src/api/helpers.js",
+              "type": "js",
+              "lines": 38,
+              "role": "Agent API 公共助手（参数规整/节点查找）"
+            },
+            {
+              "path": "agents.json",
+              "type": "json",
+              "role": "Agent 装配声明（36KB：人设/工具/模型）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/api.test.js",
+              "type": "js",
+              "note": "Agent API 工具行为"
+            }
+          ]
+        },
+        {
+          "id": "agent-tools",
+          "name": "Agent 工具元数据",
+          "desc": "tools.js 工具 schema 声明（与 api.js 一一对应）。",
+          "files": [
+            {
+              "path": "src/tools.js",
+              "type": "js",
+              "lines": 615,
+              "role": "Agent 工具 schema 元数据（与 api.js 工具一一对应）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "agent-rpc",
+          "name": "Agent RPC 通路",
+          "desc": "useCanvasAgentRpc 13 个 case 的画布操控 RPC 通路。",
+          "files": [
+            {
+              "path": "src/hooks/useCanvasAgentRpc.js",
+              "type": "js",
+              "lines": 762,
+              "role": "Agent RPC hook（13 case：addNode/connect/execute…）"
+            },
+            {
+              "path": "src/utils/agent-rpc-groups.js",
+              "type": "js",
+              "lines": 31,
+              "role": "RPC 编组（批量 addNodes/connectBatch 分批）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/agent-rpc-groups.test.js",
+              "type": "js",
+              "note": "RPC 编组"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-imgproc",
+      "name": "本地图像算法",
+      "icon": "🧮",
+      "children": [
+        {
+          "id": "image-ops",
+          "name": "图像算子库",
+          "desc": "utils/image-ops：像素级算子（下采样/合成/蒙版/描边/精灵切分等）。",
+          "files": [
+            {
+              "path": "src/utils/image-ops/cdn.js",
+              "type": "js",
+              "lines": 165,
+              "role": "图片 CDN URL 规整（normalizeImageUrls）"
+            },
+            {
+              "path": "src/utils/image-ops/compose.js",
+              "type": "js",
+              "lines": 79,
+              "role": "画布合成（多层叠加）"
+            },
+            {
+              "path": "src/utils/image-ops/imageDataOps.js",
+              "type": "js",
+              "lines": 82,
+              "role": "ImageData 像素级操作基座"
+            },
+            {
+              "path": "src/utils/image-ops/index.js",
+              "type": "js",
+              "lines": 417,
+              "role": "image-ops 出口（统一导入）"
+            },
+            {
+              "path": "src/utils/image-ops/io.js",
+              "type": "js",
+              "lines": 100,
+              "role": "图片加载/导出（blob/Image 互转）"
+            },
+            {
+              "path": "src/utils/image-ops/matte.js",
+              "type": "js",
+              "lines": 135,
+              "role": "抠图蒙版羽化（matte 处理）"
+            },
+            {
+              "path": "src/utils/image-ops/pixel-downscale.js",
+              "type": "js",
+              "lines": 1111,
+              "role": "像素级下采样（ipPixelDownscale）"
+            },
+            {
+              "path": "src/utils/image-ops/sprite-splitter.js",
+              "type": "js",
+              "lines": 194,
+              "role": "精灵表切分（ipSpriteMerge 逆操作）"
+            },
+            {
+              "path": "src/utils/image-ops/spriteSheet.js",
+              "type": "js",
+              "lines": 225,
+              "role": "精灵表帧解析/重组"
+            },
+            {
+              "path": "src/utils/image-ops/stroke.js",
+              "type": "js",
+              "lines": 147,
+              "role": "描边算法（像素描边）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/image-ops/enhance.test.js",
+              "type": "js",
+              "note": "图像增强算子"
+            }
+          ]
+        },
+        {
+          "id": "cutout",
+          "name": "智能抠图",
+          "desc": "统一抠图入口：白键本地抠图 + rembg/lumimatte/sam 分模式。",
+          "files": [
+            {
+              "path": "src/components/CutoutDialog.jsx",
+              "type": "jsx",
+              "lines": 176,
+              "role": "抠图模式选择对话框"
+            },
+            {
+              "path": "src/components/CutoutSettings.jsx",
+              "type": "jsx",
+              "lines": 73,
+              "role": "抠图参数设置（边缘/尺寸等）"
+            },
+            {
+              "path": "src/utils/cutout.js",
+              "type": "js",
+              "lines": 255,
+              "role": "统一抠图入口（白键本地/其他走插件）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/cutout.test.js",
+              "type": "js",
+              "note": "抠图入口分发"
+            }
+          ]
+        },
+        {
+          "id": "img-export",
+          "name": "导出与打包",
+          "desc": "图片导出打包（jszip 运行时 + 导出对话框）。",
+          "files": [
+            {
+              "path": "src/components/ExportImagesDialog.jsx",
+              "type": "jsx",
+              "lines": 147,
+              "role": "导出图片对话框（打包 zip 下载）"
+            },
+            {
+              "path": "src/utils/export.js",
+              "type": "js",
+              "lines": 780,
+              "role": "导出打包（jszip zip 目录结构）"
+            },
+            {
+              "path": "src/utils/jszip-runtime.js",
+              "type": "js",
+              "lines": 43,
+              "role": "JSZip 运行时加载出口（宿主/vendor 单一入口）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-edit",
+      "name": "浏览器编辑器",
+      "icon": "✏️",
+      "children": [
+        {
+          "id": "editor-raster",
+          "name": "通用图像编辑",
+          "desc": "Painterro 通用编辑器与 Photopea 在线编辑节点。",
+          "files": [
+            {
+              "path": "src/components/ImageEditorDialog.jsx",
+              "type": "jsx",
+              "lines": 261,
+              "role": "Painterro 通用图像编辑对话框"
+            },
+            {
+              "path": "src/components/PhotopeaDialog.jsx",
+              "type": "jsx",
+              "lines": 282,
+              "role": "Photopea 在线编辑器对话框"
+            },
+            {
+              "path": "src/components/nodes/PhotopeaNode.jsx",
+              "type": "jsx",
+              "lines": 148,
+              "role": "Photopea 编辑节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "editor-pixel",
+          "name": "像素编辑",
+          "desc": "Pixelorama 像素编辑器集成。",
+          "files": [
+            {
+              "path": "src/components/PixelEditorDialog.jsx",
+              "type": "jsx",
+              "lines": 236,
+              "role": "Pixelorama 像素编辑器对话框"
+            },
+            {
+              "path": "src/components/nodes/PixelEditorNode.jsx",
+              "type": "jsx",
+              "lines": 171,
+              "role": "像素编辑节点（pixelEditor）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "editor-mask",
+          "name": "蒙版绘制",
+          "desc": "maskPaint 蒙版绘制对话框与节点（生成/编辑图用蒙版）。",
+          "files": [
+            {
+              "path": "src/components/MaskPaintDialog.jsx",
+              "type": "jsx",
+              "lines": 299,
+              "role": "蒙版绘制对话框（笔刷/橡皮）"
+            },
+            {
+              "path": "src/components/nodes/MaskPaintNode.jsx",
+              "type": "jsx",
+              "lines": 154,
+              "role": "蒙版绘制节点（maskPaint）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/EditImageMaskEntry.test.js",
+              "type": "js",
+              "note": "编辑图蒙版入口"
+            },
+            {
+              "path": "src/components/MaskPaintDialog.test.js",
+              "type": "js",
+              "note": "蒙版绘制"
+            }
+          ]
+        },
+        {
+          "id": "editor-crop",
+          "name": "裁剪与视频剪辑",
+          "desc": "图片裁剪节点与视频裁剪（TrimVideoDialog + video-trim）。",
+          "files": [
+            {
+              "path": "src/components/CropDialog.jsx",
+              "type": "jsx",
+              "lines": 255,
+              "role": "图片裁剪对话框（fabric.min.js）"
+            },
+            {
+              "path": "src/components/TrimVideoDialog.jsx",
+              "type": "jsx",
+              "lines": 203,
+              "role": "视频裁剪（时间段裁切）对话框"
+            },
+            {
+              "path": "src/components/nodes/CropNode.jsx",
+              "type": "jsx",
+              "lines": 208,
+              "role": "裁剪节点（fabric 裁剪）"
+            },
+            {
+              "path": "src/utils/video-trim.js",
+              "type": "js",
+              "lines": 42,
+              "role": "视频裁剪时间轴计算"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/CropDialog.test.js",
+              "type": "js",
+              "note": "裁剪对话框"
+            }
+          ]
+        },
+        {
+          "id": "editor-frame",
+          "name": "帧编辑",
+          "desc": "frameEditor 帧编辑器（帧序列裁剪/重排）。",
+          "files": [
+            {
+              "path": "src/components/FrameEditorDialog.jsx",
+              "type": "jsx",
+              "lines": 194,
+              "role": "帧编辑器对话框"
+            },
+            {
+              "path": "src/components/nodes/FrameEditorNode.jsx",
+              "type": "jsx",
+              "lines": 128,
+              "role": "帧编辑节点"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-media",
+      "name": "媒体展示",
+      "icon": "🎬",
+      "children": [
+        {
+          "id": "image-result",
+          "name": "图片结果卡片",
+          "desc": "ImageResult：图片产物展示 + 底部操作栏（历史/分组/导出）。",
+          "files": [
+            {
+              "path": "src/components/nodes/ImageResult.jsx",
+              "type": "jsx",
+              "lines": 725,
+              "role": "图片结果卡片（产物展示+底部操作栏，~800 行）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/ImageResultActions.test.js",
+              "type": "js",
+              "note": "结果卡片操作栏"
+            },
+            {
+              "path": "src/components/nodes/ImageResultMetadata.test.js",
+              "type": "js",
+              "note": "结果卡片元数据"
+            }
+          ]
+        },
+        {
+          "id": "media-display",
+          "name": "透传展示节点",
+          "desc": "imageDisplay/videoDisplay/audioDisplay/text 透传节点（转发派生输入含空数组）。",
+          "files": [
+            {
+              "path": "src/components/nodes/AudioDisplayNode.jsx",
+              "type": "jsx",
+              "lines": 545,
+              "role": "音频透传展示节点（audioDisplay）"
+            },
+            {
+              "path": "src/components/nodes/ImageDisplayNode.jsx",
+              "type": "jsx",
+              "lines": 306,
+              "role": "图片透传展示节点（转发派生输入含空数组）"
+            },
+            {
+              "path": "src/components/nodes/TextResult.jsx",
+              "type": "jsx",
+              "lines": 44,
+              "role": "文本结果展示"
+            },
+            {
+              "path": "src/components/nodes/VideoDisplayNode.jsx",
+              "type": "jsx",
+              "lines": 518,
+              "role": "视频透传展示节点"
+            },
+            {
+              "path": "src/utils/image-display-size.js",
+              "type": "js",
+              "lines": 68,
+              "role": "图片展示尺寸计算（contain 适配）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/TextNodeOutput.test.js",
+              "type": "js",
+              "note": "文本节点输出"
+            },
+            {
+              "path": "src/utils/image-display-size.test.js",
+              "type": "js",
+              "note": "展示尺寸计算"
+            }
+          ]
+        },
+        {
+          "id": "video-play",
+          "name": "视频播放",
+          "desc": "VideoResult 统一视频播放器（5 处复用）。",
+          "files": [
+            {
+              "path": "src/components/nodes/VideoResult.jsx",
+              "type": "jsx",
+              "lines": 49,
+              "role": "统一视频播放器（compact/videoRef/onLoadedMetadata）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "frame-play",
+          "name": "帧序列播放",
+          "desc": "帧序列播放器（fast-image-sequence 集成）。",
+          "files": [
+            {
+              "path": "src/components/FrameSequencePlayer.jsx",
+              "type": "jsx",
+              "lines": 175,
+              "role": "帧序列播放器（fast-image-sequence）"
+            },
+            {
+              "path": "src/components/nodes/FramePlayer.jsx",
+              "type": "jsx",
+              "lines": 1,
+              "role": "帧序列播放节点"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/FrameSequencePlayer.test.js",
+              "type": "js",
+              "note": "帧序列播放器"
+            }
+          ]
+        },
+        {
+          "id": "image-compare",
+          "name": "图片对比",
+          "desc": "imageCompare 节点与对比预览（A/B 叠放）。",
+          "files": [
+            {
+              "path": "src/components/nodes/ImageCompareNode.jsx",
+              "type": "jsx",
+              "lines": 187,
+              "role": "图片对比节点"
+            },
+            {
+              "path": "src/components/nodes/ImageComparePreview.jsx",
+              "type": "jsx",
+              "lines": 174,
+              "role": "对比预览（A/B 叠放滑块）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/ImageComparePreview.test.mjs",
+              "type": "mjs",
+              "note": "对比预览"
+            }
+          ]
+        },
+        {
+          "id": "media-hover",
+          "name": "悬浮预览与全屏图库",
+          "desc": "ImageHoverCard 悬浮大图与画布全屏图库入口。",
+          "files": [
+            {
+              "path": "src/components/ImageHoverCard.jsx",
+              "type": "jsx",
+              "lines": 116,
+              "role": "悬浮大图卡片（HoverCard 展示）"
+            },
+            {
+              "path": "src/utils/canvas-gallery.js",
+              "type": "js",
+              "lines": 35,
+              "role": "画布全屏图库入口（openMediaGallery）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-lib",
+      "name": "素材库",
+      "icon": "📚",
+      "children": [
+        {
+          "id": "gallery-library",
+          "name": "素材图库节点",
+          "desc": "galleryLibrary 六合一图库节点（服装/脸型/姿势/深度/二次元等，7731 项目录）。",
+          "files": [
+            {
+              "path": "src/catalogs/gallery-catalog.js",
+              "type": "js",
+              "lines": 3,
+              "role": "图库目录（生成物：7731 项姿势/角色索引，build-gallery-catalog 刷新）"
+            },
+            {
+              "path": "src/components/GalleryLibraryDialog.jsx",
+              "type": "jsx",
+              "lines": 368,
+              "role": "图库浏览弹窗（六库切分类）"
+            },
+            {
+              "path": "src/components/nodes/GalleryLibraryNode.jsx",
+              "type": "jsx",
+              "lines": 147,
+              "role": "图库节点（六库合一浏览/选用）"
+            },
+            {
+              "path": "src/utils/gallery-libraries.js",
+              "type": "js",
+              "lines": 41,
+              "role": "图库六库定义（GALLERY_LIBRARIES/collectGallerySelection）"
+            },
+            {
+              "path": "src/catalogs/GALLERY_NOTICES.md",
+              "type": "md",
+              "role": "图库目录构建说明"
+            },
+            {
+              "path": "src/data/gallery/",
+              "type": "dir",
+              "role": "图库静态数据（分类/缩略）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/gallery-libraries.test.mjs",
+              "type": "mjs",
+              "note": "图库六库定义"
+            }
+          ]
+        },
+        {
+          "id": "asset-library",
+          "name": "本地素材库面板",
+          "desc": "上传素材库：面板、选择器、分组引用与 assetReferences。",
+          "files": [
+            {
+              "path": "src/components/AssetLibrary.jsx",
+              "type": "jsx",
+              "lines": 964,
+              "role": "本地素材库面板（上传/浏览/引用）"
+            },
+            {
+              "path": "src/components/AssetLibraryPickerDialog.jsx",
+              "type": "jsx",
+              "lines": 130,
+              "role": "素材库选择器（节点引用素材弹窗）"
+            },
+            {
+              "path": "src/components/GroupAssetLibraryDialog.jsx",
+              "type": "jsx",
+              "lines": 119,
+              "role": "分组素材库引用对话框"
+            },
+            {
+              "path": "src/hooks/useAssetLibrary.js",
+              "type": "js",
+              "lines": 181,
+              "role": "素材库状态 hook（增删/引用）"
+            },
+            {
+              "path": "src/utils/asset-library.js",
+              "type": "js",
+              "lines": 18,
+              "role": "素材库数据助手"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/GroupAssetLibraryDialog.test.js",
+              "type": "js",
+              "note": "分组素材引用"
+            }
+          ]
+        },
+        {
+          "id": "character-stage",
+          "name": "角色舞台与角色库",
+          "desc": "CharacterStage 角色精灵舞台、角色库 Tab 与角色设定图预设。",
+          "files": [
+            {
+              "path": "src/components/CharacterStageDialog.jsx",
+              "type": "jsx",
+              "lines": 474,
+              "role": "角色舞台全屏对话框（精灵表播放/管理）"
+            },
+            {
+              "path": "src/components/nodes/CharacterStageNode.jsx",
+              "type": "jsx",
+              "lines": 70,
+              "role": "角色舞台节点（精灵表播放）"
+            },
+            {
+              "path": "src/components/right-panel/CharactersTab.jsx",
+              "type": "jsx",
+              "lines": 213,
+              "role": "角色库 Tab（角色预设管理）"
+            },
+            {
+              "path": "src/hooks/useCharacterLibrary.js",
+              "type": "js",
+              "lines": 41,
+              "role": "角色库状态 hook"
+            },
+            {
+              "path": "src/utils/character-design-presets.js",
+              "type": "js",
+              "lines": 151,
+              "role": "角色设定图预设（四面图/八向图→editImage 节点组）"
+            },
+            {
+              "path": "src/assets/character-presets/free-character-pack/character.tscn",
+              "type": "gd",
+              "role": "Godot 场景（免费包原始工程残留示例）"
+            },
+            {
+              "path": "src/assets/character-presets/free-character-pack/main.gd",
+              "type": "gd",
+              "role": "Godot 脚本（免费包示例工程）"
+            },
+            {
+              "path": "src/assets/character-presets/free-character-pack/main.tscn",
+              "type": "gd",
+              "role": "Godot 场景（免费包示例工程）"
+            },
+            {
+              "path": "src/assets/character-presets/free-character-pack/player.gd",
+              "type": "gd",
+              "role": "Godot 玩家脚本（免费包示例工程）"
+            },
+            {
+              "path": "src/assets/character-presets/",
+              "type": "dir",
+              "role": "角色预设精灵表（free-character-pack 20 张）"
+            },
+            {
+              "path": "src/assets/references/",
+              "type": "dir",
+              "role": "角色参考图集（6 个风格 × 多图）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/character-design-presets.test.js",
+              "type": "js",
+              "note": "角色设定图预设"
+            }
+          ]
+        },
+        {
+          "id": "lpc",
+          "name": "LPC 角色生成器",
+          "desc": "Universal LPC 精灵表角色生成器 iframe 集成。",
+          "files": [
+            {
+              "path": "src/components/LpcCharacterDialog.jsx",
+              "type": "jsx",
+              "lines": 139,
+              "role": "LPC 角色生成器对话框"
+            },
+            {
+              "path": "src/components/nodes/LpcCharacterNode.jsx",
+              "type": "jsx",
+              "lines": 60,
+              "role": "LPC 角色生成节点"
+            },
+            {
+              "path": "src/utils/lpc-workshop.js",
+              "type": "js",
+              "lines": 35,
+              "role": "LPC 生成器加载器（重写相对路径）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-tools",
+      "name": "工具节点与 Vendor 工作台",
+      "icon": "🛠",
+      "children": [
+        {
+          "id": "t-tessera",
+          "name": "Tessera 像素工作室",
+          "desc": "AI 像素瓦片/元素生成工作室（tessera: 协议 + 本地 Python 服务）。",
+          "files": [
+            {
+              "path": "src/components/TesseraStudioDialog.jsx",
+              "type": "jsx",
+              "lines": 231,
+              "role": "Tessera 像素工作室对话框"
+            },
+            {
+              "path": "src/components/nodes/TesseraStudioNode.jsx",
+              "type": "jsx",
+              "lines": 105,
+              "role": "Tessera 像素工作室节点"
+            },
+            {
+              "path": "src/services/tessera-studio.js",
+              "type": "js",
+              "lines": 279,
+              "role": "Tessera 工作室服务（本地 Python 程序实例）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/services/tests/tessera-studio.test.mjs",
+              "type": "mjs",
+              "note": "Tessera 服务实例"
+            }
+          ]
+        },
+        {
+          "id": "t-pixel-atlas",
+          "name": "像素图标搜索",
+          "desc": "像素图标搜索（本地 pixel_atlas.py 索引 + IndexedDB 图集）。",
+          "files": [
+            {
+              "path": "src/components/PixelAtlasLibraryDialog.jsx",
+              "type": "jsx",
+              "lines": 278,
+              "role": "像素图标图集选择弹窗"
+            },
+            {
+              "path": "src/components/nodes/PixelAtlasSearchNode.jsx",
+              "type": "jsx",
+              "lines": 71,
+              "role": "像素图标搜索节点（pixelIconSearch）"
+            },
+            {
+              "path": "src/python/pixel_atlas.py",
+              "type": "py",
+              "lines": 229,
+              "role": "像素图集索引器（图标搜索 Python 端）"
+            },
+            {
+              "path": "src/services/pixel-atlas.js",
+              "type": "js",
+              "lines": 61,
+              "role": "像素图集服务（pixel_atlas.py 子进程桥）"
+            },
+            {
+              "path": "src/python/requirements.txt",
+              "type": "config",
+              "role": "Python 依赖（图集索引器）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/python/test_pixel_atlas.py",
+              "type": "py",
+              "note": "图集索引器（Python 端）"
+            },
+            {
+              "path": "src/services/tests/pixel-atlas.test.mjs",
+              "type": "mjs",
+              "note": "图集服务桥接"
+            }
+          ]
+        },
+        {
+          "id": "t-anime-denoise",
+          "name": "二次元去噪",
+          "desc": "gpt-anime-denoise 本地去噪（adn: 协议 + 服务端安装管理）。",
+          "files": [
+            {
+              "path": "src/components/AnimeDenoiseDialog.jsx",
+              "type": "jsx",
+              "lines": 308,
+              "role": "二次元去噪设置对话框"
+            },
+            {
+              "path": "src/components/nodes/ImageDenoiseNode.jsx",
+              "type": "jsx",
+              "lines": 313,
+              "role": "二次元去噪节点"
+            },
+            {
+              "path": "src/services/anime-denoise.js",
+              "type": "js",
+              "lines": 141,
+              "role": "去噪服务端（安装管理/子进程调用）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-sprite-stack",
+          "name": "精灵堆叠",
+          "desc": "2D 精灵→堆叠图/渲染（sprite-stacking Python 引擎，sst: 协议）。",
+          "files": [
+            {
+              "path": "src/assets/sprite-stack/rally-car/make_views.py",
+              "type": "py",
+              "lines": 360,
+              "role": "rally-car 示例多视图生成脚本"
+            },
+            {
+              "path": "src/components/SpriteStackDialog.jsx",
+              "type": "jsx",
+              "lines": 318,
+              "role": "精灵堆叠工作台对话框（sst: 协议）"
+            },
+            {
+              "path": "src/components/nodes/SpriteStackNode.jsx",
+              "type": "jsx",
+              "lines": 210,
+              "role": "精灵堆叠节点"
+            },
+            {
+              "path": "src/services/sprite-stack.js",
+              "type": "js",
+              "lines": 207,
+              "role": "精灵堆叠服务（5 handler：carve LRU 缓存/progress）"
+            },
+            {
+              "path": "src/assets/sprite-stack/",
+              "type": "dir",
+              "role": "精灵堆叠示例资产（rally-car 等）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-camp-builder",
+          "name": "阵营搭建",
+          "desc": "camp-builder 阵营/场景快速搭建工作台。",
+          "files": [
+            {
+              "path": "src/components/CampBuilderDialog.jsx",
+              "type": "jsx",
+              "lines": 322,
+              "role": "阵营搭建工作台对话框"
+            },
+            {
+              "path": "src/components/nodes/CampBuilderNode.jsx",
+              "type": "jsx",
+              "lines": 235,
+              "role": "阵营搭建节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-pixellab-anim",
+          "name": "Pixellab 动画",
+          "desc": "Pixellab 动画生成（含 BVH 动捕商店与批量导出 zip）。",
+          "files": [
+            {
+              "path": "src/components/PixellabAnimDialog.jsx",
+              "type": "jsx",
+              "lines": 227,
+              "role": "Pixellab 动画生成对话框"
+            },
+            {
+              "path": "src/components/nodes/PixellabAnimNode.jsx",
+              "type": "jsx",
+              "lines": 89,
+              "role": "Pixellab 动画节点（含选择持久化/批量导出）"
+            },
+            {
+              "path": "src/utils/pixellab-anim.js",
+              "type": "js",
+              "lines": 45,
+              "role": "Pixellab 动画客户端（选择持久化/BVH 商店/zip 导出）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-litecanvas",
+          "name": "LiteCanvas",
+          "desc": "litecanvas 画布算法引擎（蒙版/裁切模式，?mode=）。",
+          "files": [
+            {
+              "path": "src/components/LiteCanvasDialog.jsx",
+              "type": "jsx",
+              "lines": 221,
+              "role": "LiteCanvas 对话框（蒙版/裁切模式）"
+            },
+            {
+              "path": "src/components/nodes/LiteCanvasNode.jsx",
+              "type": "jsx",
+              "lines": 144,
+              "role": "LiteCanvas 节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-gridstitch",
+          "name": "网格拼接",
+          "desc": "GridStitch 网格拼接节点与 GridStitchStudio 对话框。",
+          "files": [
+            {
+              "path": "src/components/GridStitchDialog.jsx",
+              "type": "jsx",
+              "lines": 216,
+              "role": "网格拼接对话框（简单模式）"
+            },
+            {
+              "path": "src/components/GridStitchStudioDialog.jsx",
+              "type": "jsx",
+              "lines": 281,
+              "role": "网格拼接工作室（gridstitch: 协议 iframe）"
+            },
+            {
+              "path": "src/components/nodes/GridStitchStudioNode.jsx",
+              "type": "jsx",
+              "lines": 144,
+              "role": "网格拼接工作室节点"
+            },
+            {
+              "path": "src/utils/grid-stitch.js",
+              "type": "js",
+              "lines": 71,
+              "role": "网格拼接参数计算"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/grid-stitch.test.js",
+              "type": "js",
+              "note": "网格拼接参数"
+            }
+          ]
+        },
+        {
+          "id": "t-director-desk",
+          "name": "3D 导演台",
+          "desc": "directorDesk 3D 场景导演台（深度图驱动）。",
+          "files": [
+            {
+              "path": "src/components/DirectorDeskDialog.jsx",
+              "type": "jsx",
+              "lines": 197,
+              "role": "3D 导演台对话框"
+            },
+            {
+              "path": "src/components/nodes/DirectorDeskNode.jsx",
+              "type": "jsx",
+              "lines": 144,
+              "role": "3D 导演台节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-pixel-fx",
+          "name": "像素特效",
+          "desc": "pixelfx 像素特效引擎与目录构建（调色/描边/发光等）。",
+          "files": [
+            {
+              "path": "scripts/build-pixelfx-catalog.mjs",
+              "type": "mjs",
+              "lines": 132,
+              "role": "刷新像素特效目录（pixelfx-catalog.js）"
+            },
+            {
+              "path": "src/components/PixelFxDialog.jsx",
+              "type": "jsx",
+              "lines": 188,
+              "role": "像素特效对话框（效果预览/参数）"
+            },
+            {
+              "path": "src/components/nodes/PixelFxNode.jsx",
+              "type": "jsx",
+              "lines": 130,
+              "role": "像素特效节点"
+            },
+            {
+              "path": "src/components/nodes/pixelfx-params.js",
+              "type": "js",
+              "lines": 64,
+              "role": "像素特效参数定义"
+            },
+            {
+              "path": "src/utils/pixelfx-catalog.js",
+              "type": "js",
+              "lines": 39,
+              "role": "特效目录（生成，build-pixelfx-catalog 刷新）"
+            },
+            {
+              "path": "src/utils/pixelfx-editor.js",
+              "type": "js",
+              "lines": 36,
+              "role": "特效参数编辑器"
+            },
+            {
+              "path": "src/utils/pixelfx-engine.js",
+              "type": "js",
+              "lines": 331,
+              "role": "特效渲染引擎"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-pixel-lighter",
+          "name": "像素打光",
+          "desc": "pixel-art-lighter 像素打光工具（pal: 协议）。",
+          "files": [
+            {
+              "path": "src/components/PixelLighterDialog.jsx",
+              "type": "jsx",
+              "lines": 239,
+              "role": "像素打光对话框（pal: 协议）"
+            },
+            {
+              "path": "src/components/nodes/PixelLighterNode.jsx",
+              "type": "jsx",
+              "lines": 145,
+              "role": "像素打光节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-pixel-building",
+          "name": "参数化建筑",
+          "desc": "TB 参数化像素建筑生成（10 风格×46 类型，iframe 重写加载）。",
+          "files": [
+            {
+              "path": "src/components/PixelBuildingDialog.jsx",
+              "type": "jsx",
+              "lines": 135,
+              "role": "参数化建筑生成对话框"
+            },
+            {
+              "path": "src/components/nodes/PixelBuildingNode.jsx",
+              "type": "jsx",
+              "lines": 192,
+              "role": "参数化建筑节点"
+            },
+            {
+              "path": "src/utils/pixel-building.js",
+              "type": "js",
+              "lines": 250,
+              "role": "TB 建筑浏览器端封装（10 风格×46 类型）"
+            },
+            {
+              "path": "src/utils/tb-workshop.js",
+              "type": "js",
+              "lines": 223,
+              "role": "TB 建筑 iframe 重写工具"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-depth-engine",
+          "name": "深度引擎",
+          "desc": "depth-anything-web 深度估计（daw: 协议，depthExtract/ipEnhance/ipCompress 三节点共用）。",
+          "files": [
+            {
+              "path": "src/components/DepthEngineDialog.jsx",
+              "type": "jsx",
+              "lines": 242,
+              "role": "深度引擎设置（depth-anything iframe 桥）"
+            },
+            {
+              "path": "src/components/nodes/DepthEngineNode.jsx",
+              "type": "jsx",
+              "lines": 271,
+              "role": "深度引擎节点（depthExtract 等）"
+            },
+            {
+              "path": "src/utils/depth-anything-bridge.js",
+              "type": "js",
+              "lines": 250,
+              "role": "深度引擎 iframe 桥（daw: 协议）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-spine",
+          "name": "Spine 骨骼编辑器壳",
+          "desc": "SpineEditorDialog iframe 壳 + spine: 前缀 RPC（编辑器本体在 vendor）。",
+          "files": [
+            {
+              "path": "src/components/SpineEditorDialog.jsx",
+              "type": "jsx",
+              "lines": 319,
+              "role": "Spine 编辑器 iframe 壳（spine: 前缀 RPC）"
+            },
+            {
+              "path": "src/components/nodes/SpineEditorNode.jsx",
+              "type": "jsx",
+              "lines": 288,
+              "role": "Spine 编辑器节点（iframe 壳触发）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/SpineEditorDialog.test.js",
+              "type": "js",
+              "note": "Spine iframe 壳"
+            }
+          ]
+        },
+        {
+          "id": "t-image-splitter",
+          "name": "图片切分",
+          "desc": "imageSplitter 图片切分工具节点。",
+          "files": [
+            {
+              "path": "src/components/ImageSplitterDialog.jsx",
+              "type": "jsx",
+              "lines": 409,
+              "role": "图片切分对话框"
+            },
+            {
+              "path": "src/components/nodes/ImageSplitterNode.jsx",
+              "type": "jsx",
+              "lines": 148,
+              "role": "图片切分节点"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "t-local-program",
+          "name": "本地 Python 程序框架",
+          "desc": "createLocalPythonProgram 公共工厂 + 安装引导组件（venv/pip/子进程）。",
+          "files": [
+            {
+              "path": "src/components/LocalProgramSetup.jsx",
+              "type": "jsx",
+              "lines": 132,
+              "role": "本地 Python 程序安装引导（venv/pip 进度）"
+            },
+            {
+              "path": "src/services/lib/local-python-program.cjs",
+              "type": "cjs",
+              "lines": 178,
+              "role": "本地 Python 程序公共工厂（venv/pip/端口探活）"
+            },
+            {
+              "path": "src/services/lib/README.md",
+              "type": "md",
+              "role": "本地 Python 程序库说明"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/LocalProgramSetup.test.mjs",
+              "type": "mjs",
+              "note": "安装引导组件"
+            },
+            {
+              "path": "src/services/tests/local-python-program.test.mjs",
+              "type": "mjs",
+              "note": "Python 程序工厂（安装/探活）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-story",
+      "name": "分镜创作",
+      "icon": "🎭",
+      "children": [
+        {
+          "id": "storyboard",
+          "name": "分镜卡片",
+          "desc": "storyboard 分镜创作子域：角色库、分镜卡片、AI 拆镜与场景资产。",
+          "files": [
+            {
+              "path": "src/components/StoryboardGenerationDialog.jsx",
+              "type": "jsx",
+              "lines": 140,
+              "role": "分镜 AI 拆镜/生成对话框"
+            },
+            {
+              "path": "src/components/nodes/StoryboardNode.jsx",
+              "type": "jsx",
+              "lines": 308,
+              "role": "分镜卡片节点（场景/角色/镜头）"
+            },
+            {
+              "path": "src/hooks/useStoryboardOperations.js",
+              "type": "js",
+              "lines": 76,
+              "role": "分镜操作 hook（场景/卡片/拆镜）"
+            },
+            {
+              "path": "src/utils/storyboard-assets.js",
+              "type": "js",
+              "lines": 58,
+              "role": "分镜场景资产管理"
+            },
+            {
+              "path": "src/utils/storyboard-generation.js",
+              "type": "js",
+              "lines": 49,
+              "role": "分镜 AI 拆镜生成（agent_run）"
+            },
+            {
+              "path": "src/utils/storyboard.js",
+              "type": "js",
+              "lines": 95,
+              "role": "分镜数据模型（scene/卡片结构）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/nodes/StoryboardNode.test.js",
+              "type": "js",
+              "note": "分镜卡片节点"
+            },
+            {
+              "path": "src/utils/storyboard-assets.test.js",
+              "type": "js",
+              "note": "分镜资产"
+            },
+            {
+              "path": "src/utils/storyboard-generation.test.js",
+              "type": "js",
+              "note": "AI 拆镜"
+            },
+            {
+              "path": "src/utils/storyboard.test.js",
+              "type": "js",
+              "note": "分镜数据模型"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-conf",
+      "name": "持久化与配置",
+      "icon": "💾",
+      "children": [
+        {
+          "id": "persist-canvas",
+          "name": "服务端单写者",
+          "desc": "services/canvas.js 31 个 handler 的画布持久化 + 客户端防抖 storage。",
+          "files": [
+            {
+              "path": "src/services/canvas.js",
+              "type": "js",
+              "lines": 550,
+              "role": "服务端单写者（31 handler：读写画布/资产/配置）"
+            },
+            {
+              "path": "src/utils/storage.js",
+              "type": "js",
+              "lines": 152,
+              "role": "客户端防抖单写（画布/资产库/最近参数）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/services/canvas.test.js",
+              "type": "js",
+              "note": "服务端 handler 读写"
+            }
+          ]
+        },
+        {
+          "id": "workspace",
+          "name": "多工作区",
+          "desc": "多工作区切换/创建/删除（configs/workspaces/<id>/ 隔离）。",
+          "files": [
+            {
+              "path": "src/components/CreateWorkspaceDialog.jsx",
+              "type": "jsx",
+              "lines": 122,
+              "role": "新建工作区对话框"
+            },
+            {
+              "path": "src/components/DeleteWorkspacesDialog.jsx",
+              "type": "jsx",
+              "lines": 42,
+              "role": "批量删除工作区对话框"
+            },
+            {
+              "path": "src/components/WorkspaceSwitcher.jsx",
+              "type": "jsx",
+              "lines": 177,
+              "role": "工作区切换器（下拉/管理）"
+            },
+            {
+              "path": "src/hooks/useWorkspaces.js",
+              "type": "js",
+              "lines": 69,
+              "role": "工作区 hook（切换/创建/删除，configs/workspaces）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "settings",
+          "name": "设置中心",
+          "desc": "SettingsDialog 三页 Tabs + settings 全字段与 workflowTimeoutMinutes。",
+          "files": [
+            {
+              "path": "src/components/SettingsDialog.jsx",
+              "type": "jsx",
+              "lines": 473,
+              "role": "设置对话框（工作流/AI 助手/模型列表三页）"
+            },
+            {
+              "path": "src/hooks/useSettings.js",
+              "type": "js",
+              "lines": 54,
+              "role": "设置读写 hook（config 三重读取）"
+            },
+            {
+              "path": "src/utils/settings.js",
+              "type": "js",
+              "lines": 134,
+              "role": "设置读写（含 resolveMaxWaitMs 工作流超时）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "node-preset",
+          "name": "节点预设与属性粘贴",
+          "desc": "节点预设保存/应用 + 属性跨节点粘贴。",
+          "files": [
+            {
+              "path": "src/components/PastePropertiesDialog.jsx",
+              "type": "jsx",
+              "lines": 91,
+              "role": "属性粘贴对话框（字段级选择）"
+            },
+            {
+              "path": "src/components/SavePresetDialog.jsx",
+              "type": "jsx",
+              "lines": 93,
+              "role": "保存节点预设对话框"
+            },
+            {
+              "path": "src/components/right-panel/PresetsTab.jsx",
+              "type": "jsx",
+              "lines": 124,
+              "role": "预设 Tab（预设列表/应用）"
+            },
+            {
+              "path": "src/hooks/useNodePresets.js",
+              "type": "js",
+              "lines": 66,
+              "role": "节点预设 hook（保存/列出/应用）"
+            },
+            {
+              "path": "src/utils/node-preset.js",
+              "type": "js",
+              "lines": 184,
+              "role": "节点预设存取（configs/node-presets）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/node-preset.test.js",
+              "type": "js",
+              "note": "预设存取"
+            }
+          ]
+        },
+        {
+          "id": "history-record",
+          "name": "生成历史",
+          "desc": "生成历史双路径记录与右侧历史 Tab。",
+          "files": [
+            {
+              "path": "src/components/right-panel/HistoryTab.jsx",
+              "type": "jsx",
+              "lines": 1314,
+              "role": "生成历史 Tab（~1300 行，历史/分组切换）"
+            },
+            {
+              "path": "src/hooks/useGenerationHistory.js",
+              "type": "js",
+              "lines": 45,
+              "role": "生成历史 hook（双路径写入/切换）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "last-params",
+          "name": "参数记忆",
+          "desc": "节点最近参数记忆（复执行时默认回填）。",
+          "files": [
+            {
+              "path": "src/hooks/useLastParams.js",
+              "type": "js",
+              "lines": 58,
+              "role": "最近参数记忆 hook"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "download-queue",
+          "name": "下载队列与后台服务",
+          "desc": "后台服务：下载队列落盘 + URL 映射回写（QUEUE_LIMIT 200）。",
+          "files": [
+            {
+              "path": "src/background.js",
+              "type": "js",
+              "lines": 181,
+              "role": "后台服务：下载队列落盘 + URL 映射回写（QUEUE_LIMIT 200）"
+            },
+            {
+              "path": "src/components/DownloadQueuePopover.jsx",
+              "type": "jsx",
+              "lines": 67,
+              "role": "下载队列气泡（进度/清空）"
+            },
+            {
+              "path": "src/hooks/useDownloadQueue.js",
+              "type": "js",
+              "lines": 67,
+              "role": "下载队列 hook（入队/进度轮询）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/background.test.js",
+              "type": "js",
+              "note": "后台下载队列落盘/回写"
+            }
+          ]
+        },
+        {
+          "id": "panel-layout",
+          "name": "面板布局",
+          "desc": "面板布局持久化（右栏/浮动面板位置记忆）。",
+          "files": [
+            {
+              "path": "src/hooks/usePanelLayout.js",
+              "type": "js",
+              "lines": 67,
+              "role": "面板布局持久化 hook"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-chat",
+      "name": "对话视图",
+      "icon": "💬",
+      "children": [
+        {
+          "id": "conversation-view",
+          "name": "对话视图",
+          "desc": "画布对话视图：草稿表单与对话记录（conversation-records）。",
+          "files": [
+            {
+              "path": "src/components/canvas/ConversationView.jsx",
+              "type": "jsx",
+              "lines": 213,
+              "role": "对话视图（草稿表单驱动的画布对话）"
+            },
+            {
+              "path": "src/hooks/useConversationDraft.js",
+              "type": "js",
+              "lines": 90,
+              "role": "对话草稿表单 hook"
+            },
+            {
+              "path": "src/utils/conversation-records.js",
+              "type": "js",
+              "lines": 54,
+              "role": "对话记录读写（configs 持久化）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/conversation-records.test.mjs",
+              "type": "mjs",
+              "note": "对话记录"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-clip",
+      "name": "剪贴板与选择",
+      "icon": "📋",
+      "children": [
+        {
+          "id": "clipboard",
+          "name": "节点复制粘贴",
+          "desc": "节点/分组复制粘贴与图片剪贴板互通。",
+          "files": [
+            {
+              "path": "src/hooks/useSelectionClipboard.js",
+              "type": "js",
+              "lines": 272,
+              "role": "选择剪贴板 hook（复制/粘贴节点与图）"
+            },
+            {
+              "path": "src/utils/clipboard-images.js",
+              "type": "js",
+              "lines": 48,
+              "role": "图片剪贴板读写（blob 互转）"
+            },
+            {
+              "path": "src/utils/clipboard.js",
+              "type": "js",
+              "lines": 191,
+              "role": "剪贴板序列化（节点/边/分组模块级单例）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/utils/clipboard-images.test.js",
+              "type": "js",
+              "note": "图片剪贴板"
+            },
+            {
+              "path": "src/utils/clipboard.test.js",
+              "type": "js",
+              "note": "剪贴板序列化"
+            },
+            {
+              "path": "src/utils/clipboard.test.mjs",
+              "type": "mjs",
+              "note": "剪贴板序列化（node:test）"
+            }
+          ]
+        },
+        {
+          "id": "image-selection",
+          "name": "图片多选",
+          "desc": "画布图片多选上下文、工具栏与右键菜单。",
+          "files": [
+            {
+              "path": "src/components/canvas/ImageSelectionMenuItems.jsx",
+              "type": "jsx",
+              "lines": 47,
+              "role": "图片多选右键菜单项"
+            },
+            {
+              "path": "src/components/canvas/ImageSelectionToolbar.jsx",
+              "type": "jsx",
+              "lines": 93,
+              "role": "图片多选浮动工具栏"
+            },
+            {
+              "path": "src/context/ImageSelectionContext.js",
+              "type": "js",
+              "lines": 31,
+              "role": "图片多选 React 上下文"
+            },
+            {
+              "path": "src/hooks/useImageSelection.js",
+              "type": "js",
+              "lines": 68,
+              "role": "图片多选 hook（选择集/批量操作）"
+            }
+          ],
+          "tests": [
+            {
+              "path": "src/components/ImageSelectionCheckbox.test.js",
+              "type": "js",
+              "note": "多选勾选"
+            },
+            {
+              "path": "src/components/ImageSelectionContextMenu.test.js",
+              "type": "js",
+              "note": "多选右键菜单"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-ui",
+      "name": "UI 框架",
+      "icon": "🧱",
+      "children": [
+        {
+          "id": "ui-infra",
+          "name": "基础 UI 组件",
+          "desc": "Toolbar/FileUpload/BorderBeam 等基础展示件与通用样式。",
+          "files": [
+            {
+              "path": "src/components/AutoResizeTextarea.jsx",
+              "type": "jsx",
+              "lines": 45,
+              "role": "自适应高度文本域"
+            },
+            {
+              "path": "src/components/BorderBeam.jsx",
+              "type": "jsx",
+              "lines": 87,
+              "role": "边框流光动画装饰组件"
+            },
+            {
+              "path": "src/components/FileUpload.jsx",
+              "type": "jsx",
+              "lines": 401,
+              "role": "文件上传组件（三列网格展示）"
+            },
+            {
+              "path": "src/components/Toolbar.jsx",
+              "type": "jsx",
+              "lines": 416,
+              "role": "顶部工具栏（文件/导入/导出/布局）"
+            },
+            {
+              "path": "src/components/floatingStyles.js",
+              "type": "js",
+              "lines": 5,
+              "role": "浮动面板公共样式"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "right-panel",
+          "name": "右侧面板",
+          "desc": "RightPanel 容器与 Tab 常量、搜索、节点管理。",
+          "files": [
+            {
+              "path": "src/components/RightPanel.jsx",
+              "type": "jsx",
+              "lines": 3,
+              "role": "右侧面板容器（Tabs 装配）"
+            },
+            {
+              "path": "src/components/right-panel/NodeManageTab.jsx",
+              "type": "jsx",
+              "lines": 252,
+              "role": "节点管理 Tab（画布节点列表/定位）"
+            },
+            {
+              "path": "src/components/right-panel/constants.js",
+              "type": "js",
+              "lines": 99,
+              "role": "Tab 常量定义"
+            },
+            {
+              "path": "src/components/right-panel/index.jsx",
+              "type": "jsx",
+              "lines": 274,
+              "role": "右栏 Tab 装配（index）"
+            },
+            {
+              "path": "src/components/right-panel/search.jsx",
+              "type": "jsx",
+              "lines": 72,
+              "role": "右栏搜索框"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "canvas-overlay",
+          "name": "画布覆盖对话框",
+          "desc": "画布级对话框容器（Settings/NodeForm/NodeExecute 等集合）。",
+          "files": [
+            {
+              "path": "src/components/canvas/CanvasOverlayDialogs.jsx",
+              "type": "jsx",
+              "lines": 245,
+              "role": "画布级覆盖对话框集合（Settings/NodeForm/NodeExecute 等）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-build",
+      "name": "构建与打包",
+      "icon": "📦",
+      "children": [
+        {
+          "id": "packaging",
+          "name": "安装清单与打包",
+          "desc": "pack.mjs 生成 files.json/checksums.json + manifest 发布元数据。",
+          "files": [
+            {
+              "path": "pack.mjs",
+              "type": "mjs",
+              "lines": 102,
+              "role": "打包器：扫描生成 files.json/checksums.json（md5 增量发布）"
+            },
+            {
+              "path": ".gitignore",
+              "type": "config",
+              "role": "忽略规则（data/configs/tmp/chat/vendor spritesheets 等）"
+            },
+            {
+              "path": "checksums.json",
+              "type": "json",
+              "role": "校验和（生成物）"
+            },
+            {
+              "path": "cover.jpg",
+              "type": "img",
+              "role": "商店封面（AI 生成）"
+            },
+            {
+              "path": "files.json",
+              "type": "json",
+              "role": "发布文件清单（1360 条 md5，生成物）"
+            },
+            {
+              "path": "icon.png",
+              "type": "img",
+              "role": "应用图标（AI 生成）"
+            },
+            {
+              "path": "manifest.json",
+              "type": "json",
+              "role": "mini-app 清单（id/type/mainFile/enabledPlugins/enableAgents）"
+            },
+            {
+              "path": "package.json",
+              "type": "json",
+              "role": "工程脚本（pack/build/build:vendor）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "vendor-build",
+          "name": "Vendor 构建",
+          "desc": "build-vendor.mjs：批量构建 src/vendor 下 npm 项目。",
+          "files": [
+            {
+              "path": "scripts/build-vendor.mjs",
+              "type": "mjs",
+              "lines": 209,
+              "role": "批量构建 vendor npm 项目（--filter/--install/--dry-run）"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "quality-tools",
+          "name": "质量工具",
+          "desc": "语法自检与具名导入误用扫描脚本。",
+          "files": [
+            {
+              "path": "scripts/check-syntax.mjs",
+              "type": "mjs",
+              "lines": 37,
+              "role": "JS/JSX 语法自检（宿主 typescript 解析器）"
+            },
+            {
+              "path": "scripts/scan-named-import-of-default.mjs",
+              "type": "mjs",
+              "lines": 59,
+              "role": "具名导入误用 default 导出扫描"
+            }
+          ],
+          "tests": []
+        },
+        {
+          "id": "catalog-build",
+          "name": "图库目录构建",
+          "desc": "build-gallery-catalog.mjs：刷新图库搜索索引目录。",
+          "files": [
+            {
+              "path": "scripts/build-gallery-catalog.mjs",
+              "type": "mjs",
+              "lines": 34,
+              "role": "刷新图库搜索索引（src/catalogs/gallery-catalog.js）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    },
+    {
+      "id": "c-docs",
+      "name": "文档与上下文",
+      "icon": "📄",
+      "children": [
+        {
+          "id": "docs",
+          "name": "项目文档",
+          "desc": "README/handoff/Memory/CLAUDE 索引与历史交接文档。",
+          "files": [
+            {
+              "path": "README.md",
+              "type": "md",
+              "role": "项目说明（模板商店安装机制）"
+            },
+            {
+              "path": "docs/video-editor-handoff.md",
+              "type": "md",
+              "role": "视频编辑器下线交接（历史）"
+            },
+            {
+              "path": "handoffs/handoff-conversation-view-2026-11-28.md",
+              "type": "md",
+              "role": "对话视图交接（历史）"
+            },
+            {
+              "path": "handoffs/handoff-data-state-updates.md",
+              "type": "md",
+              "role": "状态更新协议交接（历史）"
+            },
+            {
+              "path": "handoffs/handoff-storyboard.md",
+              "type": "md",
+              "role": "分镜交接（历史）"
+            },
+            {
+              "path": "handoffs/spine-editor-handoff.md",
+              "type": "md",
+              "role": "Spine 编辑器迁移交接（历史）"
+            },
+            {
+              "path": "src/CLAUDE.md",
+              "type": "md",
+              "role": "AI 上下文轻量索引"
+            },
+            {
+              "path": "src/Memory.md",
+              "type": "md",
+              "role": "跨轮硬规则/教训"
+            },
+            {
+              "path": "src/claude/changelog.md",
+              "type": "md",
+              "role": "索引更新记录"
+            },
+            {
+              "path": "src/claude/conventions.md",
+              "type": "md",
+              "role": "开发约定详情"
+            },
+            {
+              "path": "src/claude/data-model.md",
+              "type": "md",
+              "role": "数据模型详情"
+            },
+            {
+              "path": "src/claude/dependencies-and-config.md",
+              "type": "md",
+              "role": "依赖与配置详情"
+            },
+            {
+              "path": "src/claude/entrypoints.md",
+              "type": "md",
+              "role": "入口与启动详情"
+            },
+            {
+              "path": "src/claude/faq.md",
+              "type": "md",
+              "role": "FAQ 详情"
+            },
+            {
+              "path": "src/claude/file-map.md",
+              "type": "md",
+              "role": "文件索引详情"
+            },
+            {
+              "path": "src/claude/module-responsibilities.md",
+              "type": "md",
+              "role": "模块职责详情"
+            },
+            {
+              "path": "src/claude/overview.md",
+              "type": "md",
+              "role": "架构总览详情"
+            },
+            {
+              "path": "src/claude/public-interfaces.md",
+              "type": "md",
+              "role": "对外接口详情"
+            },
+            {
+              "path": "src/claude/testing-and-quality.md",
+              "type": "md",
+              "role": "测试与质量详情"
+            },
+            {
+              "path": "src/handoff.md",
+              "type": "md",
+              "role": "活文档：逐轮改动与坑点（505 行，优先级最高）"
+            }
+          ],
+          "tests": []
+        }
+      ]
+    }
+  ],
+  "vendored": [
+    {
+      "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/",
+      "name": "Universal-LPC-Spritesheet-Character-Generator",
+      "version": "",
+      "files": 32,
+      "role": "LPC 精灵表角色生成器（iframe 网页工具）"
+    },
+    {
+      "path": "src/vendor/browser-image-compression.js/",
+      "name": "browser-image-compression.js",
+      "version": "",
+      "files": 1,
+      "role": "浏览器端图片压缩库"
+    },
+    {
+      "path": "src/vendor/camp-builder/",
+      "name": "camp-builder",
+      "version": "",
+      "files": 50,
+      "role": "阵营/场景搭建工作台（camp-builder: 协议）（含 36 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/depth-anything-web/",
+      "name": "depth-anything-web",
+      "version": "",
+      "files": 36,
+      "role": "深度估计引擎（daw: 协议，三节点共用隐藏 iframe）（含 17 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/director-desk-web/",
+      "name": "director-desk-web",
+      "version": "",
+      "files": 5,
+      "role": "3D 导演台网页应用"
+    },
+    {
+      "path": "src/vendor/fabric.min.js/",
+      "name": "fabric.min.js",
+      "version": "",
+      "files": 1,
+      "role": "Fabric.js 画布库（裁剪/编辑用）"
+    },
+    {
+      "path": "src/vendor/fast-image-sequence/",
+      "name": "fast-image-sequence",
+      "version": "",
+      "files": 3,
+      "role": "帧序列加载播放库"
+    },
+    {
+      "path": "src/vendor/framepacker/",
+      "name": "framepacker",
+      "version": "",
+      "files": 35,
+      "role": "帧打包工具（帧序列导出）（含 31 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/gifenc.js/",
+      "name": "gifenc.js",
+      "version": "",
+      "files": 1,
+      "role": "GIF 编码库"
+    },
+    {
+      "path": "src/vendor/gifuct-js.js/",
+      "name": "gifuct-js.js",
+      "version": "",
+      "files": 1,
+      "role": "GIF 解码库"
+    },
+    {
+      "path": "src/vendor/gpt-anime-denoise/",
+      "name": "gpt-anime-denoise",
+      "version": "",
+      "files": 13,
+      "role": "二次元图片去噪（adn: 协议）"
+    },
+    {
+      "path": "src/vendor/gridstitch-studio/",
+      "name": "gridstitch-studio",
+      "version": "",
+      "files": 41,
+      "role": "网格拼接工作室（gridstitch: 协议）（含 37 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/image-q.js/",
+      "name": "image-q.js",
+      "version": "",
+      "files": 1,
+      "role": "图片量化库（image-q）"
+    },
+    {
+      "path": "src/vendor/image-splitter/",
+      "name": "image-splitter",
+      "version": "",
+      "files": 86,
+      "role": "图片切分工具（vendor 应用）（含 82 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/jszip-3.10.1.min.js/",
+      "name": "jszip-3.10.1.min.js",
+      "version": "",
+      "files": 1,
+      "role": "JSZip 3.10.1 打包库"
+    },
+    {
+      "path": "src/vendor/litecanvas/",
+      "name": "litecanvas",
+      "version": "",
+      "files": 53,
+      "role": "LiteCanvas 画布算法引擎（蒙版/裁切 ?mode=）（含 46 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/painterro.min.js/",
+      "name": "painterro.min.js",
+      "version": "",
+      "files": 1,
+      "role": "Painterro 通用图像编辑器"
+    },
+    {
+      "path": "src/vendor/parametric-topdown-pixel-architecture/",
+      "name": "parametric-topdown-pixel-architecture",
+      "version": "",
+      "files": 15,
+      "role": "参数化像素建筑（TB 建筑工坊引擎）"
+    },
+    {
+      "path": "src/vendor/pixel-art-lighter/",
+      "name": "pixel-art-lighter",
+      "version": "",
+      "files": 18,
+      "role": "像素打光工具（pal: 协议）"
+    },
+    {
+      "path": "src/vendor/pixelfx-studio/",
+      "name": "pixelfx-studio",
+      "version": "",
+      "files": 430,
+      "role": "像素特效工作室（资产为主，430 文件）"
+    },
+    {
+      "path": "src/vendor/pixellab-anim/",
+      "name": "pixellab-anim",
+      "version": "",
+      "files": 282,
+      "role": "Pixellab 动画生成（含 BVH 动捕商店）"
+    },
+    {
+      "path": "src/vendor/pixelorama-web/",
+      "name": "pixelorama-web",
+      "version": "",
+      "files": 15,
+      "role": "Pixelorama 像素编辑器（iframe）"
+    },
+    {
+      "path": "src/vendor/protocraft-ui/",
+      "name": "protocraft-ui",
+      "version": "",
+      "files": 22,
+      "role": "Protocraft UI 组件库（protocraft: 协议）"
+    },
+    {
+      "path": "src/vendor/spine-editor/",
+      "name": "spine-editor",
+      "version": "",
+      "files": 78,
+      "role": "Spine 骨骼编辑器（Vite+React 独立应用，pixi/pixi-spine/换肤管线）（含 68 个开发源码文件）"
+    },
+    {
+      "path": "src/vendor/sprite-stack-studio/",
+      "name": "sprite-stack-studio",
+      "version": "",
+      "files": 4,
+      "role": "精灵堆叠工作台（sst: 桥接）"
+    },
+    {
+      "path": "src/vendor/sprite-stacking/",
+      "name": "sprite-stacking",
+      "version": "",
+      "files": 12,
+      "role": "精灵堆叠 Python 引擎（sst: 协议）"
+    },
+    {
+      "path": "src/vendor/tessera-pixel-studio/",
+      "name": "tessera-pixel-studio",
+      "version": "",
+      "files": 22,
+      "role": "Tessera 像素工作室（AI 瓦片生成）"
+    }
+  ],
+  "unmapped": [
+    {
+      "path": "src/vendor/",
+      "reason": "27 个 vendored 独立应用与库（见 vendored 模块表；node_modules 不入 git）"
+    },
+    {
+      "path": "dist/",
+      "reason": "构建产物（index.cjs 由宿主工具链打包）"
+    },
+    {
+      "path": "src/python/__pycache__/pixel_atlas.cpython-312.pyc",
+      "reason": "误提交的 Python 字节码缓存（建议删除并 gitignore __pycache__）"
+    },
+    {
+      "path": "data/",
+      "reason": "运行时缩略图目录（未跟踪）"
+    },
+    {
+      "path": "configs/",
+      "reason": "运行时配置（workspaces/settings/prompt-library 等，未跟踪）"
+    },
+    {
+      "path": "chat/",
+      "reason": "Agent 会话记录（未跟踪）"
+    },
+    {
+      "path": "tmp/",
+      "reason": "临时目录（未跟踪）"
+    }
+  ]
+}

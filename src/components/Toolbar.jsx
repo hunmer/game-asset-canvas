@@ -177,6 +177,13 @@ export default function Toolbar({
     window.open('https://www.photopea.com', '_blank', 'noopener');
   };
 
+  // 骨骼动画编辑器（Bone 2D）：新窗口打开 vendor 镜像的 gh-pages 成品
+  // （iamgatz/Bone-2D，开源 Spine 替代品：骨骼/加权网格/IK/物理，导出 Spine 4.3、GIF、视频、精灵表，可导入 DragonBones）。
+  const openBone2D = () => {
+    const url = `${window.location.origin}/api/mini-apps/game-asset-canvas/src/file/vendor/bone-2d/index.html`;
+    window.open(url, '_blank', 'noopener');
+  };
+
   const handleBackfillThumbnails = async () => {
     if (debugBusy || !onBackfillThumbnails) return;
     setDebugBusy(true);
@@ -302,13 +309,14 @@ export default function Toolbar({
           </MenubarContent>
         </MenubarMenu>
 
-        {/* 工具▾：像素编辑器 / 3D导演台 / 在线PS / 提示词管理 / 设置（原「编辑器」菜单改名） */}
+        {/* 工具▾：像素编辑器 / 3D导演台 / 在线PS / 骨骼动画编辑器 / 提示词管理 / 设置（原「编辑器」菜单改名） */}
         <MenubarMenu>
           <MenubarTrigger>工具</MenubarTrigger>
           <MenubarContent>
             <MenubarItem onClick={openPixelEditor}>像素编辑器</MenubarItem>
             <MenubarItem onClick={openDirectorDesk}>3D导演台</MenubarItem>
             <MenubarItem onClick={openOnlinePS}>在线PS</MenubarItem>
+            <MenubarItem onClick={openBone2D}>骨骼动画编辑器</MenubarItem>
             <MenubarSeparator />
             <MenubarItem onClick={onOpenPromptManager}>提示词管理</MenubarItem>
             <MenubarItem onClick={onOpenSettings}>设置</MenubarItem>

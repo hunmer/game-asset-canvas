@@ -35,6 +35,7 @@ import UiPrototypeNode from '../components/nodes/UiPrototypeNode';
 import PhotopeaNode from '../components/nodes/PhotopeaNode';
 import LiteCanvasNode from '../components/nodes/LiteCanvasNode';
 import GridStitchStudioNode from '../components/nodes/GridStitchStudioNode';
+import GridCutStudioNode from '../components/nodes/GridCutStudioNode';
 import PixelLighterNode from '../components/nodes/PixelLighterNode';
 import SpriteStackNode from '../components/nodes/SpriteStackNode';
 import WorkflowRunnerNode, { PARAMS_SCHEMA as WORKFLOW_RUNNER_PARAMS } from '../components/nodes/WorkflowRunnerNode';
@@ -91,6 +92,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.photopea]: PhotopeaNode,
   [NODE_TYPES.liteCanvas]: LiteCanvasNode,
   [NODE_TYPES.gridStitchStudio]: GridStitchStudioNode,
+  [NODE_TYPES.gridCutStudio]: GridCutStudioNode,
   [NODE_TYPES.pixelLighter]: PixelLighterNode,
   [NODE_TYPES.spriteStack]: SpriteStackNode,
   [NODE_TYPES.workflowRunner]: WorkflowRunnerNode,
@@ -139,6 +141,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.audioDisplay, category: 'media' },
   // 图像处理节点（旧 ipSpriteMerge 已由 gridStitchStudio 网格拼接工作台取代）
   { type: NODE_TYPES.gridStitchStudio, category: 'image-process' },
+  { type: NODE_TYPES.gridCutStudio, category: 'image-process' },
   { type: NODE_TYPES.ipPixelDownscale, category: 'image-process' },
   { type: NODE_TYPES.ipEnhance, category: 'image-process' },
   { type: NODE_TYPES.ipCompress, category: 'image-process' },
@@ -198,6 +201,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.photopea]: { w: 300, h: 260 },
   [NODE_TYPES.liteCanvas]: { w: 300, h: 260 },
   [NODE_TYPES.gridStitchStudio]: { w: 300, h: 260 },
+  [NODE_TYPES.gridCutStudio]: { w: 300, h: 220 },
   [NODE_TYPES.pixelLighter]: { w: 300, h: 260 },
   [NODE_TYPES.spriteStack]: { w: 320, h: 560 },
   [NODE_TYPES.workflowRunner]: { w: 320, h: 340 },
@@ -408,6 +412,11 @@ export function initialData(type) {
   if (type === NODE_TYPES.gridStitchStudio) {
     // 网格拼接工作台（GridStitchStudio）：多图输入整批载入为拼接帧 + 拼接图集导出产出
     return { status: 'idle', output: { images: [] }, uploadedImages: [], upstreamOrder: [] };
+  }
+  if (type === NODE_TYPES.gridCutStudio) {
+    // 网格拆分（GridCutStudio）：多文件标签页独立编辑 + 全部切片导出产出
+    // editorState：编辑器内每文件独立编辑态（关闭时回写，重开恢复）
+    return { status: 'idle', output: { images: [] }, uploadedMedia: [], upstreamOrder: [], editorState: undefined };
   }
   if (type === NODE_TYPES.pixelLighter) {
     // 像素打光（Pixel Art Lighter）：输入图作 albedo，生成法线/Light Mask 贴图导出

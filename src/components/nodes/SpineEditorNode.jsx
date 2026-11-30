@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Bone, Button, Download, FileUpload } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
+import VideoResult from './VideoResult';
 import SpineEditorDialog from '../SpineEditorDialog';
 import { NODE_TYPES } from '../../utils/constants';
 import UploadSection from './UploadSection';
@@ -222,10 +223,11 @@ export default function SpineEditorNode({ id, data, selected }) {
           <span className="text-xs font-medium text-muted-foreground">
             录制视频{videos.length > 1 ? `（${videos.length}）` : ''}
           </span>
-          {videos.map((url, i) => (
-            <div key={url + i} className="flex flex-col gap-1">
-              <video key={url} src={url} controls className="w-full rounded border border-border" />
+          <VideoResult videos={videos} />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            {videos.map((url, i) => (
               <a
+                key={url + i}
                 href={url}
                 target="_blank"
                 rel="noreferrer"
@@ -233,8 +235,8 @@ export default function SpineEditorNode({ id, data, selected }) {
               >
                 {videos.length > 1 ? `#${i + 1} ` : ''}下载 / 打开视频
               </a>
-            </div>
-          ))}
+            ))}
+          </div>
           <Button
             type="button"
             variant="outline"

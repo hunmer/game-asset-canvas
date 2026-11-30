@@ -4,6 +4,7 @@ import GridStitchStudioDialog from '../GridStitchStudioDialog';
 import { ACTION_TEMPLATES, actionPromptToHtml, buildActionTablePrompt } from '../../utils/action-table';
 import { NODE_TYPES } from '../../utils/constants';
 import NodeShell from './NodeShell';
+import VideoResult from './VideoResult';
 
 const EMPTY_ACTIONS = [];
 
@@ -53,14 +54,9 @@ export default function ActionTableNode({ id, data, selected }) {
       <div className="nodrag nowheel flex max-h-64 flex-col gap-2 overflow-y-auto">
         {actions.map((action, index) => (
           <div key={index} className="flex items-start gap-2 rounded-md border border-border p-2">
-            <video
-              aria-label={`动作视频 ${index + 1}`}
-              className="w-28 shrink-0 rounded bg-black"
-              src={action.video}
-              preload="metadata"
-              controls
-              playsInline
-            />
+            <div className="w-28 shrink-0">
+              <VideoResult compact videos={[action.video]} />
+            </div>
             <div className="grid min-w-0 flex-1 gap-1">
               <input
                 aria-label={`动作 ${index + 1} 名称`}
@@ -84,7 +80,7 @@ export default function ActionTableNode({ id, data, selected }) {
         渲染视频
       </Button>
       {reference?.url && (
-        <video aria-label="拼接参考视频" className="nodrag max-h-32 w-full rounded bg-black" src={reference.url} controls preload="metadata" playsInline />
+        <VideoResult videos={[reference.url]} />
       )}
       <Button type="button" size="sm" disabled={!reference?.url || running} onClick={generate}>
         {running ? '正在生成视频…' : '生成视频'}

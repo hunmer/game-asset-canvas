@@ -20,6 +20,7 @@ import { matchText, SearchBar } from './search';
 import { NODE_CATEGORIES, ADD_ITEMS } from './constants';
 import { downloadImages } from '../../utils/export';
 import ImageHoverCard from '../ImageHoverCard';
+import VideoResult from '../nodes/VideoResult';
 import useSettings from '../../hooks/useSettings';
 import useViewportActivation from '../../hooks/useViewportActivation';
 import { useCanvasGallery } from '../../utils/canvas-gallery';
@@ -945,9 +946,12 @@ function HistoryCard({
             {isAudio && mediaUrls.map((url, i) => (
               <audio key={url + i} src={url} controls className="mb-1 w-full" />
             ))}
-            {isVideo && mediaUrls.map((url, i) => (
-              <video key={url + i} src={url} controls className="mb-1 w-full rounded border border-border" />
-            ))}
+            {isVideo && (
+              // data-no-select：操作播放器（进度条等非 button/video 元素）时不触发卡片选中
+              <div data-no-select className="mb-1">
+                <VideoResult videos={mediaUrls} />
+              </div>
+            )}
             {mediaType === 'text' && item.text && (
               <pre className="nodrag nopan nowheel mb-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-muted/30 p-1.5 text-[10px] leading-snug text-foreground">
 {item.text}

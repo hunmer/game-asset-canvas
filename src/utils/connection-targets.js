@@ -53,6 +53,8 @@ const VIDEO_INPUT_NODE_TYPES = new Set([
   NODE_TYPES.videoDisplay,
   NODE_TYPES.videoGenerator,
   NODE_TYPES.frameEditor,
+  // 网格拆分：视频也作为待拆分文件输入（编辑器内经 FFmpeg 画面裁切导出视频切片）
+  NODE_TYPES.gridCutStudio,
 ]);
 
 const AUDIO_INPUT_NODE_TYPES = new Set([
@@ -99,10 +101,15 @@ export function getNodeOutputType(nodeType) {
 }
 
 /**
- * 节点实际产出类型：默认 getNodeOutputType（单产出）。
- * （原 depthExtract 双产出特判已随视频深度功能移除——引擎节点只产出图片。）
+ * 节点实际产出类型：默认按节点类型（单产出）。
+ * 例外——gridCutStudio 双产出（图片切片 output.images + 视频切片 output.videos）：
+ * 有视频切片时按视频输出（可连视频下游），否则按图片。先导出再连线即可选对类型。
  */
 export function getNodeEffectiveOutputType(node) {
+  if (node?.type === NODE_TYPES.gridCutStudio) {
+    const videos = Array.isArray(node?.data?.output?.videos) ? node.data.output.videos : [];
+    return videos.length ? CONNECTION_INPUT_TYPES.video : CONNECTION_INPUT_TYPES.image;
+  }
   return getNodeOutputType(node?.type);
 }
 

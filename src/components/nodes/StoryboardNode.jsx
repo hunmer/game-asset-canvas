@@ -5,6 +5,7 @@ import {
   AvatarGroup, Checkbox, Dialog, DialogContent, DialogHeader, DialogTitle, Masonry, openMediaGallery,
 } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
+import VideoResult from './VideoResult';
 import CharactersTab from '../right-panel/CharactersTab';
 import { NODE_TYPES } from '../../utils/constants';
 import { createStoryboardScene, reorderStoryboardScenes } from '../../utils/storyboard';
@@ -277,7 +278,7 @@ function SceneMedia({ scene }) {
   if (!images.length && !videos.length && !audios.length) return null;
   return <div className="nodrag nopan nowheel flex flex-col gap-2 rounded border border-border bg-muted/30 p-2">
     {images.length ? <SceneImageMasonry images={images} /> : null}
-    {videos.map((url, index) => <video key={`${url}-${index}`} src={url} controls className="max-h-48 w-full rounded border border-border bg-background object-contain" />)}
+    {videos.length ? <VideoResult videos={videos} /> : null}
     {audios.map((url, index) => <audio key={`${url}-${index}`} src={url} controls className="w-full" />)}
   </div>;
 }

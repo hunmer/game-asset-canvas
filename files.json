@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "efd0ccd66644d7c5636097193da53501",
+  "md5": "6c5a330fb8d49e7c7471e68352387bba",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "src/CLAUDE.md",
-      "md5": "c64711cd54ecebcb4608cd1a04a18954"
+      "md5": "2249a0ed7726327464ab1add4df0849a"
     },
     {
       "path": "src/Memory.md",
@@ -42,7 +42,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "e832a61f448fff1bb954178a13bb36ea"
+      "md5": "2b24caa61ec7b48d7323cbee57c9e682"
     },
     {
       "path": "src/api/helpers.js",
@@ -50,7 +50,7 @@
     },
     {
       "path": "src/api.js",
-      "md5": "30dbab454f0809c102e57f42347ba3af"
+      "md5": "2b3cf0d9c331feefa54a875982cf7523"
     },
     {
       "path": "src/api.test.js",
@@ -334,11 +334,11 @@
     },
     {
       "path": "src/claude/changelog.md",
-      "md5": "745bc1504c92318c164a0bff7124fbe7"
+      "md5": "d36c3c7386fdb81abbe735aeb65eded9"
     },
     {
       "path": "src/claude/conventions.md",
-      "md5": "bff54e4cea7b38f651e7ec588d51bdbd"
+      "md5": "4639c5cc437a399106712cde720fb7ff"
     },
     {
       "path": "src/claude/data-model.md",
@@ -346,7 +346,7 @@
     },
     {
       "path": "src/claude/dependencies-and-config.md",
-      "md5": "657bdb1939cd66c721d88bbc2c15d4de"
+      "md5": "2ec216b2c65d6cc5d47c6f29a03bab6d"
     },
     {
       "path": "src/claude/entrypoints.md",
@@ -354,11 +354,11 @@
     },
     {
       "path": "src/claude/faq.md",
-      "md5": "357c26eb6f0c0e58724f3100f9f71ee1"
+      "md5": "cd960a590986a8155c6d55ed42c3b16e"
     },
     {
       "path": "src/claude/file-map.md",
-      "md5": "179be0d527da59ee302660cdce642596"
+      "md5": "fb118e1bedabeee4a2645b65d469ce6d"
     },
     {
       "path": "src/claude/module-responsibilities.md",
@@ -371,6 +371,10 @@
     {
       "path": "src/claude/public-interfaces.md",
       "md5": "f61d496c69942e9978b9653b8d846c62"
+    },
+    {
+      "path": "src/claude/report.md",
+      "md5": "ac2b1d7f65a48132a8a9059c55075a85"
     },
     {
       "path": "src/claude/testing-and-quality.md",
@@ -509,6 +513,10 @@
       "md5": "25acd971ead1e7fca3804dbe3a227f35"
     },
     {
+      "path": "src/components/GridCutStudioDialog.jsx",
+      "md5": "93fda2c76d6ceb487422882eac09e80f"
+    },
+    {
       "path": "src/components/GridStitchDialog.jsx",
       "md5": "25963604e6f6429693dff092253c44b4"
     },
@@ -634,7 +642,7 @@
     },
     {
       "path": "src/components/SettingsDialog.jsx",
-      "md5": "b8a874e09318deb4abf9da87dc6fce89"
+      "md5": "078a812afb69ff6a90b87dae5c559f37"
     },
     {
       "path": "src/components/SpineEditorDialog.jsx",
@@ -662,11 +670,11 @@
     },
     {
       "path": "src/components/Toolbar.jsx",
-      "md5": "46ab22363d24a202bb3ad1f3a1d1be49"
+      "md5": "0ebaa1152e864c11564d864f011befd0"
     },
     {
       "path": "src/components/TrimVideoDialog.jsx",
-      "md5": "964fd309705c5ba6cb89c60ad185ff01"
+      "md5": "e976314be9523d6660f18f570897ec1b"
     },
     {
       "path": "src/components/UiPrototypeDialog.jsx",
@@ -750,7 +758,7 @@
     },
     {
       "path": "src/components/nodes/ActionTableNode.jsx",
-      "md5": "67c34804261be94d3a46871fd41ae4b8"
+      "md5": "451ef1c9a795a21e74de2b4914ed6fb7"
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
@@ -803,6 +811,10 @@
     {
       "path": "src/components/nodes/GalleryLibraryNode.jsx",
       "md5": "bb911fab8c144234411a3671c5535aa0"
+    },
+    {
+      "path": "src/components/nodes/GridCutStudioNode.jsx",
+      "md5": "a53821c8ef0e35ea9aa6d99b863e7748"
     },
     {
       "path": "src/components/nodes/GridStitchStudioNode.jsx",
@@ -950,7 +962,7 @@
     },
     {
       "path": "src/components/nodes/SpineEditorNode.jsx",
-      "md5": "f4369dbf0d988a06e96d5ab523414e89"
+      "md5": "681bb3d8e1de1b84c3e4d3a6f3042d45"
     },
     {
       "path": "src/components/nodes/SpriteStackNode.jsx",
@@ -958,7 +970,7 @@
     },
     {
       "path": "src/components/nodes/StoryboardNode.jsx",
-      "md5": "5286887162e3c4c3604ee948268352c7"
+      "md5": "37f2ed4de9701c5d42be7801ed52b0ad"
     },
     {
       "path": "src/components/nodes/StoryboardNode.test.js",
@@ -1014,7 +1026,7 @@
     },
     {
       "path": "src/components/nodes/VideoResult.jsx",
-      "md5": "67732603d08a781af2afb0ef77cc4158"
+      "md5": "9a7f8815f3d7656ce3878b47f660725f"
     },
     {
       "path": "src/components/nodes/WorkflowExecutionButton.jsx",
@@ -1042,7 +1054,7 @@
     },
     {
       "path": "src/components/right-panel/HistoryTab.jsx",
-      "md5": "af0d7b70ce947a5c88d3a05460686843"
+      "md5": "cff798dd9f2b3601f6b6378b1c8e0841"
     },
     {
       "path": "src/components/right-panel/NodeFormTab.jsx",
@@ -1074,7 +1086,7 @@
     },
     {
       "path": "src/handoff.md",
-      "md5": "57261647935f9c690d7f4c9fa5b7c331"
+      "md5": "b733486a01e14617acd7e5597986e412"
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
@@ -1266,7 +1278,7 @@
     },
     {
       "path": "src/tools.js",
-      "md5": "014226b3b859b43b4f337bb8163515f8"
+      "md5": "1151eb220813027ca5f0936f558c80f2"
     },
     {
       "path": "src/utils/action-table.js",
@@ -1306,7 +1318,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "ed18e307dbb2ade80389b986f63fbdfc"
+      "md5": "a2cf51e4bb3d25fceb3afa8d6118d381"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1390,7 +1402,7 @@
     },
     {
       "path": "src/utils/connection-targets.js",
-      "md5": "5144da6c0172e07ac2913a3e77f7654e"
+      "md5": "e5f2b722dd8d90831c08356872b20ce0"
     },
     {
       "path": "src/utils/connection-targets.test.js",
@@ -1398,7 +1410,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "ace00f37ef6e8f7c8e0b25c899785f51"
+      "md5": "79c71c0f5d9415210e50bb0963887dd3"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -1550,7 +1562,7 @@
     },
     {
       "path": "src/utils/input-images.js",
-      "md5": "a9f72c7e2d7f07d3ac8b9cbb666d3053"
+      "md5": "581f60d7770d6cf965da662b39b62708"
     },
     {
       "path": "src/utils/input-images.test.js",
@@ -1634,7 +1646,7 @@
     },
     {
       "path": "src/utils/settings.js",
-      "md5": "a382705bdc55adc97e1727bbff9b845b"
+      "md5": "5ff90a8e553e6ccbd34707a2546bf107"
     },
     {
       "path": "src/utils/storage.js",
@@ -1819,6 +1831,74 @@
     {
       "path": "src/vendor/Universal-LPC-Spritesheet-Character-Generator/tools/scan-variants.mjs",
       "md5": "4379a4f68bb5d5baaa476af9ed33579a"
+    },
+    {
+      "path": "src/vendor/bone-2d/LICENSE",
+      "md5": "c65b3edfb194eee1bf23f399e3446c73"
+    },
+    {
+      "path": "src/vendor/bone-2d/README.md",
+      "md5": "9054be282361806fc7548255f64d45bb"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/_virtual_bone2d-runtime-B08ojZ9-.js",
+      "md5": "8eeb8348f7114cd2a635a72531662af0"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/dist-B88ttKpl.js",
+      "md5": "ea31beee5ca8ffb835107dfdab11956d"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/encodeWorker-g1JysoHf.js",
+      "md5": "cff1411392ba83292c466f33dd66c572"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/exportPlayer-DK1ehQZI.js",
+      "md5": "78ce848e9401cf8c887402580064a464"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/index-BYpNTfEj.css",
+      "md5": "213a7f30a062718228dd6507475d5068"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/index-BbXdDVxr.js",
+      "md5": "492606898f8961c69f37573b062298f2"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2",
+      "md5": "251d36f2b5a66c6e79ad71625244d016"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2",
+      "md5": "de93fdc85e3d9009340f44f401ce62cf"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2",
+      "md5": "318d4ba568ac4340f4112bd0fb4d9376"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-greek-wght-normal-CkhJZR-_.woff2",
+      "md5": "8c7f6aea5e86ceaf66b92da8be90e5f1"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+      "md5": "1ad231aac0a8a891b8374aa5526a5813"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-latin-wght-normal-Dx4kXJAl.woff2",
+      "md5": "260c81a4759baf163c025001c4f27872"
+    },
+    {
+      "path": "src/vendor/bone-2d/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2",
+      "md5": "9df17551da76cba6ee2d5d35fc762ed9"
+    },
+    {
+      "path": "src/vendor/bone-2d/index.html",
+      "md5": "3ceec430a7e0d539c129711f39754bae"
+    },
+    {
+      "path": "src/vendor/bone-2d/og.jpg",
+      "md5": "8981692dc96b29743b754fb65569c0ed"
     },
     {
       "path": "src/vendor/browser-image-compression.js",
@@ -2067,6 +2147,22 @@
     {
       "path": "src/vendor/gpt-anime-denoise/去噪工具.bat",
       "md5": "94b92116d781726b2d2ba8683846982d"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/dist/assets/index-Dp557RVD.js",
+      "md5": "bd66d076bfb079350178cf9066d663d1"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/dist/assets/index-v-b65p5G.css",
+      "md5": "e6217f4c0b6ae75f1ba99e526512e97b"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/dist/index.html",
+      "md5": "2dc21fe56885bf943eb9d012a2693a2a"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/dist/src/assets/images/demo_architecture_grid_1796005243662.jpg",
+      "md5": "59d1b557a05c2290268d8e9c64855f61"
     },
     {
       "path": "src/vendor/gridstitch-studio/dist/assets/exportWorker-B8UKz1bP.js",
@@ -4034,7 +4130,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/06-i18n.js",
-      "md5": "72ac3f46b83e39dbd59286d10f4ff471"
+      "md5": "21f8ccacf66c2bdb3fbbd7fa41dc1b2f"
     },
     {
       "path": "src/vendor/pixellab-anim/app/07-ui-constants.js",
@@ -4630,7 +4726,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
-      "md5": "775c933b54b58595e6ef5a5abd4e6509"
+      "md5": "97739a611c540f55715e164a5c995842"
     },
     {
       "path": "src/vendor/pixellab-anim/skill.md",
@@ -5801,6 +5897,122 @@
     {
       "path": "src/vendor/framepacker/vite.config.ts",
       "md5": "e8d27be178ec0290a611a2502d35de1d"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r1-crop-guides.png",
+      "md5": "1aa4b03d67c1b553a5b8f9f35835c478"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r1-dark.png",
+      "md5": "72125e296491afae7fd5d60c0c39f85a"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r1-light.png",
+      "md5": "bd572f0604dfd3cc68641f900911ac26"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r1-video.png",
+      "md5": "6678014315bcabb40754b4659ec86ce4"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r2-dark-refined.png",
+      "md5": "b888ad97746f66f325d981754a0f6d3f"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r2-light-refined.png",
+      "md5": "e9ec90b19fc65bb3d3266dae4e46903c"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.env.example",
+      "md5": "40ba4b4f7253048ff5223100677a2fa8"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/.gitignore",
+      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/README.md",
+      "md5": "e0efdf85a30510ce45698d657f36e8b6"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/bun.lock",
+      "md5": "84f217ac26703b6b45e19431faa2356c"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/index.html",
+      "md5": "a73f4d9410cdbf075b63b26c570718ea"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/metadata.json",
+      "md5": "d55b188cca4574325e480202dab60c28"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/package-lock.json",
+      "md5": "cfe9f1e0d5c827ca6dc2c38632c557cd"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/package.json",
+      "md5": "a8e23433b937e8d2da3cc068ba2f3618"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/App.tsx",
+      "md5": "05d91bbc23207441a7c3669104824138"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/assets/images/demo_architecture_grid_1796005243662.jpg",
+      "md5": "59d1b557a05c2290268d8e9c64855f61"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/components/ControlPanel.tsx",
+      "md5": "4d8fa9277e8c672184ab2ec55588500e"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/components/FileTabs.tsx",
+      "md5": "ba41a0ae6c6b89c110d69c0f63cf0227"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/components/MediaStage.tsx",
+      "md5": "df5ad493f43dfbe3137185264df62cbc"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/components/RulerBar.tsx",
+      "md5": "2f74531e0fa358a5426a53be96002604"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/index.css",
+      "md5": "be0584dbab611dd7937c55288c566734"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/main.tsx",
+      "md5": "c54bc4338b4552045d4ff81e948ad087"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/services/hostBridge.ts",
+      "md5": "73bf1432ffc63a28027593156ee64345"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/types/studio.ts",
+      "md5": "94380f2e676af7beb728b2334b46ee14"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/utils/exportZip.ts",
+      "md5": "1d4dfb07546e9e64f1406152e1faea36"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/utils/slicingMath.test.ts",
+      "md5": "2355ac54bb6970c74a5bb4387fefe158"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/src/utils/slicingMath.ts",
+      "md5": "44e8e226197f533eec0e9e437d18f551"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/tsconfig.json",
+      "md5": "c9ce11f97b614219001b418db5fe4190"
+    },
+    {
+      "path": "src/vendor/gridcut-studio/vite.config.ts",
+      "md5": "8a44252f6c8f337e330e2a3e9ab60767"
     },
     {
       "path": "src/vendor/gridstitch-studio/index.html",

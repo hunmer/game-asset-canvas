@@ -68,6 +68,9 @@ export const NODE_TYPES = {
   // 网格拼接工作台节点：iframe 加载 vendor/gridstitch-studio（GridStitch-Studio 迁移版，Vite+React dist），
   // 多图网格拼接（排序/裁剪/抠图/合并单元格），导出图集回写节点输出
   gridStitchStudio: 'gridStitchStudio',
+  // 网格拆分节点：iframe 加载 vendor/gridcut-studio（GridCut Studio 迁移版，Vite+React dist），
+  // 多文件标签页独立编辑（网格/参考线/裁切），导出全部切片回写节点输出
+  gridCutStudio: 'gridCutStudio',
   // 像素打光节点：iframe 加载 vendor/pixel-art-lighter（单 HTML 拆分版），
   // 输入图作 albedo，生成法线/Light Mask 贴图并导出
   pixelLighter: 'pixelLighter',
@@ -149,6 +152,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.photopea,
   NODE_TYPES.liteCanvas,
   NODE_TYPES.gridStitchStudio,
+  NODE_TYPES.gridCutStudio,
   NODE_TYPES.pixelLighter,
   NODE_TYPES.spriteStack,
   NODE_TYPES.maskPaint,
@@ -397,6 +401,7 @@ export const NODE_META = {
   // （ipSpriteSplit/Sheet 拆分已下线，迁移为图片拆分器精灵图模式）
   [NODE_TYPES.ipSpriteMerge]: { label: '网格拼接（旧版）', subtitle: '按网格拼接图片（轻量参数版）', icon: '▦', color: '#14b8a6' },
   [NODE_TYPES.gridStitchStudio]: { label: '网格拼接', subtitle: '多图网格拼接工作台', icon: '▦', color: '#14b8a6' },
+  [NODE_TYPES.gridCutStudio]: { label: '网格拆分', subtitle: '多文件网格切片工作台', icon: '✂️', color: '#0ea5e9' },
   [NODE_TYPES.ipPixelDownscale]: { label: '像素画降采样', subtitle: 'OkLab 聚类降采样出像素画', icon: '🧮', color: '#14b8a6' },
   [NODE_TYPES.ipEnhance]: { label: '图片放大', subtitle: 'swin2SR 本地放大 / 云端工作流', icon: '🔼', color: '#14b8a6' },
   [NODE_TYPES.ipCompress]: { label: '图片压缩', subtitle: 'jsquash 本地压缩（JPEG/WebP/PNG）', icon: '🗜️', color: '#14b8a6' },
@@ -459,6 +464,7 @@ export const IMAGE_TAGS = {
   photopea: '在线PS',
   liteCanvas: '图片编辑器',
   gridStitchStudio: '网格拼接',
+  gridCutStudio: '网格拆分',
   pixelLighter: '像素打光',
   spriteStack: '精灵堆叠',
   maskPaint: '蒙版绘制',

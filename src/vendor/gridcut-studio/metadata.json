@@ -1,0 +1,6 @@
+{
+  "name": "GridCut Studio",
+  "description": "图片与视频网格分割、PS参考线、裁切及ZIP批量导出工具",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

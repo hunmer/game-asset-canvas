@@ -2,6 +2,18 @@
 
 > 仅记录 `/ccjk:init-project` 的索引生成/更新动作，不与产品 Changelog 混用。保留最近 5 条，新增后删除更早记录。
 
+## 2026-11-29 init-project 全量更新（功能图谱 + 自检报告）
+
+- **动作**：再次执行 `/init-project`，全量重扫并更新索引；新增功能图谱与自检报告两类产出。
+- **范围**：git 跟踪的 348 个代码文件（src + 根，不含 `src/vendor/` 1204 个与 `dist/`；测试 68 个）；定点核对 utils/constants.js、api/constants.js、services/、manifest.json、pack.mjs、scripts/、configs/ 实际布局。
+- **主要产出**：
+  - **功能图谱**：`docs/feature_map.json` + `docs/feature_map.html`（17 类 79 特性，348/348 代码文件全量归类；vendor 27 应用单列；check 双向 diff 通过）。skill 脚本 feature_map.py 同步扩展支持 JS/JSX/TS/CJS 扩展与项目自定义 codeExcludePrefixes。
+  - **自检报告**：`src/claude/report.md`（结构/重复/可读性/可复用性四组，实测 grep+行数证据；含 17/304 环境性测试失败分析）。
+  - **根级 CLAUDE.md**：新建（根速览表 + 常用命令 + 无 node_modules 注意）。
+  - `src/CLAUDE.md` 文件索引表补 report.md / feature_map 行；`src/claude/file-map.md` 统计与目录树修正（297→348、services 5 个、nodes 64、configs 实况、移除已不存在的 spine-editor-build/ 与根级散置交接文档→handoffs/）。
+- **跳过**：vendor/ 内容（进图谱 vendored 表）、assets/、chat/、data/、configs/ 内容值。
+- **下次建议**：改功能后同步更新对应详情文件 + `src/handoff.md`；新增/删除文件跑 `feature_map.py check` 校验覆盖率。
+
 ## 2026-08-28 init-project 增量更新（按最新 handoff.md）
 
 - **动作**：以 `src/handoff.md`（更新至 2026-08-27 分组全选/节点快捷动作）为准，全量重扫源码树并增量更新全部 11 个详情文件 + `CLAUDE.md` 索引。

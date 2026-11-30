@@ -29,6 +29,7 @@ const VALID_NODE_TYPES = [
   // （ipGifSplit/ipGifMerge/ipChromaKey 已下线；ipSpriteSplit/Sheet 拆分已并入图片拆分器精灵图模式）
   'ipSpriteMerge',    // 网格拼接（旧版）
   'gridStitchStudio', // 网格拼接工作台（GridStitchStudio）
+  'gridCutStudio',    // 网格拆分工作台（GridCutStudio）
   'ipPixelDownscale', // 像素画降采样
   'ipEnhance',        // 图片放大（swin2SR 本地引擎/云端工作流）
   'ipCompress',       // 图片压缩（jsquash 本地引擎）
@@ -65,6 +66,7 @@ const NODE_LABELS = {
   imageProcess: '图像处理',
   ipSpriteMerge: '网格拼接（旧版）',
   gridStitchStudio: '网格拼接',
+  gridCutStudio: '网格拆分',
   ipPixelDownscale: '像素画降采样',
   ipEnhance: '图片放大',
   ipCompress: '图片压缩',

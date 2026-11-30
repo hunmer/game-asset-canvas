@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Crop, Dialog, DialogContent, DialogTitle, toast } from '@flow-spaces/ui';
+import VideoResult from './nodes/VideoResult';
 import { trimVideo, normalizeTrimRange } from '../utils/video-trim';
 
 /**
@@ -104,11 +105,9 @@ export default function TrimVideoDialog({ open, videoUrl, trimData, onUpdate, on
         </DialogTitle>
 
         {videoUrl && (
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            controls
-            className="max-h-[36vh] w-full rounded-md bg-black object-contain"
+          <VideoResult
+            videos={[videoUrl]}
+            videoRef={videoRef}
             onLoadedMetadata={(e) => setDuration(e.currentTarget?.duration || 0)}
           />
         )}

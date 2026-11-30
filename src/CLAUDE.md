@@ -30,9 +30,11 @@ Agent Spaces 宿主里的 React mini-app，用 ReactFlow 搭一个节点化的�
 | [依赖与配置](claude/dependencies-and-config.md) | 宿主暴露的库、vendor/CDN 库、configs/ 数据布局、settings 全字段、工作区 directory | 加新依赖/改配置时 |
 | [数据模型](claude/data-model.md) | Node/Edge/Group/HistoryItem/版本快照/LastParams/预设/Settings/Workspaces 结构 | 改持久化数据时 |
 | [测试与质量](claude/testing-and-quality.md) | node:test 运行方式、语法自检脚本、质量风险表、调试技巧 | 验收/排查问题时 |
-| [文件索引](claude/file-map.md) | 目录树（297 个 JS/JSX）+ 关键路径速查 | 找文件位置 |
+| [文件索引](claude/file-map.md) | 目录树（348 个代码文件）+ 关键路径速查 | 找文件位置 |
 | [FAQ](claude/faq.md) | 改动不生效/删除键失效/派生残留/key 重复/RPC 超时/执行写错 run 等常见问题 | 遇到坑先查这里 |
 | [更新记录](claude/changelog.md) | init-project 索引生成/更新记录（最近 5 条） | 看本索引何时更新过 |
+| [自检报告](claude/report.md) | 四组代码自检（结构/重复/可读性/可复用性，实测证据） | 看质量现状与改进建议 |
+| [功能图谱](../docs/feature_map.html) | 17 类 79 特性全量归类（348/348 代码文件，含 vendor 27 应用） | 按功能找文件/看归属 |
 
 ## 模块索引（项目内的子域）
 
@@ -60,8 +62,8 @@ graph TD
 ## 扫描状态
 
 - **扫描状态（2026-11-29 增量更新）**：spineDisplay 节点已移除（37 种节点）；src/spine、utils/reskin、ReskinPanel/SpineCompareViewer 等已迁至 vendor/spine-editor 应用；Spine 运行时（pixi/pixi-spine）与 jszip 运行时随应用分发（jszip 宿主侧入口 utils/jszip-runtime.js）。同日：六个素材库（服装/动画服装/脸型/姿势/深度/二次元）合并为单一 `galleryLibrary` 节点（弹窗内切库选分类，data.browsing 每库独立状态）；旧 6 个单库类型已删除、不做存量迁移，旧画布残留按未知类型渲染。
-- **更新时间**：2026-08-28
-- **已扫描**：src 全部源码结构（297 个 JS/JSX，不含 vendor；含 ~62 个 node:test）；定点核对 6 个权威源（constants/settings/api/services/manifest/handoff）
+- **更新时间**：2026-11-29（init-project 全量：新增功能图谱 + 自检报告 + 根级 CLAUDE.md）
+- **已扫描**：src 全部源码结构（348 个代码文件，不含 vendor；含 67 个 node:test）；定点核对 6 个权威源（constants/settings/api/services/manifest/handoff）；**功能图谱 348/348 全量归类（17 类 79 特性，docs/feature_map.json）**
 - **跳过**：vendor/（二进制）、assets/、chat/、data/、configs/ 内容值、根目录历史交接文档
 - **覆盖率**：目录结构与常量/接口 100%；组件内部实现按 handoff.md 提炼，未逐文件细读
 - **建议下一步深挖**：

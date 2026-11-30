@@ -18,6 +18,7 @@ const NODE_TYPE_ENUM = [
   // （ipGifSplit/ipGifMerge/ipChromaKey 已下线；ipSpriteSplit/Sheet 拆分已并入图片拆分器精灵图模式）
   'ipSpriteMerge',
   'gridStitchStudio',
+  'gridCutStudio',
   'ipPixelDownscale',
   'ipEnhance',
   'ipCompress',
@@ -61,6 +62,7 @@ const NODE_TYPE_DESC = [
   'imageProcess=图像处理（旧单节点，兼容；新画布用下方拆分节点）',
   'ipSpriteMerge=网格拼接（旧版，多图→可排序网格图）',
   'gridStitchStudio=网格拼接工作台（多图→拖拽排序/裁剪/抠图/合并单元格/网格布局，导出图集；用户可视化编辑用这个）',
+  'gridCutStudio=网格拆分工作台（多文件→顶部标签页切换，每文件独立网格/参考线/裁切编辑，导出全部切片；用户可视化切图用这个）',
   'ipPixelDownscale=像素画降采样（OkLab聚类取色，大图/AI图转手作像素画，可选全局量化+放大输出）',
   'ipEnhance=图片放大（swin2SR 本地引擎离线放大，可选云端 image_enchanter 工作流引擎；支持批量）',
   'ipCompress=图片压缩（jsquash 本地引擎：JPEG/WebP/PNG 压缩+缩放，支持批量）',
