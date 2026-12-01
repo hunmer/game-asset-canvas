@@ -19,8 +19,8 @@ export function collectGroupNodeIds(groups, groupId) {
     visited.add(gid);
     const g = groups.find((x) => x.id === gid);
     if (!g) return;
-    g.childNodeIds.forEach((id) => ids.add(id));
-    g.childGroupIds.forEach((cg) => collect(cg, visited));
+    for (const id of g.childNodeIds || []) ids.add(id);
+    for (const childId of g.childGroupIds || []) collect(childId, visited);
   };
   collect(groupId);
   return [...ids];

@@ -1681,7 +1681,7 @@ export default function Canvas({ hostConfig }) {
     toast.success('裁切完成，已输出到画布并连接');
   }, [addConnections, crud.createNodeAt, setGroups]);
   // 保存为预设：收集当前选中节点（用 ref 读最新值），暂存快照后弹对话框。
-  // 统计涉及的分组数（任一子节点在选中集合内）。
+  // 统计涉及的分组数（包含选中节点的子组与父组）。
   const handleSavePreset = useCallback(() => {
     const curNodes = nodesRef.current;
     const selected = curNodes.filter((n) => n.selected);
@@ -1690,14 +1690,14 @@ export default function Canvas({ hostConfig }) {
       return;
     }
     const idSet = new Set(selected.map((n) => n.id));
-    const groupCount = groups.filter((g) => (g.childNodeIds || []).some((id) => idSet.has(id))).length;
+    const groupCount = groups.filter((g) => collectGroupNodeIds(groups, g.id).some((id) => idSet.has(id))).length;
     setSavePresetState({ pendingNodes: selected, groupCount });
   }, [groups]);
   // 对话框确认：序列化选中快照 + 入库 + 切到预设 tab。
-  const confirmSavePreset = useCallback((name) => {
+  const confirmSavePreset = useCallback((name, createGroup) => {
     const info = savePresetState;
     if (!info?.pendingNodes?.length) return;
-    const preset = serializePreset(info.pendingNodes, edgesRef.current, groups, name);
+    const preset = serializePreset(info.pendingNodes, edgesRef.current, groups, name, undefined, { createGroup });
     if (preset) {
       addPreset(preset);
       setRightTab('presets');

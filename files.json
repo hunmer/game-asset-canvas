@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "931e9e05c1f5da052fd9f240fdc746e1",
+  "md5": "217d275194cbdd1b82c66a220528eca1",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "52112c00d77f636afeb1f3dda17974bc"
+      "md5": "8f6b79b59cc35f0c4fab531060575b1f"
     },
     {
       "path": "src/api/assets.js",
@@ -458,7 +458,7 @@
     },
     {
       "path": "src/components/canvas/GroupOverlays.jsx",
-      "md5": "4ca90ef7175000341dc1e336b8ac2aa9"
+      "md5": "ea86b9368d48b71a1070c1f8fba1492c"
     },
     {
       "path": "src/components/canvas/GroupRunSelectionDialog.jsx",
@@ -478,7 +478,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "1f17efdc008fc498eb0cbf2f152a76cb"
+      "md5": "162f88931200331531d3c5a880e1f0b8"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -1030,7 +1030,7 @@
     },
     {
       "path": "src/components/right-panel/PresetsTab.jsx",
-      "md5": "1d6d65c09009de5849588fc4097dc3a2"
+      "md5": "c7d683ef63cdc72fd6247097c88f96e2"
     },
     {
       "path": "src/components/right-panel/search.jsx",
@@ -1042,7 +1042,7 @@
     },
     {
       "path": "src/components/SavePresetDialog.jsx",
-      "md5": "51edb520bccd2c10151ec38324e7f80c"
+      "md5": "a736bb64af7344f89582ac3fb4f6257d"
     },
     {
       "path": "src/components/SettingsDialog.jsx",
@@ -1170,7 +1170,7 @@
     },
     {
       "path": "src/hooks/useGroupOperations.js",
-      "md5": "b999ee2e3624be937b9cab1d8a2b098e"
+      "md5": "2b5eb34e07cf8b47f9b478144bc9db17"
     },
     {
       "path": "src/hooks/useImageOutputs.js",
@@ -1406,7 +1406,7 @@
     },
     {
       "path": "src/utils/character-walk-preset.js",
-      "md5": "40b19b3cf4042b5dfb23802ba11b8c09"
+      "md5": "7d82692a7e100bc0cd0900f381981d11"
     },
     {
       "path": "src/utils/character-walk-preset.test.js",
@@ -1550,7 +1550,7 @@
     },
     {
       "path": "src/utils/group-helpers.js",
-      "md5": "bdf931f0664bad8f5253f343f475a889"
+      "md5": "c25cfb6625675c6c31c6cebfd8c96248"
     },
     {
       "path": "src/utils/group-helpers.test.js",
@@ -1566,11 +1566,11 @@
     },
     {
       "path": "src/utils/group-minimap.js",
-      "md5": "cf100acd397c438923fcf3523678b2e8"
+      "md5": "3437e3211b4f8980d13c6ff7fb48ff75"
     },
     {
       "path": "src/utils/group-minimap.test.js",
-      "md5": "7814f9e7b644618275cdf1e72f7d09cb"
+      "md5": "280537d25133be524c0fa3249c72c957"
     },
     {
       "path": "src/utils/group-output-binding.test.js",
@@ -1678,11 +1678,11 @@
     },
     {
       "path": "src/utils/node-preset.js",
-      "md5": "201e92c522476819e37c41ab9373059c"
+      "md5": "f7343dec901b987fc683bd177de2976f"
     },
     {
       "path": "src/utils/node-preset.test.js",
-      "md5": "6397f500447d70df790832904c3082e4"
+      "md5": "57771ac491e8aed28c598625745d2e4e"
     },
     {
       "path": "src/utils/node-state-clear.js",

@@ -7,6 +7,7 @@
 //
 // 思路参考 clipboard.js 的 copyNodes/pasteNodes，但预设需持久化，故剥离更彻底（去 output/images），
 // 且坐标归一化后整体偏移到目标位置。
+import { collectGroupNodeIds } from './group-helpers.js';
 
 // 注入到 data 的函数回调 key（序列化时剥离，与 clipboard.js 保持一致）
 const INJECTED_DATA_KEYS = [
@@ -50,9 +51,10 @@ function cleanNodeData(data) {
  * @param {Array} [groups]      全部分组（仅保留与选中节点相关的分组）
  * @param {string} name         预设名
  * @param {string} id           预设 id
+ * @param {{createGroup?: boolean}} options  插入时创建外层分组
  * @returns {{id,name,createdAt,nodes,edges,groups}} 预设对象
  */
-export function serializePreset(selectedNodes, allEdges, groups, name, id) {
+export function serializePreset(selectedNodes, allEdges, groups = [], name, id, { createGroup = false } = {}) {
   if (!selectedNodes?.length) return null;
   const idSet = new Set(selectedNodes.map((n) => n.id));
 
@@ -88,13 +90,16 @@ export function serializePreset(selectedNodes, allEdges, groups, name, id) {
       data: e.data ? { ...e.data } : undefined,
     }));
 
-  // 仅保留与选中节点相关的分组（任一子节点在选中集合内）
-  const presetGroups = (groups || [])
-    .filter((g) => (g.childNodeIds || []).some((id) => idSet.has(id)))
+  // 保留有选中节点的分组及其祖先，裁掉未选中的分支。
+  const includedGroups = (groups || []).filter((g) => (g.id ? collectGroupNodeIds(groups, g.id) : (g.childNodeIds || []))
+    .some((id) => idSet.has(id)));
+  const includedGroupIds = new Set(includedGroups.map((g) => g.id).filter(Boolean));
+  const presetGroups = includedGroups
     .map((g) => ({
+      ...(g.id ? { id: g.id } : {}),
       name: g.name,
       childNodeIds: (g.childNodeIds || []).filter((id) => idSet.has(id)),
-      childGroupIds: [],
+      childGroupIds: (g.childGroupIds || []).filter((id) => includedGroupIds.has(id)),
       locked: false,
       disabled: false,
     }));
@@ -106,6 +111,7 @@ export function serializePreset(selectedNodes, allEdges, groups, name, id) {
     nodes,
     edges,
     groups: presetGroups,
+    ...(createGroup ? { createGroup: true } : {}),
   };
 }
 
@@ -135,6 +141,8 @@ export function instantiatePreset(preset, { genId, offset = { x: 0, y: 0 } }) {
     };
   });
 
+  const groupPairs = (preset.groups || []).map((group) => ({ group, id: genId('group') }));
+  const groupIds = new Map(groupPairs.filter(({ group }) => group.id).map(({ group, id }) => [group.id, id]));
   const edges = (preset.edges || [])
     .map((e) => {
       const source = idMap.get(e.source);
@@ -145,22 +153,35 @@ export function instantiatePreset(preset, { genId, offset = { x: 0, y: 0 } }) {
         id: genId('edge'),
         source,
         target,
+        ...(e.data?.sourceGroupId ? { data: { ...e.data, sourceGroupId: groupIds.get(e.data.sourceGroupId) } } : {}),
         markerEnd: { type: 'arrowclosed' }, // MarkerType.ArrowClosed 字面量，避免 import
         animated: true,
       };
     })
     .filter(Boolean);
 
-  // 分组重建：用 idMap 把预设内旧 id 映射到新 id
-  const groups = (preset.groups || []).map((g) => ({
-    id: genId('group'),
-    name: g.name,
-    childNodeIds: (g.childNodeIds || []).map((id) => idMap.get(id)).filter(Boolean),
-    childGroupIds: [],
+  const groups = groupPairs.map(({ group, id }) => ({
+    id,
+    name: group.name,
+    childNodeIds: (group.childNodeIds || []).map((id) => idMap.get(id)).filter(Boolean),
+    childGroupIds: (group.childGroupIds || []).map((id) => groupIds.get(id)).filter(Boolean),
     locked: false,
     disabled: false,
     savedNodeStates: {},
   }));
+  if (preset.createGroup === true) {
+    const groupedNodes = new Set(groups.flatMap((g) => g.childNodeIds));
+    const nestedGroups = new Set(groups.flatMap((g) => g.childGroupIds));
+    groups.push({
+      id: genId('group'),
+      name: preset.name || '未命名预设',
+      childNodeIds: nodes.map((n) => n.id).filter((id) => !groupedNodes.has(id)),
+      childGroupIds: groups.map((g) => g.id).filter((id) => !nestedGroups.has(id)),
+      locked: false,
+      disabled: false,
+      savedNodeStates: {},
+    });
+  }
 
   return { nodes, edges, groups };
 }

@@ -40,3 +40,33 @@ export function getGroupMiniMapBounds(group, childNodes) {
     height: Math.max(100, maxY - minY),
   };
 }
+
+/** 把子组包围盒作为父组的视觉子项，同时提供实际节点 ID 供布局使用。 */
+export function buildGroupOverlayItems(groups, nodes) {
+  const groupsById = new Map(groups.map((group) => [group.id, group]));
+  const nodesById = new Map(nodes.map(({ id, position, width, height }) => [id, { id, position, width, height }]));
+  const resolved = new Map();
+  const visiting = new Set();
+
+  function build(group) {
+    if (visiting.has(group.id)) return null;
+    if (resolved.has(group.id)) return resolved.get(group.id);
+    visiting.add(group.id);
+    const childNodes = (group.childNodeIds || []).map((id) => nodesById.get(id)).filter(Boolean);
+    const nodeIds = new Set(childNodes.map(({ id }) => id));
+    for (const childId of group.childGroupIds || []) {
+      const childGroup = groupsById.get(childId);
+      const child = childGroup && build(childGroup);
+      if (!child) continue;
+      const { x, y, width, height } = getGroupMiniMapBounds(childGroup, child.childNodes);
+      childNodes.push({ id: childId, position: { x, y }, width, height });
+      child.nodeIds.forEach((id) => nodeIds.add(id));
+    }
+    const item = { group, childNodes, nodeIds: [...nodeIds] };
+    visiting.delete(group.id);
+    resolved.set(group.id, item);
+    return item;
+  }
+
+  return groups.map(build);
+}

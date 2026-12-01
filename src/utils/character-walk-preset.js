@@ -19,6 +19,7 @@ export const CHARACTER_WALK_PRESET = {
   name: '角色9方向图走路',
   description,
   builtin: true,
+  createGroup: true,
   nodes: [
     node(inputSource, 0, 0, 340, 320, {
       instructions: description,

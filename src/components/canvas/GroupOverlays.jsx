@@ -50,7 +50,7 @@ export default function GroupOverlays({
   return (
     <ViewportPortal>
       <GroupBindingEdges items={items} nodes={nodes} runningGroupIds={runningGroupIds} runAllStates={runAllStates} onDisconnect={onDisconnectOutputBinding} />
-      {items.map(({ group, childNodes }) => (
+      {items.map(({ group, childNodes, nodeIds }) => (
         <Fragment key={group.id}>
           <WorkflowGroupOverlay
             group={group}
@@ -99,7 +99,9 @@ export default function GroupOverlays({
             onDelete={onDelete}
             onUpdate={onUpdate}
             onMove={onMove}
-            onAutoLayout={onAutoLayout}
+            onAutoLayout={group.childGroupIds?.length
+              ? (direction, options) => { if (nodeIds.length) onAutoLayout?.(direction, { ...options, nodeIds }); }
+              : onAutoLayout}
             onDragPreviewChange={setDragPreview}
             handlesEnabled
             connectionRadius={160}

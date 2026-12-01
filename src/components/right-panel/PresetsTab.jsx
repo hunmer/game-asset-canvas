@@ -71,7 +71,7 @@ export default function PresetsTab({ presets, onAdd, onDragStartPreset, onDelete
 function PresetCard({ preset, onAdd, onDragStartPreset, onDelete }) {
   const [hovered, setHovered] = useState(false);
   const nodeCount = preset.nodes?.length || 0;
-  const groupCount = preset.groups?.length || 0;
+  const groupCount = (preset.groups?.length || 0) + (preset.createGroup === true ? 1 : 0);
   const types = Array.from(new Set((preset.nodes || []).map((n) => n.type))).slice(0, 4);
   // 取每种类型的图标做预览
   const previewIcons = types

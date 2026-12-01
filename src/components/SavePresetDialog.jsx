@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
-  Button, Input, ScrollArea,
+  Button, Checkbox, Input, ScrollArea,
 } from '@flow-spaces/ui';
 import { NODE_META } from '../utils/constants';
 
@@ -17,21 +17,27 @@ import { NODE_META } from '../utils/constants';
  *   onClose: ()=>void,
  *   pendingNodes: Array,     // 待保存的选中节点（含完整 data，用于展示）
  *   groupCount?: number,     // 涉及的分组数（展示提示）
- *   onConfirm: (name: string)=>void,
+ *   onConfirm: (name: string, createGroup: boolean)=>void,
  * }} props
  */
 export default function SavePresetDialog({ open, onClose, pendingNodes, groupCount = 0, onConfirm }) {
   const [name, setName] = useState('');
+  const [createGroup, setCreateGroup] = useState(false);
 
-  useEffect(() => { if (open) setName(''); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    setName('');
+    setCreateGroup(false);
+  }, [open]);
 
   const count = pendingNodes?.length || 0;
 
   const handleConfirm = () => {
+    if (!count) return;
     const trimmed = name.trim() || `预设 ${new Date().toLocaleString('zh-CN', {
       month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
     })}`;
-    onConfirm?.(trimmed);
+    onConfirm?.(trimmed, createGroup);
     setName('');
     onClose?.();
   };
@@ -82,6 +88,11 @@ export default function SavePresetDialog({ open, onClose, pendingNodes, groupCou
             </div>
           </ScrollArea>
         </div>
+
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
+          <Checkbox checked={createGroup} onCheckedChange={(value) => setCreateGroup(value === true)} />
+          <span>添加到画布时创建为分组</span>
+        </label>
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button variant="outline" onClick={onClose}>取消</Button>

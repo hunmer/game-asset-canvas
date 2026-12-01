@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { addEdge, MarkerType } from '@xyflow/react';
 import { genId } from '../utils/canvas-id';
+import { buildGroupOverlayItems } from '../utils/group-minimap.js';
 import {
   collectGroupNodeIds, findLeafNodeIds, findSmallestContainingRectId,
 } from '../utils/group-helpers';
@@ -44,20 +45,9 @@ export default function useGroupOperations({
 
   // 分组 overlay 的子节点映射（WorkflowGroupOverlay 需要的 childNodes/isSelected）。
   // 这是派生展示数据，必须响应 groups/nodes 变化重算（不能 ref）。
-  const groupOverlayItems = useMemo(() => groups.map((group) => ({
-    group,
-    childNodes: nodes
-      .filter((n) => group.childNodeIds.includes(n.id))
-      .map((n) => {
-        const displayNode = frozenGroupNode?.id === n.id ? frozenGroupNode : n;
-        return {
-          id: n.id,
-          position: displayNode.position,
-          width: displayNode.width,
-          height: displayNode.height,
-        };
-      }),
-  })), [frozenGroupNode, groups, nodes]);
+  const groupOverlayItems = useMemo(() => buildGroupOverlayItems(groups, frozenGroupNode
+    ? nodes.map((node) => node.id === frozenGroupNode.id ? frozenGroupNode : node)
+    : nodes), [frozenGroupNode, groups, nodes]);
   const deleteGroupNodeCount = useMemo(
     () => (deleteGroupId ? collectGroupNodeIds(groups, deleteGroupId).length : 0),
     [deleteGroupId, groups],
