@@ -78,8 +78,8 @@ export function ApplyParamsDialog({
     fps: `${source.fps} FPS`,
     frameSelection: `${source.frames.filter((frame) => frame.selected).length} / ${source.frames.length} 帧 · 仅同总帧数`,
     editParams: sourceEdit
-      ? `来自第 ${sourceEdit.frameIndex + 1} 帧的编辑`
-      : '无编辑（目标将还原为原始画面）',
+      ? `来自第 ${sourceEdit.frameIndex + 1} 帧 · 仅应用到目标选中帧`
+      : '无编辑 · 仅还原目标选中帧',
   };
 
   const allSelected = targets.length > 0 && selectedIds.size === targets.length;
@@ -299,7 +299,7 @@ export function ApplyParamsDialog({
             <p className="text-[11px] text-[#1D4ED8]">
               {fields.frameSelection && source.frames.length > 0
                 ? `未提取的视频将自动提取 ${source.frames.length} 帧，再同步选帧。`
-                : '未提取的视频将按时间范围和帧率自动提取，再应用编辑参数。'}
+                : '未提取的视频将按时间范围和帧率自动提取，选帧后可应用编辑参数。'}
             </p>
           )}
           <div className="flex items-center justify-end gap-2.5">

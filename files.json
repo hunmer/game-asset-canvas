@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "26b55b2f1f096e9369536420c46a8436",
+  "md5": "1b5cbd7a6aee131129ebbf34470917df",
   "files": [
     {
       "path": "manifest.json",
@@ -1997,8 +1997,8 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-gMT6aM9q.js",
-      "md5": "4c956dca89cf5a372d7417c54a15f6c4"
+      "path": "src/vendor/framepacker/dist/assets/index-BMOJlH9R.js",
+      "md5": "0e59962fff27c7845a7cb190dda4ed27"
     },
     {
       "path": "src/vendor/framepacker/dist/assets/index-jkhc7Vt3.css",
@@ -2006,7 +2006,7 @@
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "57dd14a744da5994803bc545164ac001"
+      "md5": "966fe74c66e565473d4ea4dcb5038ed3"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -5804,7 +5804,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/ApplyParamsDialog.tsx",
-      "md5": "bc96af69d487d63b4f597b0a42bc97e9"
+      "md5": "0fe2062677c5585c8974620ecee3dfe0"
     },
     {
       "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
@@ -5852,7 +5852,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/applyParams.ts",
-      "md5": "a25486ef6f1f9f182440df2c0be9501f"
+      "md5": "f25188e603577ce3c11f29fe6ccddbec"
     },
     {
       "path": "src/vendor/framepacker/src/utils/core.test.ts",

@@ -90,7 +90,7 @@ async function loadBrushMaskCanvas(
  * - 时间范围：仅视频素材（target.source 存在）生效，按目标时长钳制；
  *   源为 null（完整时长）时目标也置为 null。
  * - 选中帧数：未提取的视频按源素材的总帧数在目标时间范围内均匀抽帧。
- * - 帧编辑参数：逐帧应用源素材的编辑参数和橡皮擦蒙版。源无编辑时还原目标帧。
+ * - 帧编辑参数：仅处理目标选中帧，选帧同步时使用同步后的选中范围。
  */
 export async function applyParamsToAsset(
   target: WorkspaceAsset,
@@ -143,20 +143,27 @@ export async function applyParamsToAsset(
     };
   }
 
-  if (sourceEdit && next.frames.length > 0) {
-    const sourceMask = sourceEdit.brushMaskUrl
-      ? await loadBrushMaskCanvas(sourceEdit.brushMaskUrl, sourceEdit.maskWidth, sourceEdit.maskHeight)
-      : null;
-    const frames: FrameItem[] = [];
-    for (const frame of next.frames) {
-      frames.push(await applyEditsToFrameItem(frame, sourceEdit.params, next.globalLayer, sourceMask));
+  if (!fields.editParams) return next;
+
+  const syncSelection = fields.frameSelection && next.frames.length === source.frames.length;
+  const shouldEdit = (frame: FrameItem, index: number) =>
+    (syncSelection ? source.frames[index].selected : frame.selected)
+    && Boolean(sourceEdit || frame.editedBlob || frame.editParams);
+  if (!next.frames.some(shouldEdit)) return next;
+
+  const sourceMask = sourceEdit?.brushMaskUrl
+    ? await loadBrushMaskCanvas(sourceEdit.brushMaskUrl, sourceEdit.maskWidth, sourceEdit.maskHeight)
+    : null;
+  const frames = next.frames.slice();
+  for (const [index, frame] of next.frames.entries()) {
+    if (shouldEdit(frame, index)) {
+      frames[index] = sourceEdit
+        ? await applyEditsToFrameItem(frame, sourceEdit.params, next.globalLayer, sourceMask)
+        : revertFrameToOriginal(frame);
     }
-    next = { ...next, frames };
-  } else if (fields.editParams && next.frames.some((f) => f.editedBlob || f.editParams)) {
-    next = { ...next, frames: next.frames.map(revertFrameToOriginal) };
   }
 
-  return next;
+  return { ...next, frames };
 }
 
 /**
@@ -167,7 +174,7 @@ export async function applyParamsToAsset(
  *   帧保留当前值；被应用到的帧以处理结果为准（应用即覆盖）。
  * - 目标原本没有帧而处理产生了帧（视频后台自动提取）→ 整体写回帧与
  *   提取统计，避免 uid 对不上而丢帧。
- * - 选中帧数在写回时按顺序同步，仅在源和目标的总帧数相同时生效。
+ * - 选中帧按处理开始时的顺序匹配，再按 uid 写回，确保勾选与处理范围一致。
  */
 export function mergeAppliedAsset(
   target: WorkspaceAsset,
@@ -203,7 +210,9 @@ export function mergeAppliedAsset(
       revokeFrameUrls(applied.frames);
     }
   } else if (fields.editParams && applied.frames !== target.frames) {
-    const appliedFrameById = new Map(applied.frames.map((f) => [f.uid, f]));
+    const appliedFrameById = new Map(applied.frames
+      .filter((frame, index) => frame !== target.frames[index])
+      .map((frame) => [frame.uid, frame]));
     const frames = next.frames.map((frame) => {
       const appliedFrame = appliedFrameById.get(frame.uid);
       return appliedFrame ? { ...appliedFrame, selected: frame.selected } : frame;
@@ -215,13 +224,15 @@ export function mergeAppliedAsset(
     };
   }
 
-  if (fields.frameSelection && next.frames.length > 0 && next.frames.length === source.frames.length) {
+  if (fields.frameSelection && applied.frames.length > 0 && applied.frames.length === source.frames.length
+    && (target.frames.length > 0 || next.frames === applied.frames)) {
+    const selections = new Map(applied.frames.map((frame, index) => [frame.uid, source.frames[index].selected]));
     next = {
       ...next,
-      frames: next.frames.map((frame, index) => ({
-        ...frame,
-        selected: source.frames[index].selected,
-      })),
+      frames: next.frames.map((frame) => {
+        const selected = selections.get(frame.uid);
+        return selected === undefined || selected === frame.selected ? frame : { ...frame, selected };
+      }),
     };
   }
 
