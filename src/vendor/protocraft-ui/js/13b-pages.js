@@ -162,31 +162,130 @@
 
       const head = document.createElement('div');
       head.className = 'px-0.5 pb-1.5 text-[11px] font-semibold text-gray-400 uppercase tracking-wider';
-      head.textContent = '游戏界面预设';
+      head.textContent = '游戏界面预设 · 按游戏类型分组';
       body.appendChild(head);
 
-      // 两列预设网格
-      const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-2 gap-2';
-      for (const preset of PAGE_PRESETS) {
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'group flex items-center gap-2.5 p-2 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/60 transition text-left';
-        cell.title = `${preset.name} · ${preset.desc}（${preset.canvasW}×${preset.canvasH}）`;
-        cell.innerHTML = `
-          <div class="w-16 h-10 shrink-0 rounded-lg border border-gray-200 bg-gray-50 group-hover:border-blue-300 overflow-hidden flex items-center justify-center px-1">${preset.icon}</div>
-          <div class="min-w-0 flex flex-col">
-            <span class="text-xs font-medium text-gray-700 group-hover:text-blue-700 leading-tight">${preset.name}</span>
-            <span class="text-[10px] text-gray-400 leading-tight">${preset.desc}</span>
-          </div>
-        `;
-        cell.addEventListener('click', () => {
-          closePagePresetDialog();
-          addPage(preset.id);
+      // 按游戏类型分组的预设网格（分组顺序见 PAGE_PRESET_GROUPS，未登记的分组自动追加在末尾）
+      const groupsOf = (list) => {
+        const map = new Map();
+        for (const p of list) {
+          const g = presetGroupOf(p);
+          if (!map.has(g)) map.set(g, []);
+          map.get(g).push(p);
+        }
+        return [...map.entries()].sort((a, b) => {
+          const ia = PAGE_PRESET_GROUPS.indexOf(a[0]), ib = PAGE_PRESET_GROUPS.indexOf(b[0]);
+          return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
         });
-        grid.appendChild(cell);
+      };
+      for (const [groupName, presets] of groupsOf(PAGE_PRESETS)) {
+        const sectionHead = document.createElement('div');
+        sectionHead.className = 'flex items-center justify-between mt-3 mb-2 px-0.5';
+        sectionHead.innerHTML = `
+          <span class="preset-group-title text-[12px] font-semibold text-gray-600 tracking-wide">${groupName}</span>
+          <span class="text-[10px] text-gray-400">${presets.length} 个模板</span>
+        `;
+        body.appendChild(sectionHead);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-2';
+        for (const preset of presets) {
+          // 单元格 = 外层 div（容器）+ 主按钮（新建）+ 小眼睛按钮（预览），避免 button 嵌套 button
+          const cell = document.createElement('div');
+          cell.className = 'relative';
+          const main = document.createElement('button');
+          main.type = 'button';
+          main.className = 'group w-full flex items-center gap-2.5 p-2 pr-9 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/60 transition text-left';
+          main.title = `${groupName} · ${preset.name} · ${preset.desc}（${preset.canvasW}×${preset.canvasH}）`;
+          main.innerHTML = `
+            <div class="w-16 h-10 shrink-0 rounded-lg border border-gray-200 bg-gray-50 group-hover:border-blue-300 overflow-hidden flex items-center justify-center px-1">${preset.icon}</div>
+            <div class="min-w-0 flex flex-col">
+              <span class="text-xs font-medium text-gray-700 group-hover:text-blue-700 leading-tight">${preset.name}</span>
+              <span class="text-[10px] text-gray-400 leading-tight">${preset.desc}</span>
+            </div>
+          `;
+          main.addEventListener('click', () => {
+            closePagePresetDialog();
+            addPage(preset.id);
+          });
+          const eye = document.createElement('button');
+          eye.type = 'button';
+          eye.className = 'absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-100 transition';
+          eye.title = `预览「${preset.name}」`;
+          eye.setAttribute('aria-label', `预览 ${preset.name}`);
+          eye.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+          eye.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openPresetPreview(preset, groupName);
+          });
+          cell.appendChild(main);
+          cell.appendChild(eye);
+          grid.appendChild(cell);
+        }
+        body.appendChild(grid);
       }
-      body.appendChild(grid);
+    }
+
+    /* ======================================================================
+       预设预览弹窗：离屏 SVG 渲染整页模板，不改动当前画布
+       ====================================================================== */
+    let previewEscHandler = null;
+    function openPresetPreview(preset, groupName) {
+      const modal = document.getElementById('modal-preset-preview');
+      if (!modal) return;
+      const stage = document.getElementById('preset-preview-stage');
+      let svgStr = '';
+      try {
+        const elements = preset.build();
+        svgStr = buildPageSvgString({
+          id: 'preview', name: preset.name,
+          canvasW: preset.canvasW, canvasH: preset.canvasH, canvasBg: preset.canvasBg,
+          ratioPreset: preset.ratio || 'custom', elements
+        }, false);
+      } catch (err) {
+        console.error('预设预览渲染失败:', err);
+        showToast('预览渲染失败', 'error');
+        return;
+      }
+      document.getElementById('preset-preview-title').textContent = `${groupName} · ${preset.name}`;
+      document.getElementById('preset-preview-meta').textContent =
+        `${preset.desc} · ${preset.canvasW}×${preset.canvasH} · 背景 ${preset.canvasBg}`;
+      stage.innerHTML = svgStr;
+      // 保留 svg 的固有尺寸（= 画布尺寸），靠 max-width/max-height 等比缩进容器
+      const svg = stage.querySelector('svg');
+      if (svg) {
+        svg.style.maxWidth = '100%';
+        svg.style.maxHeight = '100%';
+        svg.style.width = 'auto';
+        svg.style.height = 'auto';
+        svg.style.display = 'block';
+      }
+      const useBtn = document.getElementById('preset-preview-use');
+      useBtn.textContent = '使用此模板新建页面';
+      useBtn.onclick = () => {
+        closePresetPreview();
+        closePagePresetDialog();
+        addPage(preset.id);
+      };
+      modal.classList.remove('hidden');
+      if (!previewEscHandler) {
+        document.getElementById('close-preset-preview')?.addEventListener('click', closePresetPreview);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closePresetPreview(); });
+        previewEscHandler = (e) => {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            e.stopPropagation();
+            closePresetPreview();
+          }
+        };
+        document.addEventListener('keydown', previewEscHandler, true);
+      }
+    }
+    function closePresetPreview() {
+      const modal = document.getElementById('modal-preset-preview');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      const stage = document.getElementById('preset-preview-stage');
+      if (stage) stage.innerHTML = '';
     }
 
     function openPagePresetDialog() {

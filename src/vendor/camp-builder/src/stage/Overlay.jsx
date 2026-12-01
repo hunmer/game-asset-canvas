@@ -52,8 +52,8 @@ export default function Overlay({
           <polyline
             className="draft"
             points={draft.map((p) => p.join(',')).join(' ') + (cursor ? ` ${cursor.x},${cursor.y}` : '')}
-            fill="rgba(255,179,71,.12)"
-            stroke="#ffb347"
+            fill="var(--sel-fill)"
+            stroke="var(--accent)"
             strokeWidth={sw(2)}
             strokeDasharray={`${sw(7)} ${sw(5)}`}
           />

@@ -504,7 +504,279 @@ export default {
     ctx.writeConfig(assetLibPath(workspaceId), next);
     return next;
   },
+
+  // —— 文件夹 → 素材库 反向同步 ——
+  // 以宿主机 素材库/<分类名>/ 文件夹为准，把用户在文件夹里的 增/删/重命名 同步回分类数据：
+  // - 匹配：优先按文件内容 md5（能读到资产原始上传文件时，重命名也能识别为同一资产）；
+  //   读不到原始文件时退化为文件名匹配（此时重命名表现为 删除+新增）。
+  // - 新增：未匹配的文件夹文件复制进宿主 uploads 目录（挂在 /static 下），生成
+  //   /static/uploads/<名字-uuid>.<ext> 的 url 作为新资产入库，字段结构与 uploadFiles 一致。
+  // - 删除：分类里没有对应文件夹文件的资产被移除；文件夹为空但分类有存量资产时拒绝同步（防误清空）。
+  // - 只认受支持的扩展名（图片 + md/txt，与 uploadFiles 一致），其余文件计入 unsupported 跳过。
+  // 基目录解析与客户端 openCategoryFolder 保持一致：工作区 directory 优先，兜底画布数据目录。
+  sync_asset_category_from_folder: async ({ workspaceId, categoryId }, ctx) => {
+    if (typeof workspaceId !== 'string' || !/^[\w-]+$/.test(workspaceId)) {
+      throw new Error('工作区 ID 无效');
+    }
+    const lib = readAssetLibrary(ctx, workspaceId);
+    const cat = lib.categories.find((c) => c.id === categoryId);
+    if (!cat) throw new Error('分类不存在或已被删除');
+
+    const { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } = await import('node:fs');
+    const { basename, dirname, extname, join, resolve } = await import('node:path');
+    const { createHash, randomUUID } = await import('node:crypto');
+    const os = await import('node:os');
+
+    const wsList = readWorkspaceList(ctx);
+    const directory = wsList.workspaces.find((w) => w?.id === workspaceId)?.directory;
+    const base = (typeof directory === 'string' && /^([A-Za-z]:[\\/]|\/|\\\\)/.test(directory))
+      ? directory.replace(/[/\\]+$/, '')
+      : join(ctx.projectDir, 'configs', 'workspaces', workspaceId);
+    const catDir = join(base, ASSET_FOLDER_ROOT_NAME, serviceSanitizeFsName(cat.name, 120) || cat.id);
+    if (!existsSync(catDir)) {
+      return { ok: false, error: '分类文件夹不存在，请先使用「打开文件夹位置」生成' };
+    }
+
+    const allFiles = readdirSync(catDir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+      .map((entry) => entry.name);
+    const folderFiles = allFiles.filter((name) => ASSET_SYNC_MIME_BY_EXT[extKeyOf(name)]);
+    const unsupported = allFiles.length - folderFiles.length;
+
+    const assets = (Array.isArray(cat.assets) ? cat.assets : []).filter((asset) => asset && asset.url);
+    if (folderFiles.length === 0) {
+      if (assets.length === 0) {
+        return { ok: true, added: 0, removed: 0, renamed: 0, unchanged: 0, unsupported, library: lib };
+      }
+      return { ok: false, error: '文件夹为空（或没有受支持的文件），已跳过同步以避免清空分类' };
+    }
+
+    // uploads 根目录列表：第一个是 dataDir 根（新文件写入处），其余只读，用于定位原始上传文件做哈希
+    const uploadsRoots = resolveSyncUploadsRoots({ existsSync, join, resolve, dirname, homedir: os.homedir });
+    const importDir = uploadsRoots[0];
+    const md5 = (abs) => {
+      try {
+        return createHash('md5').update(readFileSync(abs)).digest('hex');
+      } catch {
+        return null;
+      }
+    };
+
+    // 逐资产：重建「打开文件夹位置」的落盘文件名（消毒 + 同名去重），并尽力取原始文件 md5
+    const metaById = new Map();
+    const seen = new Map();
+    for (const asset of assets) {
+      let expected = serviceSanitizeFsName(asset.name, 180) || String(asset.id || 'asset');
+      const lower = expected.toLowerCase();
+      const count = (seen.get(lower) || 0) + 1;
+      seen.set(lower, count);
+      if (count > 1) {
+        const dot = expected.lastIndexOf('.');
+        expected = dot > 0 ? `${expected.slice(0, dot)}-${count}${expected.slice(dot)}` : `${expected}-${count}`;
+      }
+      let hash = null;
+      try {
+        const storedName = decodeURIComponent(String(asset.url).split('/').pop() || '');
+        for (const root of uploadsRoots) {
+          const abs = join(root, storedName);
+          if (existsSync(abs)) {
+            hash = md5(abs);
+            if (hash) break;
+          }
+        }
+      } catch { /* url 无法解析出文件名时按无哈希处理（退化为文件名匹配） */ }
+      metaById.set(asset.id, { asset, expectedName: expected, hash });
+    }
+
+    // 匹配：先内容 md5（可识别重命名），再文件名兜底（大小写不敏感）
+    const matched = new Map(); // folderFile -> assetId
+    const usedAssets = new Set();
+    const hashIndex = new Map();
+    for (const [id, meta] of metaById) {
+      if (!meta.hash) continue;
+      if (!hashIndex.has(meta.hash)) hashIndex.set(meta.hash, []);
+      hashIndex.get(meta.hash).push(id);
+    }
+    for (const file of folderFiles) {
+      const hash = md5(join(catDir, file));
+      if (!hash) continue;
+      const candidates = (hashIndex.get(hash) || []).filter((id) => !usedAssets.has(id));
+      if (candidates.length) {
+        usedAssets.add(candidates[0]);
+        matched.set(file, candidates[0]);
+      }
+    }
+    const nameIndex = new Map();
+    for (const [id, meta] of metaById) {
+      if (!usedAssets.has(id) && !nameIndex.has(meta.expectedName.toLowerCase())) {
+        nameIndex.set(meta.expectedName.toLowerCase(), id);
+      }
+    }
+    for (const file of folderFiles) {
+      if (matched.has(file)) continue;
+      const id = nameIndex.get(file.toLowerCase());
+      if (id) {
+        usedAssets.add(id);
+        matched.set(file, id);
+      }
+    }
+
+    // 重命名：内容对上但文件名变了 → 保留资产 id/url，更新 name/title/type 等展示字段
+    let renamed = 0;
+    const patchedById = new Map();
+    for (const [file, id] of matched) {
+      const meta = metaById.get(id);
+      if (meta.expectedName === file) continue;
+      patchedById.set(id, syncPatchAssetFromFile(meta.asset, file, readFileSync(join(catDir, file))));
+      renamed += 1;
+    }
+
+    // 新增：未匹配的文件夹文件复制进 uploads 目录并入库（新增资产排在分类头部，与 add_asset 一致）
+    const added = [];
+    for (const file of folderFiles) {
+      if (matched.has(file)) continue;
+      const bytes = readFileSync(join(catDir, file));
+      const ext = extname(file);
+      const safeBase = basename(file, ext).replace(SYNC_UNSAFE_STORED_CHARS, '_') || 'file';
+      const storedName = `${safeBase}-${randomUUID()}${ext}`;
+      mkdirSync(importDir, { recursive: true });
+      writeFileSync(join(importDir, storedName), bytes);
+      added.push(syncAssetFromFile(file, bytes, `/static/uploads/${storedName}`));
+    }
+
+    const kept = assets.filter((asset) => usedAssets.has(asset.id))
+      .map((asset) => patchedById.get(asset.id) || asset);
+    const removed = assets.length - kept.length;
+    const next = {
+      categories: lib.categories.map((c) => (c.id === categoryId
+        ? { ...c, assets: [...added, ...kept].slice(0, ASSET_MAX_PER_CATEGORY) }
+        : c)),
+    };
+    ctx.writeConfig(assetLibPath(workspaceId), next);
+    return {
+      ok: true,
+      added: added.length,
+      removed,
+      renamed,
+      unchanged: matched.size - renamed,
+      unsupported,
+      library: next,
+    };
+  },
 };
+
+// ===== 素材文件夹反向同步（sync_asset_category_from_folder 专用，自包含不 import） =====
+// 文件夹根名与 utils/asset-library.js 的 ASSET_FOLDER_ROOT 保持一致
+const ASSET_FOLDER_ROOT_NAME = '素材库';
+// 受支持扩展名 → mimeType（与 useAssetLibrary.uploadFiles 接受的类型一致：图片 + md/txt）
+const ASSET_SYNC_MIME_BY_EXT = {
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  webp: 'image/webp', svg: 'image/svg+xml', avif: 'image/avif', bmp: 'image/bmp',
+  ico: 'image/x-icon', tif: 'image/tiff', tiff: 'image/tiff',
+  md: 'text/markdown', txt: 'text/plain',
+};
+const SYNC_ILLEGAL_FS_CHARS = /[/\\:*?"<>|\u0000-\u001f]/g;
+const SYNC_UNSAFE_STORED_CHARS = /[<>:"/\\|?*\u0000-\u001F]/g;
+const syncUtf8Encoder = new TextEncoder();
+const syncUtf8Decoder = new TextDecoder();
+
+function extKeyOf(name) {
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return '';
+  return name.slice(dot + 1).toLowerCase();
+}
+
+// 与 utils/asset-library.js sanitizeFsName 语义一致（services 编译时剥 import，这里内联一份）
+function serviceSanitizeFsName(name, maxBytes) {
+  const limit = maxBytes || 180;
+  let value = String(name ?? '').replace(SYNC_ILLEGAL_FS_CHARS, '_').trim();
+  value = value.replace(/^[.\s]+/, '').replace(/[.\s]+$/, '');
+  if (!value) return '';
+  const bytes = syncUtf8Encoder.encode(value);
+  if (bytes.length > limit) {
+    let cut = limit;
+    while (cut > 0 && (bytes[cut] & 0xc0) === 0x80) cut--;
+    value = syncUtf8Decoder.decode(bytes.subarray(0, cut));
+  }
+  return value;
+}
+
+// 由文件夹文件构造新资产记录（字段结构与 useAssetLibrary.uploadFiles 生成的资产一致）
+function syncAssetFromFile(fileName, bytes, url) {
+  const key = extKeyOf(fileName);
+  const isText = key === 'md' || key === 'txt';
+  const dot = fileName.lastIndexOf('.');
+  return {
+    id: `ast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    url,
+    type: isText ? 'text' : 'image',
+    mimeType: ASSET_SYNC_MIME_BY_EXT[key],
+    name: fileName,
+    ...(dot > 0 ? { title: fileName.slice(0, dot) } : {}),
+    ...(isText ? { text: bytes.toString('utf8') } : {}),
+    size: bytes.length,
+    uploadedAt: Date.now(),
+  };
+}
+
+// 重命名补丁：保留资产 id/url 等身份字段，展示字段按新文件名重算
+function syncPatchAssetFromFile(asset, fileName, bytes) {
+  const key = extKeyOf(fileName);
+  const isText = key === 'md' || key === 'txt';
+  const dot = fileName.lastIndexOf('.');
+  const next = {
+    ...asset,
+    name: fileName,
+    type: isText ? 'text' : 'image',
+    mimeType: ASSET_SYNC_MIME_BY_EXT[key] || asset.mimeType,
+    ...(dot > 0 ? { title: fileName.slice(0, dot) } : {}),
+    size: bytes.length,
+  };
+  if (isText) next.text = bytes.toString('utf8');
+  else delete next.text;
+  return next;
+}
+
+// uploads 根目录解析：
+// - dataDir 根（<dataDir>/public/uploads，/static 第二个挂载点，作为新文件写入目标）；
+// - 运行时 public 根（/api/upload 实际落盘处，从进程入口/工作目录向上探测 flow-spaces 检出），只读用于哈希；
+// - FLOW_SPACES_ASSET_UPLOADS_ROOT 显式指定时置于首位（测试/运维注入）。
+function resolveSyncUploadsRoots({ existsSync, join, resolve, dirname, homedir }) {
+  const dataDir = resolve(process.env.FLOW_SPACES_DATA_DIR || process.env.AGENT_SPACES_DATA_DIR
+    || join(homedir(), '.flow-spaces-data'));
+  const roots = [join(dataDir, 'public', 'uploads')];
+  const seen = new Set(roots.map(String));
+  const prefixes = [];
+  const startPoints = [];
+  if (process.argv?.[1]) startPoints.push(dirname(resolve(process.argv[1])));
+  startPoints.push(process.cwd());
+  for (const start of startPoints) {
+    let current = resolve(start);
+    for (let i = 0; i < 6 && current; i++) {
+      prefixes.push(current);
+      const parent = dirname(current);
+      if (parent === current) break;
+      current = parent;
+    }
+  }
+  for (const prefix of prefixes) {
+    for (const rel of ['packages/server/public/uploads', 'public/uploads', 'dist/public/uploads']) {
+      const candidate = join(prefix, rel);
+      if (existsSync(candidate) && !seen.has(String(candidate))) {
+        seen.add(String(candidate));
+        roots.push(candidate);
+      }
+    }
+  }
+  if (process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT) {
+    const override = resolve(process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT);
+    if (existsSync(override) && !seen.has(String(override))) {
+      seen.add(String(override));
+      roots.unshift(override);
+    }
+  }
+  return roots;
+}
 
 function isViewport(viewport) {
   return Boolean(viewport)

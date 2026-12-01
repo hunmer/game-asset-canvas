@@ -149,7 +149,8 @@
   <main id="viewport" class="flex-1 relative overflow-hidden workspace-grid cursor-default">
     <!-- 可缩放平移的画板容器 -->
     <div id="artboard-wrapper" class="absolute top-0 left-0 origin-top-left will-change-transform">
-      <div id="artboard" class="relative bg-white artboard-shadow rounded-[2px]">
+      <!-- 不加 bg-white：背景色由 applyCanvasTransform 写入的内联 style 决定（画布背景色），暗色主题下的 .bg-white 覆盖会把它冲掉 -->
+      <div id="artboard" class="relative artboard-shadow rounded-[2px]">
         <!-- 主矢量 SVG 渲染层 -->
         <svg id="artboard-svg" xmlns="http://www.w3.org/2000/svg" class="block w-full h-full overflow-visible">
           <defs id="svg-defs"></defs>
@@ -447,6 +448,25 @@
   </div>
 </div>
 
+<!-- 页面预设预览弹窗：离屏渲染模板整页，只读查看 -->
+<div id="modal-preset-preview" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] p-4 flex flex-col">
+    <div class="flex items-start justify-between mb-3 shrink-0">
+      <div class="min-w-0">
+        <h3 id="preset-preview-title" class="text-sm font-semibold text-gray-800">预览</h3>
+        <p id="preset-preview-meta" class="text-xs text-gray-400 mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 ml-4">
+        <button id="preset-preview-use" class="px-3 h-8 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition">使用此模板新建页面</button>
+        <button id="close-preset-preview" class="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-500" title="关闭（Esc）">✕</button>
+      </div>
+    </div>
+    <div class="flex-1 min-h-0 flex items-center justify-center rounded-xl border border-gray-200 bg-gray-100 p-3 overflow-hidden">
+      <div id="preset-preview-stage" class="w-full h-full flex items-center justify-center min-h-0"></div>
+    </div>
+  </div>
+</div>
+
 <!-- 生成 UI 图选项弹窗：是否带 UI 标注 / 是否导入详细布局信息 -->
 <div id="modal-gen-opts" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 flex flex-col">
@@ -517,6 +537,7 @@
   <script src="js/11-export.js"></script>
   <script src="js/12-toolbar.js"></script>
   <script src="js/13a-pages.js"></script>
+  <script src="js/13a2-srpg-presets.js"></script>
   <script src="js/13b-pages.js"></script>
   <script src="js/13c-pages.js"></script>
   <script src="js/14-groups.js"></script>

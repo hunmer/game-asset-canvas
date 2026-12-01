@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dropzone, FileUpload, ScrollArea, setCanvasImageDragData,
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
-  Plus, Trash2, Loader2, Pencil, Check, CopyPlus, Boxes, Users, ImageOff, UploadCloud, toast,
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
+  Plus, Trash2, Loader2, Pencil, Check, CopyPlus, Boxes, Users, ImageOff, UploadCloud, MoreVertical, FolderOpen, RefreshCw, toast,
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@flow-spaces/ui';
 import useAssetLibrary from '../hooks/useAssetLibrary';
@@ -54,6 +54,7 @@ export default function AssetLibrary({ workspaceId, picker, multi, onSelectionCh
   const {
     categories, createCategory, renameCategory, deleteCategory,
     removeAsset, updateAsset, moveAsset, uploadFiles, uploadingCount, applyCategoryPreset,
+    openCategoryFolder, folderSyncing, syncCategoryFolder,
   } = useAssetLibrary(workspaceId);
   // 角色库（与分镜角色库同源，workspaces/<id>/storyboard-characters.json）：供「角色」特殊分类卡复用
   const characterLibrary = useCharacterLibrary(workspaceId);
@@ -139,6 +140,50 @@ export default function AssetLibrary({ workspaceId, picker, multi, onSelectionCh
     setNewName('');
     setCreating(false);
   }, [newName, createCategory]);
+
+  // 打开分类文件夹位置：把分类素材（增量）复制到工作区目录 素材库/<分类名>/ 并在文件管理器定位。
+  // 复制/探测逻辑在 useAssetLibrary.openCategoryFolder，这里只负责 toast 反馈。
+  const handleOpenFolder = useCallback(async (cat) => {
+    try {
+      const result = await openCategoryFolder(cat);
+      if (result?.empty) {
+        toast.success(`「${cat.name}」暂无素材，未生成文件夹`);
+        return;
+      }
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
+      const parts = [];
+      if (result.copied) parts.push(`复制 ${result.copied} 个`);
+      if (result.skipped) parts.push(`已存在 ${result.skipped} 个`);
+      if (result.failed) parts.push(`失败 ${result.failed} 个`);
+      toast.success(`已打开「${cat.name}」文件夹${parts.length ? `（${parts.join('，')}）` : ''}`);
+    } catch (error) {
+      toast.error(`打开文件夹失败：${error?.message || error}`);
+    }
+  }, [openCategoryFolder]);
+
+  // 同步文件夹更改到分类数据：以 素材库/<分类名>/ 文件夹为准增删改分类资产（服务端执行）。
+  // 匹配/导入逻辑在 useAssetLibrary.syncCategoryFolder，这里只负责 toast 反馈。
+  const handleSyncFolder = useCallback(async (cat) => {
+    try {
+      const res = await syncCategoryFolder(cat);
+      if (res?.error) {
+        toast.error(res.error);
+        return;
+      }
+      const parts = [];
+      if (res.added) parts.push(`新增 ${res.added}`);
+      if (res.removed) parts.push(`删除 ${res.removed}`);
+      if (res.renamed) parts.push(`重命名 ${res.renamed}`);
+      if (res.unsupported) parts.push(`跳过不支持文件 ${res.unsupported}`);
+      if (parts.length === 0) toast.success(`「${cat.name}」已与文件夹一致`);
+      else toast.success(`已同步「${cat.name}」：${parts.join('，')}`);
+    } catch (error) {
+      toast.error(`同步失败：${error?.message || error}`);
+    }
+  }, [syncCategoryFolder]);
 
   return (
     <div className="flex h-full flex-col">
@@ -239,6 +284,9 @@ export default function AssetLibrary({ workspaceId, picker, multi, onSelectionCh
               onUpdateAsset={!isPicker ? (assetId, patch) => updateAsset(cat.id, assetId, patch) : undefined}
               onMoveAsset={!isPicker ? (fromCatId, assetId) => moveAsset(fromCatId, assetId, cat.id) : undefined}
               onInsertImagesToCanvas={!isPicker ? onInsertImagesToCanvas : undefined}
+              onOpenFolder={!isPicker ? () => handleOpenFolder(cat) : undefined}
+              onSyncFolder={!isPicker ? () => handleSyncFolder(cat) : undefined}
+              folderSync={folderSyncing[cat.id]}
             />
             )
           ))}
@@ -367,6 +415,7 @@ function CategoryCard({
   onToggleGroup, onToggleAsset,
   onUploadFiles, onRename, onDelete, onRemoveAsset, onUpdateAsset, onMoveAsset,
   onInsertImagesToCanvas,
+  onOpenFolder, onSyncFolder, folderSync,
 }) {
   const assets = category.assets || [];
   const imageAssets = assets.filter((asset) => getAssetType(asset) === 'image');
@@ -577,6 +626,58 @@ function CategoryCard({
               >
                 <Trash2 className="h-3 w-3" />
               </button>
+              {onOpenFolder && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <button
+                        type="button"
+                        disabled={!!folderSync}
+                        className="rounded p-1 text-muted-foreground transition hover:text-primary disabled:cursor-default disabled:opacity-60"
+                        onClick={(e) => e.stopPropagation()}
+                        title={folderSync
+                          ? (folderSync.mode === 'sync' ? '正在同步文件夹' : `正在同步素材 ${folderSync.done}/${folderSync.total}`)
+                          : '更多操作'}
+                      />
+                    }
+                  >
+                    {folderSync ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <MoreVertical className="h-3 w-3" />
+                    )}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem
+                      disabled={!!folderSync}
+                      onClick={() => { if (!folderSync) onOpenFolder(); }}
+                    >
+                      {folderSync && folderSync.mode !== 'sync' ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <FolderOpen className="h-3.5 w-3.5" />
+                      )}
+                      <span>{folderSync && folderSync.mode !== 'sync' ? `同步中 ${folderSync.done}/${folderSync.total}` : '打开文件夹位置'}</span>
+                    </DropdownMenuItem>
+                    {onSyncFolder && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          disabled={!!folderSync}
+                          onClick={() => { if (!folderSync) onSyncFolder(); }}
+                        >
+                          {folderSync?.mode === 'sync' ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <RefreshCw className="h-3.5 w-3.5" />
+                          )}
+                          <span>{folderSync?.mode === 'sync' ? '同步中…' : '同步文件夹更改'}</span>
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </>
           )}
         </>

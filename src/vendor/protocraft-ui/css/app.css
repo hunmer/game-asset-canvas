@@ -101,7 +101,7 @@
 
   /* ==========================================================================
      暗色主题（html.dark）：覆盖外壳常用 Tailwind 工具类；
-     画板 #artboard 与图片查看区域保持白底，不影响原型渲染与 PNG 导出。
+     画板 #artboard 背景跟随「画布背景色」内联样式（不强制白底）；图片查看区域保持白底，不影响原型渲染与 PNG 导出。
      ========================================================================== */
   html.dark body {
     background-color: #0b1220;
@@ -120,6 +120,8 @@
   html.dark .text-gray-900, html.dark .text-gray-800 { color: #e5eaf3 !important; }
   html.dark .text-gray-700 { color: #c7d0de !important; }
   html.dark .text-gray-600 { color: #9aa6b8 !important; }
+  /* 新建页面弹窗：预设分组标题 */
+  html.dark .preset-group-title { color: #e5eaf3 !important; }
   html.dark .text-gray-500 { color: #8792a6 !important; }
   html.dark .text-gray-400 { color: #6b7689 !important; }
 
@@ -131,8 +133,10 @@
     color: #e2e8f0;
   }
 
-  /* 画板与图片展示区豁免：原型内容必须保持白底 */
-  html.dark #artboard { background-color: #ffffff !important; }
+  /* 画板：背景色由 JS 内联 style（state.canvasBg）控制，暗色主题不得用 !important 覆盖，
+     否则「画布背景色」在暗色模式下永远显示白色。这里只给无内联时的默认白底。 */
+  #artboard { background-color: #ffffff; }
+  /* 图片对比/查看区豁免：原型内容必须保持白底 */
   html.dark #compare-frame { background-color: #ffffff !important; }
   html.dark #ui-image-viewer-img { background-color: #ffffff !important; }
 

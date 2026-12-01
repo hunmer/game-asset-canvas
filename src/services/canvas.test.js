@@ -271,3 +271,131 @@ test('save_canvas preserves client mutation identity for exact echo suppression'
   } }, ctx);
   assert.equal(ctx.configs.get(canvasPath).clientMutationId, 'client-1-save-2');
 });
+
+// ===== sync_asset_category_from_folder（文件夹 → 分类反向同步）=====
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+function syncEnv(t) {
+  const prevData = process.env.FLOW_SPACES_DATA_DIR;
+  const prevRoot = process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT;
+  const dir = mkdtempSync(join(tmpdir(), 'asset-folder-sync-'));
+  const wsBase = join(dir, 'ws');
+  const uploads = join(dir, 'uploads');
+  mkdirSync(uploads, { recursive: true });
+  // dataDir 指向临时目录防误写用户家目录；显式 uploads 根保证探测结果可预期
+  process.env.FLOW_SPACES_DATA_DIR = dir;
+  process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT = uploads;
+  t.after(() => {
+    if (prevData === undefined) delete process.env.FLOW_SPACES_DATA_DIR;
+    else process.env.FLOW_SPACES_DATA_DIR = prevData;
+    if (prevRoot === undefined) delete process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT;
+    else process.env.FLOW_SPACES_ASSET_UPLOADS_ROOT = prevRoot;
+    rmSync(dir, { recursive: true, force: true });
+  });
+  return { dir, wsBase, uploads, ctx: { ...createContext(), projectDir: dir } };
+}
+
+function syncSetup(env, assets, folderFiles) {
+  const ctx = env.ctx;
+  ctx.configs.set('workspaces.json', { workspaces: [{ id: 'ws-sync', directory: env.wsBase }] });
+  ctx.configs.set('workspaces/ws-sync/asset-library.json', {
+    categories: [{ id: 'cat-1', name: 'UI', createdAt: 1, assets }],
+  });
+  const catDir = join(env.wsBase, '素材库', 'UI');
+  mkdirSync(catDir, { recursive: true });
+  for (const [name, bytes] of folderFiles) writeFileSync(join(catDir, name), bytes);
+  return catDir;
+}
+
+test('sync adds new folder files and keeps name-matched assets (no physical original)', async (t) => {
+  const env = syncEnv(t);
+  const catDir = syncSetup(env,
+    [{ id: 'ast-1', url: '/static/uploads/a-src.png', name: 'a.png', type: 'image', size: 3, uploadedAt: 1 }],
+    [['a.png', 'AAA'], ['b.png', 'BBB']]);
+  const res = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, env.ctx);
+  assert.equal(res.ok, true);
+  assert.equal(res.added, 1);
+  assert.equal(res.removed, 0);
+  assert.equal(res.unchanged, 1);
+  const assets = env.ctx.configs.get('workspaces/ws-sync/asset-library.json').categories[0].assets;
+  assert.equal(assets.length, 2);
+  const addedAsset = assets.find((a) => a.name === 'b.png');
+  assert.ok(addedAsset);
+  assert.match(addedAsset.url, /^\/static\/uploads\/b-[0-9a-f-]+\.png$/);
+  assert.equal(addedAsset.type, 'image');
+  assert.equal(addedAsset.mimeType, 'image/png');
+  assert.equal(addedAsset.title, 'b');
+  // 新增资产已复制进 uploads 目录且字节一致
+  const stored = addedAsset.url.split('/').pop();
+  assert.equal(readFileSync(join(env.uploads, stored)).toString(), 'BBB');
+  // 文件名匹配的旧资产原样保留
+  assert.equal(assets.find((a) => a.id === 'ast-1').url, '/static/uploads/a-src.png');
+});
+
+test('sync removes assets whose folder files are gone, and empty folder is rejected', async (t) => {
+  const env = syncEnv(t);
+  syncSetup(env, [
+    { id: 'ast-1', url: '/static/uploads/a-src.png', name: 'a.png', type: 'image', size: 3, uploadedAt: 1 },
+    { id: 'ast-2', url: '/static/uploads/b-src.png', name: 'b.png', type: 'image', size: 3, uploadedAt: 1 },
+  ], [['a.png', 'AAA']]);
+  const res = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, env.ctx);
+  assert.equal(res.ok, true);
+  assert.equal(res.removed, 1);
+  assert.equal(res.unchanged, 1);
+  const assets = env.ctx.configs.get('workspaces/ws-sync/asset-library.json').categories[0].assets;
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].id, 'ast-1');
+
+  // 空文件夹 + 存量资产 → 拒绝同步（防误清空）
+  rmSync(join(env.wsBase, '素材库', 'UI', 'a.png'));
+  const guard = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, env.ctx);
+  assert.equal(guard.ok, false);
+  assert.match(guard.error, /为空/);
+});
+
+test('sync detects rename by content hash and keeps asset identity', async (t) => {
+  const env = syncEnv(t);
+  // 原始上传文件可读（在 uploads 根里）→ 哈希匹配可识别重命名
+  writeFileSync(join(env.uploads, 'a-src.png'), 'AAA');
+  syncSetup(env, [{ id: 'ast-1', url: '/static/uploads/a-src.png', name: 'a.png', type: 'image', size: 3, uploadedAt: 1 }],
+    [['烈焰剑.png', 'AAA']]);
+  const res = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, env.ctx);
+  assert.equal(res.ok, true);
+  assert.equal(res.renamed, 1);
+  assert.equal(res.added, 0);
+  assert.equal(res.removed, 0);
+  const [asset] = env.ctx.configs.get('workspaces/ws-sync/asset-library.json').categories[0].assets;
+  assert.equal(asset.id, 'ast-1'); // 身份保留
+  assert.equal(asset.url, '/static/uploads/a-src.png'); // url 不变
+  assert.equal(asset.name, '烈焰剑.png');
+  assert.equal(asset.title, '烈焰剑');
+});
+
+test('sync imports text files with text field and skips unsupported extensions', async (t) => {
+  const env = syncEnv(t);
+  syncSetup(env, [], [['设定.md', '# 世界观'], ['pack.zip', 'ZIP!']]);
+  const res = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, env.ctx);
+  assert.equal(res.ok, true);
+  assert.equal(res.added, 1);
+  assert.equal(res.unsupported, 1);
+  const [asset] = env.ctx.configs.get('workspaces/ws-sync/asset-library.json').categories[0].assets;
+  assert.equal(asset.type, 'text');
+  assert.equal(asset.mimeType, 'text/markdown');
+  assert.equal(asset.text, '# 世界观');
+  assert.equal(asset.title, '设定');
+});
+
+test('sync fails when the category folder does not exist yet', async (t) => {
+  const env = syncEnv(t);
+  const ctx = env.ctx;
+  ctx.configs.set('workspaces.json', { workspaces: [{ id: 'ws-sync', directory: env.wsBase }] });
+  ctx.configs.set('workspaces/ws-sync/asset-library.json', {
+    categories: [{ id: 'cat-1', name: 'UI', createdAt: 1, assets: [] }],
+  });
+  const res = await canvasService.sync_asset_category_from_folder({ workspaceId: 'ws-sync', categoryId: 'cat-1' }, ctx);
+  assert.equal(res.ok, false);
+  assert.match(res.error, /不存在/);
+  assert.ok(!existsSync(join(env.wsBase, '素材库')));
+});
