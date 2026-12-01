@@ -3,9 +3,11 @@ import test from 'node:test';
 import { retainHiddenFrameEditorAssets } from './frame-editor-inputs.js';
 import {
   extractFrameEditorVideo,
+  loadFrameEditorState,
   persistFrameEditorSnapshot,
   resolveFrameEditorSnapshot,
   saveFrameEditorBlob,
+  storeFrameEditorState,
 } from './frame-editor-storage.js';
 
 const origin = 'http://localhost:3000';
@@ -77,6 +79,63 @@ test('persists a local video through the MiniApp file API', async () => {
   }, blob, 'video.mp4');
   assert.match(written, /^frame-editor\/[^/]+-video\.mp4$/);
   assert.deepEqual(result, { dataPath: written });
+});
+
+test('keeps small workspaces inline and saves large snapshots behind a private MiniApp URL', async (t) => {
+  const workspace = { version: 1, activeAssetId: 'video', importedInputs: [], assets: [] };
+  assert.equal(await storeFrameEditorState({}, workspace), workspace);
+
+  const large = {
+    ...workspace,
+    assets: [{
+      id: 'video',
+      frames: Array.from({ length: 1000 }, (_, i) => ({
+        uid: String(i),
+        original: { dataPath: `video-frames/session/frame-${i}.png` },
+        selected: i % 2 === 0,
+      })),
+    }],
+  };
+  const saveDataFile = t.mock.fn(async (path, json) => {
+    assert.match(path, /^frame-editor\/snapshots\/.+\.json$/);
+    assert.deepEqual(JSON.parse(json), large);
+    return { ok: true };
+  });
+  const saved = await storeFrameEditorState({ ...host, saveDataFile }, large);
+  assert.match(saved.snapshotUrl, /^\/api\/mini-apps\/test\/data\/content\?path=/);
+  assert.doesNotMatch(saved.snapshotUrl, /token/);
+  assert.ok(Buffer.byteLength(JSON.stringify(saved)) <= 16 * 1024);
+  assert.ok(saved.assets[0].frames.length > 0);
+  assert.ok(saved.assets[0].frames.length < large.assets[0].frames.length);
+
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, origin + saved.snapshotUrl);
+    assert.equal(options.headers.Authorization, 'Bearer current');
+    return Response.json({ content: JSON.stringify(large) });
+  });
+  assert.deepEqual(await loadFrameEditorState(host, saved), { snapshot: large, usedFallback: false });
+  assert.equal(await storeFrameEditorState({ ...host, saveDataFile }, large, saved, large), saved);
+  assert.equal(saveDataFile.mock.callCount(), 1);
+});
+
+test('falls back to the node assets on fetch, HTTP or snapshot format failures', async (t) => {
+  const inline = { version: 1, assets: [{ id: 'video', frames: [] }] };
+  const state = { ...inline, snapshotUrl: 'https://snapshot.example/editor.json' };
+  const responses = [
+    () => { throw new Error('offline'); },
+    () => new Response(null, { status: 404 }),
+    () => Response.json({ version: 1, assets: [{}] }),
+    () => new Response('invalid JSON'),
+  ];
+  const fetch = t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    assert.equal(options.headers, undefined);
+    return responses.shift()();
+  });
+  assert.deepEqual(await loadFrameEditorState(host, inline), { snapshot: inline, usedFallback: false });
+  assert.equal(fetch.mock.callCount(), 0);
+  for (let i = 0; i < 4; i++) {
+    assert.deepEqual(await loadFrameEditorState(host, state), { snapshot: inline, usedFallback: true });
+  }
 });
 
 test('passes the time range and exact count to FFmpeg, then resolves MiniApp URLs with the current token', async () => {

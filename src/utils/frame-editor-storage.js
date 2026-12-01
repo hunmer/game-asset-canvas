@@ -1,5 +1,8 @@
 const DATA_FILE_LIMIT = 32 * 1024 * 1024;
 const DATA_MEDIA_EXTENSION = /\.(png|jpe?g|gif|webp|svg|bmp|ico|mp4|webm|mov|m4v)$/i;
+const SNAPSHOT_INLINE_LIMIT = 64 * 1024;
+const SNAPSHOT_FALLBACK_LIMIT = 16 * 1024;
+const utf8 = new TextEncoder();
 
 function relativeDataPath(path) {
   return path && !/^[\\/]|[\\:]|(?:^|\/)\.\.(?:\/|$)/.test(path) ? path : null;
@@ -94,6 +97,83 @@ export async function persistFrameEditorSnapshot(host, snapshot, onSave) {
     }
     return httpUrl ? { httpUrl } : {};
   });
+}
+
+function snapshotContentUrl(host, dataPath) {
+  if (!host?.dataFileUrl) return null;
+  const url = new URL(host.dataFileUrl(dataPath), window.location.origin);
+  url.pathname = url.pathname.replace(/\/data\/file$/, '/data/content');
+  return url;
+}
+
+function snapshotFallback(snapshot, snapshotUrl) {
+  const fallback = {
+    version: snapshot.version,
+    activeAssetId: snapshot.activeAssetId,
+    importedInputs: [],
+    assets: [],
+    snapshotUrl,
+  };
+  let remaining = SNAPSHOT_FALLBACK_LIMIT - utf8.encode(JSON.stringify(fallback)).length;
+  for (const asset of snapshot.assets) {
+    const entry = { ...asset, frames: [] };
+    const metadataSize = utf8.encode(JSON.stringify(entry)).length + 1;
+    if (metadataSize > remaining) continue;
+    let assetBudget = remaining - metadataSize;
+    for (const frame of asset.frames) {
+      const frameSize = utf8.encode(JSON.stringify(frame)).length + 1;
+      if (frameSize > assetBudget) break;
+      assetBudget -= frameSize;
+      entry.frames.push(frame);
+    }
+    if (asset.frames.length && !entry.frames.length) continue;
+    remaining = assetBudget;
+    fallback.assets.push(entry);
+  }
+  return fallback;
+}
+
+export async function storeFrameEditorState(host, snapshot, previousState, previousSnapshot) {
+  const json = JSON.stringify(snapshot);
+  if (utf8.encode(json).length <= SNAPSHOT_INLINE_LIMIT) return snapshot;
+  if (previousState?.snapshotUrl && previousSnapshot && json === JSON.stringify(previousSnapshot)) {
+    return previousState;
+  }
+
+  const path = `frame-editor/snapshots/${crypto.randomUUID()}.json`;
+  const url = snapshotContentUrl(host, path);
+  if (!url || !host.saveDataFile) throw new Error('宿主快照存储不可用');
+  const result = await host.saveDataFile(path, json);
+  if (!result?.ok) throw new Error(result?.error || '保存帧编辑器快照失败');
+  url.searchParams.delete('token');
+  return snapshotFallback(snapshot, url.pathname + url.search);
+}
+
+export async function loadFrameEditorState(host, state) {
+  if (!state?.snapshotUrl) return { snapshot: state, usedFallback: false };
+  const { snapshotUrl, ...inline } = state;
+  try {
+    const content = snapshotContentUrl(host, '');
+    const url = new URL(snapshotUrl, content?.origin ?? window.location.origin);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('快照链接无效');
+    const projectFile = content && url.origin === content.origin && url.pathname === content.pathname;
+    const token = projectFile ? content.searchParams.get('token') : null;
+    const response = await fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`读取快照失败（HTTP ${response.status}）`);
+    const data = await response.json();
+    const snapshot = projectFile && typeof data?.content === 'string' ? JSON.parse(data.content) : data;
+    if (snapshot?.version !== 1 || !Array.isArray(snapshot.assets)
+      || !snapshot.assets.every((asset) => Array.isArray(asset?.frames))) {
+      throw new Error('快照格式无效');
+    }
+    return { snapshot, usedFallback: false };
+  } catch (error) {
+    if (!Array.isArray(inline.assets)) throw error;
+    return { snapshot: inline, usedFallback: true };
+  }
 }
 
 export async function extractFrameEditorVideo(host, { source, name, start, end, count, fps }, signal) {

@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "09695fdec879dac7877ee019cec0e445",
+  "md5": "26b55b2f1f096e9369536420c46a8436",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "cb04ffddfa9c5f2ee3efcbd480a20712"
+      "md5": "b230e94352b8252f8187a2c4c57d3265"
     },
     {
       "path": "src/api/assets.js",
@@ -566,7 +566,7 @@
     },
     {
       "path": "src/components/FrameEditorDialog.jsx",
-      "md5": "86cfe645088c8429a33bb2d99a902b8c"
+      "md5": "0df9c6ae6de5f03321b5071a86c84ff1"
     },
     {
       "path": "src/components/FrameSequencePlayer.jsx",
@@ -1486,11 +1486,11 @@
     },
     {
       "path": "src/utils/frame-editor-storage.js",
-      "md5": "1a4e5c2acd8a8bd2c45287cefdfe27e6"
+      "md5": "eb8c4462e0a99b6035b345f68466f114"
     },
     {
       "path": "src/utils/frame-editor-storage.test.js",
-      "md5": "8549308d628555d5aefa90c26e403989"
+      "md5": "340e6eee5cb7fc1a74372bc7cfa32b62"
     },
     {
       "path": "src/utils/gallery-libraries.js",

@@ -3,9 +3,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/u
 import { getInputName, projectFrameEditorState, retainHiddenFrameEditorAssets } from '../utils/frame-editor-inputs';
 import {
   extractFrameEditorVideo,
+  loadFrameEditorState,
   persistFrameEditorSnapshot,
   resolveFrameEditorSnapshot,
   saveFrameEditorBlob,
+  storeFrameEditorState,
 } from '../utils/frame-editor-storage';
 
 /**
@@ -16,8 +18,8 @@ import {
  *   - iframe→父 `framestudio:ready`：
  *       FrameStudio 挂载完成后通知宿主。
  *   - 父→iframe `framestudio:restore-state`：
- *       payload = { snapshot }（节点 data.editorState）；ready 后优先恢复上次
- *       保存的工作区，iframe 恢复完成回执 `framestudio:state-restored`。
+ *       payload = { snapshot }；宿主从节点 data.editorState 读取内联快照或快照 URL，
+ *       iframe 恢复完成回执 `framestudio:state-restored`。
  *   - 父→iframe `framestudio:import-from-node`：
  *       payload = { files: [{ name, url }] }（http URL，iframe 同源 fetch 成 File），
  *       把「尚未注入过」的上游连线输入导入为编辑素材（快照 importedInputs 去重）。
@@ -65,6 +67,7 @@ export default function FrameEditorDialog({
   const pendingInputRef = useRef(null);
   const readyRef = useRef(false);
   const restoreBlockedRef = useRef(false);
+  const loadedSnapshotRef = useRef(null);
   const videoJobsRef = useRef(new Map());
   const hiddenAssetsRef = useRef([]);
   const persistingRef = useRef(false);
@@ -172,21 +175,30 @@ export default function FrameEditorDialog({
         window.location.origin,
       );
     }
-    const files = pendingInputRef.current;
-    const { snapshot, hiddenAssets } = projectFrameEditorState(
-      editorStateRef.current,
-      files.map(({ url }) => url),
-    );
-    hiddenAssetsRef.current = hiddenAssets;
-    if (!Array.isArray(snapshot?.assets) || (!snapshot.assets.length && !hiddenAssets.length && !snapshot.importedInputs?.length)) {
-      sendInputsToIframe(win, files, snapshot?.importedInputs);
-      return;
-    }
-    // 先恢复快照（iframe 回执 state-restored），再注入尚未导入过的上游输入，
-    // 避免恢复 setAssets 覆盖并发 import 的新素材。
-    setStatusMsg('正在恢复编辑状态…');
     restoreBlockedRef.current = true;
+    setStatusMsg('正在恢复编辑状态…');
     try {
+      const savedState = editorStateRef.current;
+      const { snapshot: saved, usedFallback } = await loadFrameEditorState(host, savedState);
+      if (iframeRef.current?.contentWindow !== win) return;
+      if (usedFallback) {
+        setLoadError('完整快照读取失败，当前显示节点中的备用素材，自动保存已暂停。重新打开可重试。');
+      } else if (savedState?.snapshotUrl) {
+        loadedSnapshotRef.current = saved;
+      }
+
+      const files = pendingInputRef.current;
+      const { snapshot, hiddenAssets } = projectFrameEditorState(saved, files.map(({ url }) => url));
+      hiddenAssetsRef.current = hiddenAssets;
+      if (!Array.isArray(snapshot?.assets)
+        || (!snapshot.assets.length && !hiddenAssets.length && !snapshot.importedInputs?.length)) {
+        setStatusMsg('');
+        restoreBlockedRef.current = usedFallback;
+        if (!usedFallback) sendInputsToIframe(win, files, snapshot?.importedInputs);
+        return;
+      }
+
+      // 恢复完成后再注入新输入，避免恢复流程覆盖新导入的素材。
       const resolved = await resolveFrameEditorSnapshot(host, snapshot);
       if (iframeRef.current?.contentWindow !== win) return;
       const restored = new Promise((resolve) => {
@@ -199,8 +211,8 @@ export default function FrameEditorDialog({
       const result = await restored;
       if (iframeRef.current?.contentWindow !== win) return;
       if (result?.error) throw new Error(result.error);
-      restoreBlockedRef.current = false;
-      sendInputsToIframe(win, files, snapshot.importedInputs);
+      restoreBlockedRef.current = usedFallback;
+      if (!usedFallback) sendInputsToIframe(win, files, snapshot.importedInputs);
     } catch (error) {
       setStatusMsg('');
       setLoadError(`无法恢复帧编辑器：${error.message}`);
@@ -243,7 +255,8 @@ export default function FrameEditorDialog({
           setStatusMsg(`正在保存编辑器文件 ${++savedFiles}…`);
           return saveFrameEditorBlob(host, blob, name);
         });
-        onPersistStateRef.current?.(saved);
+        const state = await storeFrameEditorState(host, saved, editorStateRef.current, loadedSnapshotRef.current);
+        onPersistStateRef.current?.(state);
       } catch (err) {
         console.error('[frame-editor-parent] persist state failed:', err);
         setLoadError(`编辑状态保存失败：${err?.message || String(err)}（节点保留上次保存的状态）`);
@@ -262,6 +275,7 @@ export default function FrameEditorDialog({
     if (open) {
       readyRef.current = false;
       restoreBlockedRef.current = false;
+      loadedSnapshotRef.current = null;
       hiddenAssetsRef.current = [];
       restoredResolveRef.current = null;
     }
