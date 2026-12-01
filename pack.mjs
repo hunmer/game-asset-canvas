@@ -28,8 +28,10 @@ const KEEP_FIELDS = [
 
 // ---- Folder walk（跳过运行时数据和本地依赖） ----
 // examples：上游 demo 图（gpt-anime-denoise 16MB，运行时不需要）；__pycache__/venv/outputs：Python 运行产物
-// data：运行时数据目录（src/data、根 data 205M）不进安装包；但 vendor 应用的 dist/data
-// 是随构建产物发布的静态资产（如 spine-editor 的角色库 mainData.json），必须保留。
+// data：运行时数据目录（根 data 205M）不进安装包；src/data 顶层目录放行遍历——其中
+// prompt-defaults.json（默认提示词库）随仓库预置需进清单，但仅收录 git 跟踪的文件
+// （publishedSrc 守门），其余本地材料自动排除。vendor 应用的 dist/data 是随构建产物
+// 发布的静态资产（如 spine-editor 的角色库 mainData.json），必须保留。
 const SKIP_NAMES = new Set(['node_modules', '.git', '.DS_Store', 'spritesheets', 'data', 'configs', 'tmp', 'app.zip', 'app.json', 'files.json', 'examples', '__pycache__', 'venv', 'outputs']);
 // 按相对路径精确跳过的运行时目录（walk 从 src/ 起，不带 src/ 前缀；不误伤 director-desk-web/models 等静态资产）
 const SKIP_DIR_PATHS = new Set(['vendor/gpt-anime-denoise/models']);
@@ -38,7 +40,10 @@ function walkFiles(root) {
   (function walk(dir, prefix) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const isPublishedVendorData = entry.isDirectory() && entry.name === 'data' && /^vendor\/[^/]+\/dist\//.test(`${prefix}/`);
-      if (SKIP_NAMES.has(entry.name) && !isPublishedVendorData) continue;
+      // src/data 顶层目录放行遍历（walk 从 src/ 起步，prefix === '' 即 src/data）：
+      // 默认提示词库 data/prompt-defaults.json 随仓库预置，需进安装清单。
+      const isSrcDefaultsData = entry.isDirectory() && entry.name === 'data' && prefix === '';
+      if (SKIP_NAMES.has(entry.name) && !isPublishedVendorData && !isSrcDefaultsData) continue;
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
       if (entry.isDirectory() && SKIP_DIR_PATHS.has(rel)) continue;
       const full = join(dir, entry.name);

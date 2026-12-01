@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "914148fac441525f62ba6e48f8e881c5",
+  "md5": "46e9eab9675307b605e2acdce99c029f",
   "files": [
     {
       "path": "manifest.json",
@@ -1095,6 +1095,10 @@
     {
       "path": "src/context/ImageSelectionContext.js",
       "md5": "884eab8f4823e70e702d7bcb43018fc5"
+    },
+    {
+      "path": "src/data/prompt-defaults.json",
+      "md5": "bbc0a48b7a5e978f9ef37e4f7ab0bc82"
     },
     {
       "path": "src/handoff.md",

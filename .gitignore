@@ -1,5 +1,5 @@
-# runtime data
-data/
+# runtime data（仅锚定仓库根；src/data/prompt-defaults.json 是随仓库预置的默认提示词库，需入 git）
+/data/
 configs/
 tmp/
 chat/
