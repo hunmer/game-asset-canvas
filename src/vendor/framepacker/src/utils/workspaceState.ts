@@ -9,26 +9,14 @@ import {
   VideoSourceMeta,
   WorkspaceAsset,
 } from '../types/FrameStudio';
-import { captureVideoPosterThumb, createThumbUrlFromSource, loadImageFromUrl } from './mediaEngine';
-
-/**
- * 画布节点编辑状态持久化：FrameStudio 以 iframe 形式嵌在 FrameEditorDialog
- * 中，关闭对话框即卸载、React 内存态全部丢失。本模块负责把工作区序列化为
- * 纯 JSON（blob 以 dataUrl / 宿主 httpUrl 引用表示）并在重开时恢复。
- *
- * 引用规则（与仓库「图片持久化必须走 uploadFile，不能把 dataUrl 塞进节点
- * data」的约定一致）：
- * - 序列化时 blob 原地内联为 dataUrl，由宿主在保存时统一 uploadFile 成
- *   httpUrl 后再写入节点 data；
- * - 从宿主 httpUrl 恢复出来的 blob 会被登记到 blobOrigins，再次序列化时
- *   直接复用 {httpUrl}，避免反复关闭/打开对话框造成宿主文件重复上传。
- */
+import { captureVideoPosterThumb, describeFrameImage } from './mediaEngine';
 
 export interface SerializedBlobRef {
-  /** 宿主（画布工作区）上已存在的文件 URL —— 无需再次上传。 */
   httpUrl?: string;
-  /** 内联 base64；仅存在于「宿主尚未上传」的中间快照中。 */
-  dataUrl?: string;
+  dataPath?: string;
+  dataUrl?: string | null;
+  /** 仅通过 postMessage 送给宿主，节点保存前替换为文件引用。 */
+  blob?: Blob;
 }
 
 export interface SerializedFrame {
@@ -41,23 +29,21 @@ export interface SerializedFrame {
   fileSize: number;
   selected: boolean;
   marker: FrameMarker;
-  grayscaleSig: number[];
   editParams?: FrameEditParams;
   editBrushMaskUrl?: string | null;
+  brushMask?: SerializedBlobRef | null;
   original: SerializedBlobRef;
   edited: SerializedBlobRef | null;
 }
 
 /** 视频源：blob 丢失时仅保留元信息（url 恢复为空串）。 */
-export interface SerializedVideoSource {
+export interface SerializedVideoSource extends SerializedBlobRef {
   name: string;
   size: number;
   mimeType: string;
   width: number;
   height: number;
   duration: number;
-  httpUrl?: string | null;
-  dataUrl?: string | null;
 }
 
 export interface SerializedAsset {
@@ -83,13 +69,9 @@ export interface SerializedWorkspace {
   assets: SerializedAsset[];
 }
 
-/** 本地选择的小视频源随快照内联（再大就只保元信息，不做 base64 膨胀）。 */
-export const VIDEO_SOURCE_INLINE_LIMIT_BYTES = 16 * 1024 * 1024;
-
-/** blob → 恢复时所来自的宿主 httpUrl；命中则序列化复用引用而非重新上传。 */
+/** 已落盘文件的 URL 可直接复用。 */
 const blobOrigins = new WeakMap<Blob, string>();
-/** 视频源 blob 不挂在 FrameItem 上，按 assetId 单独登记来源 httpUrl。 */
-const sourceHttpUrls = new Map<string, string>();
+const sourceHttpUrls = new WeakMap<VideoSourceMeta, string>();
 /** 宿主注入的 File → 其原始 httpUrl；视频源建资产时转入 sourceHttpUrls。 */
 const fileOrigins = new WeakMap<File, string>();
 
@@ -104,50 +86,41 @@ export function getFileOrigin(file: File): string | undefined {
 }
 
 /** 手动登记视频源的宿主 httpUrl（防止重复上传）。 */
-export function registerSourceHttpUrl(assetId: string, httpUrl: string): void {
-  sourceHttpUrls.set(assetId, httpUrl);
+export function registerSourceHttpUrl(source: VideoSourceMeta, httpUrl: string): void {
+  sourceHttpUrls.set(source, httpUrl);
 }
 
-export function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('读取文件数据失败'));
-    reader.readAsDataURL(blob);
-  });
+export function getSourceHttpUrl(source: VideoSourceMeta): string | undefined {
+  return sourceHttpUrls.get(source);
 }
 
-async function refToBlob(ref: SerializedBlobRef | null | undefined): Promise<Blob | null> {
-  if (!ref) return null;
-  try {
-    if (ref.httpUrl) {
-      const res = await fetch(ref.httpUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.blob();
-    }
-    if (ref.dataUrl) {
-      const res = await fetch(ref.dataUrl);
-      return await res.blob();
-    }
-  } catch {
-    return null;
-  }
-  return null;
+export function registerBlobOrigin(blob: Blob, url: string): void {
+  blobOrigins.set(blob, url);
+}
+
+async function fetchBlob(url: string): Promise<Blob> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`无法读取帧编辑器文件（HTTP ${response.status}）`);
+  return response.blob();
+}
+
+function refUrl(ref?: SerializedBlobRef | null): string | undefined {
+  if (ref?.dataPath && !ref.httpUrl) throw new Error('帧编辑器文件引用未解析');
+  return ref?.httpUrl || ref?.dataUrl || undefined;
 }
 
 function cloneEditParams(params: FrameEditParams): FrameEditParams {
   return JSON.parse(JSON.stringify(params)) as FrameEditParams;
 }
 
-async function serializeBlob(blob: Blob): Promise<SerializedBlobRef> {
+function serializeBlob(blob: Blob): SerializedBlobRef {
   const origin = blobOrigins.get(blob);
   if (origin) return { httpUrl: origin };
-  return { dataUrl: await blobToDataUrl(blob) };
+  return { blob };
 }
 
 /**
- * 序列化当前工作区。缩略图 blob URL 不持久化（恢复时重新生成）；
- * 视频源超过内联上限时降级为纯元信息。
+ * 序列化工作区，缩略图和相似度签名在恢复时重新生成。
  */
 export async function serializeWorkspace(
   assets: WorkspaceAsset[],
@@ -155,9 +128,16 @@ export async function serializeWorkspace(
   importedInputs: string[]
 ): Promise<SerializedWorkspace> {
   const serialized: SerializedAsset[] = [];
+  const masks = new Map<string, SerializedBlobRef>();
   for (const asset of assets) {
     const frames: SerializedFrame[] = [];
     for (const frame of asset.frames) {
+      const maskUrl = frame.editBrushMaskUrl;
+      if (maskUrl && !masks.has(maskUrl)) {
+        masks.set(maskUrl, maskUrl.startsWith('data:') || maskUrl.startsWith('blob:')
+          ? { blob: await fetchBlob(maskUrl) }
+          : { httpUrl: maskUrl });
+      }
       frames.push({
         uid: frame.uid,
         upstreamUrl: frame.upstreamUrl,
@@ -168,33 +148,17 @@ export async function serializeWorkspace(
         fileSize: frame.fileSize,
         selected: frame.selected,
         marker: frame.marker,
-        grayscaleSig: Array.from(frame.grayscaleSig ?? []),
         editParams: frame.editParams ? cloneEditParams(frame.editParams) : undefined,
-        editBrushMaskUrl: frame.editBrushMaskUrl ?? null,
-        original: await serializeBlob(frame.originalBlob),
-        edited: frame.editedBlob ? await serializeBlob(frame.editedBlob) : null,
+        brushMask: maskUrl ? masks.get(maskUrl) : null,
+        original: serializeBlob(frame.originalBlob),
+        edited: frame.editedBlob ? serializeBlob(frame.editedBlob) : null,
       });
     }
 
     let source: SerializedVideoSource | null = null;
     if (asset.source) {
       const meta = asset.source;
-      let httpUrl: string | null = null;
-      let dataUrl: string | null = null;
-      const registered = sourceHttpUrls.get(asset.id);
-      if (registered) {
-        httpUrl = registered;
-      } else if (meta.url && meta.size > 0 && meta.size <= VIDEO_SOURCE_INLINE_LIMIT_BYTES) {
-        try {
-          const res = await fetch(meta.url);
-          const blob = await res.blob();
-          if (blob.size <= VIDEO_SOURCE_INLINE_LIMIT_BYTES) {
-            dataUrl = await blobToDataUrl(blob);
-          }
-        } catch {
-          // 源视频 blob 已失效 → 仅保留元信息
-        }
-      }
+      const registered = getSourceHttpUrl(meta);
       source = {
         name: meta.name,
         size: meta.size,
@@ -202,8 +166,7 @@ export async function serializeWorkspace(
         width: meta.width,
         height: meta.height,
         duration: meta.duration,
-        httpUrl,
-        dataUrl,
+        ...(registered ? { httpUrl: registered } : meta.url ? { blob: await fetchBlob(meta.url) } : {}),
       };
     }
 
@@ -230,32 +193,23 @@ export async function serializeWorkspace(
   };
 }
 
-async function restoreThumb(imageUrl: string): Promise<string> {
-  try {
-    const img = await loadImageFromUrl(imageUrl);
-    return await createThumbUrlFromSource(img, img.naturalWidth, img.naturalHeight);
-  } catch {
-    // 缩略图生成失败时退化为直接引用原图（<img> 也能渲染，只是更重）。
-    return imageUrl;
-  }
-}
-
-async function restoreFrame(sf: SerializedFrame): Promise<FrameItem | null> {
-  const originalBlob = await refToBlob(sf.original);
-  if (!originalBlob) return null; // 原图拉取失败 → 丢弃该帧并告警
-  if (sf.original.httpUrl) blobOrigins.set(originalBlob, sf.original.httpUrl);
+async function restoreFrame(sf: SerializedFrame): Promise<FrameItem> {
+  const originalRef = refUrl(sf.original);
+  if (!originalRef) throw new Error('帧编辑器快照缺少原始帧');
+  const originalBlob = await fetchBlob(originalRef);
+  if (sf.original.httpUrl) registerBlobOrigin(originalBlob, sf.original.httpUrl);
   const originalUrl = URL.createObjectURL(originalBlob);
-  const originalThumbUrl = await restoreThumb(originalUrl);
+  const original = await describeFrameImage(originalUrl);
 
   let editedBlob: Blob | null = null;
   let editedUrl: string | null = null;
-  let editedThumbUrl: string | null = null;
-  const editedBlobRaw = await refToBlob(sf.edited);
-  if (editedBlobRaw) {
-    if (sf.edited?.httpUrl) blobOrigins.set(editedBlobRaw, sf.edited.httpUrl);
-    editedBlob = editedBlobRaw;
+  let edited: Awaited<ReturnType<typeof describeFrameImage>> | null = null;
+  const editedRef = refUrl(sf.edited);
+  if (editedRef) {
+    editedBlob = await fetchBlob(editedRef);
+    if (sf.edited?.httpUrl) registerBlobOrigin(editedBlob, sf.edited.httpUrl);
     editedUrl = URL.createObjectURL(editedBlob);
-    editedThumbUrl = await restoreThumb(editedUrl);
+    edited = await describeFrameImage(editedUrl);
   }
 
   return {
@@ -267,16 +221,16 @@ async function restoreFrame(sf: SerializedFrame): Promise<FrameItem | null> {
     height: sf.height,
     originalBlob,
     originalUrl,
-    originalThumbUrl,
+    originalThumbUrl: original.thumbUrl,
     editedBlob,
     editedUrl,
-    editedThumbUrl,
+    editedThumbUrl: edited?.thumbUrl ?? null,
     selected: sf.selected,
     marker: sf.marker,
-    grayscaleSig: Uint8Array.from(sf.grayscaleSig ?? []),
+    grayscaleSig: (edited ?? original).grayscaleSig,
     fileSize: sf.fileSize,
     editParams: sf.editParams ? cloneEditParams(sf.editParams) : undefined,
-    editBrushMaskUrl: sf.editBrushMaskUrl ?? null,
+    editBrushMaskUrl: refUrl(sf.brushMask) ?? sf.editBrushMaskUrl ?? null,
   };
 }
 
@@ -295,42 +249,26 @@ export async function restoreWorkspace(
   for (const sa of snapshot.assets) {
     const frames: FrameItem[] = [];
     for (const sf of sa.frames) {
-      const frame = await restoreFrame(sf);
-      if (frame) frames.push(frame);
+      frames.push(await restoreFrame(sf));
     }
 
     let source: VideoSourceMeta | null = null;
     let poster: string | null = null;
     if (sa.source) {
-      const blob = await refToBlob(
-        sa.source.httpUrl ? { httpUrl: sa.source.httpUrl } : sa.source.dataUrl ? { dataUrl: sa.source.dataUrl } : null
-      );
-      if (blob) {
-        const url = URL.createObjectURL(blob);
-        source = {
-          name: sa.source.name,
-          size: blob.size,
-          mimeType: sa.source.mimeType || blob.type || 'video/mp4',
-          width: sa.source.width,
-          height: sa.source.height,
-          duration: sa.source.duration,
-          url,
-        };
-        if (sa.source.httpUrl) sourceHttpUrls.set(sa.id, sa.source.httpUrl);
-        if (sa.stage === 'extract' && frames.length === 0) {
-          poster = await captureVideoPosterThumb(url);
-        }
-      } else {
-        // 源视频未持久化（本地大文件）：仅保留元信息，url 为空。
-        source = {
-          name: sa.source.name,
-          size: sa.source.size,
-          mimeType: sa.source.mimeType,
-          width: sa.source.width,
-          height: sa.source.height,
-          duration: sa.source.duration,
-          url: '',
-        };
+      const sourceRef = refUrl(sa.source);
+      const url = sourceRef ? URL.createObjectURL(await fetchBlob(sourceRef)) : '';
+      source = {
+        name: sa.source.name,
+        size: sa.source.size,
+        mimeType: sa.source.mimeType,
+        width: sa.source.width,
+        height: sa.source.height,
+        duration: sa.source.duration,
+        url,
+      };
+      if (sa.source.httpUrl) registerSourceHttpUrl(source, sa.source.httpUrl);
+      if (url && sa.stage === 'extract' && frames.length === 0) {
+        poster = await captureVideoPosterThumb(url);
       }
     }
 

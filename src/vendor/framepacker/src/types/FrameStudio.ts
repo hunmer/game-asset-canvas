@@ -79,7 +79,7 @@ export interface VideoSourceMeta {
 }
 
 export interface ExtractionStats {
-  path: 'webcodecs' | 'seek' | 'import';
+  path: 'webcodecs' | 'seek' | 'import' | 'ffmpeg';
   durationMs: number;
   frameCount: number;
   skippedFrames: number;

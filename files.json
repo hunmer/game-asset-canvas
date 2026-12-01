@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "3560dfc4c8a8f3f7a800d4dfad4fbdeb",
+  "md5": "952d2e3cd085fea95d8d9e378ae0bf1a",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "718ff9bab94ad2c32c363970966a989a"
+      "md5": "cb04ffddfa9c5f2ee3efcbd480a20712"
     },
     {
       "path": "src/api/assets.js",
@@ -566,7 +566,7 @@
     },
     {
       "path": "src/components/FrameEditorDialog.jsx",
-      "md5": "ea3059abc3a39b029b1964f3cd732555"
+      "md5": "86cfe645088c8429a33bb2d99a902b8c"
     },
     {
       "path": "src/components/FrameSequencePlayer.jsx",
@@ -1485,6 +1485,14 @@
       "md5": "f5eba4aa84aa2a10d9c40aa25c40dc39"
     },
     {
+      "path": "src/utils/frame-editor-storage.js",
+      "md5": "1a4e5c2acd8a8bd2c45287cefdfe27e6"
+    },
+    {
+      "path": "src/utils/frame-editor-storage.test.js",
+      "md5": "8549308d628555d5aefa90c26e403989"
+    },
+    {
       "path": "src/utils/gallery-libraries.js",
       "md5": "8f91de6e5e8d76d2ab8408ae4f332285"
     },
@@ -1989,8 +1997,8 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-Bplm8sWc.js",
-      "md5": "d9192d143a081665951f84e45aa17fd5"
+      "path": "src/vendor/framepacker/dist/assets/index-CvNC2td5.js",
+      "md5": "a80ee3aa17edcbbc513f26469a2202de"
     },
     {
       "path": "src/vendor/framepacker/dist/assets/index-jkhc7Vt3.css",
@@ -1998,7 +2006,7 @@
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "92b559ef14145d69959985167b9ce4e3"
+      "md5": "eff549730c570b844c0e544a8067f88e"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -5792,7 +5800,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/App.tsx",
-      "md5": "1d4a75a4a76d19340007a5778512ef29"
+      "md5": "c9993893821db8845ecc7d589f6c49b1"
     },
     {
       "path": "src/vendor/framepacker/src/components/ApplyParamsDialog.tsx",
@@ -5820,7 +5828,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
-      "md5": "e1ebb6ab1a1d0baa32cee484c3b2b205"
+      "md5": "7ed6aaa63b8500ee9c99b2a02277d2a2"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
@@ -5836,7 +5844,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
-      "md5": "46474d842c07540ff8fcc02e975759ee"
+      "md5": "ce32a7c35390011090dfefc4fb1eb709"
     },
     {
       "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
@@ -5844,11 +5852,15 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/applyParams.ts",
-      "md5": "4a39c3dd01f34369f7401dc06f33a771"
+      "md5": "a25486ef6f1f9f182440df2c0be9501f"
     },
     {
       "path": "src/vendor/framepacker/src/utils/core.test.ts",
       "md5": "f32ff6c383227f867969bf1916f7c749"
+    },
+    {
+      "path": "src/vendor/framepacker/src/utils/extractVideoFrames.ts",
+      "md5": "3ce701e2b83f77ec32d42da8986e22b7"
     },
     {
       "path": "src/vendor/framepacker/src/utils/gifDecode.ts",
@@ -5860,7 +5872,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
-      "md5": "8cc706a916bcab2748964cc17dacfff2"
+      "md5": "68ad6e17c4f11362870930f77dcf5e1e"
     },
     {
       "path": "src/vendor/framepacker/src/utils/similarity.ts",
@@ -5872,7 +5884,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/utils/workspaceState.ts",
-      "md5": "6df34be9bad1b2de22c15a36e855bc21"
+      "md5": "84940b964cd11e39382d4eaab40bd4c4"
     },
     {
       "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",

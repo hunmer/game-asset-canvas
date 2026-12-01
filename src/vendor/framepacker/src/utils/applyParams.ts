@@ -10,6 +10,7 @@ import {
   revokeFrameUrls,
 } from './mediaEngine';
 import { clampRange } from './timecode';
+import type { VideoFrameExtractor } from './extractVideoFrames';
 
 /** 参数项：把源素材的哪些参数覆盖到目标素材。 */
 export interface ApplyParamFields {
@@ -94,7 +95,8 @@ async function loadBrushMaskCanvas(
 export async function applyParamsToAsset(
   target: WorkspaceAsset,
   source: WorkspaceAsset,
-  fields: ApplyParamFields
+  fields: ApplyParamFields,
+  extractFrames: VideoFrameExtractor = (video, ...options) => extractFramesFromVideoUrl(video.url, ...options)
 ): Promise<WorkspaceAsset> {
   let next: WorkspaceAsset = target;
 
@@ -123,8 +125,8 @@ export async function applyParamsToAsset(
 
   if (next.frames.length === 0 && next.source?.url && (frameCount !== undefined || sourceEdit)) {
     const range = next.extractRange ?? { start: 0, end: next.source.duration };
-    const result = await extractFramesFromVideoUrl(
-      next.source.url,
+    const result = await extractFrames(
+      next.source,
       range.start,
       range.end,
       next.fps,

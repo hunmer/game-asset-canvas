@@ -76,6 +76,42 @@ export async function createThumbUrlFromSource(
   return URL.createObjectURL(blob);
 }
 
+export async function describeFrameImage(url: string) {
+  const image = await loadImageFromUrl(url);
+  const width = image.naturalWidth;
+  const height = image.naturalHeight;
+  const grayscaleSig = computeGrayscaleSignatureFromSource(image);
+  const thumbUrl = await createThumbUrlFromSource(image, width, height);
+  return { width, height, grayscaleSig, thumbUrl };
+}
+
+export async function createFrameFromImageBlob(originalBlob: Blob, index: number, timestamp: number): Promise<FrameItem> {
+  const originalUrl = URL.createObjectURL(originalBlob);
+  try {
+    const { width, height, grayscaleSig, thumbUrl } = await describeFrameImage(originalUrl);
+    return {
+      uid: `extract_${padFrameNumber(index + 1, 6)}`,
+      originalIndex: index,
+      timestamp,
+      width,
+      height,
+      originalBlob,
+      originalUrl,
+      originalThumbUrl: thumbUrl,
+      editedBlob: null,
+      editedUrl: null,
+      editedThumbUrl: null,
+      selected: false,
+      marker: null,
+      grayscaleSig,
+      fileSize: originalBlob.size,
+    };
+  } catch (error) {
+    URL.revokeObjectURL(originalUrl);
+    throw error;
+  }
+}
+
 export async function createFrameFromCanvas(
   canvas: HTMLCanvasElement,
   index: number,

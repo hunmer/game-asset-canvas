@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
 import { getInputName, projectFrameEditorState, retainHiddenFrameEditorAssets } from '../utils/frame-editor-inputs';
+import {
+  extractFrameEditorVideo,
+  persistFrameEditorSnapshot,
+  resolveFrameEditorSnapshot,
+  saveFrameEditorBlob,
+} from '../utils/frame-editor-storage';
 
 /**
  * 帧编辑器（FrameStudio）对话框：iframe 加载本地 framepacker 构建产物
@@ -21,9 +27,8 @@ import { getInputName, projectFrameEditorState, retainHiddenFrameEditorAssets } 
  *       uploadFile 转 http URL，按 mimeType 分流后一次性 onExport(result)。
  *       result = { images: string[], videos: string[], files: [{name,size,url}] }
  *   - 父→iframe `framestudio:collect-state`（关闭前）：
- *       iframe 序列化整个工作区（blob 内联 dataUrl）回发
- *       `framestudio:collected-state` { snapshot }；Dialog 把其中每个 dataUrl
- *       经 uploadFile 上传为 httpUrl 引用后 onPersistState(snapshot) 写回节点。
+ *       iframe 用 `framestudio:collected-state` 回发工作区和新增 Blob。
+ *       宿主保存二进制文件后，把含文件引用的快照写回节点。
  *       上传失败则放弃本次保存（节点保留上次状态）并仍然关闭。
  *
  * iframe 同源（父页面 origin + srcFileUrl 路径段），无跨域阻断。
@@ -59,6 +64,8 @@ export default function FrameEditorDialog({
   const iframeRef = useRef(null);
   const pendingInputRef = useRef(null);
   const readyRef = useRef(false);
+  const restoreBlockedRef = useRef(false);
+  const videoJobsRef = useRef(new Map());
   const hiddenAssetsRef = useRef([]);
   const persistingRef = useRef(false);
   const restoredResolveRef = useRef(null);
@@ -147,11 +154,16 @@ export default function FrameEditorDialog({
     }
   }, []);
 
-  const handleReady = useCallback(() => {
+  const handleReady = useCallback(async () => {
     if (readyRef.current) return;
     readyRef.current = true;
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
+    const host = window.AgentSpaces;
+    win.postMessage({
+      type: 'framestudio:extraction-backend',
+      enabled: Boolean(host?.callPluginTool && host?.dataFileUrl),
+    }, window.location.origin);
     // 宿主预设（可选）：锁帧率/导出格式。先于导入/恢复下发——iframe 会把预设
     // 存为状态并应用到后续导入的素材，与消息时序解耦。
     if (presetParamsRef.current && typeof presetParamsRef.current === 'object') {
@@ -173,60 +185,46 @@ export default function FrameEditorDialog({
     // 先恢复快照（iframe 回执 state-restored），再注入尚未导入过的上游输入，
     // 避免恢复 setAssets 覆盖并发 import 的新素材。
     setStatusMsg('正在恢复编辑状态…');
-    const restored = new Promise((resolve) => {
-      restoredResolveRef.current = resolve;
-    });
-    win.postMessage({ type: 'framestudio:restore-state', payload: { snapshot } }, window.location.origin);
-    void Promise.race([restored, new Promise((r) => setTimeout(r, 8000))]).then(() => {
-      if (iframeRef.current?.contentWindow === win) sendInputsToIframe(win, files, snapshot.importedInputs);
-    });
+    restoreBlockedRef.current = true;
+    try {
+      const resolved = await resolveFrameEditorSnapshot(host, snapshot);
+      if (iframeRef.current?.contentWindow !== win) return;
+      const restored = new Promise((resolve) => {
+        restoredResolveRef.current = resolve;
+      });
+      win.postMessage({
+        type: 'framestudio:restore-state',
+        payload: { snapshot: resolved },
+      }, window.location.origin);
+      const result = await restored;
+      if (iframeRef.current?.contentWindow !== win) return;
+      if (result?.error) throw new Error(result.error);
+      restoreBlockedRef.current = false;
+      sendInputsToIframe(win, files, snapshot.importedInputs);
+    } catch (error) {
+      setStatusMsg('');
+      setLoadError(`无法恢复帧编辑器：${error.message}`);
+    }
   }, [sendInputsToIframe]);
 
-  // 关闭前：向 iframe 收集工作区快照（内部含未上传 blob 的 dataUrl）
+  // 关闭前向 iframe 收集快照和新增 Blob。
   const requestCollectedState = useCallback((win) => new Promise((resolve) => {
-    collectedResolveRef.current = resolve;
+    const timer = setTimeout(() => {
+      collectedResolveRef.current = null;
+      resolve(null);
+    }, 20000);
+    collectedResolveRef.current = (payload) => {
+      clearTimeout(timer);
+      resolve(payload);
+    };
     win.postMessage({ type: 'framestudio:collect-state' }, window.location.origin);
-    // 序列化 + FileReader 较多时可能较慢；超时按失败处理（保留节点旧状态）
-    setTimeout(() => resolve(null), 20000);
   }), []);
 
-  // 把快照里所有 dataUrl 引用上传为宿主 httpUrl（就地替换为 { httpUrl }）
-  const uploadSnapshotRefs = useCallback(async (snapshot) => {
-    const AS = window.AgentSpaces;
-    if (!AS?.uploadFile) throw new Error('宿主 uploadFile 不可用');
-    const uploads = [];
-    const pushUpload = (ref, name, mime) => {
-      if (ref && ref.dataUrl && !ref.httpUrl) uploads.push({ ref, name, mime });
-    };
-    for (const asset of snapshot.assets || []) {
-      if (asset.source) {
-        pushUpload(asset.source, asset.source.name || `${asset.name || 'video'}-source`, asset.source.mimeType);
-      }
-      for (const frame of asset.frames || []) {
-        pushUpload(frame.original, `fs-orig-${asset.id}-${frame.uid}.png`, 'image/png');
-        if (frame.edited) pushUpload(frame.edited, `fs-edit-${asset.id}-${frame.uid}.png`, 'image/png');
-      }
-    }
-    if (!uploads.length) return 0;
-    for (let i = 0; i < uploads.length; i++) {
-      const { ref, name, mime } = uploads[i];
-      setStatusMsg(`保存编辑器状态：上传素材 ${i + 1}/${uploads.length}…`);
-      const blob = await (await fetch(ref.dataUrl)).blob();
-      const file = new File([blob], name, { type: blob.type || mime || 'application/octet-stream' });
-      const uploaded = await AS.uploadFile(file);
-      const httpUrl = uploaded?.url || uploaded?.httpPath;
-      if (!httpUrl) throw new Error(`上传失败：${name}`);
-      ref.httpUrl = httpUrl;
-      delete ref.dataUrl;
-    }
-    return uploads.length;
-  }, []);
-
-  // 关闭流程：收集 → 上传 → 写回节点；失败则保留节点旧状态（fail-closed）后关闭
+  // 文件全部保存成功后才写回节点。
   const handleCloseRequest = useCallback(() => {
     if (persistingRef.current) return; // 保存中忽略重复关闭请求
     const win = iframeRef.current?.contentWindow;
-    if (!readyRef.current || !win || restoredResolveRef.current) {
+    if (!readyRef.current || !win || restoreBlockedRef.current || !onPersistStateRef.current) {
       onClose?.();
       return;
     }
@@ -238,8 +236,14 @@ export default function FrameEditorDialog({
         if (!payload || !payload.snapshot) {
           throw new Error(payload?.error || '未收到工作区快照（超时）');
         }
-        await uploadSnapshotRefs(payload.snapshot);
-        onPersistStateRef.current?.(retainHiddenFrameEditorAssets(payload.snapshot, hiddenAssetsRef.current));
+        const host = window.AgentSpaces;
+        const snapshot = retainHiddenFrameEditorAssets(payload.snapshot, hiddenAssetsRef.current);
+        let savedFiles = 0;
+        const saved = await persistFrameEditorSnapshot(host, snapshot, (blob, name) => {
+          setStatusMsg(`正在保存编辑器文件 ${++savedFiles}…`);
+          return saveFrameEditorBlob(host, blob, name);
+        });
+        onPersistStateRef.current?.(saved);
       } catch (err) {
         console.error('[frame-editor-parent] persist state failed:', err);
         setLoadError(`编辑状态保存失败：${err?.message || String(err)}（节点保留上次保存的状态）`);
@@ -248,7 +252,7 @@ export default function FrameEditorDialog({
         onClose?.();
       }
     })();
-  }, [onClose, requestCollectedState, uploadSnapshotRefs]);
+  }, [onClose, requestCollectedState]);
 
   // Dialog 每次打开（false→true）：Radix 卸载重建 iframe，重置会话标记。
   // 注意 deps 只用 [open]：inputImages/inputVideos 是派生数组，每次画布重渲染
@@ -257,6 +261,7 @@ export default function FrameEditorDialog({
   useEffect(() => {
     if (open) {
       readyRef.current = false;
+      restoreBlockedRef.current = false;
       hiddenAssetsRef.current = [];
       restoredResolveRef.current = null;
     }
@@ -265,6 +270,7 @@ export default function FrameEditorDialog({
   // message 监听（open 时挂载，origin 校验同源）
   useEffect(() => {
     if (!open) return;
+    const jobs = videoJobsRef.current;
     const onMsg = async (event) => {
       if (event.origin !== window.location.origin) return;
       if (event.source !== iframeRef.current?.contentWindow) return;
@@ -274,18 +280,41 @@ export default function FrameEditorDialog({
         await handleExportMessage(msg.payload);
       } else if (msg.type === 'framestudio:ready') {
         // FrameStudio 挂载完成：恢复快照（如有）→ 注入新的上游输入
-        handleReady();
+        void handleReady();
       } else if (msg.type === 'framestudio:state-restored') {
         if (restoredResolveRef.current) setStatusMsg('');
-        restoredResolveRef.current?.();
+        restoredResolveRef.current?.(msg.payload);
         restoredResolveRef.current = null;
       } else if (msg.type === 'framestudio:collected-state') {
         collectedResolveRef.current?.(msg.payload);
         collectedResolveRef.current = null;
+      } else if (msg.type === 'framestudio:extract-video') {
+        const { id, payload } = msg;
+        if (typeof id !== 'string' || !payload || jobs.has(id)) return;
+        const controller = new AbortController();
+        jobs.set(id, controller);
+        const reply = (result) => {
+          if (!controller.signal.aborted) {
+            event.source.postMessage({ type: 'framestudio:video-frames', id, ...result }, event.origin);
+          }
+        };
+        try {
+          reply({ payload: await extractFrameEditorVideo(window.AgentSpaces, payload, controller.signal) });
+        } catch (error) {
+          reply({ error: error.message });
+        } finally {
+          jobs.delete(id);
+        }
+      } else if (msg.type === 'framestudio:cancel-extraction') {
+        jobs.get(msg.id)?.abort();
       }
     };
     window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
+    return () => {
+      window.removeEventListener('message', onMsg);
+      for (const job of jobs.values()) job.abort();
+      jobs.clear();
+    };
   }, [open, handleExportMessage, handleReady]);
 
   // 打开时重置状态（同 DirectorDeskDialog 的 open useEffect 模式）
@@ -337,7 +366,7 @@ export default function FrameEditorDialog({
         </div>
 
         <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-          浏览器本地处理 · 关闭对话框自动把编辑状态存回画布节点 · 导出对话框可「导出文件」下载到本机，或「导出到节点」作为画布节点产出供下游连线
+          关闭对话框自动保存编辑状态 · 可下载导出文件，也可导出到节点供下游连线
         </div>
       </DialogContent>
     </Dialog>

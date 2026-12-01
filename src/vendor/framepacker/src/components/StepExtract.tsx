@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ExtractionStats, FrameItem, VideoSourceMeta } from '../types/FrameStudio';
 import { selectUniformFrames } from '../utils/similarity';
+import type { VideoFrameExtractor } from '../utils/extractVideoFrames';
 import {
   clampRange,
   estimateFrameCount,
@@ -20,7 +21,6 @@ import {
   parseTimecode,
 } from '../utils/timecode';
 import {
-  extractFramesFromVideoUrl,
   importGifAsFrames,
   importImagesAsFrames,
   importZipAsFrames,
@@ -34,6 +34,7 @@ interface StepExtractProps {
   source: VideoSourceMeta | null;
   onSourceChange: (src: VideoSourceMeta | null) => void;
   fps: number;
+  extractFrames: VideoFrameExtractor;
   onFpsChange: (fps: number) => void;
   onFramesExtracted: (frames: FrameItem[], stats: ExtractionStats) => void;
   onRequestConfirm: (opts: {
@@ -55,6 +56,7 @@ export function StepExtract({
   source,
   onSourceChange,
   fps,
+  extractFrames,
   onFpsChange,
   onFramesExtracted,
   onRequestConfirm,
@@ -324,8 +326,8 @@ export function StepExtract({
     setProgress({ stage: 'parsing', current: 0, total: estimatedFrames });
 
     try {
-      const result = await extractFramesFromVideoUrl(
-        source.url,
+      const result = await extractFrames(
+        source,
         rangeStart,
         rangeEnd,
         fps,

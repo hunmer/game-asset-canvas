@@ -39,6 +39,7 @@ import {
   revokeFrameUrls,
 } from './utils/mediaEngine';
 import { formatTimecode } from './utils/timecode';
+import { extractVideoFrames, type VideoFrameExtractor } from './utils/extractVideoFrames';
 import {
   getFileOrigin,
   registerFileOrigin,
@@ -96,6 +97,9 @@ export default function App() {
   const importedInputsRef = useRef<string[]>([]);
   // message 监听器闭包需要读取「当前」激活素材 id。
   const activeAssetIdRef = useRef<string | null>(activeAssetId);
+  const hostExtractionRef = useRef(false);
+  const extractFrames = useCallback<VideoFrameExtractor>((source, ...options) =>
+    extractVideoFrames(hostExtractionRef.current, source, ...options), []);
   // 宿主注入的预设参数（可选；立绘转台等消费端锁死帧率/导出格式）。
   const [hostPreset, setHostPreset] = useState<HostPresetParams | null>(null);
   // 已应用过预设的素材 id（每素材只应用一次，避免覆盖用户后续手动调整）。
@@ -262,7 +266,7 @@ export default function App() {
           setAssets((prev) => [...prev, newAsset]);
           setActiveAssetId(id);
           // 宿主注入的视频：登记来源 httpUrl，持久化时直接复用。
-          if (origin) registerSourceHttpUrl(id, origin);
+          if (origin) registerSourceHttpUrl(meta, origin);
         } catch (err) {
           notify(err instanceof Error ? err.message : '视频加载失败');
         }
@@ -394,6 +398,7 @@ export default function App() {
   // 宿主注入编辑状态快照（对话框重开时）：恢复工作区并回执 state-restored。
   const handleRestoreState = useCallback(
     async (snapshot: SerializedWorkspace) => {
+      let error: string | undefined;
       try {
         const restored = await restoreWorkspace(snapshot);
         setAssets(restored.assets);
@@ -407,10 +412,11 @@ export default function App() {
           notify(`已恢复 ${restored.assets.length} 个素材`);
         }
       } catch (err) {
-        notify(err instanceof Error ? err.message : '编辑状态恢复失败');
+        error = err instanceof Error ? err.message : '编辑状态恢复失败';
+        notify(error);
       }
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'framestudio:state-restored' }, '*');
+        window.parent.postMessage({ type: 'framestudio:state-restored', payload: { error } }, window.location.origin);
       }
     },
     [notify]
@@ -419,21 +425,26 @@ export default function App() {
   useEffect(() => {
     const post = (msg: unknown) => {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage(msg, '*');
+        window.parent.postMessage(msg, window.location.origin);
       }
     };
     post({ type: 'framestudio:ready' });
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
       const data = event.data;
       if (!data || typeof data !== 'object' || typeof (data as { type?: unknown }).type !== 'string') return;
       const msg = data as {
         type: string;
+        enabled?: boolean;
         payload?: {
           files?: Array<{ name: string; url: string }>;
           snapshot?: SerializedWorkspace;
         };
       };
+      if (msg.type === 'framestudio:extraction-backend') {
+        hostExtractionRef.current = msg.enabled === true;
+        return;
+      }
       if (msg.type === 'framestudio:import-from-node' && Array.isArray(msg.payload?.files)) {
         void importFromHost(msg.payload!.files!);
         return;
@@ -453,7 +464,7 @@ export default function App() {
         return;
       }
       if (msg.type === 'framestudio:collect-state') {
-        // 关闭对话框前宿主来收集工作区快照（blob 内联为 dataUrl，由宿主上传替换）。
+        // 宿主保存新增 Blob，并将文件引用写入节点。
         void (async () => {
           try {
             const snapshot = await serializeWorkspace(
@@ -568,7 +579,7 @@ export default function App() {
             continue;
           }
           try {
-            const appliedAsset = await applyParamsToAsset(target, source, fields);
+            const appliedAsset = await applyParamsToAsset(target, source, fields, extractFrames);
             // 写回时按 uid 合并：对话框已关闭，用户可能在此期间继续编辑素材。
             const current = assetsRef.current.find((a) => a.id === targetId);
             if (current) {
@@ -594,7 +605,7 @@ export default function App() {
         applyInFlightRef.current = false;
       }
     },
-    [notify]
+    [extractFrames, notify]
   );
 
   const activeMetaWidth = activeAsset?.frames[0]?.width ?? activeAsset?.source?.width;
@@ -793,6 +804,7 @@ export default function App() {
                   source={activeAsset.source}
                   onSourceChange={handleActiveSourceChange}
                   fps={activeAsset.fps}
+                  extractFrames={extractFrames}
                   onFpsChange={(nextFps) =>
                     updateAsset(activeAsset.id, (prev) => ({
                       ...prev,
