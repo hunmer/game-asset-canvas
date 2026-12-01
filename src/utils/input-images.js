@@ -26,6 +26,8 @@ import {
 } from './connection-targets.js';
 import { resolveStoryboardHandleAssets } from './storyboard-assets.js';
 import { isEdgeEnabled } from './canvas-edges.js';
+import { getSourceVariable, isVariableNode, PREFERRED_INPUT, selectorBranch, variableInputType } from './canvas-variables.js';
+import { buildWalk9x9 } from './pixellab-anim.js';
 
 function selectedEdgeAsset(edge, inputType) {
   const asset = edge?.data?.sourceAsset;
@@ -135,7 +137,103 @@ function allEdgeAssets(edge, sourceNode, inputType) {
   return allVersionAssets(sourceNode, inputType);
 }
 
-export function computeInputImages(nodes, edges) {
+const OUTPUT_FIELDS = { image: 'images', video: 'videos', audio: 'audios' };
+const DISPLAY_TYPES = { image: NODE_TYPES.imageDisplay, video: NODE_TYPES.videoDisplay, audio: NODE_TYPES.audioDisplay };
+
+/** Variable ports are resolved from the current graph and never copied into saved node outputs. */
+export function resolveVariableOutputs(nodes, edges) {
+  const outputs = new Map();
+  const selectors = new Map();
+  if (!nodes.some(isVariableNode)) return { outputs, selectors };
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const incoming = new Map();
+  for (const edge of edges) {
+    if (!incoming.has(edge.target)) incoming.set(edge.target, []);
+    incoming.get(edge.target).push(edge);
+  }
+
+  function readValue(field) {
+    const value = typeof field?.value === 'string' ? field.value.trim() : '';
+    if (!value) return null;
+    const type = variableInputType(field.type);
+    return type === 'text' ? { text: value } : { [OUTPUT_FIELDS[type]]: [value] };
+  }
+
+  function readPort(node, handle, type, visited) {
+    if (node.type === NODE_TYPES.inputSource) {
+      const field = getSourceVariable(node, handle);
+      return field && variableInputType(field.type) === type ? readValue(field) : null;
+    }
+    if (variableInputType(node.data?.selectorField?.type) !== type || visited.has(node.id)) return null;
+    const result = readSelector(node, type, visited);
+    if (handle && (!result?.text || selectorBranch(node.data?.selectorField, result.text) !== handle)) return null;
+    return result;
+  }
+
+  function readSelector(node, type, visited) {
+    const userValue = readValue(node.data?.selectorField);
+    if (userValue) return { ...userValue, origin: '用户输入' };
+    const inputs = incoming.get(node.id) || [];
+    const path = new Set([...visited, node.id]);
+    for (const preferred of [true, false]) {
+      for (const edge of inputs) {
+        if ((edge.targetHandle === PREFERRED_INPUT) !== preferred) continue;
+        const value = readEdge(edge, type, path);
+        if (value) return { ...value, origin: preferred ? '优先输入' : '备份连线' };
+      }
+    }
+    return null;
+  }
+
+  function readEdge(edge, type, visited) {
+    if (!isEdgeEnabled(edge) || (edge.data?.inputType && edge.data.inputType !== type)) return null;
+    const source = byId.get(edge.source);
+    if (!source || visited.has(source.id)) return null;
+    if (isVariableNode(source)) return readPort(source, edge.sourceHandle, type, visited);
+    const data = source.data || {};
+    if (type === 'text') {
+      const raw = data.output?.text;
+      const text = typeof raw === 'string' ? htmlToPlainText(raw).trim() : '';
+      return text ? { text } : null;
+    }
+    const field = OUTPUT_FIELDS[type];
+    if (!field) return null;
+    const all = allEdgeAssets(edge, source, type);
+    const selected = selectedEdgeAsset(edge, type);
+    if (all || selected !== null) {
+      const assets = all || (selected ? [selected] : []);
+      return assets.length ? { [field]: assets.map(({ url }) => url), resources: assets } : null;
+    }
+    const isDisplay = source.type === DISPLAY_TYPES[type];
+    const inputs = isDisplay ? incoming.get(source.id) : null;
+    if (inputs?.length) {
+      const path = new Set([...visited, source.id]);
+      const inputsWithValue = inputs.map((input) => readEdge(input, type, path)).filter(Boolean);
+      return inputsWithValue.length ? {
+        [field]: inputsWithValue.flatMap((input) => input[field]),
+        resources: inputsWithValue.flatMap((input) => input.resources || []),
+      } : null;
+    }
+    const produced = outputMediaItems(data.output, type);
+    const items = (produced.length ? produced : (isDisplay ? data[field] || [] : [])).filter(Boolean);
+    return items.length ? { [field]: items, resources: data.output?.resources || data.resources } : null;
+  }
+
+  for (const node of nodes) {
+    if (node.type === NODE_TYPES.selector) {
+      selectors.set(node.id, readSelector(node, variableInputType(node.data?.selectorField?.type), new Set()));
+    }
+  }
+  for (const edge of edges) {
+    const source = byId.get(edge.source);
+    if (!isVariableNode(source)) continue;
+    const type = edge.data?.inputType || variableInputType(source.data?.selectorField?.type);
+    outputs.set(edge, isEdgeEnabled(edge) ? readPort(source, edge.sourceHandle, type, new Set()) : null);
+  }
+  return { outputs, selectors };
+}
+
+export function computeInputImages(nodes, edges, { outputs } = resolveVariableOutputs(nodes, edges)) {
   // 接收图片的节点类型统一由 constants.js 的 IMAGE_RECEIVER_NODE_TYPES 注册表维护（单一来源，勿在此另建清单）。
   const isReceiverType = (type) => IMAGE_RECEIVER_NODE_TYPE_SET.has(type)
     || isImageProcessNodeType(type); // 拆分后的图像处理节点
@@ -197,6 +295,13 @@ export function computeInputImages(nodes, edges) {
         const targetId = resolveFileUploadTarget(node.type, e.data?.inputTarget);
         if (!upstreamByTarget[targetId]) upstreamByTarget[targetId] = [];
         if (!resourcesByTarget[targetId]) resourcesByTarget[targetId] = [];
+        if (outputs.has(e)) {
+          const output = outputs.get(e);
+          const images = output?.images || [];
+          upstreamByTarget[targetId].push(...images);
+          resourcesByTarget[targetId].push(...sourceResources({ data: { output } }, images, derivedResources));
+          continue;
+        }
         const selectedAsset = selectedEdgeAsset(e, CONNECTION_INPUT_TYPES.image);
         const outputAssets = allEdgeAssets(e, src, CONNECTION_INPUT_TYPES.image);
         const sourceUrls = outputAssets
@@ -279,7 +384,7 @@ export function htmlToPlainText(html) {
  * 返回值与持久化 params 分离，避免引用关系被表单更新复制进节点数据。
  * 注意：上游文本节点（MarkdownEditor）产出的是 HTML，注入下游提示词前必须纯文本化（htmlToPlainText）。
  */
-export function computeInputTexts(nodes, edges) {
+export function computeInputTexts(nodes, edges, { outputs } = resolveVariableOutputs(nodes, edges)) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const valuesByTarget = new Map();
   const outputTokensByTarget = new Map();
@@ -288,7 +393,7 @@ export function computeInputTexts(nodes, edges) {
   for (const edge of edges) {
     if (!isEdgeEnabled(edge) || edge.data?.inputType !== CONNECTION_INPUT_TYPES.text || !edge.target) continue;
     const source = byId.get(edge.source);
-    const output = source?.data?.output;
+    const output = outputs.has(edge) ? outputs.get(edge) : source?.data?.output;
     if (!output || typeof output !== 'object') continue;
     const label = source.data?.title || source.data?.label || source.type || source.id;
     if (!outputTokensByTarget.has(edge.target)) outputTokensByTarget.set(edge.target, new Map());
@@ -313,7 +418,7 @@ export function computeInputTexts(nodes, edges) {
 
   for (const edge of edges) {
     if (!isEdgeEnabled(edge) || edge.data?.inputType !== CONNECTION_INPUT_TYPES.text || !edge.data?.inputTarget) continue;
-    const sourceText = byId.get(edge.source)?.data?.output?.text;
+    const sourceText = outputs.has(edge) ? outputs.get(edge)?.text : byId.get(edge.source)?.data?.output?.text;
     if (typeof sourceText !== 'string' || !sourceText.trim()) continue;
     if (!valuesByTarget.has(edge.target)) valuesByTarget.set(edge.target, {});
     const targetValues = valuesByTarget.get(edge.target);
@@ -372,13 +477,23 @@ function joinUniqueText(values = []) {
  * @param {Array} edges
  * @returns {Map<string, {videos: string[], isDisplay: boolean}>} nodeId -> 派生输入
  */
-export function computeInputVideos(nodes, edges) {
+export function computeInputVideos(nodes, edges, { outputs } = resolveVariableOutputs(nodes, edges), upstreamTexts) {
   // frameEditor / videoGenerator 是生成类接收器（非透传）：上游视频仅作输入，不回传为自身产出
   // （深度图节点已改走本地引擎，只处理图片，不再是视频接收器）
   // gridCutStudio：视频作为待拆分文件输入（编辑器内以首帧 PNG 切片），非透传
   // actionTable：上游动作视频（如 pixellabAnim 导出）派生为动作行（展示层，组件内手动 actions 优先）
   const VIDEO_RECEIVER_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoGenerator, NODE_TYPES.frameEditor, NODE_TYPES.gridCutStudio, NODE_TYPES.actionTable]);
   const VIDEO_PASSTHROUGH_TYPES = new Set([NODE_TYPES.videoDisplay]);
+  const staleWalkSources = new Set();
+  for (const node of nodes) {
+    const previousTilt = node.data?.output?.actionPresetTilt;
+    if (node.type !== NODE_TYPES.pixellabAnim || node.data?.animPreset !== 'walk9x9' || !Number.isFinite(previousTilt)) continue;
+    upstreamTexts ??= computeInputTexts(nodes, edges, { outputs });
+    const textInputs = upstreamTexts.get(node.id);
+    if (textInputs?.initJson || node.data.params?.initJson) continue;
+    const inputTilt = textInputs?.cameraTilt || node.data.params?.cameraTilt;
+    if (buildWalk9x9(inputTilt).tilt !== previousTilt) staleWalkSources.add(node.id);
+  }
 
   // 取某节点「作为 source 时应给出的产出视频」
   const sourceVideos = (node, derivedByNode) => {
@@ -408,12 +523,20 @@ export function computeInputVideos(nodes, edges) {
       const incoming = incomingByTarget.get(node.id);
       if (!incoming || !incoming.length) continue;
       const upstream = [];
+      const actionsByVideo = new Map();
       for (const e of incoming) {
         if (!isEdgeEnabled(e)) continue;
         const src = byId.get(e.source);
-        if (!src) continue;
+        if (!src || (node.type === NODE_TYPES.actionTable && staleWalkSources.has(src.id))) continue;
         // 对称图片派生：显式非视频边（图片/音频/文本）不参与视频派生；旧边无 inputType 保持原行为
         if (e.data?.inputType && e.data?.inputType !== CONNECTION_INPUT_TYPES.video) continue;
+        if (outputs.has(e)) {
+          upstream.push(...(outputs.get(e)?.videos || []));
+          continue;
+        }
+        if (node.type === NODE_TYPES.actionTable && src.type === NODE_TYPES.pixellabAnim) {
+          for (const action of src.data?.output?.actions || []) actionsByVideo.set(action.video, action);
+        }
         const selectedAsset = selectedEdgeAsset(e, CONNECTION_INPUT_TYPES.video);
         const outputAssets = allEdgeAssets(e, src, CONNECTION_INPUT_TYPES.video);
         upstream.push(...(outputAssets
@@ -422,10 +545,13 @@ export function computeInputVideos(nodes, edges) {
             ? sourceVideos(src, derived)
             : (selectedAsset ? [selectedAsset.url] : []))));
       }
+      const actions = upstream.map((url) => actionsByVideo.get(url));
+      map.set(node.id, { videos: upstream, isDisplay: node.type === NODE_TYPES.videoDisplay,
+        ...(actions.some(Boolean) ? { actions } : {}),
+      });
       const prev = derived.get(node.id);
       if (!prev || prev.join('|') !== upstream.join('|')) {
         derived.set(node.id, upstream);
-        map.set(node.id, { videos: upstream, isDisplay: node.type === NODE_TYPES.videoDisplay });
         changed = true;
       }
     }
@@ -435,7 +561,7 @@ export function computeInputVideos(nodes, edges) {
 }
 
 /** 音频展示节点的多跳转发，契约对称 videoDisplay。 */
-export function computeInputAudios(nodes, edges) {
+export function computeInputAudios(nodes, edges, { outputs } = resolveVariableOutputs(nodes, edges)) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const incomingByTarget = new Map();
   for (const edge of edges) {
@@ -460,6 +586,7 @@ export function computeInputAudios(nodes, edges) {
       if (!incoming?.length) continue;
       const audios = incoming.flatMap((edge) => {
         if (!isEdgeEnabled(edge)) return [];
+        if (outputs.has(edge)) return outputs.get(edge)?.audios || [];
         const selectedAsset = selectedEdgeAsset(edge, CONNECTION_INPUT_TYPES.audio);
         const outputAssets = allEdgeAssets(edge, byId.get(edge.source), CONNECTION_INPUT_TYPES.audio);
         if (outputAssets) return outputAssets.map((asset) => asset.url);

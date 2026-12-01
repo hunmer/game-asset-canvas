@@ -378,7 +378,7 @@
       return {
         id: item.id, model: item.model, dir: item.dir,
         rotation: Number.isFinite(item.rotation) ? normalizeRotation(item.rotation) : 0,
-        cameraHeight: Number.isFinite(item.cameraHeight) ? Math.max(-45, Math.min(45, item.cameraHeight)) : 0,
+        cameraHeight: Number.isFinite(item.cameraHeight) ? clampCameraHeight(item.cameraHeight) : 0,
         light: Number.isFinite(item.light) ? Math.max(0, Math.min(100, item.light)) : 30,
         colors: item.colors === true,
         thumb: typeof item.thumb === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.thumb) ? item.thumb : ""

@@ -1,6 +1,10 @@
 /* ===== app/04-camera.js · 固定比例取景 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
   // 按动作的投影范围居中，缩放固定，给跳跃、翻滚和倒地保留空间。
   var CAMERA_HALF_SPAN = 0.68;
+  var CAMERA_HEIGHT_MIN = -45, CAMERA_HEIGHT_MAX = 70;
+  function clampCameraHeight(angle) {
+    return Math.max(CAMERA_HEIGHT_MIN, Math.min(CAMERA_HEIGHT_MAX, angle));
+  }
   function frameCamera(anim, aspect) {
     var tilt = THREE.MathUtils.degToRad(anim.t + state.cameraHeight);
     var sinTilt = Math.sin(tilt), cosTilt = Math.cos(tilt);

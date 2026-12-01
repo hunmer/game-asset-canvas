@@ -30,7 +30,7 @@
     var bootMeta = getMeta();
     var first = bootMeta[0];
     // URL 参数恢复上次选择（宿主重开对话框时经 buildPixellabAnimUrl(selection) 传入）：
-    // anim=动作id dir=基准朝向 rot=旋转偏移(0-359) cam=相机高度(-45..45)；非法值静默回退默认
+    // anim=动作id dir=基准朝向 rot=旋转偏移(0-359) cam=相机高度偏移；非法值静默回退默认
     var boot = { anim: first ? first.value : "", dir: "south", rot: 0, cam: 0 };
     var bootRawAnim = "";
     try {
@@ -40,7 +40,7 @@
       if (qa && bootMeta.some(function (m) { return m.value === qa; })) boot.anim = qa;
       if (qd && DIRECTIONS.some(function (d) { return d[0] === qd; })) boot.dir = qd;
       if (qr !== null && qr !== "" && isFinite(parseFloat(qr))) boot.rot = Math.max(0, Math.min(359, Math.round(parseFloat(qr))));
-      if (qc !== null && qc !== "" && isFinite(parseFloat(qc))) boot.cam = Math.max(-45, Math.min(45, Math.round(parseFloat(qc))));
+      if (qc !== null && qc !== "" && isFinite(parseFloat(qc))) boot.cam = clampCameraHeight(parseFloat(qc));
       // URL 指定了商店动作：此刻 IndexedDB 恢复尚未落地（restoreStoreMotions 异步），bootMeta 里必然没有它，
       // loadAnim 会回退首项——先登记待恢复目标，恢复完成且 getAnim 命中时由 10a-bvh-store 补加载
       if (bootRawAnim && bootRawAnim.indexOf("store:") === 0 &&

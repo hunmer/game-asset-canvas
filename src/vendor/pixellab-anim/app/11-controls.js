@@ -1,5 +1,5 @@
 /* ===== app/11-controls.js · 播放控制条事件绑定 · 拼接片段：由 build.cjs 按文件名顺序拼入同一 IIFE，不可独立运行 ===== */
-  // 双击数值原地编辑：Enter/失焦提交（clamp 到 min~max 并取整），Esc 或空值取消恢复
+  // 双击数值原地编辑：Enter/失焦提交，Esc 或空值取消恢复
   function makeNumEditable(el, opts) {
     if (!el || el.dataset.numEditable) return;
     el.dataset.numEditable = "1";
@@ -10,7 +10,7 @@
       if (isNaN(cur)) cur = 0;
       var input = document.createElement("input");
       input.type = "number";
-      input.min = String(opts.min); input.max = String(opts.max); input.step = "1";
+      input.min = String(opts.min); input.max = String(opts.max); input.step = String(opts.step || 1);
       input.value = String(cur);
       input.className = "num-edit";
       el.textContent = "";
@@ -24,7 +24,7 @@
         var v = parseFloat(input.value);
         el.textContent = "";
         if (commit && !isNaN(v)) {
-          v = Math.max(opts.min, Math.min(opts.max, Math.round(v)));
+          v = Math.max(opts.min, Math.min(opts.max, opts.step ? v : Math.round(v)));
           el.textContent = v + (opts.suffix || "°");
           opts.apply(v);
         } else {
@@ -55,7 +55,7 @@
   }
 
   function setCameraHeight(angle) {
-    state.cameraHeight = angle;
+    state.cameraHeight = clampCameraHeight(angle);
     syncCameraHeightControl();
     if (state.anim) frameCamera(state.anim);
     renderFrame();
@@ -105,10 +105,10 @@
     });
     ui.cameraHeightSlider = document.getElementById("camera-height-slider");
     if (ui.cameraHeightSlider) ui.cameraHeightSlider.addEventListener("input", function () {
-      setCameraHeight(parseInt(ui.cameraHeightSlider.value, 10));
+      setCameraHeight(parseFloat(ui.cameraHeightSlider.value));
     });
     makeNumEditable(document.getElementById("camera-height-value"), {
-      min: -45, max: 45,
+      min: CAMERA_HEIGHT_MIN, max: CAMERA_HEIGHT_MAX, step: 0.01,
       apply: setCameraHeight
     });
     ui.lightSlider = document.getElementById("light-slider");

@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { NODE_TYPES, IMAGE_TAGS, modelValuesToOptions } from '../utils/constants';
-import { computeInputAudios, computeInputImages, computeInputTexts, computeInputVideos, computeInputSpineAssets } from '../utils/input-images';
+import { computeInputAudios, computeInputImages, computeInputTexts, computeInputVideos, computeInputSpineAssets, resolveVariableOutputs } from '../utils/input-images';
 import { computeTextVariableBindings, computeTextOutputSuggestions } from '../utils/text-variable-bindings.js';
 import { dedupeTags } from '../utils/canvas-constants';
 import { effectiveWorkflowId } from '../utils/workflow-inputs';
@@ -43,12 +43,13 @@ export default function useDecoratedNodes({
 }) {
   const nodesRef = useRef(nodes);
   nodesRef.current = nodes;
-  const upstreamMap = useMemo(() => computeInputImages(graphNodes, edges), [graphNodes, edges]);
-  const upstreamTextsMap = useMemo(() => computeInputTexts(graphNodes, edges), [graphNodes, edges]);
+  const variableOutputs = useMemo(() => resolveVariableOutputs(graphNodes, edges), [graphNodes, edges]);
+  const upstreamMap = useMemo(() => computeInputImages(graphNodes, edges, variableOutputs), [graphNodes, edges, variableOutputs]);
+  const upstreamTextsMap = useMemo(() => computeInputTexts(graphNodes, edges, variableOutputs), [graphNodes, edges, variableOutputs]);
   const textVariableBindingsMap = useMemo(() => computeTextVariableBindings(graphNodes, edges), [graphNodes, edges]);
   const textOutputSuggestionsMap = useMemo(() => computeTextOutputSuggestions(graphNodes, edges), [graphNodes, edges]);
-  const upstreamVideosMap = useMemo(() => computeInputVideos(graphNodes, edges), [graphNodes, edges]);
-  const upstreamAudiosMap = useMemo(() => computeInputAudios(graphNodes, edges), [graphNodes, edges]);
+  const upstreamVideosMap = useMemo(() => computeInputVideos(graphNodes, edges, variableOutputs, upstreamTextsMap), [graphNodes, edges, variableOutputs, upstreamTextsMap]);
+  const upstreamAudiosMap = useMemo(() => computeInputAudios(graphNodes, edges, variableOutputs), [graphNodes, edges, variableOutputs]);
   const upstreamSpineMap = useMemo(() => computeInputSpineAssets(graphNodes, edges), [graphNodes, edges]);
 
   const decorations = useMemo(() => {
@@ -65,6 +66,7 @@ export default function useDecoratedNodes({
       onPromptReverse, onEditImages, onAutoSize, onAutoSizeToContent, onResetParams, onClearNodeState,
       onCropImages,
       onCreateActionTable, onGenerateActionTableVideo,
+      onRemoveOutputPorts,
       onAddToAssets,
       onAddOutputImages, onRemoveOutputImage, onRemoveVersionImages, onClearOutputImages, onReorderOutputImages,
       onSwitchVersion,
@@ -93,6 +95,7 @@ export default function useDecoratedNodes({
       const upAudios = upstreamAudiosMap.get(nd.id);
       const upSpine = upstreamSpineMap.get(nd.id);
       const data = { ...nd.data };
+      if (nd.type === NODE_TYPES.selector) data.selectorResult = variableOutputs.selectors.get(nd.id);
       const textVariableBindings = textVariableBindingsMap.get(nd.id);
       if (textVariableBindings) data.textVariableBindings = textVariableBindings;
       const textOutputSuggestions = textOutputSuggestionsMap.get(nd.id);
@@ -126,6 +129,7 @@ export default function useDecoratedNodes({
       // videoDisplay：有连入边时用上游视频覆盖 data.videos（纯展示节点）
       if (upVids) {
         data.videos = upVids.videos;
+        if (upVids.actions) data.upstreamActions = upVids.actions;
         if (upVids.isDisplay) {
           data.source = 'upstream';
         }
@@ -164,6 +168,7 @@ export default function useDecoratedNodes({
           onOutputPreviewHeight: (height) => onOutputPreviewHeight?.(nd.id, height),
           onOutputPreviewModeChange: (enabled) => onOutputPreviewModeChange?.(nd.id, enabled),
           onUpdate: makeOnUpdate?.(nd.id),
+          onRemoveOutputPorts: onRemoveOutputPorts ? (ports) => onRemoveOutputPorts(nd.id, ports) : undefined,
           onGenerate,
           // 各 nodeType「上次提交参数」读取（如 uiPrototype 打开图片编辑表单时预填）
           getLastParams,
@@ -275,7 +280,7 @@ export default function useDecoratedNodes({
       }];
     }));
   }, [
-    graphNodes, upstreamMap, upstreamTextsMap, textVariableBindingsMap, textOutputSuggestionsMap, upstreamVideosMap, upstreamAudiosMap, upstreamSpineMap, propertyApplyNodeIds,
+    graphNodes, variableOutputs, upstreamMap, upstreamTextsMap, textVariableBindingsMap, textOutputSuggestionsMap, upstreamVideosMap, upstreamAudiosMap, upstreamSpineMap, propertyApplyNodeIds,
     protectedImageUrls, selectionCount, outputPreviewState,
     onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters,
   ]);

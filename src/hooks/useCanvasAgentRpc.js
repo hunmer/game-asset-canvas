@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { addEdge, MarkerType } from '@xyflow/react';
 import { NODE_META, NODE_TYPES, WORKFLOWS, VOICE_PROVIDER_OPTIONS, DEFAULT_VIDEO_MODEL, VIDEO_ASPECT_OPTIONS, VIDEO_QUALITY_OPTIONS, VIDEO_DURATION_OPTIONS, DEFAULT_MODEL, modelValuesToOptions } from '../utils/constants';
 import { DEFAULT_SIZE, initialData, NODE_PARAMS_SCHEMA } from '../utils/canvas-constants';
-import { CONNECTION_INPUT_TYPES, getConnectionTargets } from '../utils/connection-targets';
+import { CONNECTION_INPUT_TYPES, getConnectionTargets, getNodeEffectiveOutputType } from '../utils/connection-targets';
+import { variableInputType } from '../utils/canvas-variables';
 import { computeInputTexts } from '../utils/input-images';
 import { genId } from '../utils/canvas-id';
 import { autoLayoutSubset, findFreePositions } from '../utils/layout';
@@ -37,8 +38,10 @@ function resolveRpcConnection(sourceNode, targetNode, requestedTarget) {
     sourceNode?.type,
     targetNode?.type,
     NODE_PARAMS_SCHEMA[targetNode?.type] || [],
+    getNodeEffectiveOutputType(sourceNode),
+    targetNode?.data,
   );
-  if (!targets.length) {
+  if (!targets.length || (targetNode?.type === NODE_TYPES.selector && inputType !== variableInputType(targetNode.data?.selectorField?.type))) {
     return { ok: false, message: '目标节点没有兼容的输入字段' };
   }
   const requested = typeof requestedTarget === 'string' ? requestedTarget.trim() : '';

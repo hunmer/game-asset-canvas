@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import NodeShell from './NodeShell';
 import PixellabAnimDialog from '../PixellabAnimDialog';
 import { NODE_TYPES } from '../../utils/constants';
-import { parsePixellabInitJson } from '../../utils/pixellab-anim';
+import { buildWalk9x9, parsePixellabInitJson } from '../../utils/pixellab-anim';
 
 /**
  * 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物
@@ -33,16 +33,22 @@ export const PARAMS_SCHEMA = [
     description: '连线上游文本节点自动注入，也可手动填写。平铺：{"animId":"walk_01","dir":"S","rotation":0,"cameraHeight":90}；'
       + '或嵌套：{"selection":{…同平铺…},"queue":{"items":[…]}}。解析为播放器初始选择与队列。',
   },
+  { key: 'cameraTilt', label: '游戏视角（俯角）', type: 'text', animPreset: 'walk9x9', description: 'walk9x9 的游戏镜头俯角，单位为度' },
 ];
 
 export default function PixellabAnimNode({ id, nodeType, data, selected, sourceHandle }) {
   const [open, setOpen] = useState(false);
   const [initError, setInitError] = useState('');
+  const initJson = data.textInputValues?.initJson || data.params?.initJson || '';
+  const walk = data.animPreset === 'walk9x9' && !initJson
+    ? buildWalk9x9(data.textInputValues?.cameraTilt || data.params?.cameraTilt) : null;
+  const freshWalk = walk && (data.animPresetTilt !== walk.tilt || !data.animState || !data.animQueue);
+  const animState = freshWalk ? walk.animState : data.animState;
+  const animQueue = freshWalk ? walk.animQueue : data.animQueue;
 
   // 文本连线初始化：连线上游 JSON（textInputValues.initJson，派生展示层）
   // 优先，无连线回退手动 params.initJson。值变化（上游重新生成）即重新解析
   // 并写入 animState/animQueue；解析失败只在节点上提示，不碰 data.error（执行错误语义）。
-  const initJson = data?.textInputValues?.initJson || data?.params?.initJson || '';
   useEffect(() => {
     setInitError('');
     if (!initJson) return;
@@ -70,6 +76,9 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
       output: {
         images: images ?? prev.images ?? [],
         videos: videos ?? prev.videos ?? [],
+        ...(videos === undefined
+          ? { actions: prev.actions, actionPresetTilt: prev.actionPresetTilt }
+          : { actionPresetTilt: walk?.tilt }),
       },
       error: undefined,
       statusMsg: '',
@@ -103,6 +112,8 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         </p>
       )}
 
+      {walk && <p className="text-xs text-muted-foreground">外圈俯角 {walk.tilt}°，中央正面平视。打开预览后，在队列中点击「导出动作表」。</p>}
+
       {data?.animState?.animId && (
         <p className="rounded-md bg-muted/50 px-2 py-1 text-[10px] leading-snug text-muted-foreground" data-testid="pixellab-anim-selection">
           已选动作：{data.animState.label || data.animState.animId}
@@ -120,12 +131,20 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         onClose={() => setOpen(false)}
         onSave={handleSave}
         onActionTable={(actions) => {
+          data.onUpdate?.({
+            status: 'done',
+            output: { ...data.output, videos: actions.map(({ video }) => video), actions, actionPresetTilt: walk?.tilt },
+            error: undefined,
+          });
           data.onCreateActionTable?.(actions);
           setOpen(false);
         }}
-        selection={data?.animState}
-        queue={data?.animQueue}
-        onStateChange={data?.onUpdate}
+        selection={animState}
+        queue={animQueue}
+        onStateChange={(patch) => data.onUpdate?.({
+          ...(freshWalk ? { animState, animQueue, animPresetTilt: walk.tilt } : {}),
+          ...patch,
+        })}
       />}
     </NodeShell>
   );

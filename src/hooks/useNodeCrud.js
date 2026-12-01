@@ -4,7 +4,7 @@ import { debugCanvasImageDrag } from '@flow-spaces/ui';
 import { NODE_TYPES, NODE_META, IMAGE_TAGS, WORKFLOWS } from '../utils/constants';
 import { DEFAULT_SIZE, initialData, createClearedNodeData, NODE_PARAMS_SCHEMA, CANVAS_DROP_MIME, IMAGE_REORDER_MIME, NODE_PRESET_MIME } from '../utils/canvas-constants';
 import {
-  CONNECTION_INPUT_TYPES, getConnectionTargets, getConnectionTargetsByInputType,
+  CONNECTION_INPUT_TYPES, getConnectionTargets, getConnectionTargetsByInputType, getNodeEffectiveOutputType,
   withTextTargetVariables,
 } from '../utils/connection-targets';
 import { resolveStoryboardHandleAssets } from '../utils/storyboard-assets.js';
@@ -160,7 +160,15 @@ export default function useNodeCrud({
       const size = DEFAULT_SIZE[type] || DEFAULT_SIZE.default;
       // 节点中心落在落点
       const position = { x: flow.x - size.w / 2, y: flow.y - size.h / 2 };
-      const newId = createNodeAt(type, position, dataPatch);
+      const sourceNode = nodesRef.current.find((node) => node.id === cur.source);
+      const sourceType = getNodeEffectiveOutputType(sourceNode, cur.sourceHandle);
+      const inputType = cur.target && cur.edgeId
+        ? edgesRef.current.find((edge) => edge.id === cur.edgeId)?.data?.inputType || sourceType
+        : sourceType;
+      const nodePatch = type === NODE_TYPES.selector && inputType
+        ? { ...dataPatch, selectorField: { type: inputType, value: '' } }
+        : dataPatch;
+      const newId = createNodeAt(type, position, nodePatch);
       // 连线 toolbar 的插入场景：无论新节点类型是否能推导出唯一输入目标，
       // 都必须把原边拆成上下游两条边，避免普通新增逻辑因 targets 为空提前返回。
       if (cur.target && cur.edgeId) {
@@ -175,7 +183,6 @@ export default function useNodeCrud({
           return null;
         }
       }
-      const sourceNode = nodesRef.current.find((node) => node.id === cur.source);
       const targetParamsSchema = NODE_PARAMS_SCHEMA[type] || [];
       const baseParams = initialData(type)?.params || {};
       const targetParams = dataPatch?.params
@@ -200,7 +207,8 @@ export default function useNodeCrud({
         sourceNode?.type,
         type,
         targetParamsSchema,
-        sourceAsset?.type,
+        sourceAsset?.type || sourceType,
+        nodePatch,
       );
       const targets = connection.inputType === CONNECTION_INPUT_TYPES.text
         ? withTextTargetVariables(connection.targets, targetParams)

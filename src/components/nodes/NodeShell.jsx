@@ -130,7 +130,7 @@ export default function NodeShell(props) {
 
 function CanvasNodeShell({
   id, nodeType, data, selected, resizable = true,
-  targetHandle, sourceHandle, children, toolbarActions, onRun,
+  targetHandle, sourceHandle, extraHandles, children, toolbarActions, onRun,
 }) {
   const showFullNode = data?.compactView !== true;
   const meta = NODE_META[nodeType] || { label: '节点', icon: '🔹', color: '#64748b' };
@@ -617,6 +617,7 @@ function CanvasNodeShell({
         />
       )}
       <NodeHandles target={targetHandle} sourceRight={sourceHandle} />
+      {extraHandles}
       <div className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-sm">
       <div
         data-node-header

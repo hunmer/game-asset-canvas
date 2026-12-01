@@ -92,6 +92,7 @@ function getEdgeTargetLabel(edge, nodeMap, nodeParamsSchema) {
     targetNode.type,
     nodeParamsSchema[targetNode.type] || [],
     edge.data?.inputType,
+    targetNode.data,
   );
   const targetId = edge.data?.inputTarget;
   const targetLabel = (targets.find((target) => target.id === targetId) || targets[0])?.label || targetId || null;

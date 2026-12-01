@@ -94,7 +94,7 @@ function PresetCard({ preset, onAdd, onDragStartPreset, onDelete }) {
         <Plus className="h-3.5 w-3.5" />
       </button>
       {/* 右上角：删除（hover 显示） */}
-      <button
+      {!preset.builtin && <button
         type="button"
         onClick={() => onDelete?.(preset.id)}
         title="删除预设"
@@ -104,7 +104,7 @@ function PresetCard({ preset, onAdd, onDragStartPreset, onDelete }) {
         }
       >
         <Trash2 className="h-3.5 w-3.5" />
-      </button>
+      </button>}
       {/* 主体：拖拽手柄 */}
       <div
         draggable
@@ -115,6 +115,7 @@ function PresetCard({ preset, onAdd, onDragStartPreset, onDelete }) {
           {previewIcons || '📦'}
         </span>
         <span className="line-clamp-2 text-center text-xs font-medium leading-tight">{preset.name}</span>
+        {preset.description && <span className="text-center text-[10px] leading-snug text-muted-foreground">{preset.description}</span>}
         <span className="text-[10px] text-muted-foreground">
           {nodeCount} 节点{groupCount > 0 ? ` · ${groupCount} 分组` : ''}
         </span>

@@ -21,6 +21,8 @@ export const IMAGE_PROCESS_TYPES = {
 // 节点类型
 export const NODE_TYPES = {
   text: 'text',
+  inputSource: 'inputSource',
+  selector: 'selector',
   storyboard: 'storyboard',
   textToImage: 'textToImage',
   editImage: 'editImage',
@@ -401,6 +403,8 @@ export function isAliyunVideoModel(model) {
 
 // 节点显示配置
 export const NODE_META = {
+  [NODE_TYPES.inputSource]: { label: '输入源', subtitle: '配置并提供多个输入变量', icon: '↪', color: '#0ea5e9' },
+  [NODE_TYPES.selector]: { label: '选择器', subtitle: '用户输入优先，连线备份', icon: '⑂', color: '#8b5cf6' },
   [NODE_TYPES.text]: { label: '文字', subtitle: '文本输入与引用', icon: '📝', color: '#0f766e' },
   [NODE_TYPES.storyboard]: { label: '分镜创作', subtitle: '场景规划与素材生成', icon: '🎞️', color: '#d97706' },
   [NODE_TYPES.textToImage]: { label: '文字生成图片', subtitle: '根据提示词生成图片', icon: '✍️', color: '#6366f1' },

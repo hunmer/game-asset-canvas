@@ -47,6 +47,7 @@ import SpriteTurntableNode from '../components/nodes/SpriteTurntableNode';
 import MaskPaintNode from '../components/nodes/MaskPaintNode';
 import NoteNode from '../components/nodes/NoteNode';
 import TextNode from '../components/nodes/TextNode';
+import { InputSourceNode, SelectorNode } from '../components/nodes/VariableNodes';
 import StoryboardNode from '../components/nodes/StoryboardNode';
 import AudioDisplayNode from '../components/nodes/AudioDisplayNode';
 import TesseraStudioNode from '../components/nodes/TesseraStudioNode';
@@ -57,6 +58,8 @@ import GalleryLibraryNode from '../components/nodes/GalleryLibraryNode';
 // 节点类型 -> 渲染组件
 export const NODE_COMPONENTS = {
   [NODE_TYPES.text]: TextNode,
+  [NODE_TYPES.inputSource]: InputSourceNode,
+  [NODE_TYPES.selector]: SelectorNode,
   [NODE_TYPES.storyboard]: StoryboardNode,
   [NODE_TYPES.textToImage]: TextToImageNode,
   [NODE_TYPES.editImage]: EditImageNode,
@@ -137,6 +140,8 @@ export const NODE_PARAMS_SCHEMA = {
 // category 取值见 right-panel/constants.js 的 NODE_CATEGORIES（generate/image-process/edit/media/util）。
 export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.text, category: 'util' },
+  { type: NODE_TYPES.inputSource, category: 'util' },
+  { type: NODE_TYPES.selector, category: 'util' },
   { type: NODE_TYPES.storyboard, category: 'generate' },
   { type: NODE_TYPES.textToImage, category: 'generate' },
   { type: NODE_TYPES.editImage, category: 'generate' },
@@ -184,6 +189,8 @@ export const ADD_NODE_ITEMS = [
 // 各节点默认尺寸（NodeResizer 需要节点有显式 width/height）
 export const DEFAULT_SIZE = {
   [NODE_TYPES.text]: { w: 420, h: 360 },
+  [NODE_TYPES.inputSource]: { w: 340, h: 300 },
+  [NODE_TYPES.selector]: { w: 300, h: 270 },
   [NODE_TYPES.storyboard]: { w: 520, h: 720 },
   [NODE_TYPES.note]: { w: 200, h: 120 },
   [NODE_TYPES.imageDisplay]: { w: 260, h: 240 },
@@ -269,6 +276,8 @@ export function initialData(type) {
     },
   };
   if (type === NODE_TYPES.note) return { text: '' };
+  if (type === NODE_TYPES.inputSource) return { inputFields: [] };
+  if (type === NODE_TYPES.selector) return { selectorField: { type: 'text', value: '' } };
   if (type === NODE_TYPES.imageDisplay) return { images: [], source: '' };
   if (type === NODE_TYPES.videoDisplay) return { videos: [], source: '' };
   if (type === NODE_TYPES.audioDisplay) return { audios: [], source: '' };

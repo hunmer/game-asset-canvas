@@ -1,4 +1,5 @@
 import { NODE_TYPES, NODE_META, isImageProcessNodeType, IMAGE_RECEIVER_NODE_TYPE_SET } from './constants.js';
+import { getSourceVariable, variableInputType } from './canvas-variables.js';
 
 export const CONNECTION_INPUT_TYPES = {
   image: 'image',
@@ -109,15 +110,25 @@ export function getNodeOutputType(nodeType) {
  * - pixellabAnim：序列帧/精灵图 + 动作视频（「导入到画布」按导出形态写入），
  *   有导出视频时按视频输出（可连动作表等视频下游）。先导出再连线即可选对类型。
  */
-export function getNodeEffectiveOutputType(node) {
+export function getNodeEffectiveOutputType(node, sourceHandle) {
+  if (node?.type === NODE_TYPES.inputSource) {
+    const field = getSourceVariable(node, sourceHandle);
+    return field ? variableInputType(field.type) : null;
+  }
+  if (node?.type === NODE_TYPES.selector) return variableInputType(node.data?.selectorField?.type);
   if (node?.type === NODE_TYPES.gridCutStudio || node?.type === NODE_TYPES.pixellabAnim) {
     const videos = Array.isArray(node?.data?.output?.videos) ? node.data.output.videos : [];
-    return videos.length ? CONNECTION_INPUT_TYPES.video : CONNECTION_INPUT_TYPES.image;
+    const expectsVideos = node.data?.animPreset === 'walk9x9' && !node.data?.output?.images?.length;
+    return videos.length || expectsVideos ? CONNECTION_INPUT_TYPES.video : CONNECTION_INPUT_TYPES.image;
   }
   return getNodeOutputType(node?.type);
 }
 
 export function getConnectionTargetsForInputType(inputType, targetNodeType, targetParamsSchema = []) {
+  if (!inputType) return { inputType, targets: [] };
+  if (targetNodeType === NODE_TYPES.selector) {
+    return { inputType, targets: [{ id: 'value', label: '选择器输入' }] };
+  }
   return {
     inputType,
     targets: inputType === CONNECTION_INPUT_TYPES.text
@@ -136,11 +147,11 @@ export function getConnectionTargetsForInputType(inputType, targetNodeType, targ
   };
 }
 
-export function getConnectionTargets(sourceNodeType, targetNodeType, targetParamsSchema = [], inputTypeOverride) {
+export function getConnectionTargets(sourceNodeType, targetNodeType, targetParamsSchema = [], inputTypeOverride = getNodeOutputType(sourceNodeType), targetData) {
   return getConnectionTargetsForInputType(
-    inputTypeOverride || getNodeOutputType(sourceNodeType),
+    inputTypeOverride,
     targetNodeType,
-    targetParamsSchema,
+    targetParamsSchema.filter((field) => !field.animPreset || field.animPreset === targetData?.animPreset),
   );
 }
 

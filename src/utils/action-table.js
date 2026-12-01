@@ -15,9 +15,9 @@ export function buildActionTablePrompt(actions, slots) {
     const name = action.name.trim() || `动作 ${actionIndex + 1}`;
     const note = action.note.trim();
     const angles = [];
-    if (Number.isFinite(action.facingDegrees)) angles.push(`角色朝向 ${action.facingDegrees}`);
+    if (Number.isFinite(action.facingDegrees)) angles.push(`角色朝向 ${action.facingDegrees}°`);
     if (Number.isFinite(action.cameraTiltDegrees)) {
-      const tilt = Number(action.cameraTiltDegrees.toFixed(1));
+      const tilt = Number(action.cameraTiltDegrees.toFixed(2));
       if (tilt === 0) angles.push('镜头平视 0°');
       else angles.push(`镜头${tilt < 0 ? '仰视' : '俯视'} ${Math.abs(tilt)}°`);
     }

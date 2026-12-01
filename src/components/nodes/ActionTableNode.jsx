@@ -19,7 +19,7 @@ function videoUrlToActionName(url, index) {
 }
 
 export default function ActionTableNode({ id, data, selected }) {
-  const [stitchOpen, setStitchOpen] = useState(false);
+  const [stitchInput, setStitchInput] = useState(null);
   // 动作行来源（手动优先，展示层派生）：data.actions 为空且无渲染产出时，
   // 连线上游动作视频（computeInputVideos 派生 data.videos，如 pixellabAnim「导入到画布」
   // 导出的动作视频）映射为动作行 {name, note, video}——不写真值；行内编辑任一字段
@@ -27,12 +27,15 @@ export default function ActionTableNode({ id, data, selected }) {
   const manualActions = data.actions || EMPTY_ACTIONS;
   const derivedActions = manualActions.length ? EMPTY_ACTIONS
     : (Array.isArray(data.videos) ? data.videos : []).filter(Boolean)
-      .map((video, index) => ({ name: videoUrlToActionName(video, index), note: '', video }));
+      .map((video, index) => data.upstreamActions?.[index] || { name: videoUrlToActionName(video, index), note: '', video });
   const actions = manualActions.length ? manualActions : derivedActions;
   const template = data.actionTemplate || '3x3';
   const grid = ACTION_TEMPLATES[template] || ACTION_TEMPLATES['3x3'];
   const videos = useMemo(() => actions.map((action) => action.video), [actions]);
-  const reference = data.actionReference;
+  const referenceIsCurrent = !data.actionReference?.sourceVideos
+    || JSON.stringify(data.actionReference.sourceVideos) === JSON.stringify(videos);
+  const reference = referenceIsCurrent ? data.actionReference : null;
+  const hasCharacterImage = !!(data.uploadedImages?.length || data.images?.length);
   const running = data.status === 'running';
 
   const updateAction = (index, field, value) => {
@@ -42,7 +45,7 @@ export default function ActionTableNode({ id, data, selected }) {
   };
 
   const generate = () => {
-    if (!reference?.url) return;
+    if (!reference?.url || (data.requireCharacterImage && !hasCharacterImage)) return;
     const uploadedImages = data.uploadedImages || [];
     const upstreamImage = uploadedImages.length ? undefined : data.images?.[0];
     data.onGenerateActionTableVideo?.({
@@ -99,25 +102,26 @@ export default function ActionTableNode({ id, data, selected }) {
           </div>
         ))}
       </div>
-      <Button type="button" size="sm" variant="outline" disabled={!actions.length || running} onClick={() => setStitchOpen(true)}>
+      <Button type="button" size="sm" variant="outline" disabled={!actions.length || running} onClick={() => setStitchInput({ videos, grid })}>
         渲染视频
       </Button>
       {reference?.url && (
         <VideoResult videos={[reference.url]} />
       )}
-      <Button type="button" size="sm" disabled={!reference?.url || running} onClick={generate}>
+      {data.requireCharacterImage && !hasCharacterImage && <p className="text-xs text-muted-foreground">请在输入源上传角色图。</p>}
+      <Button type="button" size="sm" disabled={!reference?.url || running || (data.requireCharacterImage && !hasCharacterImage)} onClick={generate}>
         {running ? '正在生成视频…' : '生成视频'}
       </Button>
       {data.error && <p className="text-xs text-destructive">{data.error}</p>}
-      {stitchOpen && (
+      {stitchInput && (
         <GridStitchStudioDialog
           open
-          inputVideos={videos}
-          videoGrid={grid}
-          onClose={() => setStitchOpen(false)}
+          inputVideos={stitchInput.videos}
+          videoGrid={stitchInput.grid}
+          onClose={() => setStitchInput(null)}
           onSaveVideo={(actionReference) => {
-            data.onUpdate?.({ actionReference });
-            setStitchOpen(false);
+            data.onUpdate?.({ actionReference: { ...actionReference, sourceVideos: stitchInput.videos } });
+            setStitchInput(null);
           }}
         />
       )}

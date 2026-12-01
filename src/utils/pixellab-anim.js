@@ -40,8 +40,32 @@ export function buildPixellabAnimUrl(selection) {
   if (selection.dir) q.set('dir', String(selection.dir));
   if (selection.model) q.set('model', String(selection.model));
   if (selection.rotation) q.set('rot', String(Math.round(selection.rotation)));
-  if (selection.cameraHeight) q.set('cam', String(Math.round(selection.cameraHeight)));
+  const height = selection.cameraHeight;
+  if (height !== '' && height != null && Number.isFinite(Number(height))) q.set('cam', String(Number(height)));
   return `${base}?${q.toString()}`;
+}
+
+export const WALK_CAMERA_OPTIONS = [
+  { label: '等距（35.26°）', value: '35.26' },
+  { label: 'Top-down 3/4（30°–45°）', value: '37.5' },
+  { label: '纯俯视（约 90°）', value: '89' },
+  { label: '平视（0°）', value: '0' },
+];
+
+export function buildWalk9x9(cameraTilt) {
+  const numericTilt = cameraTilt == null || String(cameraTilt).trim() === '' ? NaN : Number(cameraTilt);
+  const tilt = Number.isFinite(numericTilt) ? Math.max(0, Math.min(90, numericTilt)) : 37.5;
+  const cameraHeight = Number((tilt - 20).toFixed(2));
+  const motion = { id: 'walk', dir: 'south', model: 'mannequin', light: 30, colors: false };
+  // Walk 的原始镜头俯角是 20°。队列存的是偏移，中央保留完全正面、平视。
+  const items = [0, 45, 90, 135, 0, 180, 225, 270, 315].map((rotation, index) => ({
+    ...motion, rotation, cameraHeight: index === 4 ? -20 : cameraHeight,
+  }));
+  return {
+    tilt,
+    animState: { animId: motion.id, dir: motion.dir, model: motion.model, label: 'Walk', rotation: 0, cameraHeight },
+    animQueue: { items },
+  };
 }
 
 // animState 白名单字段（pixellab-anim:selection 协议 + buildPixellabAnimUrl 查询参数）

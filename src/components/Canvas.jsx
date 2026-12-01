@@ -17,6 +17,7 @@ import {
   withTextTargetVariables,
 } from '../utils/connection-targets';
 import { resolveStoryboardHandleAssets } from '../utils/storyboard-assets.js';
+import { isVariableNode, variableInputType, VARIABLE_TYPES } from '../utils/canvas-variables';
 
 import useCanvasState from '../hooks/useCanvasState';
 import useWorkflow from '../hooks/useWorkflow';
@@ -54,6 +55,7 @@ import {
 import { genId } from '../utils/canvas-id';
 import { copyNodes, pasteNodes } from '../utils/clipboard';
 import { serializePreset, instantiatePreset, presetBoundingBox } from '../utils/node-preset';
+import { CHARACTER_WALK_PRESET } from '../utils/character-walk-preset';
 import { findFreePositions } from '../utils/layout';
 import {
   buildCharacterDesignPreset, resolveCharacterDesignPrompt,
@@ -64,7 +66,7 @@ import { decorateEdgesForSelection } from '../utils/edge-display';
 import { decorateGroupOutputEdges } from '../utils/group-output-edges';
 import { isEdgeEnabled, toggleEdgeEnabled, toggleEdgeOutputAll } from '../utils/canvas-edges';
 import { countNodesWithOutput, hasNodeOutput, orderBatchRunNodes } from '../utils/batch-run';
-import { computeInputImages, computeInputTexts } from '../utils/input-images';
+import { computeInputImages, computeInputTexts, resolveVariableOutputs } from '../utils/input-images';
 import { collectGroupNodeIds } from '../utils/group-helpers';
 import { findGroupInputAtPoint } from '../utils/group-input-connection';
 import { CanvasGalleryContextProvider } from '../utils/canvas-gallery';
@@ -127,7 +129,8 @@ export default function Canvas({ hostConfig }) {
   const { mergedPrompts } = usePromptLibrary();
   const { settings, saveSettings } = useSettings();
   // 节点预设库（全局共享，存顶层 node-presets.json）
-  const { presets, addPreset, removePreset } = useNodePresets();
+  const { presets: savedPresets, addPreset, removePreset } = useNodePresets();
+  const presets = useMemo(() => [CHARACTER_WALK_PRESET, ...savedPresets], [savedPresets]);
   const presetsRef = useRef(presets);
   presetsRef.current = presets;
   // 上次提交参数（按工作区+nodeType 隔离）：saveLastParams 给执行回调用，getLastParams 给 createNodeAt 预填用
@@ -661,9 +664,9 @@ export default function Canvas({ hostConfig }) {
       const originOutputType = inputType || getNodeOutputType(
         curNodes.find((node) => node.id === conn.source)?.type,
       );
-      const sources = multiSource && !sourceAsset && curNodes.some((n) => n.id === conn.source && n.selected)
+      const sources = multiSource && !sourceAsset && curNodes.some((n) => n.id === conn.source && n.selected && !isVariableNode(n))
         ? curNodes
-          .filter((n) => n.selected && getNodeOutputType(n.type) === originOutputType)
+          .filter((n) => n.selected && !isVariableNode(n) && getNodeEffectiveOutputType(n) === originOutputType)
           .map((n) => n.id)
         : [conn.source];
       let next = prev;
@@ -726,9 +729,15 @@ export default function Canvas({ hostConfig }) {
       sourceNode?.type,
       targetNode?.type,
       targetParamsSchema,
-      sourceAsset?.type || getNodeEffectiveOutputType(sourceNode),
+      sourceAsset?.type || getNodeEffectiveOutputType(sourceNode, conn.sourceHandle),
+      targetNode?.data,
     );
     const { inputType } = connection;
+    const selectorType = variableInputType(targetNode?.data?.selectorField?.type);
+    if (targetNode?.type === NODE_TYPES.selector && inputType && inputType !== selectorType) {
+      toast.error(`选择器当前接收${VARIABLE_TYPES[selectorType]}，请先在设置中调整类型`);
+      return;
+    }
     const targets = inputType === CONNECTION_INPUT_TYPES.text
       ? withTextTargetVariables(connection.targets, targetNode?.data?.params)
       : connection.targets;
@@ -1793,8 +1802,9 @@ export default function Canvas({ hostConfig }) {
       // 仅透传类节点无 output 时回退 data.images；生成类节点无 output 视为无产出
       return isDisplayType(srcId) ? new Set(Array.isArray(sd.images) ? sd.images : []) : new Set();
     };
+    const { outputs } = resolveVariableOutputs(curNodes, curEdges);
     const toRemove = curEdges
-      .filter((e) => e.target === nodeId && sourceImageSet(e.source).has(url))
+      .filter((e) => e.target === nodeId && (outputs.get(e)?.images?.includes(url) || sourceImageSet(e.source).has(url)))
       .map((e) => e.id);
     if (!toRemove.length) return;
     const removeSet = new Set(toRemove);
@@ -1821,9 +1831,10 @@ export default function Canvas({ hostConfig }) {
       // 仅透传类节点（videoDisplay）无 output 时回退 data.videos；生成类节点无 output 视为无产出
       return isVideoDisplayType(srcId) ? new Set(Array.isArray(sd.videos) ? sd.videos : []) : new Set();
     };
+    const { outputs } = resolveVariableOutputs(curNodes, curEdges);
     const toRemove = curEdges
       .filter((e) => e.target === nodeId && (
-        sourceVideoSet(e.source).has(url)
+        outputs.get(e)?.videos?.includes(url) || sourceVideoSet(e.source).has(url)
         || (e.data?.sourceAsset?.type === 'video' && e.data.sourceAsset.url === url)
       ))
       .map((e) => e.id);
@@ -1949,6 +1960,9 @@ export default function Canvas({ hostConfig }) {
   const handleCreateActionTable = useCallback((sourceId, actions) => {
     const source = nodesRef.current.find((node) => node.id === sourceId);
     if (!source) return;
+    if (edgesRef.current.some((edge) => edge.source === sourceId && isEdgeEnabled(edge)
+      && (!edge.data?.inputType || edge.data.inputType === CONNECTION_INPUT_TYPES.video)
+      && nodesRef.current.some((node) => node.id === edge.target && node.type === NODE_TYPES.actionTable))) return;
     const width = source.measured?.width || source.width || DEFAULT_SIZE[NODE_TYPES.pixellabAnim].w;
     const { w, h } = DEFAULT_SIZE[NODE_TYPES.actionTable];
     const [position] = findFreePositions(
@@ -1961,10 +1975,14 @@ export default function Canvas({ hostConfig }) {
   const handleGenerateActionTableVideo = useCallback((targetNodeId, initial) => {
     setExecuteState({ ...initial, nodeType: NODE_TYPES.videoGenerator, targetNodeId });
   }, []);
+  const handleRemoveOutputPorts = useCallback((nodeId, portIds) => {
+    setEdges((previous) => previous.filter((edge) => edge.source !== nodeId || !portIds.includes(edge.sourceHandle)));
+  }, [setEdges]);
 
   const nodeCallbacks = useMemo(() => ({
     onCreateActionTable: handleCreateActionTable,
     onGenerateActionTableVideo: handleGenerateActionTableVideo,
+    onRemoveOutputPorts: handleRemoveOutputPorts,
     makeOnUpdate,
     onGenerate: handleScopedGenerate,
     onGenerateMedia: handleScopedGenerateMedia,
@@ -2029,7 +2047,7 @@ export default function Canvas({ hostConfig }) {
     handleSwitchVersion, handleDeleteUpstreamImage, handleDeleteUpstreamVideo, handleExportVideosWithPicker, handleExportAudios,
     groupExecution.requestPropertyApply,
     storyboardOperations.importStoryboard, storyboardOperations.generateSceneMedia,
-    characterLibrary.saveCharacter, characterLibrary.deleteCharacter, handleSpawnCharacterDesign, handleAddImagesToCharacterDesign, handleDeleteEdgeById,
+    characterLibrary.saveCharacter, characterLibrary.deleteCharacter, handleSpawnCharacterDesign, handleAddImagesToCharacterDesign, handleDeleteEdgeById, handleRemoveOutputPorts,
     handleConnectFromNodeOutput,
     handleRunNode, handleDeleteNodeWithHistoryCheck,
     getLastParams, saveLastParams,
