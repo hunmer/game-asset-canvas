@@ -44,10 +44,10 @@ interface StepExportProps {
 }
 
 type SingleExportMode = 'download' | 'node';
-type ExportAction = 'file' | 'node' | 'all-file' | 'all-node' | 'whole-spritesheet';
+type ExportAction = 'file' | 'node' | 'all-file' | 'all-node';
 
 const FORMAT_OPTIONS: Array<{
-  id: ExportFormat;
+  id: ExportFormat | 'whole-spritesheet';
   label: string;
   ext: string;
   icon: React.ReactNode;
@@ -55,6 +55,7 @@ const FORMAT_OPTIONS: Array<{
   { id: 'png-zip', label: 'PNG 序列', ext: 'ZIP', icon: <FileArchive className="w-4 h-4" /> },
   { id: 'gif', label: 'GIF 动图', ext: 'GIF', icon: <ImageIcon className="w-4 h-4" /> },
   { id: 'spritesheet', label: '精灵图', ext: 'PNG', icon: <Grid2x2 className="w-4 h-4" /> },
+  { id: 'whole-spritesheet', label: '整张精灵图', ext: 'PNG', icon: <Grid2x2 className="w-4 h-4" /> },
   { id: 'apng', label: 'APNG', ext: 'PNG', icon: <Layers className="w-4 h-4" /> },
   { id: 'webm', label: 'WebM', ext: 'ALPHA', icon: <Film className="w-4 h-4" /> },
   { id: 'mp4', label: 'MP4', ext: 'H.264', icon: <Video className="w-4 h-4" /> },
@@ -78,6 +79,7 @@ export function StepExport({
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [wholeSheetSelected, setWholeSheetSelected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [busyLabel, setBusyLabel] = useState('导出中');
   const [progress, setProgress] = useState(0);
@@ -134,10 +136,15 @@ export function StepExport({
     };
   }, [menuOpen]);
 
-  const targetFrames = useMemo(() => frames.filter((f) => f.selected), [frames]);
   const hasMultipleAssets = assets.length > 1;
   const hasAnySelectedFrames = assets.some((a) => a.frames.some((f) => f.selected));
-  const canExportWholeSheet = hasMultipleAssets && !formatLocked;
+  const isWholeSheet = wholeSheetSelected && hasMultipleAssets && !formatLocked;
+  const format = isWholeSheet ? 'spritesheet' : config.format;
+  const isSprite = format === 'spritesheet';
+  const targetFrames = useMemo(
+    () => isWholeSheet ? assets.flatMap((a) => a.frames) : frames.filter((f) => f.selected),
+    [assets, frames, isWholeSheet]
+  );
 
   const baseW = targetFrames[0]?.width ?? frames[0]?.width ?? 480;
   const baseH = targetFrames[0]?.height ?? frames[0]?.height ?? 360;
@@ -165,7 +172,7 @@ export function StepExport({
   // Auto-play the export preview at the configured export FPS
   useEffect(() => {
     if (!previewPlaying) return;
-    if (targetFrames.length <= 1 || config.format === 'spritesheet') {
+    if (targetFrames.length <= 1 || isSprite) {
       setPreviewPlaying(false);
       return;
     }
@@ -174,7 +181,7 @@ export function StepExport({
       setPreviewIndex((i) => (i + 1) % targetFrames.length);
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [previewPlaying, targetFrames.length, config.fps, config.format]);
+  }, [previewPlaying, targetFrames.length, config.fps, isSprite]);
 
   // Render export preview canvas (PRD S3-08)
   useEffect(() => {
@@ -188,14 +195,17 @@ export function StepExport({
 
     const renderPreview = async () => {
       const ctx = canvas.getContext('2d')!;
-      if (config.format === 'spritesheet') {
-        const maxPreviewW = 420;
-        const scale = Math.min(1, maxPreviewW / Math.max(1, spriteLayout.totalWidth));
+      if (isSprite) {
+        const maxPreviewSize = 420;
+        const scale = Math.min(
+          1,
+          maxPreviewSize / Math.max(spriteLayout.totalWidth, spriteLayout.totalHeight)
+        );
         canvas.width = Math.max(1, Math.round(spriteLayout.totalWidth * scale));
         canvas.height = Math.max(1, Math.round(spriteLayout.totalHeight * scale));
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        const limit = Math.min(targetFrames.length, 36);
+        const limit = isWholeSheet ? targetFrames.length : Math.min(targetFrames.length, 36);
         for (let i = 0; i < limit; i++) {
           const f = targetFrames[i];
           const url = f.editedThumbUrl ?? f.originalThumbUrl;
@@ -231,7 +241,7 @@ export function StepExport({
           canvas.width = outW;
           canvas.height = outH;
           ctx.clearRect(0, 0, outW, outH);
-          if (config.format === 'mp4') {
+          if (format === 'mp4') {
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, outW, outH);
           }
@@ -252,7 +262,7 @@ export function StepExport({
     return () => {
       cancelled = true;
     };
-  }, [targetFrames, config, previewIndex, outW, outH, spriteLayout]);
+  }, [targetFrames, format, isSprite, isWholeSheet, previewIndex, outW, outH, spriteLayout]);
 
   const handleScaleChange = (axis: 'x' | 'y', pct: number) => {
     const ratio = Math.max(0.1, Math.min(2, pct / 100));
@@ -440,15 +450,9 @@ export function StepExport({
   const runExport = (action: ExportAction) => {
     if (busy) return;
     if (action === 'file' || action === 'node') {
-      void handleExport(action === 'file' ? 'download' : 'node', frames, {
+      void handleExport(action === 'file' ? 'download' : 'node', targetFrames, {
         ...config,
-        scope: 'selected',
-      });
-    } else if (action === 'whole-spritesheet') {
-      if (!canExportWholeSheet) return;
-      void handleExport('download', assets.flatMap((a) => a.frames), {
-        ...config,
-        format: 'spritesheet',
+        format,
         scope: 'all',
       });
     } else {
@@ -456,9 +460,8 @@ export function StepExport({
     }
   };
 
-  const needsFps = ['gif', 'apng', 'webm', 'mp4'].includes(config.format);
-  const needsAlpha = ['gif', 'apng', 'webm'].includes(config.format);
-  const isSprite = config.format === 'spritesheet';
+  const needsFps = ['gif', 'apng', 'webm', 'mp4'].includes(format);
+  const needsAlpha = ['gif', 'apng', 'webm'].includes(format);
 
   if (!asset) return null;
 
@@ -475,7 +478,7 @@ export function StepExport({
       action: 'file',
       label: '导出文件',
       icon: <Download className="w-4 h-4" />,
-      title: '打包当前素材的已选帧并下载到本机',
+      title: isWholeSheet ? '下载整张精灵图到本机' : '打包当前素材的已选帧并下载到本机',
       testid: 'export-menu-file',
       disabled: targetFrames.length === 0,
     },
@@ -485,13 +488,15 @@ export function StepExport({
             action: 'node' as ExportAction,
             label: '导出到节点',
             icon: <Upload className="w-4 h-4" />,
-            title: '发送当前素材的已选帧到画布节点（PNG 序列会展开为逐张图片）',
+            title: isWholeSheet
+              ? '发送整张精灵图到画布节点'
+              : '发送当前素材的已选帧到画布节点（PNG 序列会展开为逐张图片）',
             testid: 'export-menu-node',
             disabled: targetFrames.length === 0,
           },
         ]
       : []),
-    ...(hasMultipleAssets
+    ...(hasMultipleAssets && !isWholeSheet
       ? [
           {
             action: 'all-file' as ExportAction,
@@ -515,14 +520,6 @@ export function StepExport({
                 },
               ]
             : []),
-          {
-            action: 'whole-spritesheet' as ExportAction,
-            label: '整张精灵图',
-            icon: <Grid2x2 className="w-4 h-4" />,
-            title: '按素材列表顺序将全部帧拼成一张 PNG 并下载',
-            testid: 'export-menu-whole-spritesheet',
-            disabled: !canExportWholeSheet,
-          },
         ]
       : []),
   ];
@@ -588,16 +585,19 @@ export function StepExport({
           🔒 导出格式已由节点锁定（PNG 序列）
         </div>
       )}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        {FORMAT_OPTIONS.map((fmt) => {
-          const active = config.format === fmt.id;
+      <div className={`grid grid-cols-2 sm:grid-cols-3 gap-2.5 ${hasMultipleAssets ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}>
+        {FORMAT_OPTIONS.filter((fmt) => hasMultipleAssets || fmt.id !== 'whole-spritesheet').map((fmt) => {
+          const active = fmt.id === (isWholeSheet ? 'whole-spritesheet' : config.format);
           return (
             <button
               key={fmt.id}
               type="button"
               aria-pressed={active}
               disabled={formatLocked && !active}
-              onClick={() => changeConfig({ ...config, format: fmt.id })}
+              onClick={() => {
+                setWholeSheetSelected(fmt.id === 'whole-spritesheet');
+                if (fmt.id !== 'whole-spritesheet') changeConfig({ ...config, format: fmt.id });
+              }}
               className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 active
                   ? 'bg-[#2563EB] text-white border-[#2563EB]'
@@ -834,7 +834,13 @@ export function StepExport({
                     {lastExport.filename} · {formatFileSize(lastExport.size)}
                   </button>
                 ) : (
-                  <span>{targetFrames.length > 0 ? `已选 ${targetFrames.length} 帧` : '请先选中要导出的帧'}</span>
+                  <span>
+                    {isWholeSheet
+                      ? `${assets.length} 个素材 · ${targetFrames.length} 帧`
+                      : targetFrames.length > 0
+                        ? `已选 ${targetFrames.length} 帧`
+                        : '请先选中要导出的帧'}
+                  </span>
                 )}
               </div>
 
@@ -844,7 +850,7 @@ export function StepExport({
                   data-testid="export-action-btn"
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  disabled={busy || !(hasAnySelectedFrames || canExportWholeSheet)}
+                  disabled={busy || (targetFrames.length === 0 && !hasAnySelectedFrames)}
                   onClick={() => setMenuOpen((o) => !o)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap disabled:opacity-40"
                 >

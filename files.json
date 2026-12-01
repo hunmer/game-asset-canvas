@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "1b5cbd7a6aee131129ebbf34470917df",
+  "md5": "65ddfc291483590af85f51d7769635c9",
   "files": [
     {
       "path": "manifest.json",
@@ -1997,16 +1997,16 @@
       "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-BMOJlH9R.js",
-      "md5": "0e59962fff27c7845a7cb190dda4ed27"
+      "path": "src/vendor/framepacker/dist/assets/index-BepeZwW-.js",
+      "md5": "fe1c0f99383724527d33a980b9c92828"
     },
     {
-      "path": "src/vendor/framepacker/dist/assets/index-jkhc7Vt3.css",
-      "md5": "9fce1015ae0cae4e35699bbea54a1a84"
+      "path": "src/vendor/framepacker/dist/assets/index-BE4xdnv2.css",
+      "md5": "d556383b8e1194cdaa9f40253bee472e"
     },
     {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "966fe74c66e565473d4ea4dcb5038ed3"
+      "md5": "87468f9412b83faff81d66eb4e586677"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -5824,7 +5824,7 @@
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExport.tsx",
-      "md5": "9d9ab1c9e969be41f2855ddc0286838e"
+      "md5": "7993e4e323c1f258bf7b7b61dabe7167"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
