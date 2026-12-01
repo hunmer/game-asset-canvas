@@ -142,7 +142,9 @@ export function StepExport({
   const format = isWholeSheet ? 'spritesheet' : config.format;
   const isSprite = format === 'spritesheet';
   const targetFrames = useMemo(
-    () => isWholeSheet ? assets.flatMap((a) => a.frames) : frames.filter((f) => f.selected),
+    () => isWholeSheet
+      ? assets.flatMap((a) => a.frames.filter((f) => f.selected))
+      : frames.filter((f) => f.selected),
     [assets, frames, isWholeSheet]
   );
 
@@ -834,13 +836,7 @@ export function StepExport({
                     {lastExport.filename} · {formatFileSize(lastExport.size)}
                   </button>
                 ) : (
-                  <span>
-                    {isWholeSheet
-                      ? `${assets.length} 个素材 · ${targetFrames.length} 帧`
-                      : targetFrames.length > 0
-                        ? `已选 ${targetFrames.length} 帧`
-                        : '请先选中要导出的帧'}
-                  </span>
+                  <span>{targetFrames.length > 0 ? `已选 ${targetFrames.length} 帧` : '请先选中要导出的帧'}</span>
                 )}
               </div>
 
