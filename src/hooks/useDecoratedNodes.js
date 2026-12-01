@@ -39,7 +39,7 @@ const DRAG_HANDLE_BY_TYPE = {
  */
 export default function useDecoratedNodes({
   nodes, graphNodes = nodes, edges, propertyApplyNodeIds, protectedImageUrls = [], selectionCount, outputPreviewState,
-  onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters = [],
+  onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters = [], characterWalkState,
 }) {
   const nodesRef = useRef(nodes);
   nodesRef.current = nodes;
@@ -67,6 +67,7 @@ export default function useDecoratedNodes({
       onCropImages,
       onCreateActionTable, onGenerateActionTableVideo,
       onRemoveOutputPorts,
+      onRunPreset,
       onAddToAssets,
       onAddOutputImages, onRemoveOutputImage, onRemoveVersionImages, onClearOutputImages, onReorderOutputImages,
       onSwitchVersion,
@@ -95,6 +96,11 @@ export default function useDecoratedNodes({
       const upAudios = upstreamAudiosMap.get(nd.id);
       const upSpine = upstreamSpineMap.get(nd.id);
       const data = { ...nd.data };
+      if (nd.type === NODE_TYPES.inputSource) {
+        data.onRunPreset = onRunPreset ? (restart) => onRunPreset(nd.id, restart) : undefined;
+        data.presetRunning = characterWalkState?.running === true;
+        if (characterWalkState?.nodeId === nd.id) data.presetRunState = characterWalkState;
+      }
       if (nd.type === NODE_TYPES.selector) data.selectorResult = variableOutputs.selectors.get(nd.id);
       const textVariableBindings = textVariableBindingsMap.get(nd.id);
       if (textVariableBindings) data.textVariableBindings = textVariableBindings;
@@ -282,7 +288,7 @@ export default function useDecoratedNodes({
   }, [
     graphNodes, variableOutputs, upstreamMap, upstreamTextsMap, textVariableBindingsMap, textOutputSuggestionsMap, upstreamVideosMap, upstreamAudiosMap, upstreamSpineMap, propertyApplyNodeIds,
     protectedImageUrls, selectionCount, outputPreviewState,
-    onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters,
+    onOutputPreviewHeight, onOutputPreviewModeChange, settings, callbacks, storyboardCharacters, characterWalkState,
   ]);
 
   const decorationCache = useMemo(() => new WeakMap(), [decorations]);

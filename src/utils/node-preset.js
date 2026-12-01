@@ -20,7 +20,7 @@ const INJECTED_DATA_KEYS = [
 
 // 瞬时数据 key：执行态/产出/运行时标记，不应进入预设模板
 const TRANSIENT_DATA_KEYS = new Set([
-  'output', 'images', 'videos', 'textInputValues',
+  'output', 'images', 'videos', 'textInputValues', 'walkCheckpoint',
   'status', 'loading', 'error', 'progress', 'executionId', 'source',
   'versions', 'activeVersion',
   'groupAssetInputUrls', 'uploadHidden',

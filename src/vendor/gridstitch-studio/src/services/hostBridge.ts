@@ -111,6 +111,7 @@ export function useHostBridge(store: HostBridgeStore): void {
     const handleLoadVideos = async (payload: {
       videos: { blob: Blob; fileName: string }[];
       grid: { columns: number; rows: number };
+      exportOnLoad?: boolean;
     }) => {
       const { videos, grid } = payload;
       const files = videos.map(({ blob, fileName }) => new File([blob], fileName, { type: blob.type }));
@@ -120,9 +121,7 @@ export function useHostBridge(store: HostBridgeStore): void {
         throw new Error(errors.join('；') || '部分动作视频未载入');
       }
       actionFrameIds = frames.map((frame) => frame.id);
-      const st = storeRef.current;
-      st.addFrames(frames, true);
-      st.updateGridConfig({
+      const gridConfig: GridConfig = {
         ...DEFAULT_GRID_CONFIG,
         columns: grid.columns,
         minRows: grid.rows,
@@ -132,12 +131,25 @@ export function useHostBridge(store: HostBridgeStore): void {
         background: '#00FF00',
         showGridLines: true,
         gridLineColor: '#D3D3D3',
-      }, false);
+      };
+      if (payload.exportOnLoad) {
+        try {
+          await handleExportVideo(grid, { frames, gridConfig });
+        } finally {
+          frames.forEach((frame) => { if (frame.source.videoUrl) URL.revokeObjectURL(frame.source.videoUrl); });
+        }
+        return;
+      }
+      const st = storeRef.current;
+      st.addFrames(frames, true);
+      st.updateGridConfig(gridConfig, false);
       postToParent('gridstitch:videos-loaded');
     };
 
-    const handleExportVideo = async (payload: { columns: number; rows: number }) => {
-      const { frames, gridConfig } = storeRef.current;
+    const handleExportVideo = async (
+      payload: { columns: number; rows: number },
+      { frames, gridConfig }: Pick<HostBridgeStore, 'frames' | 'gridConfig'> = storeRef.current,
+    ) => {
       const { columns, rows } = payload;
       const layout = computeGridLayout(frames, gridConfig);
       const slots: (number | null)[] = Array(columns * rows).fill(null);
@@ -195,7 +207,9 @@ export function useHostBridge(store: HostBridgeStore): void {
         );
       } else if (msg.type === 'gridstitch:load-videos') {
         handleLoadVideos(msg.payload).catch((err) =>
-          postToParent('gridstitch:videos-loaded', { error: String(err?.message || err) })
+          postToParent(msg.payload?.exportOnLoad ? 'gridstitch:video-exported' : 'gridstitch:videos-loaded', {
+            error: String(err?.message || err),
+          })
         );
       } else if (msg.type === 'gridstitch:export-video') {
         handleExportVideo(msg.payload).catch((err) =>

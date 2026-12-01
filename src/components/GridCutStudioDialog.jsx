@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
-import { normalizeImageUrl } from '../utils/workflow';
-
-const FFMPEG_PLUGIN_ID = 'workflow.ffmpeg';
-const FFMPEG_CUSTOM = 'ffmpeg_custom';
+import { cropEditorVideo } from '../utils/editor-media';
 
 /** 宿主上传文件名的 uuid 后缀：`<原名>-<uuid>.<ext>` */
 const UUID_SUFFIX_RE = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[^./\\]+)?$/i;
@@ -192,15 +189,7 @@ export default function GridCutStudioDialog({
           sourceUrl = uploaded?.url || uploaded?.httpPath;
         }
         if (!sourceUrl) throw new Error('无法解析视频源文件');
-        const cell = item?.cell || {};
-        const args = `-vf crop=${Math.round(cell.width)}:${Math.round(cell.height)}:${Math.round(cell.x)}:${Math.round(cell.y)} -c:a copy`;
-        const ret = await AS.callPluginTool(FFMPEG_PLUGIN_ID, FFMPEG_CUSTOM, {
-          inputPath: sourceUrl,
-          args,
-          outputExt: 'mp4',
-        });
-        if (!ret?.success || !ret?.data?.httpPath) throw new Error(ret?.message || 'FFmpeg 裁切失败');
-        result = { url: normalizeImageUrl(ret.data.httpPath) };
+        result = { url: await cropEditorVideo(AS, sourceUrl, item?.cell || {}) };
       } catch (err) {
         console.error('[gridcut-parent] video cell slice failed:', err);
         result = { error: err?.message || String(err) };

@@ -152,12 +152,13 @@ export default function useNodeExecutions({
   // count > 1 时按 count 并发调用，产出合并为 audios/videos 数组（媒体单值 audio/video 保留兼容：取首项）。
   // 支持取消：并行订阅 workflow:started 拿 executionId，取消时 stopWorkflow 真中断引擎。
   const handleGenerateMedia = useCallback(async (
-    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot, reportError = false, from },
+    nodeId, nodeType, kind, { workflowId, input, executionTarget = null, nodeSnapshot, reportError = false, from, signal, updateNodePatch },
   ) => {
     const requestNodeId = executionTarget?.nodeId || nodeId;
-    const update = (patch) => (executionTarget
+    const update = updateNodePatch || ((patch) => (executionTarget
       ? updateExecutionNodeData?.(executionTarget, patch)
-      : updateNodeData(nodeId, patch));
+      : updateNodeData(nodeId, patch)));
+    signal?.throwIfAborted();
     // 快速视频表单按来源记忆生成选项，节点内执行继续按节点类型记忆。
     try {
       if (nodeType === NODE_TYPES.videoGenerator) {
@@ -199,13 +200,13 @@ export default function useNodeExecutions({
       let mediaError;
       const batches = await runWithConcurrency(count, concurrency, () => {
         if (wfHandle.aborted) return '';
-        return runMedia(finalWorkflowId, wfInput, { executionTarget }).then((r) => r.url || '').catch((e) => {
+        return runMedia(finalWorkflowId, wfInput, { executionTarget, signal }).then((r) => r.url || '').catch((e) => {
           mediaError = e;
           console.warn('generateMedia one batch failed:', e);
           return '';
         });
       });
-      if (wfHandle.aborted) {
+      if (wfHandle.aborted || signal?.aborted) {
         update({ status: 'cancelled', loading: false, error: undefined });
         return;
       }
@@ -235,8 +236,9 @@ export default function useNodeExecutions({
         createdAt: Date.now(),
       }).catch((e) => console.error('addHistory(media) failed:', e));
       notifyDone('生成完成', `${NODE_META[nodeType]?.label || '节点'}生成了 ${urls.length} 个${isAudio ? '音频' : '视频'}`);
+      return patch.output;
     } catch (err) {
-      if (wfHandle.aborted) {
+      if (wfHandle.aborted || signal?.aborted) {
         update({ status: 'cancelled', loading: false, error: undefined });
         return;
       }

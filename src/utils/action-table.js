@@ -2,6 +2,8 @@ export const ACTION_TEMPLATES = {
   '3x3': { label: '3×3', columns: 3, rows: 3 },
 };
 
+export const ACTION_TABLE_VIDEO_PARAMS = { aspect: '1:1', model: 'wanx3.0', plugin: 'libtv', mode: 'mixed2video' };
+
 const ROWS = ['第一行', '第二行', '第三行'];
 const COLUMNS = ['第一格', '第二格', '第三格'];
 const POSITIONS = ['左上', '中上', '右上', '左中', '正中', '右中', '左下', '中下', '右下'];

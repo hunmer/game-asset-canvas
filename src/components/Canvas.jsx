@@ -44,6 +44,7 @@ import useCanvasAgentRpc, { buildNodeExecution } from '../hooks/useCanvasAgentRp
 import useDecoratedNodes from '../hooks/useDecoratedNodes';
 import useConversationDraft from '../hooks/useConversationDraft';
 import useNodePresets from '../hooks/useNodePresets';
+import useCharacterWalkRun from '../hooks/useCharacterWalkRun';
 import useCharacterLibrary from '../hooks/useCharacterLibrary';
 import useStoryboardOperations from '../hooks/useStoryboardOperations';
 import usePromptLibrary from '../hooks/usePromptLibrary';
@@ -1978,11 +1979,18 @@ export default function Canvas({ hostConfig }) {
   const handleRemoveOutputPorts = useCallback((nodeId, portIds) => {
     setEdges((previous) => previous.filter((edge) => edge.source !== nodeId || !portIds.includes(edge.sourceHandle)));
   }, [setEdges]);
+  const { run: runCharacterWalk, state: characterWalkState } = useCharacterWalkRun({
+    scope: `${activeId}:${activePageId}`, nodesRef, edgesRef, runCanvasOperation,
+    workflowId: settings.videoGeneratorWorkflowId, generateMedia: handleGenerateMedia,
+    getExecutionTarget: groupExecution.getExecutionTargetForNode,
+    updateExecutionNodeData: groupExecution.updateExecutionNodeData, updateNodeData,
+  });
 
   const nodeCallbacks = useMemo(() => ({
     onCreateActionTable: handleCreateActionTable,
     onGenerateActionTableVideo: handleGenerateActionTableVideo,
     onRemoveOutputPorts: handleRemoveOutputPorts,
+    onRunPreset: runCharacterWalk,
     makeOnUpdate,
     onGenerate: handleScopedGenerate,
     onGenerateMedia: handleScopedGenerateMedia,
@@ -2037,7 +2045,7 @@ export default function Canvas({ hostConfig }) {
     // 表单记忆写入（NodeFormDialog 传 from 时按来源键保存，如 camp-builder 的三种生成表单）
     saveLastParams,
   }), [
-    handleCreateActionTable, handleGenerateActionTableVideo,
+    handleCreateActionTable, handleGenerateActionTableVideo, runCharacterWalk,
     makeOnUpdate, handleScopedGenerate, handleScopedGenerateMedia, handleProcessImage,
     handleScopedProcessLocal, handleScopedCutout, handleScopedDepthEngine,
     handleScopedPixelBuilding, handleScopedPixelFx,
@@ -2087,6 +2095,7 @@ export default function Canvas({ hostConfig }) {
 
   const { decoratedNodes } = useDecoratedNodes({
     nodes, graphNodes, edges, propertyApplyNodeIds: groupExecution.propertyApplyNodeIds,
+    characterWalkState,
     protectedImageUrls: groupExecution.protectedImageUrls,
     selectionCount: selection.selectionCount,
     outputPreviewState,

@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "e20e393ee844c8a24094e791b419b741",
+  "md5": "931e9e05c1f5da052fd9f240fdc746e1",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "745d1fd8be8e35b52a3212cd3ca31e0c"
+      "md5": "52112c00d77f636afeb1f3dda17974bc"
     },
     {
       "path": "src/api/assets.js",
@@ -478,7 +478,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "7a9eae14adde1e8c58a4ccbb02f5a077"
+      "md5": "1f17efdc008fc498eb0cbf2f152a76cb"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -582,7 +582,7 @@
     },
     {
       "path": "src/components/GridCutStudioDialog.jsx",
-      "md5": "98b8f35a1fb68fd274eb78e9b3258970"
+      "md5": "d62495d5fc2d0f7e356e130223f13041"
     },
     {
       "path": "src/components/GridStitchDialog.jsx",
@@ -590,7 +590,7 @@
     },
     {
       "path": "src/components/GridStitchStudioDialog.jsx",
-      "md5": "7875811a605aa5dbed2e3c9e561c52eb"
+      "md5": "fdfb7ee700897da4ec1c38d84cfe14dc"
     },
     {
       "path": "src/components/GroupAssetLibraryDialog.jsx",
@@ -662,7 +662,7 @@
     },
     {
       "path": "src/components/nodes/ActionTableNode.jsx",
-      "md5": "f6c700959c57b0f8184420e562a888d8"
+      "md5": "ece72aefb2bea06c5eee03449fbd074e"
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
@@ -938,7 +938,7 @@
     },
     {
       "path": "src/components/nodes/VariableNodes.jsx",
-      "md5": "b47594fc47142c1b11c4a8a7e70d9a3d"
+      "md5": "3ce11999e5424ac35e5c78fe140c5729"
     },
     {
       "path": "src/components/nodes/VideoDisplayNode.jsx",
@@ -986,7 +986,7 @@
     },
     {
       "path": "src/components/PixellabAnimDialog.jsx",
-      "md5": "7d53a80d6281425324d704a5a69e82f4"
+      "md5": "e8d521e5674c710b7d76a5e4e40104f3"
     },
     {
       "path": "src/components/PixelLighterDialog.jsx",
@@ -1141,12 +1141,16 @@
       "md5": "b942739027f89df7800f04fa6f3a07ba"
     },
     {
+      "path": "src/hooks/useCharacterWalkRun.js",
+      "md5": "14993c14adc2611afe60a814911a8f26"
+    },
+    {
       "path": "src/hooks/useConversationDraft.js",
       "md5": "2c79b1a8d163dd94ac6717d74fae843e"
     },
     {
       "path": "src/hooks/useDecoratedNodes.js",
-      "md5": "c3fa1d532c5b1a08e208b879ef895bc3"
+      "md5": "48af2790b6af58b3a770a38762edf6b5"
     },
     {
       "path": "src/hooks/useDownloadQueue.js",
@@ -1194,7 +1198,7 @@
     },
     {
       "path": "src/hooks/useNodeExecutions.js",
-      "md5": "6459f781b19b3e39da1849c96c3d7a5b"
+      "md5": "1347350a1c06f19eb23efe57a64643f2"
     },
     {
       "path": "src/hooks/useNodePresets.js",
@@ -1306,7 +1310,7 @@
     },
     {
       "path": "src/utils/action-table.js",
-      "md5": "a82af61534faaa4c0332cdc93d484b61"
+      "md5": "4dc6e4c62384b31605bc84256b13fc6f"
     },
     {
       "path": "src/utils/action-table.test.js",
@@ -1397,12 +1401,24 @@
       "md5": "2d2903a60dac2614a58494a6d7b9ca5b"
     },
     {
+      "path": "src/utils/character-walk-media.js",
+      "md5": "fb27fb5d2c54fa15e0858429427ec705"
+    },
+    {
       "path": "src/utils/character-walk-preset.js",
       "md5": "40b19b3cf4042b5dfb23802ba11b8c09"
     },
     {
       "path": "src/utils/character-walk-preset.test.js",
       "md5": "97a9d7412eeaee93858f346817c71367"
+    },
+    {
+      "path": "src/utils/character-walk-run.js",
+      "md5": "24d6a954a53fc2c7c26a75671f940ad0"
+    },
+    {
+      "path": "src/utils/character-walk-run.test.js",
+      "md5": "9e25008d890e225013c7d346f7cec182"
     },
     {
       "path": "src/utils/clipboard-images.js",
@@ -1483,6 +1499,10 @@
     {
       "path": "src/utils/edge-display.test.js",
       "md5": "c511051dc3adc7ed406b4b0967096598"
+    },
+    {
+      "path": "src/utils/editor-media.js",
+      "md5": "68137822e535051f3b45b52a16745709"
     },
     {
       "path": "src/utils/export.js",
@@ -1658,7 +1678,7 @@
     },
     {
       "path": "src/utils/node-preset.js",
-      "md5": "c512fafd0e99334a3683a1d4d22a5479"
+      "md5": "201e92c522476819e37c41ab9373059c"
     },
     {
       "path": "src/utils/node-preset.test.js",
@@ -1666,7 +1686,7 @@
     },
     {
       "path": "src/utils/node-state-clear.js",
-      "md5": "94861e1a58ca91f921fae447931dbc71"
+      "md5": "1744a092eff84e7e20fa6ac0c6f2c4aa"
     },
     {
       "path": "src/utils/node-state-clear.test.js",
@@ -1766,7 +1786,7 @@
     },
     {
       "path": "src/utils/workflow.js",
-      "md5": "4ccfdd83501256d0502ca06add71ee78"
+      "md5": "3002a4c08d2c42ae2d0f61ead793b09b"
     },
     {
       "path": "src/utils/workflow.test.js",
@@ -2057,8 +2077,8 @@
       "md5": "4e9f4725ecf7ff081c2d22b724e35429"
     },
     {
-      "path": "src/vendor/gridstitch-studio/dist/assets/index-BAgIcdpW.js",
-      "md5": "9411ea5896cf52d03860ba70816d34c6"
+      "path": "src/vendor/gridstitch-studio/dist/assets/index-B1w-80Zg.js",
+      "md5": "9f1cd6c3ac2b81cb1836fcdfd158a4ef"
     },
     {
       "path": "src/vendor/gridstitch-studio/dist/assets/index-DvQsTPP2.css",
@@ -2066,7 +2086,7 @@
     },
     {
       "path": "src/vendor/gridstitch-studio/dist/index.html",
-      "md5": "840708a7f4cd1c742922d186f2554499"
+      "md5": "6e59d428131176a33de0c5ae84f2b62e"
     },
     {
       "path": "src/vendor/image-q.js",
@@ -4034,7 +4054,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/app/13-export.js",
-      "md5": "cb128b53d20536ff3677992897d16169"
+      "md5": "b67d13120f5e07cd7629f46a36469df8"
     },
     {
       "path": "src/vendor/pixellab-anim/app/14-boot.js",
@@ -4598,7 +4618,7 @@
     },
     {
       "path": "src/vendor/pixellab-anim/pixellab-anim-preview.html",
-      "md5": "f68003ce8e8240ef70018de938e7d1ff"
+      "md5": "75fc472c00d89404bad6e622f65e7528"
     },
     {
       "path": "src/vendor/pixellab-anim/README.md",
@@ -6148,7 +6168,7 @@
     },
     {
       "path": "src/vendor/gridstitch-studio/src/services/hostBridge.ts",
-      "md5": "e50cd00040a1e02f5aa71779280ea5e0"
+      "md5": "fb181a16173ec9364e5dbcd65b67b44a"
     },
     {
       "path": "src/vendor/gridstitch-studio/src/store/presets.ts",

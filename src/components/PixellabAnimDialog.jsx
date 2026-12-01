@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
 import { buildPixellabAnimUrl } from '../utils/pixellab-anim';
+import { uploadPixellabActions } from '../utils/editor-media';
 
 /**
  * Pixellab 动作模板预览对话框：iframe（同源路径段 URL）加载
@@ -139,18 +140,10 @@ export default function PixellabAnimDialog({ open, onClose, onSave, onActionTabl
       try {
         if (p.kind === 'action-table') {
           uploadingTableRef.current = true;
-          const actions = [];
-          for (const file of files) {
-            setStatusMsg(`正在上传动作 ${actions.length + 1} / ${files.length}…`);
-            const video = await uploadDataUrl(file.dataUrl, file.name, file.mime);
-            actions.push({
-              video,
-              name: file.label || file.name,
-              note: file.description || '',
-              facingDegrees: file.facingDegrees,
-              cameraTiltDegrees: file.cameraTiltDegrees,
-            });
-          }
+          const actions = await uploadPixellabActions(files, {
+            host: window.AgentSpaces,
+            progress: (done, total) => setStatusMsg(`正在上传动作 ${done} / ${total}…`),
+          });
           onActionTableRef.current?.(actions);
         } else if (p.kind === 'video') {
           const urls = [];

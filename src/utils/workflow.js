@@ -357,7 +357,7 @@ export async function runWorkflow(workflowId, input, opts = {}) {
     BUILTIN_PLUGIN,
     EXEC_TOOL,
     { workflow_id: workflowId, input: finalInput, fault_tolerance: 'stop', max_wait_ms: maxWaitMs },
-    { meta: { workflowId, ...(opts.meta || {}) } },
+    { meta: { workflowId, ...(opts.meta || {}) }, signal: opts.signal },
   );
 
   // 兼容 { success, result } 包装
@@ -549,6 +549,7 @@ export async function generateVideo(workflowId, input, opts = {}) {
   const output = await runWorkflow(workflowId, input, {
     meta: { mode: workflowId, executionTarget: opts.executionTarget || undefined },
     returnRawEndOutput: true,
+    signal: opts.signal,
   });
   const url = pickFirstUrlDeep(output?.result) || pickFirstUrlDeep(output) || null;
   if (!url) {
@@ -568,7 +569,8 @@ export async function generateVideo(workflowId, input, opts = {}) {
     const host = window.AgentSpaces;
     if (!host?.uploadFile) throw new Error('宿主 uploadFile 不可用');
     const downloadUrl = isSameOrigin ? normalized : host.proxyImageUrl?.(normalized) || normalized;
-    const response = await fetch(downloadUrl, { signal: AbortSignal.timeout(VIDEO_DOWNLOAD_TIMEOUT_MS) });
+    const timeout = AbortSignal.timeout(VIDEO_DOWNLOAD_TIMEOUT_MS);
+    const response = await fetch(downloadUrl, { signal: opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout });
     if (!response.ok) throw new Error(`下载视频失败（HTTP ${response.status}）`);
     const blob = await response.blob();
     const type = blob.type.split(';')[0].trim();
@@ -581,6 +583,7 @@ export async function generateVideo(workflowId, input, opts = {}) {
     if (!localUrl) throw new Error('宿主未返回本地视频地址');
     return { url: normalizeImageUrl(localUrl) };
   } catch (err) {
+    opts.signal?.throwIfAborted();
     console.warn('视频保存到宿主失败，继续使用原地址:', err);
     return { url: normalized };
   }

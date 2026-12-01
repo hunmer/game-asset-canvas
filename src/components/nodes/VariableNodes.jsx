@@ -98,6 +98,7 @@ function OutputHandles({ nodeId, ports }) {
 export function InputSourceNode({ id, data, selected }) {
   const [editing, setEditing] = useState(false);
   const fields = data.inputFields || [];
+  const run = data.presetRunState;
   const update = (field, patch) => data.onUpdate?.((prev) => ({
     inputFields: (prev.inputFields || []).map((current) => current.id === field.id && current.type === field.type
       ? { ...current, ...patch } : current),
@@ -138,6 +139,18 @@ export function InputSourceNode({ id, data, selected }) {
         {editing ? '完成' : '编辑变量'}
       </Button>}
     </div>
+    {data.onRunPreset && <div data-fixed-footer className="grid gap-1.5">
+      <div className="flex gap-2">
+        <Button type="button" size="sm" className="flex-1" disabled={data.presetRunning}
+          onClick={() => data.onRunPreset(false)}>
+          {run?.running ? '运行中…' : data.walkCheckpoint ? '继续运行' : '运行'}
+        </Button>
+        {data.walkCheckpoint && !data.presetRunning && <Button type="button" size="sm" variant="outline"
+          onClick={() => data.onRunPreset(true)}>重新开始</Button>}
+      </div>
+      {run?.error ? <p role="alert" className="text-xs text-destructive">{run.error}</p>
+        : run?.stage && <p role="status" className="text-xs text-muted-foreground">{run.stage}</p>}
+    </div>}
   </NodeShell>;
 }
 

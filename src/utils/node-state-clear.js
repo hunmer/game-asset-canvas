@@ -25,6 +25,7 @@ export const NODE_STATE_CLEAR_KEYS = [
   'protoData',            // uiPrototype 原型工程
   'scenes',               // storyboard 生成的分镜场景
   'workflowExecution',    // 最近一次执行的工作流记录（跳转执行日志用）
+  'walkCheckpoint',       // 一键运行断点
   'groupAssetInputUrls',  // 分组执行注入的资产图
   'browsing',             // galleryLibrary 每库浏览/选择状态
   'images', 'videos', 'audios', // 展示节点存储/派生的媒体

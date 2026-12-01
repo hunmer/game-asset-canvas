@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/ui';
+import { buildGridStitchStudioUrl, readGridStitchVideos } from '../utils/editor-media';
 
 /**
  * 网格拼接工作台对话框：iframe 加载本地 GridStitch-Studio 构建产物
@@ -40,17 +41,7 @@ export default function GridStitchStudioDialog({
   const inputs = Array.isArray(inputImages) ? inputImages : [];
   const videoMode = Boolean(videoGrid);
 
-  // 构造 GridStitch-Studio dist/index.html 的同源 URL（projectId 解析同 LiteCanvasDialog）
-  const editorUrl = (() => {
-    const AS = window.AgentSpaces;
-    let projectId = 'game-asset-canvas';
-    if (AS?.srcFileUrl) {
-      const sample = AS.srcFileUrl('x');
-      const m = sample.match(/\/api\/mini-apps\/([^/]+)\/src\/file/);
-      if (m) projectId = m[1];
-    }
-    return `${window.location.origin}/api/mini-apps/${projectId}/src/file/vendor/gridstitch-studio/dist/index.html`;
-  })();
+  const editorUrl = buildGridStitchStudioUrl();
 
   // postMessage 到 iframe（同源，可直访 contentWindow；try/catch 兜底）
   const postToIframe = useCallback((type, payload = {}) => {
@@ -106,15 +97,7 @@ export default function GridStitchStudioDialog({
   const injectVideos = useCallback(async (target) => {
     setStatusMsg(`正在载入 ${inputVideos.length} 个动作视频…`);
     try {
-      const videos = await Promise.all(inputVideos.map(async (url, index) => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`动作 ${index + 1} 读取失败（${response.status}）`);
-        const blob = await response.blob();
-        return {
-          blob: blob.slice(0, blob.size, 'video/webm'),
-          fileName: `动作-${index + 1}.webm`,
-        };
-      }));
+      const videos = await readGridStitchVideos(inputVideos);
       if (iframeRef.current?.contentWindow === target) {
         postToIframe('gridstitch:load-videos', { videos, grid: videoGrid });
       }

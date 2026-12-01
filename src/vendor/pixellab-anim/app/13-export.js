@@ -402,9 +402,29 @@
     if (window.parent === window) return;
     function receiveQueue(event) {
       if (event.source !== window.parent || event.origin !== window.location.origin ||
-          !event.data || event.data.type !== "pixellab-anim:restore-queue") return;
+          !event.data) return;
+      var type = event.data.type;
+      if (type !== "pixellab-anim:restore-queue" && type !== "pixellab-anim:export-action-table") return;
       window.removeEventListener("message", receiveQueue);
-      restoreBatchQueue(event.data.payload);
+      if (type === "pixellab-anim:restore-queue") {
+        restoreBatchQueue(event.data.payload);
+        return;
+      }
+      try {
+        var options = event.data.payload || {};
+        if (!videoMime()) throw new Error(T().errNoRecorder);
+        restoreBatchQueue(options.queue);
+        if (batchList.length !== 9 || !batchList.every(function (item) { return !!getAnim(item.id, item.dir, item.model); })) {
+          throw new Error("动作表需要 9 个有效动作");
+        }
+        state.stageRatio = 1;
+        applyStageRatio();
+        runBatch("video", "action-table", batchList, options.loops);
+      } catch (error) {
+        parent.postMessage({ type: "pixellab-anim:export", payload: {
+          kind: "action-table", files: [], error: String(error.message || error)
+        } }, event.origin);
+      }
     }
     window.addEventListener("message", receiveQueue);
     window.parent.postMessage({ type: "pixellab-anim:ready" }, window.location.origin);

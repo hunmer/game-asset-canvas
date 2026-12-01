@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@flow-spaces/ui';
 import GridStitchStudioDialog from '../GridStitchStudioDialog';
-import { ACTION_TEMPLATES, actionPromptToHtml, buildActionTablePrompt } from '../../utils/action-table';
+import { ACTION_TABLE_VIDEO_PARAMS, ACTION_TEMPLATES, actionPromptToHtml, buildActionTablePrompt } from '../../utils/action-table';
 import { NODE_TYPES } from '../../utils/constants';
 import NodeShell from './NodeShell';
 import VideoResult from './VideoResult';
@@ -56,7 +56,7 @@ export default function ActionTableNode({ id, data, selected }) {
         uploadedImages: images.filter((url) => url !== upstreamImage),
       }),
       initialPromptHtml: actionPromptToHtml(buildActionTablePrompt(actions, reference.slots)),
-      initialVideoParams: { aspect: '1:1', model: 'wanx3.0', plugin: 'libtv', mode: 'mixed2video' },
+      initialVideoParams: ACTION_TABLE_VIDEO_PARAMS,
     });
   };
 
