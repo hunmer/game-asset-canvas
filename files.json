@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "35e0457a929bd7c4697becc4a47de1e0",
+  "md5": "15f4eaf3725726200173a9e6544909a2",
   "files": [
     {
       "path": "manifest.json",
@@ -38,7 +38,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "d8e5a57e69e8c83820281f18496e7a25"
+      "md5": "79412bfa3e40a29d05b7b1f67ffae90b"
     },
     {
       "path": "src/api/helpers.js",
@@ -897,6 +897,10 @@
       "md5": "395f94ca6b62fb7a30efdbed02091d82"
     },
     {
+      "path": "src/components/nodes/TachiSnapNode.jsx",
+      "md5": "329c08ac3a588c4b817019b7afee79ff"
+    },
+    {
       "path": "src/components/nodes/TesseraStudioNode.jsx",
       "md5": "7755dd4db336594df8129b8a27ce6052"
     },
@@ -1075,6 +1079,10 @@
     {
       "path": "src/components/StoryboardGenerationDialog.jsx",
       "md5": "20c32224ce526cfdada5a7f499c46659"
+    },
+    {
+      "path": "src/components/TachiSnapDialog.jsx",
+      "md5": "2910c3d7447d01a7e5f61c702d14c15c"
     },
     {
       "path": "src/components/TesseraStudioDialog.jsx",
@@ -1310,7 +1318,7 @@
     },
     {
       "path": "src/tools.js",
-      "md5": "16cb4cca855fc6a20465756578552588"
+      "md5": "ce06ed9afba6356ae3b68815c0d5355a"
     },
     {
       "path": "src/utils/action-table.js",
@@ -1350,7 +1358,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "cfc229ca033f02eab955a582ce2b315b"
+      "md5": "203b5020598bd990a42550f00c104ba6"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1466,7 +1474,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "9150563551b312d1d90e37274d13765e"
+      "md5": "a7609f37c3728310e5420122b6c89dea"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -5369,6 +5377,34 @@
       "md5": "6875856bdf298de13c5722edd98549e7"
     },
     {
+      "path": "src/vendor/tachisnap-studio/dist/assets/index-Cjoe0cWL.css",
+      "md5": "b60132c69da05e322f4909d882e283ee"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/assets/index-D_bZMecT.js",
+      "md5": "253bc4514ca6c2fabf46247430b80196"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/assets/pixel_snapper_bg-BTvZid5w.wasm",
+      "md5": "06671096c153f418b45fd4eb034b5a8f"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/assets/snap.worker-o7tRDfvR.js",
+      "md5": "04ed94f9cbd3d165841c4546702e5402"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/favicon.svg",
+      "md5": "7e840862161341271697daa99a40d76b"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/icons.svg",
+      "md5": "3b4fcfcf393eca4d264dca4a4663bc37"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/dist/index.html",
+      "md5": "09c6fe359ec11544c49bf88e1dfc4f1e"
+    },
+    {
       "path": "src/vendor/tessera-pixel-studio/.gitattributes",
       "md5": "093159d8f8e940c2d8323cbfb8422763"
     },
@@ -7125,6 +7161,122 @@
     {
       "path": "src/vendor/spritestage/vite.config.ts",
       "md5": "0bd5508960b77e4f8df8922a02f3ec87"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/.gitignore",
+      "md5": "d9566700e8535935d03c1583474d790c"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/.oxlintrc.json",
+      "md5": "029f4905006c1fffd96bc863e2d98d3e"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/index.html",
+      "md5": "d84ceb2c926df850d9c11a46cb5835da"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/package-lock.json",
+      "md5": "58e6eb56fb18c05d4b4f8eca1d7a44a2"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/package.json",
+      "md5": "7af1fe49de810cbc627dcf4bdada601f"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/public/favicon.svg",
+      "md5": "7e840862161341271697daa99a40d76b"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/public/icons.svg",
+      "md5": "3b4fcfcf393eca4d264dca4a4663bc37"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/README.md",
+      "md5": "c0634625300325f8c7519a47b24f01c7"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/App.tsx",
+      "md5": "ea107e161a0f78468c6cd261cb0d09e2"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/assets/hero.png",
+      "md5": "aead493361b27e7510691c5d7072dfc1"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/assets/react.svg",
+      "md5": "f0402b67b6ce880f65666bb49e841696"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/assets/vite.svg",
+      "md5": "9960a24288958394ac50e57ff638b036"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/components/CompareCanvas.tsx",
+      "md5": "9ad2d7fa2343290fa5e45534289c6f78"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/components/ControlSidebar.tsx",
+      "md5": "3daad52f522023bd59d2835639d833b1"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/components/ThumbnailStrip.tsx",
+      "md5": "dd9dd4d6e6e16414fcbf7787023835a2"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/main.tsx",
+      "md5": "492ea9516133c0918c3859b664a79c27"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/services/hostBridge.ts",
+      "md5": "f527d690b7cfb013cc840af084a96ea0"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/services/processor.ts",
+      "md5": "d7fce81bc547d8040dd146eeeb1b836d"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/styles.css",
+      "md5": "d38be806d2d1ec9d2853216ce3968826"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/types.ts",
+      "md5": "227ba8ab77e8c55cbf46ef61b4c87018"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/wasm/pixel_snapper.d.ts",
+      "md5": "e9deb0aba0ca17d0e8050bbf8694cce1"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/wasm/pixel_snapper.js",
+      "md5": "a3429d1d9a1ce9eb67490bea366a6729"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/wasm/pixel_snapper_bg.wasm",
+      "md5": "06671096c153f418b45fd4eb034b5a8f"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/wasm/pixel_snapper_bg.wasm.d.ts",
+      "md5": "f3d05f516894d0c19cadfa106ee20ae4"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/src/workers/snap.worker.ts",
+      "md5": "3fa66bda032f958ee87ecca5e9da396d"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/tsconfig.app.json",
+      "md5": "5f2dafd737dea8a4ddcbb10f5113ac5a"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/tsconfig.json",
+      "md5": "a3d39fa780ebff65444de257f291ce6c"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/tsconfig.node.json",
+      "md5": "f9cb81ddcea69ffdab672fc8c48dca66"
+    },
+    {
+      "path": "src/vendor/tachisnap-studio/vite.config.ts",
+      "md5": "ed4ceb70059db79754a714a2d19fa23c"
     }
   ]
 }

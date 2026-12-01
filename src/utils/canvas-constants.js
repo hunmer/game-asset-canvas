@@ -37,6 +37,7 @@ import PhotopeaNode from '../components/nodes/PhotopeaNode';
 import LiteCanvasNode from '../components/nodes/LiteCanvasNode';
 import GridStitchStudioNode from '../components/nodes/GridStitchStudioNode';
 import GridCutStudioNode from '../components/nodes/GridCutStudioNode';
+import TachiSnapNode from '../components/nodes/TachiSnapNode';
 import PixelLighterNode from '../components/nodes/PixelLighterNode';
 import SpriteStackNode from '../components/nodes/SpriteStackNode';
 import WorkflowRunnerNode, { PARAMS_SCHEMA as WORKFLOW_RUNNER_PARAMS } from '../components/nodes/WorkflowRunnerNode';
@@ -98,6 +99,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.liteCanvas]: LiteCanvasNode,
   [NODE_TYPES.gridStitchStudio]: GridStitchStudioNode,
   [NODE_TYPES.gridCutStudio]: GridCutStudioNode,
+  [NODE_TYPES.tachiSnap]: TachiSnapNode,
   [NODE_TYPES.pixelLighter]: PixelLighterNode,
   [NODE_TYPES.spriteStack]: SpriteStackNode,
   [NODE_TYPES.workflowRunner]: WorkflowRunnerNode,
@@ -154,6 +156,7 @@ export const ADD_NODE_ITEMS = [
   // 图像处理节点（旧 ipSpriteMerge 已由 gridStitchStudio 网格拼接工作台取代）
   { type: NODE_TYPES.gridStitchStudio, category: 'image-process' },
   { type: NODE_TYPES.gridCutStudio, category: 'image-process' },
+  { type: NODE_TYPES.tachiSnap, category: 'image-process' },
   { type: NODE_TYPES.ipPixelDownscale, category: 'image-process' },
   { type: NODE_TYPES.ipEnhance, category: 'image-process' },
   { type: NODE_TYPES.ipCompress, category: 'image-process' },
@@ -217,6 +220,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.liteCanvas]: { w: 300, h: 260 },
   [NODE_TYPES.gridStitchStudio]: { w: 300, h: 260 },
   [NODE_TYPES.gridCutStudio]: { w: 300, h: 220 },
+  [NODE_TYPES.tachiSnap]: { w: 300, h: 220 },
   [NODE_TYPES.pixelLighter]: { w: 300, h: 260 },
   [NODE_TYPES.spriteStack]: { w: 320, h: 560 },
   [NODE_TYPES.workflowRunner]: { w: 320, h: 340 },
@@ -443,6 +447,12 @@ export function initialData(type) {
     // 网格拆分（GridCutStudio）：多文件标签页独立编辑 + 全部切片导出产出
     // editorState：编辑器内每文件独立编辑态（关闭时回写，重开恢复）
     return { status: 'idle', output: { images: [] }, uploadedMedia: [], upstreamOrder: [], editorState: undefined };
+  }
+  if (type === NODE_TYPES.tachiSnap) {
+    // 完美像素（TachiSnapStudio）：上游图注入编辑器 + WASM 批量处理导出产出
+    // 节点本体无上传表单（素材在编辑器内上传，不持久化）；
+    // editorState：模式/参数/素材身份快照（关闭时回写，重开恢复参数）
+    return { status: 'idle', output: { images: [] }, upstreamOrder: [], editorState: undefined };
   }
   if (type === NODE_TYPES.pixelLighter) {
     // 像素打光（Pixel Art Lighter）：输入图作 albedo，生成法线/Light Mask 贴图导出

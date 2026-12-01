@@ -1,6 +1,6 @@
 export const VALID_NODE_TYPES = [
   'text', 'storyboard', 'textToImage', 'imageToImage', 'editImage', 'imageDisplay', 'imageProcess',
-  'ipSpriteMerge', 'gridStitchStudio', 'gridCutStudio', 'ipPixelDownscale',
+  'ipSpriteMerge', 'gridStitchStudio', 'gridCutStudio', 'ipPixelDownscale', 'tachiSnap',
   'ipEnhance', 'ipCompress', 'pixelEditor', 'imageSplitter',
   'promptReverse', 'textToVoice', 'videoGenerator', 'imageCompare',
   'depthExtract', 'pixelBuilding', 'pixelFx', 'lpcCharacter', 'characterStage', 'pixellabAnim', 'pixelAtlasSearch', 'directorDesk', 'photopea', 'liteCanvas', 'pixelLighter', 'spriteStack', 'workflowRunner', 'spineEditor',
@@ -15,7 +15,7 @@ export const VALID_NODE_TYPES = [
 export const NODE_LABELS = {
   text: '文字', storyboard: '分镜创作', textToImage: '文字生成图片', imageToImage: '图生图', editImage: '图生图',
   imageDisplay: '图片展示', imageProcess: '图像处理',
-  ipSpriteMerge: '网格拼接（旧版）', gridStitchStudio: '网格拼接', gridCutStudio: '网格拆分', ipPixelDownscale: '像素画降采样',
+  ipSpriteMerge: '网格拼接（旧版）', gridStitchStudio: '网格拼接', gridCutStudio: '网格拆分', ipPixelDownscale: '像素画降采样', tachiSnap: '完美像素',
   ipEnhance: '图片放大', ipCompress: '图片压缩', pixelEditor: '像素编辑器',
   imageSplitter: '图片拆分器', promptReverse: '反推提示词', textToVoice: '生成配音',
   videoGenerator: '生成视频', imageCompare: '图片对比', depthExtract: '提取深度图',

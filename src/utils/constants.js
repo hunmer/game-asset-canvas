@@ -74,6 +74,10 @@ export const NODE_TYPES = {
   // 网格拆分节点：iframe 加载 vendor/gridcut-studio（GridCut Studio 迁移版，Vite+React dist），
   // 多文件标签页独立编辑（网格/参考线/裁切），导出全部切片回写节点输出
   gridCutStudio: 'gridCutStudio',
+  // 完美像素节点（展示名；类型 key tachiSnap 不变）：iframe 加载 vendor/tachisnap-studio（TachiSnap Studio 迁移版，Vite+React dist），
+  // WASM 像素图处理（降色/去背景/放大/精灵图网格化），批量导出 PNG 回写节点输出。
+  // 节点本体无表单：上游图列表 + 底部按钮打开编辑器，上传在编辑器内完成
+  tachiSnap: 'tachiSnap',
   // 像素打光节点：iframe 加载 vendor/pixel-art-lighter（单 HTML 拆分版），
   // 输入图作 albedo，生成法线/Light Mask 贴图并导出
   pixelLighter: 'pixelLighter',
@@ -164,6 +168,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.liteCanvas,
   NODE_TYPES.gridStitchStudio,
   NODE_TYPES.gridCutStudio,
+  NODE_TYPES.tachiSnap,
   NODE_TYPES.pixelLighter,
   NODE_TYPES.spriteStack,
   NODE_TYPES.maskPaint,
@@ -416,6 +421,7 @@ export const NODE_META = {
   [NODE_TYPES.ipSpriteMerge]: { label: '网格拼接（旧版）', subtitle: '按网格拼接图片（轻量参数版）', icon: '▦', color: '#14b8a6' },
   [NODE_TYPES.gridStitchStudio]: { label: '网格拼接', subtitle: '多图网格拼接工作台', icon: '▦', color: '#14b8a6' },
   [NODE_TYPES.gridCutStudio]: { label: '网格拆分', subtitle: '多文件网格切片工作台', icon: '✂️', color: '#0ea5e9' },
+  [NODE_TYPES.tachiSnap]: { label: '完美像素', subtitle: 'WASM 像素化/精灵图工作台', icon: '📷', color: '#8b5cf6' },
   [NODE_TYPES.ipPixelDownscale]: { label: '像素画降采样', subtitle: 'OkLab 聚类降采样出像素画', icon: '🧮', color: '#14b8a6' },
   [NODE_TYPES.ipEnhance]: { label: '图片放大', subtitle: 'swin2SR 本地放大 / 云端工作流', icon: '🔼', color: '#14b8a6' },
   [NODE_TYPES.ipCompress]: { label: '图片压缩', subtitle: 'jsquash 本地压缩（JPEG/WebP/PNG）', icon: '🗜️', color: '#14b8a6' },
@@ -481,6 +487,7 @@ export const IMAGE_TAGS = {
   liteCanvas: '图片编辑器',
   gridStitchStudio: '网格拼接',
   gridCutStudio: '网格拆分',
+  tachiSnap: '完美像素',
   pixelLighter: '像素打光',
   spriteStack: '精灵堆叠',
   maskPaint: '蒙版绘制',
