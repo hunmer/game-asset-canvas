@@ -99,6 +99,30 @@ test('pixellab anim preview accepts upstream image connections (topology only, n
   );
 });
 
+test('pixellab anim preview accepts upstream text json connections (init params injection)', () => {
+  // 文本 JSON 初始化参数：上游 text 节点（output.text）连线注入 initJson，
+  // 解析（parsePixellabInitJson）为播放器初始 animState/animQueue。
+  // schema 与 PixellabAnimNode.PARAMS_SCHEMA 同构（组件 import 链含宿主依赖，node:test 下用副本）：
+  const pixellabAnimParams = [
+    {
+      key: 'initJson', label: '初始化参数（JSON）', type: 'textarea', required: false,
+      description: '连线上游文本节点自动注入，也可手动填写。',
+    },
+  ];
+  // text 源 → initJson 文本输入位（inputType 由 source 决定，与 image 白名单注册并存不冲突）
+  assert.deepEqual(getConnectionTargets(NODE_TYPES.text, NODE_TYPES.pixellabAnim, pixellabAnimParams), {
+    inputType: CONNECTION_INPUT_TYPES.text,
+    targets: getTextInputTargets(pixellabAnimParams),
+  });
+  // promptReverse（另一个 text 源）同口径
+  assert.equal(
+    getConnectionTargets(NODE_TYPES.promptReverse, NODE_TYPES.pixellabAnim, pixellabAnimParams).inputType,
+    CONNECTION_INPUT_TYPES.text,
+  );
+  // textarea 字段被 getTextInputTargets 认作文本输入位
+  assert.deepEqual(getTextInputTargets(pixellabAnimParams).map((t) => t.id), ['initJson']);
+});
+
 test('explicit storyboard asset types only expose compatible target inputs', () => {
   assert.deepEqual(
     getConnectionTargetsForInputType(CONNECTION_INPUT_TYPES.video, NODE_TYPES.editImage),

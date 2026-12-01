@@ -94,7 +94,7 @@
     if (!c) return;
     if (c.mode === "action-table") {
       parent.postMessage({ type: "pixellab-anim:export", payload: {
-        kind: "action-table", files: c.files.length === c.count ? c.files : []
+        kind: "action-table", loops: c.loops, files: c.files.length === c.count ? c.files : []
       } }, "*");
       return;
     }
@@ -128,7 +128,7 @@
     parent.postMessage({ type: "pixellab-anim:export", payload: payload }, "*");
   }
 
-  function exportVideo(mode) {
+  function exportVideo(mode, loops) {
     if (exporting || !state.anim) return;
     var mime = videoMime();
     if (!mime) { alert(T().errNoRecorder); return; }
@@ -152,13 +152,15 @@
             file.description = meta && meta.description || "";
             file.facingDegrees = normalizeRotation(directionAngle(state.dir) + state.rotation);
             file.cameraTiltDegrees = state.anim.t + state.cameraHeight;
+            file.loops = loops;
+            file.durationMs = state.anim.f.length * loops * 125;
           }
           batchCollect.files.push(file);
           finishExport(was);
         });
       } else if (mode === "import") {
         blobToDataUrl(blob, function (dataUrl) {
-          postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }]);
+          postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }], { loops: loops, durationMs: state.anim.f.length * loops * 125 });
           finishExport(was);
         });
       } else {
@@ -166,7 +168,8 @@
         finishExport(was);
       }
     };
-    var frames = state.anim.f, loops = 2, total = frames.length * loops, i = 0;
+    loops = clampLoops(loops);
+    var frames = state.anim.f, total = frames.length * loops, i = 0;
     showProgress(T().exporting + " 0%");
     rec.start();
     (function tick() {
@@ -530,6 +533,140 @@
     document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
     document.getElementById("batch-preset-add").disabled = batchActive || !batchList.length;
   }
+  // ---------- 循环设置对话框（导出视频/动作表前选循环遍数并预览总秒数）----------
+  var LOOP_PRESETS = [1, 2, 3, 5, 10];
+  var LOOP_MAX = 20, LOOP_FPS = 8; // 8 帧/秒（125ms/帧），与 exportVideo 录制节奏一致
+  var loopCtx = null; // { table, items, onConfirm, onceFrames, known }
+  function clampLoops(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n <= 0) n = 2; // 非法输入回默认 2 遍
+    return Math.min(LOOP_MAX, Math.max(1, n));
+  }
+  function loopItemsSummary(items) { // 对话框副标题：单动作显示当前标签，多项显示队列摘要
+    if (!items || items.length < 2) return currentLabel();
+    var names = items.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
+    var txt = names.join("、");
+    if (txt.length > 42) txt = txt.slice(0, 42) + "…";
+    return items.length + " " + T().batchCountUnit + "：" + txt;
+  }
+  function loopOnceInfo(items) { // 帧数信息：批量/动作表返回逐动作帧数列表（单个视频长度用），未知项标记为不可预览
+    var total = 0, known = true, lens = null;
+    if (items && items.length) {
+      lens = [];
+      for (var i = 0; i < items.length; i++) {
+        var anim = getAnim(items[i].id, items[i].dir, items[i].model);
+        var n = anim && anim.f && anim.f.length ? anim.f.length : 0;
+        if (n) { total += n; lens.push(n); } else known = false;
+      }
+    } else if (state.anim && state.anim.f && state.anim.f.length) total = state.anim.f.length;
+    else known = false;
+    return { frames: total, known: known, lens: lens };
+  }
+  function openLoopDialog(opts) {
+    opts = opts || {};
+    if (exporting || batchActive) return;
+    if (!(opts.items && opts.items.length) && !state.anim) return;
+    if (!videoMime()) { alert(T().errNoRecorder); return; }
+    var info = loopOnceInfo(opts.items);
+    loopCtx = { table: !!opts.table, items: opts.items || null, onConfirm: opts.onConfirm || null, onceFrames: info.frames, videoFrames: info.lens, known: info.known };
+    document.getElementById("loop-title").textContent = opts.table ? T().loopTitleTable : T().loopTitle;
+    document.getElementById("loop-sub").textContent = loopItemsSummary(opts.items);
+    var input = document.getElementById("loop-input");
+    input.value = clampLoops(input.value);
+    renderLoopPresets();
+    updateLoopPreview();
+    document.getElementById("loop-modal").classList.add("show");
+  }
+  function closeLoopDialog() {
+    document.getElementById("loop-modal").classList.remove("show");
+    loopCtx = null;
+  }
+  function confirmLoopDialog() {
+    if (!loopCtx) return;
+    var loops = clampLoops(document.getElementById("loop-input").value);
+    var fn = loopCtx.onConfirm;
+    closeLoopDialog();
+    if (fn) fn(loops);
+  }
+  function renderLoopPresets() {
+    var box = document.getElementById("loop-presets");
+    if (!box) return;
+    while (box.children.length > 1) box.removeChild(box.lastChild); // 第一个孩子是「快捷」label
+    var current = clampLoops(document.getElementById("loop-input").value);
+    LOOP_PRESETS.forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "loop-preset-btn" + (n === current ? " active" : "");
+      b.textContent = n + "×";
+      b.addEventListener("click", function () {
+        var input = document.getElementById("loop-input");
+        input.value = n;
+        renderLoopPresets();
+        updateLoopPreview();
+      });
+      box.appendChild(b);
+    });
+  }
+  function updateLoopPreview() {
+    if (!loopCtx) return;
+    var t = T();
+    var loops = clampLoops(document.getElementById("loop-input").value);
+    var multi = !!(loopCtx.items && loopCtx.items.length > 1);
+    if (multi) { // 动作表/批量：每个动作导出一个独立视频——展示单个视频长度（随遍数变化）与视频数量
+      var lens = loopCtx.videoFrames || [], lo = Infinity, hi = 0, same = true;
+      for (var i = 0; i < lens.length; i++) {
+        if (i && lens[i] !== lens[i - 1]) same = false;
+        if (lens[i] < lo) lo = lens[i];
+        if (lens[i] > hi) hi = lens[i];
+      }
+      document.getElementById("loop-once-label").textContent = t.loopPerVideoLbl;
+      document.getElementById("loop-total-label").textContent = t.loopVideosLbl;
+      if (!loopCtx.known || !lens.length) document.getElementById("loop-once").textContent = "–";
+      else if (same) document.getElementById("loop-once").textContent = lens[0] * loops + " " + t.loopFramesUnit + " · " + (lens[0] * loops / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit;
+      else document.getElementById("loop-once").textContent = lo + "–" + hi + " " + t.loopFramesUnit + " · " + (lo * loops / LOOP_FPS).toFixed(1) + "–" + (hi * loops / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit;
+      document.getElementById("loop-total").textContent = loopCtx.items.length + (t.loopVideosUnit ? " " + t.loopVideosUnit : "");
+      return;
+    }
+    var frames = loopCtx.onceFrames * loops;
+    document.getElementById("loop-once-label").textContent = t.loopOnceLbl;
+    document.getElementById("loop-total-label").textContent = t.loopTotalLbl;
+    document.getElementById("loop-once").textContent = loopCtx.known ? loopCtx.onceFrames + " " + t.loopFramesUnit + " · " + (loopCtx.onceFrames / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit : "–";
+    document.getElementById("loop-total").textContent = loopCtx.known ? frames + " " + t.loopFramesUnit + " · " + (frames / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit : "–";
+  }
+  function buildLoopDialog() {
+    var input = document.getElementById("loop-input");
+    function commit() { // 失焦/确认时归位到合法值
+      input.value = clampLoops(input.value);
+      renderLoopPresets();
+      updateLoopPreview();
+    }
+    function bump(d) {
+      input.value = clampLoops(clampLoops(input.value) + d);
+      renderLoopPresets();
+      updateLoopPreview();
+    }
+    document.getElementById("loop-minus").addEventListener("click", function () { bump(-1); });
+    document.getElementById("loop-plus").addEventListener("click", function () { bump(1); });
+    input.addEventListener("input", updateLoopPreview); // 输入中仅刷新预览，不打断打字
+    input.addEventListener("change", commit);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); confirmLoopDialog(); } });
+    document.getElementById("loop-cancel").addEventListener("click", closeLoopDialog);
+    document.getElementById("loop-start").addEventListener("click", confirmLoopDialog);
+  }
+  function updateLoopDialogTexts() {
+    var t = T();
+    document.getElementById("loop-count-label").textContent = t.loopCountLbl;
+    document.getElementById("loop-unit").textContent = t.loopUnit;
+    document.getElementById("loop-presets-label").textContent = t.loopPresetsLbl;
+    document.getElementById("loop-once-label").textContent = t.loopOnceLbl;
+    document.getElementById("loop-total-label").textContent = t.loopTotalLbl;
+    document.getElementById("loop-fps-hint").textContent = t.loopFpsHint;
+    document.getElementById("loop-cancel").textContent = t.dlgClose;
+    document.getElementById("loop-start").textContent = t.loopStartBtn;
+    document.getElementById("loop-minus").setAttribute("aria-label", t.loopStepDown);
+    document.getElementById("loop-plus").setAttribute("aria-label", t.loopStepUp);
+    updateLoopPreview(); // 语言切换时按当前模式刷新预览行文案
+  }
   function updateExportDialogTexts() {
     var t = T();
     document.getElementById("dlg-title").textContent = dialogBatch ? t.dlgTitleBatch : t.dlgTitle;
@@ -547,7 +684,7 @@
     hideProgress();
     modalEl().classList.add("show");
   }
-  function runBatch(kind, mode, items) {
+  function runBatch(kind, mode, items, loops) {
     if (exporting || batchActive || !(items || batchList).length) return;
     var was = pauseForExport();
     // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
@@ -567,7 +704,8 @@
     if (!list.length) { alert(T().missingDirections + skipped.join("、")); resumeAfterExport(was); return; }
     if (skipped.length) alert(T().batchSkipAlert.replace("{n}", skipped.length) + skipped.join("、"));
     batchActive = true;
-    batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
+    loops = clampLoops(loops);
+    batchCollect = { kind: kind, mode: mode, count: list.length, files: [], loops: loops }; // 收集全部产物，末尾统一交付（loops 记录进交付信息）
     renderBatchBar(); // 禁用队列按钮
     var saved = Object.assign(readBatchItem(), {
       frame: state.frame,
@@ -615,7 +753,7 @@
         }
         next();
       };
-      if (kind === "video") exportVideo(mode);
+      if (kind === "video") exportVideo(mode, loops);
       else if (kind === "frames") exportFrames(mode);
       else if (kind === "sheet") exportSpriteSheet(mode);
       else if (kind === "four") exportDirectionSheet(4, mode);
@@ -771,6 +909,7 @@
 
   function buildHeader() {
     buildBatchPresets();
+    buildLoopDialog();
     document.getElementById("lang-btn").addEventListener("click", function () {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();
@@ -789,7 +928,8 @@
       if (batchList.length > 9) { alert(T().actionTableLimit); return; }
       var items = batchList.length ? batchList : [readBatchItem()];
       document.getElementById("dlg-title").textContent = T().actionTableExport;
-      runBatch("video", "action-table", items);
+      // 动作表导出前先弹循环设置（选遍数 + 预览总秒数），确认后才开始录制
+      openLoopDialog({ table: true, items: items, onConfirm: function (loops) { runBatch("video", "action-table", items, loops); } });
     });
     ["video", "frames", "sheet", "four", "eight"].forEach(function (k) {
       var imBtn = document.getElementById("opt-" + k + "-im");
@@ -797,9 +937,19 @@
     });
     // 整行点击 = 下载（保留原交互）；行内按钮各自处理。对话框处于批量模式时操作作用于整个队列
     function doExport(k, mode, count) {
-      if (dialogBatch) { runBatch(k, mode); return; }
-      if (k === "video") exportVideo(mode);
-      else if (k === "frames") exportFrames(mode);
+      if (dialogBatch) {
+        if (k === "video") { // 批量视频：先选循环遍数（含秒数预览），确认后执行
+          openLoopDialog({ items: batchList, onConfirm: function (loops) { runBatch("video", mode, null, loops); } });
+          return;
+        }
+        runBatch(k, mode);
+        return;
+      }
+      if (k === "video") { // 单动作视频：先选循环遍数（含秒数预览），确认后执行
+        openLoopDialog({ onConfirm: function (loops) { exportVideo(mode, loops); } });
+        return;
+      }
+      if (k === "frames") exportFrames(mode);
       else if (k === "sheet") exportSpriteSheet(mode);
       else exportDirectionSheet(count, mode);
     }

@@ -376,7 +376,8 @@ export function computeInputVideos(nodes, edges) {
   // frameEditor / videoGenerator 是生成类接收器（非透传）：上游视频仅作输入，不回传为自身产出
   // （深度图节点已改走本地引擎，只处理图片，不再是视频接收器）
   // gridCutStudio：视频作为待拆分文件输入（编辑器内以首帧 PNG 切片），非透传
-  const VIDEO_RECEIVER_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoGenerator, NODE_TYPES.frameEditor, NODE_TYPES.gridCutStudio]);
+  // actionTable：上游动作视频（如 pixellabAnim 导出）派生为动作行（展示层，组件内手动 actions 优先）
+  const VIDEO_RECEIVER_TYPES = new Set([NODE_TYPES.videoDisplay, NODE_TYPES.videoGenerator, NODE_TYPES.frameEditor, NODE_TYPES.gridCutStudio, NODE_TYPES.actionTable]);
   const VIDEO_PASSTHROUGH_TYPES = new Set([NODE_TYPES.videoDisplay]);
 
   // 取某节点「作为 source 时应给出的产出视频」

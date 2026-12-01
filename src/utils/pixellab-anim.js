@@ -43,3 +43,70 @@ export function buildPixellabAnimUrl(selection) {
   if (selection.cameraHeight) q.set('cam', String(Math.round(selection.cameraHeight)));
   return `${base}?${q.toString()}`;
 }
+
+// animState 白名单字段（pixellab-anim:selection 协议 + buildPixellabAnimUrl 查询参数）
+const ANIM_STATE_FIELDS = ['animId', 'dir', 'label', 'model', 'rotation', 'cameraHeight'];
+
+function pickAnimState(source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return null;
+  const state = {};
+  for (const key of ANIM_STATE_FIELDS) {
+    const value = source[key];
+    if (value === null || value === undefined) continue;
+    if (key === 'rotation' || key === 'cameraHeight') {
+      const num = Number(value);
+      state[key] = Number.isFinite(num) ? num : value;
+    } else {
+      state[key] = String(value);
+    }
+  }
+  return state.animId ? state : null;
+}
+
+function pickAnimQueue(source) {
+  const items = Array.isArray(source?.queue)
+    ? source.queue
+    : (Array.isArray(source?.queue?.items) ? source.queue.items : null);
+  return items ? { items } : null;
+}
+
+/**
+ * 解析连线上游文本节点注入的「初始化参数」JSON，映射为节点初始化状态。
+ *
+ * 支持两种形态（字段过白名单，脏字段丢弃）：
+ *   1. 平铺（初始化当前选择）：{ "animId": "walk_01", "dir": "S",
+ *      "label": "步行", "model": "...", "rotation": 0, "cameraHeight": 90 }
+ *      → { animState }，对话框打开时经 buildPixellabAnimUrl 恢复播放器选择。
+ *   2. 嵌套（选择 + 队列）：{ "selection": {…同平铺…}, "queue": { "items": […] } }
+ *      （queue 也接受裸数组）→ { animState?, animQueue }，
+ *      animQueue 经 pixellab-anim:restore-queue 传回播放器顶部队列。
+ *
+ * @param {string} text 上游文本（textInputValues.initJson 派生文本或手动填写值）
+ * @returns {{ animState?: object, animQueue?: object, error?: string }}
+ *   解析失败/无有效字段时返回 { error }，绝不抛异常。
+ */
+export function parsePixellabInitJson(text) {
+  if (typeof text !== 'string' || !text.trim()) return { error: '初始化参数为空' };
+  let parsed;
+  try {
+    parsed = JSON.parse(text.trim());
+  } catch {
+    return { error: '初始化参数不是合法 JSON' };
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { error: '初始化参数必须是 JSON 对象' };
+  }
+  const hasNestedSelection = parsed.selection && typeof parsed.selection === 'object';
+  const animState = pickAnimState(hasNestedSelection ? parsed.selection : parsed);
+  if (hasNestedSelection && !animState) {
+    return { error: 'selection 缺少 animId（未指定动作）' };
+  }
+  const result = {};
+  if (animState) result.animState = animState;
+  const animQueue = pickAnimQueue(parsed);
+  if (animQueue) result.animQueue = animQueue;
+  if (!result.animState && !result.animQueue) {
+    return { error: 'JSON 缺少有效字段：需要 animId（或 selection / queue）' };
+  }
+  return result;
+}

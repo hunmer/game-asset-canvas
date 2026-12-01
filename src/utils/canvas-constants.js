@@ -28,7 +28,7 @@ import PixelBuildingNode, { PARAMS_SCHEMA as PIXEL_BUILDING_PARAMS } from '../co
 import PixelFxNode, { PARAMS_SCHEMA as PIXEL_FX_PARAMS } from '../components/nodes/PixelFxNode';
 import LpcCharacterNode from '../components/nodes/LpcCharacterNode';
 import CharacterStageNode from '../components/nodes/CharacterStageNode';
-import PixellabAnimNode from '../components/nodes/PixellabAnimNode';
+import PixellabAnimNode, { PARAMS_SCHEMA as PIXELLAB_ANIM_PARAMS } from '../components/nodes/PixellabAnimNode';
 import ActionTableNode from '../components/nodes/ActionTableNode';
 import DirectorDeskNode from '../components/nodes/DirectorDeskNode';
 import CampBuilderNode from '../components/nodes/CampBuilderNode';
@@ -112,8 +112,8 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.note]: NoteNode,
 };
 
-// 节点类型 -> 参数 schema 映射（agent 通过 get_node_params 读取）。
-// 只列「有 agent 可调枚举参数」的生成类节点；其余节点不在此映射，get_node_params 返回空 + 说明。
+// 节点类型 -> 参数 schema 映射（agent 通过 get_node_params 读取；text 连线目标解析也读它）。
+// 大多数条目是「agent 可调枚举参数」的生成类节点；其余节点不在此映射，get_node_params 返回空 + 说明。
 // schema 定义在各节点组件的 PARAMS_SCHEMA export，options 直接引用 constants 的 OPTIONS（单一数据源）。
 export const NODE_PARAMS_SCHEMA = {
   [NODE_TYPES.textToImage]: TEXT_TO_IMAGE_PARAMS,
@@ -127,6 +127,9 @@ export const NODE_PARAMS_SCHEMA = {
   [NODE_TYPES.ipEnhance]: DEPTH_ENGINE_PARAMS.upscale,
   [NODE_TYPES.ipCompress]: DEPTH_ENGINE_PARAMS.compress,
   [NODE_TYPES.depthExtract]: DEPTH_ENGINE_PARAMS.depth,
+  // 动作模板预览：initJson 文本参数（上游 text 节点连线注入 / agent 手动写入，
+  // 解析为播放器初始选择与队列，见 utils/pixellab-anim.js parsePixellabInitJson）
+  [NODE_TYPES.pixellabAnim]: PIXELLAB_ANIM_PARAMS,
 };
 
 // 右键菜单 / 落空菜单的节点类型列表（唯一手工清单：right-panel ADD_ITEMS 由此派生，
@@ -396,8 +399,9 @@ export function initialData(type) {
     return { status: 'idle', actionTemplate: '3x3', actions: [], output: { videos: [] } };
   }
   if (type === NODE_TYPES.pixellabAnim) {
-    // 动作模板预览：纯对话框节点（预览在对话框内完成，「导入到画布」写入 images/videos 产出）
-    return { status: 'idle', output: { images: [], videos: [] } };
+    // 动作模板预览：纯对话框节点（预览在对话框内完成，「导入到画布」写入 images/videos 产出）。
+    // params.initJson 是文本连线初始化参数（无连线时手动回退值，旧节点容错 params?.initJson ?? ''）
+    return { status: 'idle', output: { images: [], videos: [] }, params: { initJson: '' } };
   }
   if (type === NODE_TYPES.textToVoice) {
     return { status: 'idle', output: { audio: null }, params: { prompt: '', model: 'fish-audio', voiceId: '' } };

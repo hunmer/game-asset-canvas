@@ -144,6 +144,50 @@
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  /* 视频导出循环设置对话框（叠加在导出对话框之上） */
+  #loop-modal {
+    position: fixed; inset: 0; background: rgba(10, 14, 20, 0.6);
+    display: none; align-items: center; justify-content: center; z-index: 60;
+  }
+  #loop-modal.show { display: flex; }
+  .loop-card { width: min(420px, calc(100vw - 40px)); }
+  .loop-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 2px; }
+  .loop-lbl { color: var(--text); font-size: 14px; }
+  .loop-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); overflow: hidden; }
+  .loop-step-btn {
+    width: 34px; height: 34px; padding: 0; border: none; background: transparent; color: var(--text);
+    font-size: 17px; cursor: pointer; font-family: inherit; line-height: 1;
+  }
+  .loop-step-btn:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
+  .loop-step-btn:disabled { opacity: .4; cursor: default; }
+  #loop-input {
+    width: 64px; height: 34px; border: none; border-left: 1px solid var(--line2); border-right: 1px solid var(--line2);
+    background: var(--panel3); color: var(--text); text-align: center; font-size: 15px; font-family: inherit;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
+  }
+  #loop-input:focus { outline: none; background: rgba(20,184,166,0.12); }
+  #loop-input::-webkit-outer-spin-button, #loop-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .loop-unit { color: var(--dim); font-size: 13px; }
+  .loop-presets { display: flex; gap: 6px; margin: 8px 0 2px; align-items: center; }
+  .loop-presets .lbl { color: var(--dim); font-size: 12px; margin-right: 2px; }
+  .loop-preset-btn {
+    background: transparent; color: var(--dim); border: 1px solid var(--line2);
+    border-radius: 9999px; padding: 3px 12px; font-size: 12px; cursor: pointer; font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .loop-preset-btn:hover { color: var(--text); }
+  .loop-preset-btn.active { color: var(--teal-text); border-color: var(--teal-line); background: var(--teal-bg); }
+  .loop-preview {
+    margin-top: 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--panel);
+    padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .loop-preview-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--dim); }
+  .loop-preview-line .val { color: var(--text); font-variant-numeric: tabular-nums; }
+  .loop-preview-line.total { padding-top: 5px; border-top: 1px dashed var(--line2); font-size: 14px; color: var(--text); }
+  .loop-preview-line.total .val { color: var(--teal-text); font-size: 16px; }
+  .loop-fps-hint { color: var(--dim); font-size: 11.5px; margin-top: 8px; }
+  .modal-btn.primary { background: var(--teal-bg); border-color: var(--teal-line); color: var(--teal-text); }
+  .modal-btn.primary:hover { background: rgba(20,184,166,0.22); }
   main { flex: 1; display: flex; min-height: 0; }
   /* 左列：动作列表 */
   #left { width: 400px; min-width: 320px; border-right: 1px solid var(--line2); display: flex; flex-direction: column; background: var(--panel); }
@@ -495,6 +539,31 @@
     </div>
     <div id="export-progress"><span class="spin"></span><span id="export-progress-txt">–</span></div>
     <div class="modal-foot"><button class="modal-btn" id="dlg-close">Cancel</button></div>
+  </div>
+</div>
+<div id="loop-modal">
+  <div class="modal-card loop-card">
+    <h2 id="loop-title">导出视频 · 循环设置</h2>
+    <div class="sub" id="loop-sub">–</div>
+    <div class="loop-row">
+      <span class="loop-lbl" id="loop-count-label">循环次数</span>
+      <span class="loop-stepper">
+        <button type="button" class="loop-step-btn" id="loop-minus" aria-label="减少">−</button>
+        <input type="number" id="loop-input" min="1" max="20" step="1" value="2" inputmode="numeric" aria-label="loops">
+        <button type="button" class="loop-step-btn" id="loop-plus" aria-label="增加">＋</button>
+      </span>
+      <span class="loop-unit" id="loop-unit">遍</span>
+    </div>
+    <div class="loop-presets" id="loop-presets"><span class="lbl" id="loop-presets-label">快捷</span></div>
+    <div class="loop-preview">
+      <div class="loop-preview-line"><span id="loop-once-label">单遍</span><span class="val" id="loop-once">–</span></div>
+      <div class="loop-preview-line total"><span id="loop-total-label">总时长</span><span class="val" id="loop-total">–</span></div>
+    </div>
+    <div class="loop-fps-hint" id="loop-fps-hint">播放帧率 8 帧/秒 · 每帧 125 ms</div>
+    <div class="modal-foot">
+      <button class="modal-btn" id="loop-cancel">取消</button>
+      <button class="modal-btn primary" id="loop-start">开始导出</button>
+    </div>
   </div>
 </div>
 <div id="store-modal">
@@ -5026,13 +5095,19 @@ version 0.6.9
       batchExportBtn: "导出全部", actionTableExport: "导出动作表", actionTableLimit: "3×3 动作表最多可导出 9 个动作，请先移除多余动作。", batchAddTip: "添加当前动作到导出列表", batchRemove: "从列表移除", batchClickTip: "点击切换到该动作",
       batchPresets: { title: "动作表预设", add: "保存当前动作表", name: "预设名称", save: "保存", rename: "改名", remove: "删除", empty: "暂无预设", apply: "应用并替换当前动作表", confirmRemove: "删除预设「{name}」？", error: "无法读取或保存预设，请重试。" },
       dlgTitleBatch: "批量导出动画", batchCountUnit: "个动作", batchSkipAlert: "以下 {n} 个动作缺少所需方向数据，将被跳过：",
-      videoTtl: "导出视频", videoDsc: "WebM 格式 · 当前动作连续播放 2 个循环",
+      videoTtl: "导出视频", videoDsc: "WebM 格式 · 循环次数可选，确认前可预览总时长（默认 2 遍）",
+      loopTitle: "导出视频 · 循环设置", loopTitleTable: "导出动作表 · 循环设置",
+      loopCountLbl: "循环次数", loopUnit: "遍", loopPresetsLbl: "快捷",
+      loopOnceLbl: "单遍", loopPerVideoLbl: "单个视频", loopTotalLbl: "总时长",
+      loopVideosLbl: "视频数量", loopVideosUnit: "个",
+      loopFramesUnit: "帧", loopSecondsUnit: "秒", loopFpsHint: "播放帧率 8 帧/秒 · 每帧 125 ms · 总时长 = 帧数 ÷ 8",
+      loopStartBtn: "开始导出", loopStepDown: "减少", loopStepUp: "增加",
       framesTtl: "导出序列帧", framesDsc: "全部帧逐张导出 PNG 图片",
       sheetTtl: "导出精灵图", sheetDsc: "全部帧平铺为一张透明 PNG 网格，附帧坐标 JSON",
       specialTitle: "特殊导出 · 1:1 方向精灵图",
       fourTtl: "导出四方向精灵图", fourDsc: "当前帧 · 2×2 网格（南/东/北/西）· 每格 512×512 · 附坐标 JSON",
       eightTtl: "导出八方向精灵图", eightDsc: "当前帧 · 3×3 网格（八方向，中心留空）· 每格 512×512 · 附坐标 JSON",
-      videoDscB: "列表中每个动作各录一段 2 循环 WebM · 下载合并为一个 zip / 导入合并为多条视频产出",
+      videoDscB: "列表中每个动作各录一段 WebM（循环次数可选）· 下载合并为一个 zip / 导入合并为多条视频产出",
       framesDscB: "列表中每个动作的全部帧 PNG · 下载合并为一个 zip / 导入合并为多张图片产出",
       sheetDscB: "列表中每个动作各一张透明 PNG 网格 + 帧 JSON · 下载合并为一个 zip / 导入 N 张图片",
       fourDscB: "中间帧 · 每个动作一张 2×2 方向图 · 512×512 + JSON · 下载一个 zip / 导入 N 张",
@@ -5091,13 +5166,19 @@ version 0.6.9
       batchExportBtn: "Export all", actionTableExport: "Export motion table", actionTableLimit: "A 3×3 motion table holds up to 9 motions. Remove extra motions first.", batchAddTip: "Add current motion to the export list", batchRemove: "Remove from list", batchClickTip: "Click to switch to this motion",
       batchPresets: { title: "Motion table presets", add: "Save current motion table", name: "Preset name", save: "Save", rename: "Rename", remove: "Delete", empty: "No presets yet", apply: "Apply and replace the current motion table", confirmRemove: "Delete preset “{name}”?", error: "Could not load or save presets. Try again." },
       dlgTitleBatch: "Batch export animations", batchCountUnit: "motions", batchSkipAlert: "{n} motions lack the required direction data and will be skipped: ",
-      videoTtl: "Export video", videoDsc: "WebM · plays the current motion for 2 loops",
+      videoTtl: "Export video", videoDsc: "WebM · selectable loop count with duration preview (default 2)",
+      loopTitle: "Export video · loop settings", loopTitleTable: "Export motion table · loop settings",
+      loopCountLbl: "Loops", loopUnit: "loops", loopPresetsLbl: "Quick",
+      loopOnceLbl: "One loop", loopPerVideoLbl: "Per video", loopTotalLbl: "Total duration",
+      loopVideosLbl: "Videos", loopVideosUnit: "",
+      loopFramesUnit: "frames", loopSecondsUnit: "s", loopFpsHint: "8 fps · 125 ms per frame · duration = frames ÷ 8",
+      loopStartBtn: "Start export", loopStepDown: "Decrease", loopStepUp: "Increase",
       framesTtl: "Export frames", framesDsc: "All frames as separate PNG images",
       sheetTtl: "Export sprite sheet", sheetDsc: "All frames tiled into one transparent PNG grid + frame JSON",
       specialTitle: "Special export · 1:1 direction sprites",
       fourTtl: "Export 4-direction sheet", fourDsc: "Current frame · 2×2 grid (S/E/N/W) · 512×512 per cell + JSON",
       eightTtl: "Export 8-direction sheet", eightDsc: "Current frame · 3×3 grid (8 dirs, center empty) · 512×512 per cell + JSON",
-      videoDscB: "One 2-loop WebM per motion · single zip download / imported as multiple video outputs",
+      videoDscB: "One WebM per motion (selectable loops) · single zip download / imported as multiple video outputs",
       framesDscB: "All frames of every motion as PNGs · single zip download / imported as multiple images",
       sheetDscB: "One PNG grid + frame JSON per motion · single zip download / imported as N images",
       fourDscB: "Mid frame · one 2×2 sheet per motion · 512×512 + JSON · one zip / N images",
@@ -6646,6 +6727,7 @@ version 0.6.9
     document.getElementById("opt-frames-ttl").textContent = T().framesTtl;
     document.getElementById("opt-sheet-ttl").textContent = T().sheetTtl;
     updateExportDialogTexts(); // 标题与描述按 单个/批量 模式取文案
+    updateLoopDialogTexts(); // 循环设置对话框文案
     document.querySelectorAll(".opt-act-btn .dl-lbl").forEach(function (el) { el.textContent = T().downloadBtn; });
     document.querySelectorAll(".opt-act-btn .im-lbl").forEach(function (el) { el.textContent = T().importBtn; });
     var camLbl = document.getElementById("camera-height-label");
@@ -6781,7 +6863,7 @@ version 0.6.9
     if (!c) return;
     if (c.mode === "action-table") {
       parent.postMessage({ type: "pixellab-anim:export", payload: {
-        kind: "action-table", files: c.files.length === c.count ? c.files : []
+        kind: "action-table", loops: c.loops, files: c.files.length === c.count ? c.files : []
       } }, "*");
       return;
     }
@@ -6815,7 +6897,7 @@ version 0.6.9
     parent.postMessage({ type: "pixellab-anim:export", payload: payload }, "*");
   }
 
-  function exportVideo(mode) {
+  function exportVideo(mode, loops) {
     if (exporting || !state.anim) return;
     var mime = videoMime();
     if (!mime) { alert(T().errNoRecorder); return; }
@@ -6839,13 +6921,15 @@ version 0.6.9
             file.description = meta && meta.description || "";
             file.facingDegrees = normalizeRotation(directionAngle(state.dir) + state.rotation);
             file.cameraTiltDegrees = state.anim.t + state.cameraHeight;
+            file.loops = loops;
+            file.durationMs = state.anim.f.length * loops * 125;
           }
           batchCollect.files.push(file);
           finishExport(was);
         });
       } else if (mode === "import") {
         blobToDataUrl(blob, function (dataUrl) {
-          postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }]);
+          postExport("video", [{ name: name, dataUrl: dataUrl, mime: "video/webm" }], { loops: loops, durationMs: state.anim.f.length * loops * 125 });
           finishExport(was);
         });
       } else {
@@ -6853,7 +6937,8 @@ version 0.6.9
         finishExport(was);
       }
     };
-    var frames = state.anim.f, loops = 2, total = frames.length * loops, i = 0;
+    loops = clampLoops(loops);
+    var frames = state.anim.f, total = frames.length * loops, i = 0;
     showProgress(T().exporting + " 0%");
     rec.start();
     (function tick() {
@@ -7217,6 +7302,140 @@ version 0.6.9
     document.getElementById("action-table-export-btn").disabled = batchActive; // 数量超 1 才显示
     document.getElementById("batch-preset-add").disabled = batchActive || !batchList.length;
   }
+  // ---------- 循环设置对话框（导出视频/动作表前选循环遍数并预览总秒数）----------
+  var LOOP_PRESETS = [1, 2, 3, 5, 10];
+  var LOOP_MAX = 20, LOOP_FPS = 8; // 8 帧/秒（125ms/帧），与 exportVideo 录制节奏一致
+  var loopCtx = null; // { table, items, onConfirm, onceFrames, known }
+  function clampLoops(v) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n) || n <= 0) n = 2; // 非法输入回默认 2 遍
+    return Math.min(LOOP_MAX, Math.max(1, n));
+  }
+  function loopItemsSummary(items) { // 对话框副标题：单动作显示当前标签，多项显示队列摘要
+    if (!items || items.length < 2) return currentLabel();
+    var names = items.map(function (it) { var m = batchMeta(it.id, it.model); return m ? m.label : it.id; });
+    var txt = names.join("、");
+    if (txt.length > 42) txt = txt.slice(0, 42) + "…";
+    return items.length + " " + T().batchCountUnit + "：" + txt;
+  }
+  function loopOnceInfo(items) { // 帧数信息：批量/动作表返回逐动作帧数列表（单个视频长度用），未知项标记为不可预览
+    var total = 0, known = true, lens = null;
+    if (items && items.length) {
+      lens = [];
+      for (var i = 0; i < items.length; i++) {
+        var anim = getAnim(items[i].id, items[i].dir, items[i].model);
+        var n = anim && anim.f && anim.f.length ? anim.f.length : 0;
+        if (n) { total += n; lens.push(n); } else known = false;
+      }
+    } else if (state.anim && state.anim.f && state.anim.f.length) total = state.anim.f.length;
+    else known = false;
+    return { frames: total, known: known, lens: lens };
+  }
+  function openLoopDialog(opts) {
+    opts = opts || {};
+    if (exporting || batchActive) return;
+    if (!(opts.items && opts.items.length) && !state.anim) return;
+    if (!videoMime()) { alert(T().errNoRecorder); return; }
+    var info = loopOnceInfo(opts.items);
+    loopCtx = { table: !!opts.table, items: opts.items || null, onConfirm: opts.onConfirm || null, onceFrames: info.frames, videoFrames: info.lens, known: info.known };
+    document.getElementById("loop-title").textContent = opts.table ? T().loopTitleTable : T().loopTitle;
+    document.getElementById("loop-sub").textContent = loopItemsSummary(opts.items);
+    var input = document.getElementById("loop-input");
+    input.value = clampLoops(input.value);
+    renderLoopPresets();
+    updateLoopPreview();
+    document.getElementById("loop-modal").classList.add("show");
+  }
+  function closeLoopDialog() {
+    document.getElementById("loop-modal").classList.remove("show");
+    loopCtx = null;
+  }
+  function confirmLoopDialog() {
+    if (!loopCtx) return;
+    var loops = clampLoops(document.getElementById("loop-input").value);
+    var fn = loopCtx.onConfirm;
+    closeLoopDialog();
+    if (fn) fn(loops);
+  }
+  function renderLoopPresets() {
+    var box = document.getElementById("loop-presets");
+    if (!box) return;
+    while (box.children.length > 1) box.removeChild(box.lastChild); // 第一个孩子是「快捷」label
+    var current = clampLoops(document.getElementById("loop-input").value);
+    LOOP_PRESETS.forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "loop-preset-btn" + (n === current ? " active" : "");
+      b.textContent = n + "×";
+      b.addEventListener("click", function () {
+        var input = document.getElementById("loop-input");
+        input.value = n;
+        renderLoopPresets();
+        updateLoopPreview();
+      });
+      box.appendChild(b);
+    });
+  }
+  function updateLoopPreview() {
+    if (!loopCtx) return;
+    var t = T();
+    var loops = clampLoops(document.getElementById("loop-input").value);
+    var multi = !!(loopCtx.items && loopCtx.items.length > 1);
+    if (multi) { // 动作表/批量：每个动作导出一个独立视频——展示单个视频长度（随遍数变化）与视频数量
+      var lens = loopCtx.videoFrames || [], lo = Infinity, hi = 0, same = true;
+      for (var i = 0; i < lens.length; i++) {
+        if (i && lens[i] !== lens[i - 1]) same = false;
+        if (lens[i] < lo) lo = lens[i];
+        if (lens[i] > hi) hi = lens[i];
+      }
+      document.getElementById("loop-once-label").textContent = t.loopPerVideoLbl;
+      document.getElementById("loop-total-label").textContent = t.loopVideosLbl;
+      if (!loopCtx.known || !lens.length) document.getElementById("loop-once").textContent = "–";
+      else if (same) document.getElementById("loop-once").textContent = lens[0] * loops + " " + t.loopFramesUnit + " · " + (lens[0] * loops / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit;
+      else document.getElementById("loop-once").textContent = lo + "–" + hi + " " + t.loopFramesUnit + " · " + (lo * loops / LOOP_FPS).toFixed(1) + "–" + (hi * loops / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit;
+      document.getElementById("loop-total").textContent = loopCtx.items.length + (t.loopVideosUnit ? " " + t.loopVideosUnit : "");
+      return;
+    }
+    var frames = loopCtx.onceFrames * loops;
+    document.getElementById("loop-once-label").textContent = t.loopOnceLbl;
+    document.getElementById("loop-total-label").textContent = t.loopTotalLbl;
+    document.getElementById("loop-once").textContent = loopCtx.known ? loopCtx.onceFrames + " " + t.loopFramesUnit + " · " + (loopCtx.onceFrames / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit : "–";
+    document.getElementById("loop-total").textContent = loopCtx.known ? frames + " " + t.loopFramesUnit + " · " + (frames / LOOP_FPS).toFixed(1) + " " + t.loopSecondsUnit : "–";
+  }
+  function buildLoopDialog() {
+    var input = document.getElementById("loop-input");
+    function commit() { // 失焦/确认时归位到合法值
+      input.value = clampLoops(input.value);
+      renderLoopPresets();
+      updateLoopPreview();
+    }
+    function bump(d) {
+      input.value = clampLoops(clampLoops(input.value) + d);
+      renderLoopPresets();
+      updateLoopPreview();
+    }
+    document.getElementById("loop-minus").addEventListener("click", function () { bump(-1); });
+    document.getElementById("loop-plus").addEventListener("click", function () { bump(1); });
+    input.addEventListener("input", updateLoopPreview); // 输入中仅刷新预览，不打断打字
+    input.addEventListener("change", commit);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); confirmLoopDialog(); } });
+    document.getElementById("loop-cancel").addEventListener("click", closeLoopDialog);
+    document.getElementById("loop-start").addEventListener("click", confirmLoopDialog);
+  }
+  function updateLoopDialogTexts() {
+    var t = T();
+    document.getElementById("loop-count-label").textContent = t.loopCountLbl;
+    document.getElementById("loop-unit").textContent = t.loopUnit;
+    document.getElementById("loop-presets-label").textContent = t.loopPresetsLbl;
+    document.getElementById("loop-once-label").textContent = t.loopOnceLbl;
+    document.getElementById("loop-total-label").textContent = t.loopTotalLbl;
+    document.getElementById("loop-fps-hint").textContent = t.loopFpsHint;
+    document.getElementById("loop-cancel").textContent = t.dlgClose;
+    document.getElementById("loop-start").textContent = t.loopStartBtn;
+    document.getElementById("loop-minus").setAttribute("aria-label", t.loopStepDown);
+    document.getElementById("loop-plus").setAttribute("aria-label", t.loopStepUp);
+    updateLoopPreview(); // 语言切换时按当前模式刷新预览行文案
+  }
   function updateExportDialogTexts() {
     var t = T();
     document.getElementById("dlg-title").textContent = dialogBatch ? t.dlgTitleBatch : t.dlgTitle;
@@ -7234,7 +7453,7 @@ version 0.6.9
     hideProgress();
     modalEl().classList.add("show");
   }
-  function runBatch(kind, mode, items) {
+  function runBatch(kind, mode, items, loops) {
     if (exporting || batchActive || !(items || batchList).length) return;
     var was = pauseForExport();
     // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
@@ -7254,7 +7473,8 @@ version 0.6.9
     if (!list.length) { alert(T().missingDirections + skipped.join("、")); resumeAfterExport(was); return; }
     if (skipped.length) alert(T().batchSkipAlert.replace("{n}", skipped.length) + skipped.join("、"));
     batchActive = true;
-    batchCollect = { kind: kind, mode: mode, count: list.length, files: [] }; // 收集全部产物，末尾统一交付
+    loops = clampLoops(loops);
+    batchCollect = { kind: kind, mode: mode, count: list.length, files: [], loops: loops }; // 收集全部产物，末尾统一交付（loops 记录进交付信息）
     renderBatchBar(); // 禁用队列按钮
     var saved = Object.assign(readBatchItem(), {
       frame: state.frame,
@@ -7302,7 +7522,7 @@ version 0.6.9
         }
         next();
       };
-      if (kind === "video") exportVideo(mode);
+      if (kind === "video") exportVideo(mode, loops);
       else if (kind === "frames") exportFrames(mode);
       else if (kind === "sheet") exportSpriteSheet(mode);
       else if (kind === "four") exportDirectionSheet(4, mode);
@@ -7458,6 +7678,7 @@ version 0.6.9
 
   function buildHeader() {
     buildBatchPresets();
+    buildLoopDialog();
     document.getElementById("lang-btn").addEventListener("click", function () {
       lang = lang === "zh" ? "en" : "zh";
       applyLang();
@@ -7476,7 +7697,8 @@ version 0.6.9
       if (batchList.length > 9) { alert(T().actionTableLimit); return; }
       var items = batchList.length ? batchList : [readBatchItem()];
       document.getElementById("dlg-title").textContent = T().actionTableExport;
-      runBatch("video", "action-table", items);
+      // 动作表导出前先弹循环设置（选遍数 + 预览总秒数），确认后才开始录制
+      openLoopDialog({ table: true, items: items, onConfirm: function (loops) { runBatch("video", "action-table", items, loops); } });
     });
     ["video", "frames", "sheet", "four", "eight"].forEach(function (k) {
       var imBtn = document.getElementById("opt-" + k + "-im");
@@ -7484,9 +7706,19 @@ version 0.6.9
     });
     // 整行点击 = 下载（保留原交互）；行内按钮各自处理。对话框处于批量模式时操作作用于整个队列
     function doExport(k, mode, count) {
-      if (dialogBatch) { runBatch(k, mode); return; }
-      if (k === "video") exportVideo(mode);
-      else if (k === "frames") exportFrames(mode);
+      if (dialogBatch) {
+        if (k === "video") { // 批量视频：先选循环遍数（含秒数预览），确认后执行
+          openLoopDialog({ items: batchList, onConfirm: function (loops) { runBatch("video", mode, null, loops); } });
+          return;
+        }
+        runBatch(k, mode);
+        return;
+      }
+      if (k === "video") { // 单动作视频：先选循环遍数（含秒数预览），确认后执行
+        openLoopDialog({ onConfirm: function (loops) { exportVideo(mode, loops); } });
+        return;
+      }
+      if (k === "frames") exportFrames(mode);
       else if (k === "sheet") exportSpriteSheet(mode);
       else exportDirectionSheet(count, mode);
     }

@@ -20,6 +20,7 @@
     document.getElementById("opt-frames-ttl").textContent = T().framesTtl;
     document.getElementById("opt-sheet-ttl").textContent = T().sheetTtl;
     updateExportDialogTexts(); // 标题与描述按 单个/批量 模式取文案
+    updateLoopDialogTexts(); // 循环设置对话框文案
     document.querySelectorAll(".opt-act-btn .dl-lbl").forEach(function (el) { el.textContent = T().downloadBtn; });
     document.querySelectorAll(".opt-act-btn .im-lbl").forEach(function (el) { el.textContent = T().importBtn; });
     var camLbl = document.getElementById("camera-height-label");

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import NodeShell from './NodeShell';
 import PixellabAnimDialog from '../PixellabAnimDialog';
 import { NODE_TYPES } from '../../utils/constants';
+import { parsePixellabInitJson } from '../../utils/pixellab-anim';
 
 /**
  * 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物
@@ -14,9 +15,52 @@ import { NODE_TYPES } from '../../utils/constants';
  * NodeShell 自动渲染产出（NodeShell.jsx:134-136），下游节点可连线消费。
  * 播放器内当前选择（动作/朝向/旋转/相机高度）经 pixellab-anim:selection
  * 写入 data.animState；顶部队列独立存入 data.animQueue，重开时传回播放器。
+ *
+ * 文本连线（初始化参数）：上游文本节点（data.output.text）连线注入
+ * textInputValues.initJson（computeInputTexts 派生，参数 schema 见
+ * PARAMS_SCHEMA.initJson），JSON 解析（parsePixellabInitJson）后写入
+ * data.animState / data.animQueue 作为播放器初始化参数；上游重新生成
+ * 文本即重新初始化。手动值 params.initJson 作为无连线时的回退。
  */
+
+// 参数 schema（agent get_node_params 读取；text 连线目标解析也读它）。
+export const PARAMS_SCHEMA = [
+  {
+    key: 'initJson',
+    label: '初始化参数（JSON）',
+    type: 'textarea',
+    required: false,
+    description: '连线上游文本节点自动注入，也可手动填写。平铺：{"animId":"walk_01","dir":"S","rotation":0,"cameraHeight":90}；'
+      + '或嵌套：{"selection":{…同平铺…},"queue":{"items":[…]}}。解析为播放器初始选择与队列。',
+  },
+];
+
 export default function PixellabAnimNode({ id, nodeType, data, selected, sourceHandle }) {
   const [open, setOpen] = useState(false);
+  const [initError, setInitError] = useState('');
+
+  // 文本连线初始化：连线上游 JSON（textInputValues.initJson，派生展示层）
+  // 优先，无连线回退手动 params.initJson。值变化（上游重新生成）即重新解析
+  // 并写入 animState/animQueue；解析失败只在节点上提示，不碰 data.error（执行错误语义）。
+  const initJson = data?.textInputValues?.initJson || data?.params?.initJson || '';
+  useEffect(() => {
+    setInitError('');
+    if (!initJson) return;
+    const parsed = parsePixellabInitJson(initJson);
+    if (parsed.error) {
+      setInitError(parsed.error);
+      return;
+    }
+    const patch = {};
+    if (parsed.animState && JSON.stringify(parsed.animState) !== JSON.stringify(data?.animState || null)) {
+      patch.animState = parsed.animState;
+    }
+    if (parsed.animQueue && JSON.stringify(parsed.animQueue) !== JSON.stringify(data?.animQueue || null)) {
+      patch.animQueue = parsed.animQueue;
+    }
+    if (Object.keys(patch).length) data?.onUpdate?.(patch);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅在 JSON 文本变化时重新初始化；animState 比较保证幂等
+  }, [initJson]);
 
   // { images?: string[], videos?: string[] }，与节点既有产出合并（各自字段以本次导出为准）
   const handleSave = ({ images, videos }) => {
@@ -52,6 +96,12 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
       >
         🏃 打开动作模板预览
       </button>
+
+      {initError && (
+        <p className="rounded-md bg-red-500/10 px-2 py-1 text-[10px] leading-snug text-red-500" data-testid="pixellab-init-error">
+          初始化参数：{initError}
+        </p>
+      )}
 
       {data?.animState?.animId && (
         <p className="rounded-md bg-muted/50 px-2 py-1 text-[10px] leading-snug text-muted-foreground" data-testid="pixellab-anim-selection">
