@@ -44,7 +44,7 @@ interface StepExportProps {
 }
 
 type SingleExportMode = 'download' | 'node';
-type ExportAction = 'file' | 'node' | 'all-file' | 'all-node';
+type ExportAction = 'file' | 'node' | 'all-file' | 'all-node' | 'whole-spritesheet';
 
 const FORMAT_OPTIONS: Array<{
   id: ExportFormat;
@@ -134,8 +134,10 @@ export function StepExport({
     };
   }, [menuOpen]);
 
-  const selectedFrames = useMemo(() => frames.filter((f) => f.selected), [frames]);
-  const targetFrames = config.scope === 'selected' ? selectedFrames : frames;
+  const targetFrames = useMemo(() => frames.filter((f) => f.selected), [frames]);
+  const hasMultipleAssets = assets.length > 1;
+  const hasAnySelectedFrames = assets.some((a) => a.frames.some((f) => f.selected));
+  const canExportWholeSheet = hasMultipleAssets && !formatLocked;
 
   const baseW = targetFrames[0]?.width ?? frames[0]?.width ?? 480;
   const baseH = targetFrames[0]?.height ?? frames[0]?.height ?? 360;
@@ -177,7 +179,11 @@ export function StepExport({
   // Render export preview canvas (PRD S3-08)
   useEffect(() => {
     const canvas = previewCanvasRef.current;
-    if (!canvas || targetFrames.length === 0) return;
+    if (!canvas) return;
+    if (targetFrames.length === 0) {
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     let cancelled = false;
 
     const renderPreview = async () => {
@@ -259,15 +265,19 @@ export function StepExport({
     }
   };
 
-  /** 导出当前选中素材（下载到本机 / 发送到画布节点） */
-  const handleExportCurrent = async (mode: SingleExportMode) => {
-    if (targetFrames.length === 0) return;
+  /** 导出单份产物（下载到本机 / 发送到画布节点） */
+  const handleExport = async (
+    mode: SingleExportMode,
+    exportFrames: FrameItem[],
+    exportConfig: ExportConfig
+  ) => {
+    if (exportFrames.length === 0) return;
     setBusy(true);
     setBusyLabel(mode === 'download' ? '导出中' : '发送中');
     setProgress(0);
     setBatchProgress(null);
     try {
-      const res = await exportFramesBundle(frames, config, setProgress);
+      const res = await exportFramesBundle(exportFrames, exportConfig, setProgress);
       setLastExport({
         filename: res.filename,
         size: res.blob.size,
@@ -314,10 +324,11 @@ export function StepExport({
     }
   };
 
-  /** 批量导出全部素材：统一使用当前对话框展示的导出设置。下载 = 合并为一个 zip（每素材一个文件夹）；发送到节点 = 展开为逐个文件（不打包 zip，节点不支持 zip）。 */
+  /** 批量导出各素材的已选帧，统一使用当前对话框展示的导出设置。 */
   const handleExportAll = async (mode: SingleExportMode) => {
-    if (busy || assets.length === 0) return;
-    const total = assets.length;
+    const selectedAssets = assets.filter((a) => a.frames.some((f) => f.selected));
+    if (busy || selectedAssets.length === 0) return;
+    const total = selectedAssets.length;
     setBusy(true);
     setBusyLabel(mode === 'download' ? '打包中' : '发送中');
     setProgress(0);
@@ -339,14 +350,14 @@ export function StepExport({
     };
     let failed = 0;
     try {
-      for (let i = 0; i < assets.length; i++) {
-        const a = assets[i];
+      for (let i = 0; i < total; i++) {
+        const a = selectedAssets[i];
         // 批量导出统一走「当前的导出设置」（格式/缩放/帧率等）；
         // 文件前缀保持每素材自己的（导入时已按素材名生成），避免合并 zip 里文件夹与文件名错位。
         const ownCfg = a.exportConfig;
         const prefix = !ownCfg.prefix || ownCfg.prefix === 'frame' ? a.name : ownCfg.prefix;
         try {
-          const res = await exportFramesBundle(a.frames, { ...config, prefix }, (pct) => {
+          const res = await exportFramesBundle(a.frames, { ...config, prefix, scope: 'selected' }, (pct) => {
             // 每素材打包占 0-85%，合成 zip / 转换 dataUrl 占 85-100%
             setProgress(Math.round(((i * 100 + pct) * 0.85) / total));
           });
@@ -428,16 +439,26 @@ export function StepExport({
 
   const runExport = (action: ExportAction) => {
     if (busy) return;
-    if (action === 'file') void handleExportCurrent('download');
-    else if (action === 'node') void handleExportCurrent('node');
-    else if (action === 'all-file') void handleExportAll('download');
-    else void handleExportAll('node');
+    if (action === 'file' || action === 'node') {
+      void handleExport(action === 'file' ? 'download' : 'node', frames, {
+        ...config,
+        scope: 'selected',
+      });
+    } else if (action === 'whole-spritesheet') {
+      if (!canExportWholeSheet) return;
+      void handleExport('download', assets.flatMap((a) => a.frames), {
+        ...config,
+        format: 'spritesheet',
+        scope: 'all',
+      });
+    } else {
+      void handleExportAll(action === 'all-file' ? 'download' : 'node');
+    }
   };
 
   const needsFps = ['gif', 'apng', 'webm', 'mp4'].includes(config.format);
   const needsAlpha = ['gif', 'apng', 'webm'].includes(config.format);
   const isSprite = config.format === 'spritesheet';
-  const hasMultipleAssets = assets.length > 1;
 
   if (!asset) return null;
 
@@ -448,13 +469,15 @@ export function StepExport({
     title: string;
     testid: string;
     divider?: boolean;
+    disabled?: boolean;
   }> = [
     {
       action: 'file',
       label: '导出文件',
       icon: <Download className="w-4 h-4" />,
-      title: '打包当前素材并下载到本机',
+      title: '打包当前素材的已选帧并下载到本机',
       testid: 'export-menu-file',
+      disabled: targetFrames.length === 0,
     },
     ...(isEmbedded
       ? [
@@ -462,8 +485,9 @@ export function StepExport({
             action: 'node' as ExportAction,
             label: '导出到节点',
             icon: <Upload className="w-4 h-4" />,
-            title: '发送当前素材到画布节点（PNG 序列会展开为逐张图片）',
+            title: '发送当前素材的已选帧到画布节点（PNG 序列会展开为逐张图片）',
             testid: 'export-menu-node',
+            disabled: targetFrames.length === 0,
           },
         ]
       : []),
@@ -473,9 +497,10 @@ export function StepExport({
             action: 'all-file' as ExportAction,
             label: '全部导出文件',
             icon: <Boxes className="w-4 h-4" />,
-            title: '按当前导出设置打包全部素材，合并为一个 zip 下载到本机',
+            title: '打包各素材的已选帧，合并为一个 ZIP 下载到本机',
             testid: 'export-menu-all-file',
             divider: true,
+            disabled: !hasAnySelectedFrames,
           },
           ...(isEmbedded
             ? [
@@ -484,11 +509,20 @@ export function StepExport({
                   label: '全部导出到节点',
                   icon: <Boxes className="w-4 h-4" />,
                   title:
-                    '按当前导出设置逐个文件发送全部素材到画布节点（不打包 zip，PNG 序列展开为逐张图片）',
+                    '逐个发送各素材的已选帧导出文件到画布节点（PNG 序列会展开为逐张图片）',
                   testid: 'export-menu-all-node',
+                  disabled: !hasAnySelectedFrames,
                 },
               ]
             : []),
+          {
+            action: 'whole-spritesheet' as ExportAction,
+            label: '整张精灵图',
+            icon: <Grid2x2 className="w-4 h-4" />,
+            title: '按素材列表顺序将全部帧拼成一张 PNG 并下载',
+            testid: 'export-menu-whole-spritesheet',
+            disabled: !canExportWholeSheet,
+          },
         ]
       : []),
   ];
@@ -591,36 +625,6 @@ export function StepExport({
         {/* Parameters */}
         <div className="lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* Export Scope */}
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium text-[#4A658C]">导出范围</span>
-              <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#EFF6FF]">
-                <button
-                  type="button"
-                  onClick={() => changeConfig({ ...config, scope: 'all' })}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap tabular-nums ${
-                    config.scope === 'all'
-                      ? 'bg-white text-[#1D4ED8] shadow-xs'
-                      : 'text-[#4A658C]'
-                  }`}
-                >
-                  全部 ({frames.length})
-                </button>
-                <button
-                  type="button"
-                  disabled={selectedFrames.length === 0}
-                  onClick={() => changeConfig({ ...config, scope: 'selected' })}
-                  className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap tabular-nums disabled:opacity-40 ${
-                    config.scope === 'selected'
-                      ? 'bg-white text-[#1D4ED8] shadow-xs'
-                      : 'text-[#4A658C]'
-                  }`}
-                >
-                  选中 ({selectedFrames.length})
-                </button>
-              </div>
-            </div>
-
             {/* Filename Prefix */}
             <label className="space-y-1.5 block">
               <span className="text-xs font-medium text-[#4A658C]">文件前缀</span>
@@ -830,18 +834,17 @@ export function StepExport({
                     {lastExport.filename} · {formatFileSize(lastExport.size)}
                   </button>
                 ) : (
-                  <span>{targetFrames.length} 帧</span>
+                  <span>{targetFrames.length > 0 ? `已选 ${targetFrames.length} 帧` : '请先选中要导出的帧'}</span>
                 )}
               </div>
 
-              {/* 统一「导出」下拉按钮：当前素材两项 + 多素材时增加「全部」两项 */}
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   data-testid="export-action-btn"
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  disabled={busy || targetFrames.length === 0}
+                  disabled={busy || !(hasAnySelectedFrames || canExportWholeSheet)}
                   onClick={() => setMenuOpen((o) => !o)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors whitespace-nowrap disabled:opacity-40"
                 >
@@ -869,7 +872,7 @@ export function StepExport({
                           role="menuitem"
                           data-testid={item.testid}
                           title={item.title}
-                          disabled={busy}
+                          disabled={busy || item.disabled}
                           onClick={() => {
                             setMenuOpen(false);
                             runExport(item.action);
