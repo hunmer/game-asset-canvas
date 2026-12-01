@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "09d3989e12f3806bf0167b2fe55b49d0",
+  "md5": "7359a4828ffd9a3ebd68935692ed3184",
   "files": [
     {
       "path": "manifest.json",
@@ -478,7 +478,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "d56f6d655acbb86bbb141402850ee19a"
+      "md5": "58419ed78dfe5eccc30c68ed5a595e33"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -1078,7 +1078,7 @@
     },
     {
       "path": "src/components/Toolbar.jsx",
-      "md5": "44ac1521a701674a1a6ea1574e05296d"
+      "md5": "5b08d4e5c39d03a2f1c65b0e78cebcc5"
     },
     {
       "path": "src/components/TrimVideoDialog.jsx",
@@ -1258,7 +1258,7 @@
     },
     {
       "path": "src/services/canvas.js",
-      "md5": "503b4c521c4c4209a3c3640a2785283c"
+      "md5": "05f2b21c2b32dbd33b42389ad12c9162"
     },
     {
       "path": "src/services/canvas.test.js",

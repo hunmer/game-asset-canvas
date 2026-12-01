@@ -1030,6 +1030,17 @@ export default function Canvas({ hostConfig }) {
 
   // 调试工具：为当前工作区的节点、生成记录、素材库补齐 resources[].thumb / asset.thumb。
   // 按原图 URL 去重生成；已有任一有效 thumb 时直接复用，不重复调用 sharp。
+  const handleCopyCanvasInfo = async () => {
+    try {
+      const info = await window.AgentSpaces?.invokeService?.('get_canvas_data_directory', { workspaceId: activeId });
+      if (!info?.dataDirectory) throw new Error('无法获取画布数据目录');
+      await writeClipboardText(`画布 ID：${activePageId}\n工作区 ID：${activeId}\n数据目录：${info.dataDirectory}`);
+      toast.success('已复制当前画布信息');
+    } catch (error) {
+      toast.error(error?.message || '复制当前画布信息失败');
+    }
+  };
+
   const handleBackfillThumbnails = useCallback(async (onProgress) => {
     const AS = window.AgentSpaces;
     if (typeof AS?.generateThumbnail !== 'function') throw new Error('宿主缩略图能力不可用');
@@ -2372,6 +2383,7 @@ export default function Canvas({ hostConfig }) {
             onOpenSettings: () => setSettingsOpen(true),
             onOpenVersions: () => setVersionsOpen(true),
             onOpenPromptManager: () => setPromptManagerOpen(true),
+            onCopyCanvasInfo: activePageId ? handleCopyCanvasInfo : undefined,
             onBackfillThumbnails: () => runCanvasOperation(handleBackfillThumbnails),
             edgeLineStyle,
             edgeLineStyles: EDGE_LINE_STYLES,

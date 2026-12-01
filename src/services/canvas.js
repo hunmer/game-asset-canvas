@@ -52,6 +52,14 @@ function readWorkspaceList(ctx) {
 export default {
   // —— 画布（按工作区隔离）——
 
+  get_canvas_data_directory: async ({ workspaceId }, ctx) => {
+    if (typeof workspaceId !== 'string' || !/^[\w-]+$/.test(workspaceId)) {
+      throw new Error('工作区 ID 无效');
+    }
+    const { dirname, resolve } = await import('node:path');
+    return { dataDirectory: dirname(resolve(ctx.projectDir, 'configs', wsPath(workspaceId, CANVAS_FILE))) };
+  },
+
   // 完整 pages 为页面集合快照；旧客户端只覆盖当前页，不能丢掉其他页面。
   save_canvas: ({ workspaceId, state }, ctx) => {
     const payload = state || {};

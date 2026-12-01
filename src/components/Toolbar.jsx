@@ -38,14 +38,14 @@ import useImportFilesPicker from '../hooks/useImportFilesPicker';
  *   文件▾(导出[JSON/素材库]/导入[JSON/素材库]) | 画布▾(自动布局[横向/垂直]/清空) | 工具▾(...) | 选择▾(全选/反选/取消选择)
  *
  * @param {{ onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportFiles, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
- *           edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
+ *           onCopyCanvasInfo, edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
  *           bgVariant, snapEnabled, onCanvasStyleChange,
  *           onSelectAll, onInvertSelect, onClearSelection,
  *           operationHistory, onUndo, onRedo, canUndo, canRedo, onOpenVersions, downloadQueueSlot, queueSlot, workspaceSlot }} props
  */
 export default function Toolbar({
   onClear, onAutoLayout, onExport, onExportPreview, isExportingPreview, onExportAssetLibrary, onExportWorkspace, onImport, onImportAssetLibrary, onImportWorkspace, onImportFiles, onOpenSettings, onOpenPromptManager, onBackfillThumbnails,
-  edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
+  onCopyCanvasInfo, edgeLineStyle, edgeLineStyles, onEdgeLineStyleChange,
   bgVariant, snapEnabled, onCanvasStyleChange,
   onSelectAll, onInvertSelect, onClearSelection,
   operationHistory, onUndo, onRedo, canUndo, canRedo, onOpenVersions,
@@ -336,6 +336,9 @@ export default function Toolbar({
         <MenubarMenu>
           <MenubarTrigger>调试</MenubarTrigger>
           <MenubarContent>
+            <MenubarItem disabled={!onCopyCanvasInfo} onClick={onCopyCanvasInfo}>
+              复制当前画布信息
+            </MenubarItem>
             <MenubarItem disabled={debugBusy} onClick={handleBackfillThumbnails}>
               {debugBusy ? '正在补缩略图…' : '一键补缩略图'}
             </MenubarItem>
