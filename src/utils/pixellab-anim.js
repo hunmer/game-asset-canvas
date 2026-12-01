@@ -58,7 +58,12 @@ export function buildWalk9x9(cameraTilt) {
   const cameraHeight = Number((tilt - 20).toFixed(2));
   const motion = { id: 'walk', dir: 'south', model: 'mannequin', light: 30, colors: false };
   // Walk 的原始镜头俯角是 20°。队列存的是偏移，中央保留完全正面、平视。
-  const items = [0, 45, 90, 135, 0, 180, 225, 270, 315].map((rotation, index) => ({
+  // 九宫格按朝向罗盘排布：上北下南、左西右东（0°=朝南面向镜头，90°=朝东即画面右侧，
+  // 180°=朝北背对镜头，270°=朝西即画面左侧，与播放器 DIRECTIONS 索引×45° 的朝向体系一致）：
+  //   上排 西北 225° / 北 180° / 东北 135°
+  //   中排 西 270° / 正面 0°（平视）/ 东 90°
+  //   下排 西南 315° / 南 0° / 东南 45°
+  const items = [225, 180, 135, 270, 0, 90, 315, 0, 45].map((rotation, index) => ({
     ...motion, rotation, cameraHeight: index === 4 ? -20 : cameraHeight,
   }));
   return {

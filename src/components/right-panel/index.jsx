@@ -53,6 +53,7 @@ const TAB_ITEMS = [
  * @param {(presetId:string)=>void} [props.onAddPreset]            点击「+」实例化预设到视口中心
  * @param {(presetId:string,e:object)=>void} [props.onDragStartPreset]  预设卡片拖拽起始
  * @param {(presetId:string)=>void} [props.onDeletePreset]         删除预设
+ * @param {(presetId:string,patch:object)=>void} [props.onUpdatePreset] 更新预设元数据（名称/描述/封面图）
  * @param {Array} props.history
  * @param {(id:string)=>void} props.onRemoveHistory
  * @param {()=>void} props.onClearHistory
@@ -73,7 +74,7 @@ export default function RightPanel({
   nodeTypes, draftNode, onSubmitDraft, onFormSelectNode,
   onSelectNode, onLocateNode, onDeleteNode,
   onAdd, onApplyNode, onDragStartNode, onExecute,
-  presets, onAddPreset, onDragStartPreset, onDeletePreset,
+  presets, onAddPreset, onDragStartPreset, onDeletePreset, onUpdatePreset,
   history, onRemoveHistory, onClearHistory, onRestoreFromNodes, onUseImage,
   onInsertHistory, onDragStartHistory,
   onAddToAssets, onInsertImagesToCanvas, onSpawnCharacterDesign,
@@ -225,6 +226,7 @@ export default function RightPanel({
                 onAdd={onAddPreset}
                 onDragStartPreset={onDragStartPreset}
                 onDelete={onDeletePreset}
+                onUpdatePreset={onUpdatePreset}
               />
             </div>
 

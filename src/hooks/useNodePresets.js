@@ -62,5 +62,11 @@ export default function useNodePresets() {
     persist(presets.map((p) => (p.id === presetId ? { ...p, name } : p)));
   }, [presets, persist]);
 
-  return { presets, addPreset, removePreset, renamePreset };
+  // 更新预设元数据（名称 / 描述 / 封面图等局部字段），节点子图不动。
+  const updatePreset = useCallback((presetId, patch) => {
+    if (!patch || typeof patch !== 'object') return;
+    persist(presets.map((p) => (p.id === presetId ? { ...p, ...patch } : p)));
+  }, [presets, persist]);
+
+  return { presets, addPreset, removePreset, renamePreset, updatePreset };
 }

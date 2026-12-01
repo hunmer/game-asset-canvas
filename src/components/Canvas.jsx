@@ -130,7 +130,7 @@ export default function Canvas({ hostConfig }) {
   const { mergedPrompts } = usePromptLibrary();
   const { settings, saveSettings } = useSettings();
   // 节点预设库（全局共享，存顶层 node-presets.json）
-  const { presets: savedPresets, addPreset, removePreset } = useNodePresets();
+  const { presets: savedPresets, addPreset, removePreset, updatePreset } = useNodePresets();
   const presets = useMemo(() => [CHARACTER_WALK_PRESET, ...savedPresets], [savedPresets]);
   const presetsRef = useRef(presets);
   presetsRef.current = presets;
@@ -2595,6 +2595,7 @@ export default function Canvas({ hostConfig }) {
             onAddPreset: handleAddPreset,
             onDragStartPreset: handleDragStartPreset,
             onDeletePreset: removePreset,
+            onUpdatePreset: updatePreset,
             history,
             assetCategories,
             onRemoveHistory: removeHistory,

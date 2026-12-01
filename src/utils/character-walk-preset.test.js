@@ -67,7 +67,7 @@ test('selector follows a media backup chain and skips a cycle', () => {
 test('walk queue keeps the center front-facing and preserves action metadata down the preset', () => {
   for (const { value } of WALK_CAMERA_OPTIONS) {
     const { animQueue: { items } } = buildWalk9x9(value);
-    assert.deepEqual(items.map(({ rotation }) => rotation), [0, 45, 90, 135, 0, 180, 225, 270, 315]);
+    assert.deepEqual(items.map(({ rotation }) => rotation), [225, 180, 135, 270, 0, 90, 315, 0, 45]);
     assert.ok(items.every(({ dir, cameraHeight }, index) => dir === 'south'
       && Math.abs(cameraHeight + 20 - (index === 4 ? 0 : Number(value))) < 0.0001));
   }
