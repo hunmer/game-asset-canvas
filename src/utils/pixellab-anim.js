@@ -52,23 +52,72 @@ export const WALK_CAMERA_OPTIONS = [
   { label: '平视（0°）', value: '0' },
 ];
 
-export function buildWalk9x9(cameraTilt) {
+/**
+ * 九宫格动作列表（「九宫格动作生成」预设的动作列表 select 与队列构建配置）。
+ * 每项 motions 按行优先对应九宫格 9 格（上→下、左→右），全部正面朝向（dir south）；
+ * 中央（第 5 格）cameraHeight -20（完全正面、平视特写），其余格随游戏视角俯角。
+ */
+export const ACTION_LISTS = {
+  walk9x9: {
+    label: '9方向走路',
+    // 9 格同用 walk，rotation 按朝向罗盘布局：上北下南、左西右东
+    // （0°=朝南面向镜头，90°=朝东即画面右侧，180°=朝北背对镜头，
+    // 270°=朝西即画面左侧，与播放器 DIRECTIONS 索引×45° 的朝向体系一致）：
+    //   上排 西北 225° / 北 180° / 东北 135°
+    //   中排 西 270° / 正面 0°（平视）/ 东 90°
+    //   下排 西南 315° / 南 0° / 东南 45°
+    motions: [225, 180, 135, 270, 0, 90, 315, 0, 45].map((rotation) => ({ id: 'walk', label: 'Walk', rotation })),
+  },
+  jrpg9: {
+    label: 'JRPG常见动作',
+    // 经典 JRPG 战斗动作集（全部正面朝向，中央平视特写攻击）：
+    //   上排 待机 / 防御 / 施法，中排 受击 / 攻击 / 胜利，下排 走路 / 跳跃 / 死亡。
+    // label 与 vendor/pixellab-anim/motions-meta.json 保持一致（仅展示用，
+    // 导出 actions 的 name/note 由播放器 batchMeta 提供）。
+    motions: [
+      { id: 'breathing-idle', label: 'Breathing Idle', rotation: 0 },
+      { id: 'guard-hold', label: 'Guard Hold', rotation: 0 },
+      { id: 'staff-spell-cast', label: 'Staff Spell Cast', rotation: 0 },
+      { id: 'taking-punch', label: 'Taking Punch', rotation: 0 },
+      { id: 'sword-three-combo', label: 'Sword 3-Hit Combo', rotation: 0 },
+      { id: 'cheer-jump', label: 'Cheer Jump', rotation: 0 },
+      { id: 'walk', label: 'Walk', rotation: 0 },
+      { id: 'two-footed-jump', label: 'Two-Footed Jump', rotation: 0 },
+      { id: 'falling-back-death', label: 'Falling Back Death', rotation: 0 },
+    ],
+  },
+};
+
+/** 「动作列表」select 选项（输入源/选择器共用）。 */
+export const ACTION_LIST_OPTIONS = Object.entries(ACTION_LISTS).map(([value, { label }]) => ({ label, value }));
+
+/**
+ * 按动作列表 id 构建九宫格动画队列（3×3 动作表 9 格，行优先）。
+ * @param {string} listId ACTION_LISTS 的键（walk9x9 / jrpg9）
+ * @param {string|number} [cameraTilt] 游戏视角俯角（度），缺省 37.5
+ * @returns {{ listId: string, tilt: number, animState: object, animQueue: object } | null}
+ *   未知列表 id 返回 null（调用方负责校验提示）。
+ */
+export function buildActionQueue(listId, cameraTilt) {
+  const list = ACTION_LISTS[listId];
+  if (!list) return null;
   const numericTilt = cameraTilt == null || String(cameraTilt).trim() === '' ? NaN : Number(cameraTilt);
   const tilt = Number.isFinite(numericTilt) ? Math.max(0, Math.min(90, numericTilt)) : 37.5;
+  // Walk 的原始镜头俯角是 20°，队列存的是偏移；中央保留完全正面、平视。
   const cameraHeight = Number((tilt - 20).toFixed(2));
-  const motion = { id: 'walk', dir: 'south', model: 'mannequin', light: 30, colors: false };
-  // Walk 的原始镜头俯角是 20°。队列存的是偏移，中央保留完全正面、平视。
-  // 九宫格按朝向罗盘排布：上北下南、左西右东（0°=朝南面向镜头，90°=朝东即画面右侧，
-  // 180°=朝北背对镜头，270°=朝西即画面左侧，与播放器 DIRECTIONS 索引×45° 的朝向体系一致）：
-  //   上排 西北 225° / 北 180° / 东北 135°
-  //   中排 西 270° / 正面 0°（平视）/ 东 90°
-  //   下排 西南 315° / 南 0° / 东南 45°
-  const items = [225, 180, 135, 270, 0, 90, 315, 0, 45].map((rotation, index) => ({
-    ...motion, rotation, cameraHeight: index === 4 ? -20 : cameraHeight,
+  const items = list.motions.map((motion, index) => ({
+    id: motion.id, dir: 'south', model: 'mannequin', light: 30, colors: false,
+    rotation: motion.rotation ?? 0,
+    cameraHeight: index === 4 ? -20 : cameraHeight,
   }));
+  const center = list.motions[4];
   return {
+    listId,
     tilt,
-    animState: { animId: motion.id, dir: motion.dir, model: motion.model, label: 'Walk', rotation: 0, cameraHeight },
+    animState: {
+      animId: center.id, dir: 'south', model: 'mannequin', label: center.label,
+      rotation: center.rotation ?? 0, cameraHeight,
+    },
     animQueue: { items },
   };
 }

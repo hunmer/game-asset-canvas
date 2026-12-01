@@ -6,7 +6,7 @@ import { branchHandle, fieldHandle, PREFERRED_INPUT } from './canvas-variables.j
 import { getConnectionTargets, getNodeEffectiveOutputType } from './connection-targets.js';
 import { computeInputImages, computeInputTexts, computeInputVideos, resolveVariableOutputs } from './input-images.js';
 import { instantiatePreset } from './node-preset.js';
-import { buildWalk9x9, WALK_CAMERA_OPTIONS } from './pixellab-anim.js';
+import { ACTION_LISTS, ACTION_LIST_OPTIONS, buildActionQueue, WALK_CAMERA_OPTIONS } from './pixellab-anim.js';
 
 test('walk preset forwards the character and switches exactly one camera branch', () => {
   let id = 0;
@@ -36,7 +36,7 @@ test('walk preset forwards the character and switches exactly one camera branch'
   assert.equal(tilt(), '0');
   const { outputs } = resolveVariableOutputs(nodes, edges);
   assert.deepEqual(edges.filter((edge) => edge.source === selector.id && outputs.get(edge)).map((edge) => edge.sourceHandle), [branchHandle('0')]);
-  const preferredEdge = edges.find((edge) => edge.targetHandle === PREFERRED_INPUT);
+  const preferredEdge = edges.find((edge) => edge.target === selector.id && edge.targetHandle === PREFERRED_INPUT);
   selector.data.selectorField.value = '';
   preferredEdge.data = { ...preferredEdge.data, enabled: false };
   assert.equal(tilt(), '89');
@@ -66,7 +66,7 @@ test('selector follows a media backup chain and skips a cycle', () => {
 
 test('walk queue keeps the center front-facing and preserves action metadata down the preset', () => {
   for (const { value } of WALK_CAMERA_OPTIONS) {
-    const { animQueue: { items } } = buildWalk9x9(value);
+    const { animQueue: { items } } = buildActionQueue('walk9x9', value);
     assert.deepEqual(items.map(({ rotation }) => rotation), [225, 180, 135, 270, 0, 90, 315, 0, 45]);
     assert.ok(items.every(({ dir, cameraHeight }, index) => dir === 'south'
       && Math.abs(cameraHeight + 20 - (index === 4 ? 0 : Number(value))) < 0.0001));
@@ -83,6 +83,43 @@ test('walk queue keeps the center front-facing and preserves action metadata dow
   assert.deepEqual(videoInputs.get(NODE_TYPES.actionTable).actions, actions);
   assert.deepEqual(videoInputs.get(NODE_TYPES.gridCutStudio).videos, ['/grid.mp4']);
   assert.deepEqual(videoInputs.get(NODE_TYPES.frameEditor).videos, ['/slice.mp4']);
-  const schema = [{ key: 'initJson', type: 'textarea' }, { key: 'cameraTilt', type: 'text', animPreset: 'walk9x9' }];
+  // animPreset 数组标记：无标记（未挂预设）时动作列表/俯角字段隐藏；挂任一列表 id 时全部可见。
+  const schema = [
+    { key: 'initJson', type: 'textarea' },
+    { key: 'actionList', type: 'text', animPreset: ['walk9x9', 'jrpg9'] },
+    { key: 'cameraTilt', type: 'text', animPreset: ['walk9x9', 'jrpg9'] },
+  ];
   assert.deepEqual(getConnectionTargets('text', NODE_TYPES.pixellabAnim, schema, 'text').targets.map(({ id }) => id), ['initJson']);
+  assert.deepEqual(getConnectionTargets('text', NODE_TYPES.pixellabAnim, schema, 'text', { animPreset: 'jrpg9' }).targets.map(({ id }) => id), ['initJson', 'actionList', 'cameraTilt']);
+});
+
+test('action list select feeds the preview text input and the JRPG queue maps 9 preset motions', () => {
+  let id = 0;
+  const { nodes, edges } = instantiatePreset(CHARACTER_WALK_PRESET, { genId: () => `id-${++id}` });
+  const byType = Object.fromEntries(nodes.map((node) => [node.type, node]));
+  const source = byType.inputSource;
+  const preview = byType.pixellabAnim;
+  const listField = source.data.inputFields.find((field) => field.id === 'actionList');
+  assert.equal(listField.type, 'select');
+  assert.equal(listField.value, 'walk9x9');
+  assert.deepEqual(listField.options, ACTION_LIST_OPTIONS);
+  const listEdge = edges.find((edge) => edge.source === source.id && edge.target === preview.id
+    && edge.data?.inputType === 'text' && edge.data?.inputTarget === 'actionList');
+  assert.ok(listEdge, 'inputSource 应有 actionList → pixellabAnim 的 text 连线');
+  assert.equal(computeInputTexts(nodes, edges).get(preview.id)?.actionList, 'walk9x9');
+
+  const jrpg = buildActionQueue('jrpg9', '37.5');
+  assert.deepEqual(jrpg.animQueue.items.map(({ id: animId, dir, rotation }) => [animId, dir, rotation]), [
+    ['breathing-idle', 'south', 0], ['guard-hold', 'south', 0], ['staff-spell-cast', 'south', 0],
+    ['taking-punch', 'south', 0], ['sword-three-combo', 'south', 0], ['cheer-jump', 'south', 0],
+    ['walk', 'south', 0], ['two-footed-jump', 'south', 0], ['falling-back-death', 'south', 0],
+  ]);
+  assert.ok(jrpg.animQueue.items.every(({ cameraHeight }, index) => (
+    index === 4 ? cameraHeight === -20 : Math.abs(cameraHeight - 17.5) < 0.0001
+  )));
+  assert.equal(jrpg.animState.animId, 'sword-three-combo');
+  assert.equal(jrpg.animState.label, 'Sword 3-Hit Combo');
+  assert.equal(jrpg.tilt, 37.5);
+  assert.equal(buildActionQueue('nope'), null);
+  assert.equal(ACTION_LISTS.jrpg9.motions.length, 9);
 });

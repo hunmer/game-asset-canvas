@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "bbfee7aa1aaec0e1c95a92e83ade4605",
+  "md5": "35e0457a929bd7c4697becc4a47de1e0",
   "files": [
     {
       "path": "manifest.json",
@@ -478,7 +478,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "e97b956984f35c470d71021d0f71c742"
+      "md5": "1ac3387dbc7761de5ccd32ab3df3d244"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -858,7 +858,7 @@
     },
     {
       "path": "src/components/nodes/PixellabAnimNode.jsx",
-      "md5": "33d9a40cfc71a07154fa6e3a30fffda7"
+      "md5": "f74b2a5f3be04e83d8c5e742c2bff97e"
     },
     {
       "path": "src/components/nodes/PixelLighterNode.jsx",
@@ -1018,7 +1018,7 @@
     },
     {
       "path": "src/components/right-panel/index.jsx",
-      "md5": "7b58a0dfdd3ed6be82c7b1b91a25d71e"
+      "md5": "847800b9c71016b16750763e4354a920"
     },
     {
       "path": "src/components/right-panel/NodeFormTab.jsx",
@@ -1029,8 +1029,12 @@
       "md5": "148838a4097b7e3715d1d814746f6c5c"
     },
     {
+      "path": "src/components/right-panel/PresetEditDialog.jsx",
+      "md5": "aacd68897d2f137d76a56277221d5343"
+    },
+    {
       "path": "src/components/right-panel/PresetsTab.jsx",
-      "md5": "c96497805560a66b25f97d021eaac2ab"
+      "md5": "727eedccd17815285a8fc65e7015a07f"
     },
     {
       "path": "src/components/right-panel/search.jsx",
@@ -1202,7 +1206,7 @@
     },
     {
       "path": "src/hooks/useNodePresets.js",
-      "md5": "805a95d3956f6fdb82ea6054ba35eec3"
+      "md5": "f174da5081c0c72c8b6b5ce2d11b7076"
     },
     {
       "path": "src/hooks/usePanelLayout.js",
@@ -1406,19 +1410,19 @@
     },
     {
       "path": "src/utils/character-walk-preset.js",
-      "md5": "7d82692a7e100bc0cd0900f381981d11"
+      "md5": "6f0c2bb7a3db7814f282053295afce9b"
     },
     {
       "path": "src/utils/character-walk-preset.test.js",
-      "md5": "a5b701e1e9d466b65d4dac56d47406f8"
+      "md5": "e40de7287c42f9d023cc6f1f7e253b68"
     },
     {
       "path": "src/utils/character-walk-run.js",
-      "md5": "24d6a954a53fc2c7c26a75671f940ad0"
+      "md5": "1267507853c241e3641789502822a32a"
     },
     {
       "path": "src/utils/character-walk-run.test.js",
-      "md5": "9e25008d890e225013c7d346f7cec182"
+      "md5": "884f437d59295ac3a8046e52cab29a2d"
     },
     {
       "path": "src/utils/clipboard-images.js",
@@ -1454,7 +1458,7 @@
     },
     {
       "path": "src/utils/connection-targets.js",
-      "md5": "59ec30ee5966ee8854d8e0d4a02b7abd"
+      "md5": "2da3ca395b6a513b3e178717cdb583c1"
     },
     {
       "path": "src/utils/connection-targets.test.js",
@@ -1638,7 +1642,7 @@
     },
     {
       "path": "src/utils/input-images.js",
-      "md5": "6f59cfdfc9eb69cecebbae587e3768af"
+      "md5": "c123f0d2513f093f2a43028543ebb692"
     },
     {
       "path": "src/utils/input-images.test.js",
@@ -1718,7 +1722,7 @@
     },
     {
       "path": "src/utils/pixellab-anim.js",
-      "md5": "3f0b9fb30373d5a864b20c4e566b0608"
+      "md5": "719340421644f2cd456f23057a4331ed"
     },
     {
       "path": "src/utils/pixellab-anim.test.js",

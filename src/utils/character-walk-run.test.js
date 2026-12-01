@@ -21,6 +21,24 @@ test('旧预设可自动发现连线，视角覆盖和断点校验随输入更�
   assert.throws(() => resolveCharacterWalkRun(nodes, edges, 'inputSource'), /检查各节点间的连线/);
 });
 
+test('动作列表切换为 JRPG 常见动作后按 jrpg9 队列运行', () => {
+  const { nodes, edges, plan } = setup();
+  assert.equal(plan.walk.listId, 'walk9x9');
+  const source = nodes.find(({ type }) => type === 'inputSource');
+  source.data.inputFields = source.data.inputFields.map((field) => field.id === 'actionList'
+    ? { ...field, value: 'jrpg9' } : field);
+  const jrpg = resolveCharacterWalkRun(nodes, edges, 'inputSource');
+  assert.equal(jrpg.walk.listId, 'jrpg9');
+  assert.equal(jrpg.walk.animQueue.items[4].id, 'sword-three-combo');
+  assert.equal(jrpg.walk.animState.label, 'Sword 3-Hit Combo');
+  assert.equal(jrpg.walk.tilt, plan.walk.tilt);
+  assert.notEqual(characterWalkCheckpointKey(plan, 'wf'), characterWalkCheckpointKey(jrpg, 'wf'));
+  // 非法列表 id 给出可读错误
+  source.data.inputFields = source.data.inputFields.map((field) => field.id === 'actionList'
+    ? { ...field, value: 'nope' } : field);
+  assert.throws(() => resolveCharacterWalkRun(nodes, edges, 'inputSource'), /未知动作列表/);
+});
+
 test('一次运行写回九向预览、动作表、九段切片和九张精灵图', async () => {
   const { plan } = setup();
   const calls = [];

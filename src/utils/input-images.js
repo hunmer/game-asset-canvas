@@ -27,7 +27,7 @@ import {
 import { resolveStoryboardHandleAssets } from './storyboard-assets.js';
 import { isEdgeEnabled } from './canvas-edges.js';
 import { getSourceVariable, isVariableNode, PREFERRED_INPUT, selectorBranch, variableInputType } from './canvas-variables.js';
-import { buildWalk9x9 } from './pixellab-anim.js';
+import { ACTION_LISTS, buildActionQueue } from './pixellab-anim.js';
 
 function selectedEdgeAsset(edge, inputType) {
   const asset = edge?.data?.sourceAsset;
@@ -486,13 +486,20 @@ export function computeInputVideos(nodes, edges, { outputs } = resolveVariableOu
   const VIDEO_PASSTHROUGH_TYPES = new Set([NODE_TYPES.videoDisplay]);
   const staleWalkSources = new Set();
   for (const node of nodes) {
+    // 已导出动作表的节点（output.actionPresetTilt/ actionPresetList 由导出时写入，
+    // 旧数据无 list 字段按 walk9x9 兼容）：输入的 actionList / cameraTilt 与上次导出
+    // 不一致时视为过期，下游不再复用旧动作视频。
     const previousTilt = node.data?.output?.actionPresetTilt;
-    if (node.type !== NODE_TYPES.pixellabAnim || node.data?.animPreset !== 'walk9x9' || !Number.isFinite(previousTilt)) continue;
+    const previousList = node.data?.output?.actionPresetList || 'walk9x9';
+    if (node.type !== NODE_TYPES.pixellabAnim || !Number.isFinite(previousTilt)) continue;
+    if (!ACTION_LISTS[previousList]) continue;
     upstreamTexts ??= computeInputTexts(nodes, edges, { outputs });
     const textInputs = upstreamTexts.get(node.id);
     if (textInputs?.initJson || node.data.params?.initJson) continue;
+    const listId = textInputs?.actionList || node.data.params?.actionList || previousList;
     const inputTilt = textInputs?.cameraTilt || node.data.params?.cameraTilt;
-    if (buildWalk9x9(inputTilt).tilt !== previousTilt) staleWalkSources.add(node.id);
+    const queue = buildActionQueue(listId, inputTilt);
+    if (!queue || queue.tilt !== previousTilt || queue.listId !== previousList) staleWalkSources.add(node.id);
   }
 
   // 取某节点「作为 source 时应给出的产出视频」

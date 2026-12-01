@@ -1,5 +1,6 @@
 import { NODE_TYPES, NODE_META, isImageProcessNodeType, IMAGE_RECEIVER_NODE_TYPE_SET } from './constants.js';
 import { getSourceVariable, variableInputType } from './canvas-variables.js';
+import { ACTION_LISTS } from './pixellab-anim.js';
 
 export const CONNECTION_INPUT_TYPES = {
   image: 'image',
@@ -118,7 +119,9 @@ export function getNodeEffectiveOutputType(node, sourceHandle) {
   if (node?.type === NODE_TYPES.selector) return variableInputType(node.data?.selectorField?.type);
   if (node?.type === NODE_TYPES.gridCutStudio || node?.type === NODE_TYPES.pixellabAnim) {
     const videos = Array.isArray(node?.data?.output?.videos) ? node.data.output.videos : [];
-    const expectsVideos = node.data?.animPreset === 'walk9x9' && !node.data?.output?.images?.length;
+    // 挂了九宫格动作列表预设（animPreset 为 ACTION_LISTS 键）的 pixellabAnim 默认按视频输出。
+    const expectsVideos = node.type === NODE_TYPES.pixellabAnim && ACTION_LISTS[node.data?.animPreset]
+      && !node.data?.output?.images?.length;
     return videos.length || expectsVideos ? CONNECTION_INPUT_TYPES.video : CONNECTION_INPUT_TYPES.image;
   }
   return getNodeOutputType(node?.type);
@@ -148,10 +151,14 @@ export function getConnectionTargetsForInputType(inputType, targetNodeType, targ
 }
 
 export function getConnectionTargets(sourceNodeType, targetNodeType, targetParamsSchema = [], inputTypeOverride = getNodeOutputType(sourceNodeType), targetData) {
+  // animPreset 标记：字段只在节点 data.animPreset（动作列表 id）匹配时可见；数组表示任一匹配。
+  const matchesPreset = (field) => !field.animPreset
+    || (Array.isArray(field.animPreset) ? field.animPreset.includes(targetData?.animPreset)
+      : field.animPreset === targetData?.animPreset);
   return getConnectionTargetsForInputType(
     inputTypeOverride,
     targetNodeType,
-    targetParamsSchema.filter((field) => !field.animPreset || field.animPreset === targetData?.animPreset),
+    targetParamsSchema.filter(matchesPreset),
   );
 }
 

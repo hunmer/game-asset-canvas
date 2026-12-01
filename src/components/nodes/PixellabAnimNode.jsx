@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import NodeShell from './NodeShell';
 import PixellabAnimDialog from '../PixellabAnimDialog';
 import { NODE_TYPES } from '../../utils/constants';
-import { buildWalk9x9, parsePixellabInitJson } from '../../utils/pixellab-anim';
+import { ACTION_LISTS, buildActionQueue, parsePixellabInitJson } from '../../utils/pixellab-anim';
 
 /**
  * 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物
@@ -21,8 +21,16 @@ import { buildWalk9x9, parsePixellabInitJson } from '../../utils/pixellab-anim';
  * PARAMS_SCHEMA.initJson），JSON 解析（parsePixellabInitJson）后写入
  * data.animState / data.animQueue 作为播放器初始化参数；上游重新生成
  * 文本即重新初始化。手动值 params.initJson 作为无连线时的回退。
+ *
+ * 「九宫格动作生成」预设额外注入两条 text 连线：textInputValues.actionList
+ * （动作列表 id，见 ACTION_LISTS）与 textInputValues.cameraTilt（游戏视角俯角），
+ * 经 buildActionQueue 派生九宫格队列（data.animQueue）；列表或俯角变化时
+ * 节点自动刷新队列并把当前列表 id 写回 data.animPreset（节点预设标记）。
  */
 
+// 挂了「九宫格动作生成」预设的节点才显示的字段（animPreset 为当前动作列表 id 数组；
+// 标记值经 connection-targets.js getConnectionTargets 过滤，见 154 行的数组支持）。
+const ACTION_TABLE_PRESETS = Object.keys(ACTION_LISTS);
 // 参数 schema（agent get_node_params 读取；text 连线目标解析也读它）。
 export const PARAMS_SCHEMA = [
   {
@@ -33,16 +41,27 @@ export const PARAMS_SCHEMA = [
     description: '连线上游文本节点自动注入，也可手动填写。平铺：{"animId":"walk_01","dir":"S","rotation":0,"cameraHeight":90}；'
       + '或嵌套：{"selection":{…同平铺…},"queue":{"items":[…]}}。解析为播放器初始选择与队列。',
   },
-  { key: 'cameraTilt', label: '游戏视角（俯角）', type: 'text', animPreset: 'walk9x9', description: 'walk9x9 的游戏镜头俯角，单位为度' },
+  {
+    key: 'actionList',
+    label: '动作列表',
+    type: 'text',
+    animPreset: ACTION_TABLE_PRESETS,
+    description: '九宫格动作列表 id：walk9x9（9方向走路）/ jrpg9（JRPG常见动作）。连线上游 select 自动注入，缺省 walk9x9。',
+  },
+  { key: 'cameraTilt', label: '游戏视角（俯角）', type: 'text', animPreset: ACTION_TABLE_PRESETS, description: '九宫格的游戏镜头俯角（外圈 8 格），单位为度' },
 ];
 
 export default function PixellabAnimNode({ id, nodeType, data, selected, sourceHandle }) {
   const [open, setOpen] = useState(false);
   const [initError, setInitError] = useState('');
   const initJson = data.textInputValues?.initJson || data.params?.initJson || '';
-  const walk = data.animPreset === 'walk9x9' && !initJson
-    ? buildWalk9x9(data.textInputValues?.cameraTilt || data.params?.cameraTilt) : null;
-  const freshWalk = walk && (data.animPresetTilt !== walk.tilt || !data.animState || !data.animQueue);
+  // 动作列表 id：text 连线（输入源 actionList select）→ 手动参数 → 节点预设标记，逐级回退。
+  const listId = data.textInputValues?.actionList || data.params?.actionList || data.animPreset;
+  const walk = ACTION_LISTS[listId] && !initJson
+    ? buildActionQueue(listId, data.textInputValues?.cameraTilt || data.params?.cameraTilt) : null;
+  // tilt 或列表 id 变化（未重新初始化）时刷新预览队列；animPreset 同步写回当前列表 id。
+  const freshWalk = walk && (data.animPreset !== listId || data.animPresetTilt !== walk.tilt
+    || !data.animState || !data.animQueue);
   const animState = freshWalk ? walk.animState : data.animState;
   const animQueue = freshWalk ? walk.animQueue : data.animQueue;
 
@@ -77,8 +96,8 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         images: images ?? prev.images ?? [],
         videos: videos ?? prev.videos ?? [],
         ...(videos === undefined
-          ? { actions: prev.actions, actionPresetTilt: prev.actionPresetTilt }
-          : { actionPresetTilt: walk?.tilt }),
+          ? { actions: prev.actions, actionPresetTilt: prev.actionPresetTilt, actionPresetList: prev.actionPresetList }
+          : { actionPresetTilt: walk?.tilt, actionPresetList: walk?.listId }),
       },
       error: undefined,
       statusMsg: '',
@@ -112,7 +131,7 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         </p>
       )}
 
-      {walk && <p className="text-xs text-muted-foreground">外圈俯角 {walk.tilt}°，中央正面平视。打开预览后，在队列中点击「导出动作表」。</p>}
+      {walk && <p className="text-xs text-muted-foreground">动作列表「{ACTION_LISTS[listId].label}」· 外圈俯角 {walk.tilt}°，中央正面平视。打开预览后，在队列中点击「导出动作表」。</p>}
 
       {data?.animState?.animId && (
         <p className="rounded-md bg-muted/50 px-2 py-1 text-[10px] leading-snug text-muted-foreground" data-testid="pixellab-anim-selection">
@@ -133,7 +152,7 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         onActionTable={(actions) => {
           data.onUpdate?.({
             status: 'done',
-            output: { ...data.output, videos: actions.map(({ video }) => video), actions, actionPresetTilt: walk?.tilt },
+            output: { ...data.output, videos: actions.map(({ video }) => video), actions, actionPresetTilt: walk?.tilt, actionPresetList: walk?.listId },
             error: undefined,
           });
           data.onCreateActionTable?.(actions);
@@ -142,7 +161,7 @@ export default function PixellabAnimNode({ id, nodeType, data, selected, sourceH
         selection={animState}
         queue={animQueue}
         onStateChange={(patch) => data.onUpdate?.({
-          ...(freshWalk ? { animState, animQueue, animPresetTilt: walk.tilt } : {}),
+          ...(freshWalk ? { animState, animQueue, animPresetTilt: walk.tilt, animPreset: listId } : {}),
           ...patch,
         })}
       />}

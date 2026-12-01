@@ -3,7 +3,7 @@ import { isEdgeEnabled } from './canvas-edges.js';
 import { fieldHandle } from './canvas-variables.js';
 import { NODE_TYPES } from './constants.js';
 import { computeInputTexts, resolveVariableOutputs } from './input-images.js';
-import { buildWalk9x9 } from './pixellab-anim.js';
+import { ACTION_LISTS, buildActionQueue } from './pixellab-anim.js';
 
 export const WALK_VIDEO_PARAMS = { ...ACTION_TABLE_VIDEO_PARAMS, quality: '720', duration: '5', enableSound: 'off' };
 
@@ -24,8 +24,8 @@ export function resolveCharacterWalkRun(nodes, edges, sourceId) {
   const frame = findTarget(split?.id, NODE_TYPES.frameEditor, 'video');
   const characterEdge = links.find((edge) => edge.source === sourceId && edge.target === table?.id
     && edge.sourceHandle === fieldHandle('character') && edge.data?.inputType === 'image');
-  if (source?.type !== NODE_TYPES.inputSource || preview?.data?.animPreset !== 'walk9x9' || !table || !split || !frame || !characterEdge) {
-    throw new Error('请使用「角色9方向图走路」预设，并检查各节点间的连线。');
+  if (source?.type !== NODE_TYPES.inputSource || !ACTION_LISTS[preview?.data?.animPreset] || !table || !split || !frame || !characterEdge) {
+    throw new Error('请使用「九宫格动作生成」预设，并检查各节点间的连线。');
   }
   if ([preview, table, split, frame].some((node) => node.data?.status === 'running')) {
     throw new Error('流程中的节点正在运行，请稍后再试。');
@@ -34,7 +34,10 @@ export function resolveCharacterWalkRun(nodes, edges, sourceId) {
   const character = variableOutputs.outputs.get(characterEdge)?.images?.[0];
   if (!character) throw new Error('请先在输入源上传角色图。');
   const text = computeInputTexts(nodes, edges, variableOutputs).get(preview.id);
-  const walk = buildWalk9x9(text?.cameraTilt || preview.data.params?.cameraTilt);
+  // 动作列表 id：输入源 actionList select 连线注入 → 节点参数回退 → 节点预设标记兜底。
+  const listId = text?.actionList || preview.data?.params?.actionList || preview.data?.animPreset;
+  const walk = buildActionQueue(listId, text?.cameraTilt || preview.data.params?.cameraTilt);
+  if (!walk) throw new Error(`未知动作列表：${listId}（可选 ${Object.keys(ACTION_LISTS).join(' / ')}）。`);
   const inset = Math.max(0, Math.round(Number(split.data?.editorState?.states?.f0?.cellInset ?? 4) || 0));
   return { source, preview, table, split, frame, character, walk, inset };
 }
@@ -42,7 +45,7 @@ export function resolveCharacterWalkRun(nodes, edges, sourceId) {
 export function characterWalkCheckpointKey(plan, workflowKey) {
   return JSON.stringify([
     plan.preview.id, plan.table.id, plan.split.id, plan.frame.id,
-    plan.character, plan.walk.tilt, plan.inset, workflowKey, WALK_VIDEO_PARAMS,
+    plan.character, plan.walk.listId, plan.walk.tilt, plan.inset, workflowKey, WALK_VIDEO_PARAMS,
   ]);
 }
 
@@ -64,12 +67,13 @@ export async function executeCharacterWalk(plan, { media, generate, update, prog
     return result;
   }
 
-  const actions = await step('actions', '导出九向动作', () => media.renderActions(walk, signal), (value) => (
+  const actions = await step('actions', '导出九宫格动作', () => media.renderActions(walk, signal), (value) => (
     Array.isArray(value) && value.length === cellCount && value.every((action) => action?.video)
   ));
   update(preview.id, (data) => ({
-    status: 'done', error: undefined, animState: walk.animState, animQueue: walk.animQueue, animPresetTilt: walk.tilt,
-    output: { ...data.output, videos: actions.map(({ video }) => video), actions, actionPresetTilt: walk.tilt },
+    status: 'done', error: undefined,
+    animState: walk.animState, animQueue: walk.animQueue, animPresetTilt: walk.tilt, animPreset: walk.listId,
+    output: { ...data.output, videos: actions.map(({ video }) => video), actions, actionPresetTilt: walk.tilt, actionPresetList: walk.listId },
   }));
 
   const stitched = await step('reference', '拼接动作参考视频', () => media.stitchActions(actions, grid, signal), (value) => (

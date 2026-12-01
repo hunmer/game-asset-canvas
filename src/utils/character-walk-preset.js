@@ -1,8 +1,8 @@
 import { NODE_TYPES } from './constants.js';
 import { branchHandle, fieldHandle, OTHERWISE_OUTPUT, PREFERRED_INPUT } from './canvas-variables.js';
-import { WALK_CAMERA_OPTIONS } from './pixellab-anim.js';
+import { ACTION_LIST_OPTIONS, WALK_CAMERA_OPTIONS } from './pixellab-anim.js';
 
-const description = '上传你的角色立绘，开始制作9方向图';
+const description = '上传你的角色立绘，生成九宫格动作表（9 方向走路 / JRPG 常见动作）';
 
 function node(type, x, y, width, height, data) {
   return { id: type, type, position: { x, y }, width, height, style: { width, height }, data };
@@ -16,7 +16,7 @@ const { inputSource, selector, pixellabAnim, actionTable, gridCutStudio, frameEd
 
 export const CHARACTER_WALK_PRESET = {
   id: 'builtin-character-walk9',
-  name: '角色9方向图走路',
+  name: '九宫格动作生成',
   description,
   builtin: true,
   createGroup: true,
@@ -26,6 +26,7 @@ export const CHARACTER_WALK_PRESET = {
       inputFields: [
         { id: 'character', label: '角色图', type: 'image', value: '' },
         { id: 'view', label: '游戏视角', type: 'select', value: '', options: WALK_CAMERA_OPTIONS },
+        { id: 'actionList', label: '动作列表', type: 'select', value: 'walk9x9', options: ACTION_LIST_OPTIONS },
       ],
     }),
     node(selector, 430, 0, 300, 230, {
@@ -39,6 +40,7 @@ export const CHARACTER_WALK_PRESET = {
   edges: [
     edge(inputSource, selector, 'text', 'value', { sourceHandle: fieldHandle('view'), targetHandle: PREFERRED_INPUT }),
     edge(inputSource, actionTable, 'image', 'images', { sourceHandle: fieldHandle('character') }),
+    edge(inputSource, pixellabAnim, 'text', 'actionList', { sourceHandle: fieldHandle('actionList'), targetHandle: PREFERRED_INPUT }),
     ...WALK_CAMERA_OPTIONS.map(({ value }) => edge(selector, pixellabAnim, 'text', 'cameraTilt', { sourceHandle: branchHandle(value) })),
     edge(selector, pixellabAnim, 'text', 'cameraTilt', { sourceHandle: OTHERWISE_OUTPUT }),
     edge(pixellabAnim, actionTable, 'video', 'videos', { sourceHandle: 'source-bottom', targetHandle: 'target-top' }),
