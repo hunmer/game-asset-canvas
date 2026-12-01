@@ -572,12 +572,14 @@ export default function App() {
             // 写回时按 uid 合并：对话框已关闭，用户可能在此期间继续编辑素材。
             const current = assetsRef.current.find((a) => a.id === targetId);
             if (current) {
-              const merged = mergeAppliedAsset(current, appliedAsset, source, fields);
+              const merged = mergeAppliedAsset(target, current, appliedAsset, source, fields);
               if (merged !== current) {
                 assetsRef.current = assetsRef.current.map((a) => (a.id === merged.id ? merged : a));
                 setAssets(assetsRef.current);
                 applied++;
               }
+            } else if (target.frames.length === 0) {
+              revokeFrameUrls(appliedAsset.frames);
             }
           } finally {
             setApplyProcessingIds((prev) => prev.filter((id) => id !== targetId));

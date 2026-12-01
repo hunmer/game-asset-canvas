@@ -43,6 +43,15 @@ test('range clamping and frame count estimation match PRD formula', () => {
   assert.equal(stamps[4], 0.4);
 });
 
+test('explicit extraction count samples the target range independently of playback fps', () => {
+  const stamps = buildTargetTimestamps(2, 3, 15, 30);
+  assert.equal(stamps.length, 30);
+  assert.equal(stamps[0], 2);
+  assert.equal(stamps[15], 2.5);
+  assert.equal(stamps[29], 2.9667);
+  assert.deepEqual(buildTargetTimestamps(2, 2, 15, 30), []);
+});
+
 test('similarity detection finds exact duplicates, scene jumps, auto-relaxes, and detects loop tail', () => {
   const frameA = new Uint8Array(100).fill(40);
   const frameA2 = new Uint8Array(100).fill(41); // near-identical

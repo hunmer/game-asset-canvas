@@ -7,6 +7,7 @@ import {
   applyEditsToFrameItem,
   extractFramesFromVideoUrl,
   loadImageFromUrl,
+  revokeFrameUrls,
 } from './mediaEngine';
 import { clampRange } from './timecode';
 
@@ -87,10 +88,8 @@ async function loadBrushMaskCanvas(
  * - 帧率：同步覆盖 target.fps 与 target.exportConfig.fps。
  * - 时间范围：仅视频素材（target.source 存在）生效，按目标时长钳制；
  *   源为 null（完整时长）时目标也置为 null。
- * - 帧编辑参数：源素材无编辑时把目标全部帧还原为原始画面；否则把源
- *   的编辑参数 + 橡皮擦蒙版（覆盖语义，替换目标自身蒙版）逐帧重渲染到
- *   目标。目标若是尚未提取帧的视频素材，先按（已应用的）时间范围/帧率
- *   自动提取帧，再应用编辑，避免「应用后仍卡在提取步骤」。
+ * - 选中帧数：未提取的视频按源素材的总帧数在目标时间范围内均匀抽帧。
+ * - 帧编辑参数：逐帧应用源素材的编辑参数和橡皮擦蒙版。源无编辑时还原目标帧。
  */
 export async function applyParamsToAsset(
   target: WorkspaceAsset,
@@ -117,54 +116,42 @@ export async function applyParamsToAsset(
     };
   }
 
-  if (fields.editParams) {
-    const sourceEdit = getAssetEditParams(source);
-    if (sourceEdit) {
-      // 源帧的橡皮擦蒙版随编辑参数一起覆盖到目标（渲染时按目标帧尺寸缩放）。
-      const sourceMask = sourceEdit.brushMaskUrl
-        ? await loadBrushMaskCanvas(sourceEdit.brushMaskUrl, sourceEdit.maskWidth, sourceEdit.maskHeight)
-        : null;
+  const sourceEdit = fields.editParams ? getAssetEditParams(source) : null;
+  const frameCount = fields.frameSelection && source.frames.length > 0
+    ? source.frames.length
+    : undefined;
 
-      if (next.frames.length === 0 && next.source && next.source.url) {
-        // 视频素材尚未提取帧：先自动提取（按已应用的范围/帧率），再应用编辑参数。
-        const range = next.extractRange ?? { start: 0, end: next.source.duration };
-        const result = await extractFramesFromVideoUrl(
-          next.source.url,
-          range.start,
-          range.end,
-          next.fps,
-          new AbortController().signal,
-          () => {}
-        );
-        const frames: FrameItem[] = [];
-        for (const frame of result.frames) {
-          frames.push(
-            await applyEditsToFrameItem(frame, sourceEdit.params, next.globalLayer, sourceMask)
-          );
-        }
-        next = {
-          ...next,
-          frames,
-          extractStats: result.stats,
-          stage: 'organize',
-          thumbUrl: frames[0]?.editedThumbUrl ?? frames[0]?.originalThumbUrl ?? next.thumbUrl,
-          exportConfig: { ...next.exportConfig, fps: next.fps },
-        };
-      } else if (next.frames.length > 0) {
-        const nextFrames: FrameItem[] = [];
-        for (const frame of next.frames) {
-          nextFrames.push(
-            await applyEditsToFrameItem(frame, sourceEdit.params, next.globalLayer, sourceMask)
-          );
-        }
-        next = { ...next, frames: nextFrames };
-      }
-    } else {
-      const anyEdited = next.frames.some((f) => f.editedBlob || f.editParams);
-      if (anyEdited) {
-        next = { ...next, frames: next.frames.map(revertFrameToOriginal) };
-      }
+  if (next.frames.length === 0 && next.source?.url && (frameCount !== undefined || sourceEdit)) {
+    const range = next.extractRange ?? { start: 0, end: next.source.duration };
+    const result = await extractFramesFromVideoUrl(
+      next.source.url,
+      range.start,
+      range.end,
+      next.fps,
+      new AbortController().signal,
+      () => {},
+      frameCount
+    );
+    next = {
+      ...next,
+      frames: result.frames,
+      extractStats: result.stats,
+      stage: 'organize',
+      thumbUrl: result.frames[0]?.originalThumbUrl ?? next.thumbUrl,
+    };
+  }
+
+  if (sourceEdit && next.frames.length > 0) {
+    const sourceMask = sourceEdit.brushMaskUrl
+      ? await loadBrushMaskCanvas(sourceEdit.brushMaskUrl, sourceEdit.maskWidth, sourceEdit.maskHeight)
+      : null;
+    const frames: FrameItem[] = [];
+    for (const frame of next.frames) {
+      frames.push(await applyEditsToFrameItem(frame, sourceEdit.params, next.globalLayer, sourceMask));
     }
+    next = { ...next, frames };
+  } else if (fields.editParams && next.frames.some((f) => f.editedBlob || f.editParams)) {
+    next = { ...next, frames: next.frames.map(revertFrameToOriginal) };
   }
 
   return next;
@@ -181,6 +168,7 @@ export async function applyParamsToAsset(
  * - 选中帧数在写回时按顺序同步，仅在源和目标的总帧数相同时生效。
  */
 export function mergeAppliedAsset(
+  target: WorkspaceAsset,
   current: WorkspaceAsset,
   applied: WorkspaceAsset,
   source: WorkspaceAsset,
@@ -200,27 +188,29 @@ export function mergeAppliedAsset(
     next = { ...next, extractRange: applied.extractRange };
   }
 
-  if (fields.editParams) {
-    if (current.frames.length === 0 && applied.frames.length > 0) {
-      // 后台自动提取并应用了帧：用户没有并发改动，整体写回。
+  if (target.frames.length === 0 && applied.frames.length > 0) {
+    if (current.frames.length === 0 && current.source === target.source) {
       next = {
         ...next,
         frames: applied.frames,
         extractStats: applied.extractStats,
         stage: applied.stage,
-        thumbUrl: applied.thumbUrl ?? next.thumbUrl,
+        thumbUrl: applied.frames[0].editedThumbUrl ?? applied.thumbUrl ?? next.thumbUrl,
       };
     } else {
-      const appliedFrameById = new Map(applied.frames.map((f) => [f.uid, f]));
-      next = {
-        ...next,
-        thumbUrl: applied.frames[0]?.editedThumbUrl ?? applied.frames[0]?.originalThumbUrl ?? next.thumbUrl,
-        frames: next.frames.map((frame) => {
-          const appliedFrame = appliedFrameById.get(frame.uid);
-          return appliedFrame ? { ...appliedFrame, selected: frame.selected } : frame;
-        }),
-      };
+      revokeFrameUrls(applied.frames);
     }
+  } else if (fields.editParams && applied.frames !== target.frames) {
+    const appliedFrameById = new Map(applied.frames.map((f) => [f.uid, f]));
+    const frames = next.frames.map((frame) => {
+      const appliedFrame = appliedFrameById.get(frame.uid);
+      return appliedFrame ? { ...appliedFrame, selected: frame.selected } : frame;
+    });
+    next = {
+      ...next,
+      thumbUrl: frames[0]?.editedThumbUrl ?? frames[0]?.originalThumbUrl ?? next.thumbUrl,
+      frames,
+    };
   }
 
   if (fields.frameSelection && next.frames.length > 0 && next.frames.length === source.frames.length) {

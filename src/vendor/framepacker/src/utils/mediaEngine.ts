@@ -226,10 +226,11 @@ export async function extractFramesFromVideoUrl(
   end: number,
   fps: number,
   signal: AbortSignal,
-  onProgress: ExtractProgressCallback
+  onProgress: ExtractProgressCallback,
+  frameCount?: number
 ): Promise<{ frames: FrameItem[]; stats: ExtractionStats }> {
   const startedAt = performance.now();
-  const timestamps = buildTargetTimestamps(start, end, fps);
+  const timestamps = buildTargetTimestamps(start, end, fps, frameCount);
   onProgress({ stage: 'parsing', current: 0, total: timestamps.length });
 
   const video = document.createElement('video');

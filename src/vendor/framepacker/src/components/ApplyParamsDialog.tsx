@@ -91,12 +91,10 @@ export function ApplyParamsDialog({
   const hasVideoTarget = targets.some(
     (a) => a.source && selectedIds.has(a.id)
   );
-  // 未提取帧的视频目标：应用时会先自动提取帧再应用编辑参数。
   const hasUnextractedVideoTarget =
-    fields.editParams &&
-    Boolean(sourceEdit) &&
+    ((fields.frameSelection && source.frames.length > 0) || (fields.editParams && Boolean(sourceEdit))) &&
     targets.some(
-      (a) => a.source && a.frames.length === 0 && selectedIds.has(a.id)
+      (a) => a.source?.url && a.frames.length === 0 && selectedIds.has(a.id)
     );
 
   const toggleField = (key: keyof ApplyParamFields) => {
@@ -299,7 +297,9 @@ export function ApplyParamsDialog({
           </p>
           {hasUnextractedVideoTarget && (
             <p className="text-[11px] text-[#1D4ED8]">
-              未提取帧的视频素材将先自动提取帧（按上述时间范围/帧率），再应用编辑参数。
+              {fields.frameSelection && source.frames.length > 0
+                ? `未提取的视频将自动提取 ${source.frames.length} 帧，再同步选帧。`
+                : '未提取的视频将按时间范围和帧率自动提取，再应用编辑参数。'}
             </p>
           )}
           <div className="flex items-center justify-end gap-2.5">

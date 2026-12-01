@@ -50,10 +50,13 @@ export function estimateFrameCount(start: number, end: number, fps: number): num
   return Math.max(1, Math.ceil(span * clampedFps));
 }
 
-export function buildTargetTimestamps(start: number, end: number, fps: number): number[] {
-  const count = estimateFrameCount(start, end, fps);
+export function buildTargetTimestamps(start: number, end: number, fps: number, frameCount?: number): number[] {
+  if (end <= start) return [];
+  const count = frameCount ?? estimateFrameCount(start, end, fps);
   if (count <= 0) return [];
-  const step = 1 / Math.max(1, Math.min(60, Math.round(fps)));
+  const step = frameCount === undefined
+    ? 1 / Math.max(1, Math.min(60, Math.round(fps)))
+    : (end - start) / count;
   const result: number[] = [];
   for (let i = 0; i < count; i++) {
     const t = Math.min(end, start + i * step);

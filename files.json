@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "67f9210354cbed72bad667e5e6ae9a15",
+  "md5": "3560dfc4c8a8f3f7a800d4dfad4fbdeb",
   "files": [
     {
       "path": "manifest.json",
@@ -1985,8 +1985,20 @@
       "md5": "31ac9d69638cc0b1428c8a90457430e4"
     },
     {
+      "path": "src/vendor/framepacker/dist/assets/gifuct-js-cdARm9im.js",
+      "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/assets/index-Bplm8sWc.js",
+      "md5": "d9192d143a081665951f84e45aa17fd5"
+    },
+    {
+      "path": "src/vendor/framepacker/dist/assets/index-jkhc7Vt3.css",
+      "md5": "9fce1015ae0cae4e35699bbea54a1a84"
+    },
+    {
       "path": "src/vendor/framepacker/dist/index.html",
-      "md5": "88f406aa51a96f07b2ef9feedb4b1412"
+      "md5": "92b559ef14145d69959985167b9ce4e3"
     },
     {
       "path": "src/vendor/gifenc.js",
@@ -5740,23 +5752,23 @@
     },
     {
       "path": "src/vendor/framepacker/.env.example",
-      "md5": "a8e692c284c379c7faa415358dc135f8"
+      "md5": "40ba4b4f7253048ff5223100677a2fa8"
     },
     {
       "path": "src/vendor/framepacker/.gitignore",
-      "md5": "63943e4104e12861580da6e5c0f15e8d"
+      "md5": "9e3ae2c895af75506baa73b144b2d5e7"
     },
     {
       "path": "src/vendor/framepacker/bun.lock",
-      "md5": "f7f973af436e4b7a8dc348ab0aa1cb88"
+      "md5": "814f3cf7c6e9b30332667dbdbe23a69a"
     },
     {
       "path": "src/vendor/framepacker/index.html",
-      "md5": "6e0d017cd1d5d43ef204b6f42ef95da8"
+      "md5": "027fcc29a6a715a45d4bfaa6dcc3ad5c"
     },
     {
       "path": "src/vendor/framepacker/metadata.json",
-      "md5": "8b38cd01176a0f009a797e5f3b67960b"
+      "md5": "b5768c0cb3ac00cf58d8e7ab65fa14ed"
     },
     {
       "path": "src/vendor/framepacker/package.json",
@@ -5764,7 +5776,7 @@
     },
     {
       "path": "src/vendor/framepacker/pnpm-lock.yaml",
-      "md5": "5b713dcf7d3f316268efeae7315af9a1"
+      "md5": "2ab5eea703663cd7d1794f6b179767d6"
     },
     {
       "path": "src/vendor/framepacker/pnpm-workspace.yaml",
@@ -5772,107 +5784,107 @@
     },
     {
       "path": "src/vendor/framepacker/README.md",
-      "md5": "b0407252dc2f92e0d577329c4129ae43"
+      "md5": "300fb3a7fa5d33669115f02c669452ba"
     },
     {
       "path": "src/vendor/framepacker/scripts/smoke-gif-decode.mjs",
-      "md5": "b9380ee9158b7d1f4dba324924e53afd"
+      "md5": "32bde6f30d897087aad54f0218336017"
     },
     {
       "path": "src/vendor/framepacker/src/App.tsx",
-      "md5": "e0e6e82abc9226f5f4b621ba4a39921d"
+      "md5": "1d4a75a4a76d19340007a5778512ef29"
     },
     {
       "path": "src/vendor/framepacker/src/components/ApplyParamsDialog.tsx",
-      "md5": "53c9d935dc4a0b53a4608612e5b4a8a6"
+      "md5": "bc96af69d487d63b4f597b0a42bc97e9"
     },
     {
       "path": "src/vendor/framepacker/src/components/AssetSidebar.tsx",
-      "md5": "5b5dfe2a5434a3c05ba9546af83b312a"
+      "md5": "43a6ccfdf1ee19f189237f8108f2202b"
     },
     {
       "path": "src/vendor/framepacker/src/components/ConfirmDialog.tsx",
-      "md5": "c39aa0f05a2cc84c84ff2833c6295f1f"
+      "md5": "1cdc7c6eb7fa3eac99e33399dfbe9f0f"
     },
     {
       "path": "src/vendor/framepacker/src/components/ExportModal.tsx",
-      "md5": "7dc39c739d73792c00dde438111a308d"
+      "md5": "d5caa44b069b06614fbcf2248564b54b"
     },
     {
       "path": "src/vendor/framepacker/src/components/FrameEditor.tsx",
-      "md5": "3b8c377e959a32d92c478ef0fd3f824d"
+      "md5": "8dc44e042cfef41d192fec32084f6677"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExport.tsx",
-      "md5": "4f97cef46ceffdf7facec328b36b91c6"
+      "md5": "e93350fdb40c02e9fceaf945f809ba0e"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepExtract.tsx",
-      "md5": "6eb0c5d19239e11d932e5f9649cb1636"
+      "md5": "e1ebb6ab1a1d0baa32cee484c3b2b205"
     },
     {
       "path": "src/vendor/framepacker/src/components/StepOrganize.tsx",
-      "md5": "90273869c2b53b8f8f29be6e2b56bdac"
+      "md5": "419ae1b4887eab100374e6b53a1579ef"
     },
     {
       "path": "src/vendor/framepacker/src/index.css",
-      "md5": "8cae8596c334c46a5e7fa915b71103f1"
+      "md5": "a155ca5e03db652fbf159fa741b1c194"
     },
     {
       "path": "src/vendor/framepacker/src/main.tsx",
-      "md5": "1d465b36bc2e10aa2926ddb620829bf5"
+      "md5": "c54bc4338b4552045d4ff81e948ad087"
     },
     {
       "path": "src/vendor/framepacker/src/types/FrameStudio.ts",
-      "md5": "014753c29dcf4f8cb7a8b0b6ffaebd3f"
+      "md5": "46474d842c07540ff8fcc02e975759ee"
     },
     {
       "path": "src/vendor/framepacker/src/types/gifenc.d.ts",
-      "md5": "22761156da522b95d05fa149249cbf8d"
+      "md5": "5c2b5bc3b9b69eba57972f697bcaad47"
     },
     {
       "path": "src/vendor/framepacker/src/utils/applyParams.ts",
-      "md5": "be4110425a9971904974a9cac38edc96"
+      "md5": "4a39c3dd01f34369f7401dc06f33a771"
     },
     {
       "path": "src/vendor/framepacker/src/utils/core.test.ts",
-      "md5": "e7e2bf1e25d731b5c399800e1a6ed517"
+      "md5": "f32ff6c383227f867969bf1916f7c749"
     },
     {
       "path": "src/vendor/framepacker/src/utils/gifDecode.ts",
-      "md5": "19da010c7300de6e8faabb97f7aef1f1"
+      "md5": "31df1398297efa5799896565d4ca9f0e"
     },
     {
       "path": "src/vendor/framepacker/src/utils/imageProcessing.ts",
-      "md5": "1a90b82d8f0a095f90a55130faecd3c5"
+      "md5": "7f858fbcbbfbb64b9a169d767af375f4"
     },
     {
       "path": "src/vendor/framepacker/src/utils/mediaEngine.ts",
-      "md5": "f5fa3bfb3540f149b5b342dccb86253e"
+      "md5": "8cc706a916bcab2748964cc17dacfff2"
     },
     {
       "path": "src/vendor/framepacker/src/utils/similarity.ts",
-      "md5": "e9944e6247912c52cb1c2fd85f07a382"
+      "md5": "9beececfa8db4c122b7b971b6d401955"
     },
     {
       "path": "src/vendor/framepacker/src/utils/timecode.ts",
-      "md5": "ab6a2ccbfd22507dae7d3e57c3b4a5b9"
+      "md5": "b30d5a11b8bc48e96b50aa208fb184a7"
     },
     {
       "path": "src/vendor/framepacker/src/utils/workspaceState.ts",
-      "md5": "5e518a3a60eb1371d67f292118938aaf"
+      "md5": "6df34be9bad1b2de22c15a36e855bc21"
     },
     {
       "path": "src/vendor/framepacker/src/vendor/gifuct-js.js",
-      "md5": "f9815278b64a48293c83271a15331294"
+      "md5": "9d3633aa69c5aa81fcf8641e656fd0a2"
     },
     {
       "path": "src/vendor/framepacker/tsconfig.json",
-      "md5": "9a8d7957d7ff742b28148cf70e8a469b"
+      "md5": "c9ce11f97b614219001b418db5fe4190"
     },
     {
       "path": "src/vendor/framepacker/vite.config.ts",
-      "md5": "5f2e859f170c7baa129f44472a438cae"
+      "md5": "e8d27be178ec0290a611a2502d35de1d"
     },
     {
       "path": "src/vendor/gridcut-studio/.aistudio/artifacts/brain/680cd652-785f-427a-8449-a20cc7d0c259/.tempmediaStorage/r1-crop-guides.png",
