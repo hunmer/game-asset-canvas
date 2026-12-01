@@ -13,10 +13,61 @@ export interface FrameRect {
   sh: number;
 }
 
+export type MovementDir =
+  | 'up'
+  | 'down'
+  | 'left'
+  | 'right'
+  | 'up_left'
+  | 'up_right'
+  | 'down_left'
+  | 'down_right';
+
 export interface MovementVector {
   vx: number;
   vy: number;
-  primaryDir: 'up' | 'down' | 'left' | 'right' | null;
+  primaryDir: MovementDir | null;
+}
+
+type DiagonalDir = 'up_left' | 'up_right' | 'down_left' | 'down_right';
+
+const DIAGONAL_DIRS: ReadonlySet<DiagonalDir> = new Set([
+  'up_left',
+  'up_right',
+  'down_left',
+  'down_right',
+]);
+
+/** 斜角方向 → 对应的动作绑定名 */
+const DIAGONAL_BINDINGS: Record<DiagonalDir, 'move_up_left' | 'move_up_right' | 'move_down_left' | 'move_down_right'> = {
+  up_left: 'move_up_left',
+  up_right: 'move_up_right',
+  down_left: 'move_down_left',
+  down_right: 'move_down_right',
+};
+
+/**
+ * Map an 8-way primary direction onto the 4-way runtime facing
+ * (diagonals collapse onto their horizontal component) so the
+ * autoFlipX / jump-flip semantics stay unchanged.
+ */
+export function facingFromPrimaryDir(dir: MovementDir): 'up' | 'down' | 'left' | 'right' {
+  switch (dir) {
+    case 'up_left':
+    case 'down_left':
+      return 'left';
+    case 'up_right':
+    case 'down_right':
+      return 'right';
+    case 'up':
+      return 'up';
+    case 'down':
+      return 'down';
+    case 'left':
+      return 'left';
+    case 'right':
+      return 'right';
+  }
 }
 
 export interface StageBounds {
@@ -173,7 +224,26 @@ export function getFrameRect(
 }
 
 /**
+ * Derive the 8-way direction (4 axis + 4 diagonal) from a non-zero movement vector's signs.
+ * Shared by keyboard movement and click-to-walk auto navigation.
+ */
+export function dirFromVector(vx: number, vy: number): MovementDir | null {
+  if (vx !== 0 && vy !== 0) {
+    return vy < 0 ? (vx < 0 ? 'up_left' : 'up_right') : vx < 0 ? 'down_left' : 'down_right';
+  }
+  if (vx < 0) return 'left';
+  if (vx > 0) return 'right';
+  if (vy < 0) return 'up';
+  if (vy > 0) return 'down';
+  return null;
+}
+
+/**
  * Compute normalized 2D movement vector from currently pressed keys (WASD + Arrow aliases).
+ * When two orthogonal walk keys are held together the vector moves diagonally and
+ * primaryDir reports the 8-way diagonal (e.g. W+D → 'up_right') so diagonal-bound
+ * actions can take over; callers without a diagonal binding fall back to the
+ * horizontal component, matching the previous 4-way behaviour.
  */
 export function resolveMovementVector(pressedKeys: ReadonlySet<string>): MovementVector {
   const up = pressedKeys.has('w') || pressedKeys.has('arrowup');
@@ -188,23 +258,13 @@ export function resolveMovementVector(pressedKeys: ReadonlySet<string>): Movemen
   if (up) vy -= 1;
   if (down) vy += 1;
 
-  let primaryDir: MovementVector['primaryDir'] = null;
   if (vx !== 0 && vy !== 0) {
     const inv = Math.SQRT1_2;
     vx *= inv;
     vy *= inv;
-    primaryDir = vx < 0 ? 'left' : 'right';
-  } else if (vx < 0) {
-    primaryDir = 'left';
-  } else if (vx > 0) {
-    primaryDir = 'right';
-  } else if (vy < 0) {
-    primaryDir = 'up';
-  } else if (vy > 0) {
-    primaryDir = 'down';
   }
 
-  return { vx, vy, primaryDir };
+  return { vx, vy, primaryDir: dirFromVector(vx, vy) };
 }
 
 /**
@@ -269,7 +329,26 @@ export function resolveActiveAction(
 
   // 2. Movement direction actions with graceful fallbacks & auto-flip
   if (movement.primaryDir) {
-    if (movement.primaryDir === 'left') {
+    // 2a. Diagonal input (two walk keys held): diagonal-bound action wins first
+    const diagonalDir = DIAGONAL_DIRS.has(movement.primaryDir as DiagonalDir)
+      ? (movement.primaryDir as DiagonalDir)
+      : null;
+    if (diagonalDir) {
+      const diagonalAction = actions.find((a) => a.binding === DIAGONAL_BINDINGS[diagonalDir]);
+      if (diagonalAction) {
+        return { action: diagonalAction, flipX: diagonalAction.flipX, isSkill: false };
+      }
+    }
+
+    // 2b. Otherwise fall back to the axis direction (diagonals collapse onto their
+    //     horizontal component, preserving the classic 4-way behaviour)
+    const axisDir = diagonalDir
+      ? diagonalDir === 'up_left' || diagonalDir === 'down_left'
+        ? 'left'
+        : 'right'
+      : movement.primaryDir;
+
+    if (axisDir === 'left') {
       if (leftAction) {
         return { action: leftAction, flipX: leftAction.flipX, isSkill: false };
       }
@@ -282,7 +361,7 @@ export function resolveActiveAction(
       }
     }
 
-    if (movement.primaryDir === 'right') {
+    if (axisDir === 'right') {
       if (rightAction) {
         return { action: rightAction, flipX: rightAction.flipX, isSkill: false };
       }
@@ -295,7 +374,7 @@ export function resolveActiveAction(
       }
     }
 
-    if (movement.primaryDir === 'up') {
+    if (axisDir === 'up') {
       if (upAction) {
         return { action: upAction, flipX: upAction.flipX, isSkill: false };
       }
@@ -307,7 +386,7 @@ export function resolveActiveAction(
       };
     }
 
-    if (movement.primaryDir === 'down') {
+    if (axisDir === 'down') {
       if (downAction) {
         return { action: downAction, flipX: downAction.flipX, isSkill: false };
       }
@@ -399,12 +478,35 @@ export function stepStageSimulation(
   blankFrames?: ReadonlySet<number>
 ): StageRuntimeState {
   const clampedDt = Math.max(0, Math.min(100, dtMs));
-  const movement = resolveMovementVector(pressedKeys);
+  const keyMovement = resolveMovementVector(pressedKeys);
+
+  // Keyboard input always wins and cancels an active click-to-walk target.
+  let movement = keyMovement;
+  let moveTarget = state.moveTarget ?? null;
+  let arrived = false;
+  if (keyMovement.vx !== 0 || keyMovement.vy !== 0) {
+    moveTarget = null;
+  } else if (moveTarget) {
+    const dx = moveTarget.x - state.x;
+    const dy = moveTarget.y - state.y;
+    const dist = Math.hypot(dx, dy);
+    const dtSecEarly = clampedDt / 1000;
+    const step = config.moveSpeed * dtSecEarly;
+    if (dist <= step || dist < 0.5) {
+      // Close enough: snap onto the target this frame and finish navigation.
+      movement = { vx: 0, vy: 0, primaryDir: null };
+      arrived = true;
+    } else {
+      const inv = 1 / dist;
+      movement = { vx: dx * inv, vy: dy * inv, primaryDir: dirFromVector(dx, dy) };
+    }
+  }
+
   const isMoving = movement.vx !== 0 || movement.vy !== 0;
 
   let nextFacing = state.facing;
   if (movement.primaryDir) {
-    nextFacing = movement.primaryDir;
+    nextFacing = facingFromPrimaryDir(movement.primaryDir);
   }
 
   // Update horizontal/vertical ground position smoothly when moving
@@ -416,8 +518,16 @@ export function stepStageSimulation(
   const minY = Math.min(bounds.height / 2, padY);
   const maxY = Math.max(bounds.height / 2, bounds.height - padY);
 
-  const nextX = Math.max(minX, Math.min(maxX, state.x + movement.vx * config.moveSpeed * dtSec));
-  const nextY = Math.max(minY, Math.min(maxY, state.y + movement.vy * config.moveSpeed * dtSec));
+  let nextX: number;
+  let nextY: number;
+  if (arrived && moveTarget) {
+    nextX = Math.max(minX, Math.min(maxX, moveTarget.x));
+    nextY = Math.max(minY, Math.min(maxY, moveTarget.y));
+    moveTarget = null;
+  } else {
+    nextX = Math.max(minX, Math.min(maxX, state.x + movement.vx * config.moveSpeed * dtSec));
+    nextY = Math.max(minY, Math.min(maxY, state.y + movement.vy * config.moveSpeed * dtSec));
+  }
 
   // Integrate vertical jump arc physics
   let nextZ = state.z;
@@ -449,6 +559,7 @@ export function stepStageSimulation(
       facing: nextFacing,
       isMoving,
       currentActionId: null,
+      moveTarget,
     };
   }
 
@@ -504,6 +615,7 @@ export function stepStageSimulation(
             frameIndex: postStart,
             frameTimerMs: 0,
             flipX: postResolved.flipX,
+            moveTarget,
           };
         }
         break;
@@ -530,5 +642,6 @@ export function stepStageSimulation(
     frameIndex,
     frameTimerMs,
     flipX: resolved.flipX,
+    moveTarget,
   };
 }

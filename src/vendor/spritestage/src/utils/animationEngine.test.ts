@@ -45,18 +45,75 @@ const initialState: StageRuntimeState = {
   facing: 'down',
   isMoving: false,
   manualPreviewFrame: null,
+  moveTarget: null,
 };
 
 test('resolveMovementVector normalizes diagonal movement speed', () => {
   const vec = resolveMovementVector(new Set(['w', 'd']));
   assert.ok(Math.abs(vec.vx - Math.SQRT1_2) < 1e-6);
   assert.ok(Math.abs(vec.vy + Math.SQRT1_2) < 1e-6);
-  assert.equal(vec.primaryDir, 'right');
+  assert.equal(vec.primaryDir, 'up_right');
 
   const cancelled = resolveMovementVector(new Set(['a', 'd']));
   assert.equal(cancelled.vx, 0);
   assert.equal(cancelled.vy, 0);
   assert.equal(cancelled.primaryDir, null);
+});
+
+test('resolveMovementVector reports 8-way diagonal primaryDir when two walk keys are held', () => {
+  assert.equal(resolveMovementVector(new Set(['w', 'a'])).primaryDir, 'up_left');
+  assert.equal(resolveMovementVector(new Set(['s', 'd'])).primaryDir, 'down_right');
+  assert.equal(resolveMovementVector(new Set(['s', 'a'])).primaryDir, 'down_left');
+  // Arrow-key aliases combine with WASD too
+  assert.equal(resolveMovementVector(new Set(['arrowup', 'd'])).primaryDir, 'up_right');
+  // Single keys keep axis directions
+  assert.equal(resolveMovementVector(new Set(['w'])).primaryDir, 'up');
+  assert.equal(resolveMovementVector(new Set(['d'])).primaryDir, 'right');
+});
+
+test('stepStageSimulation plays a diagonal-bound action when two walk keys are held', () => {
+  const bounds = { width: 400, height: 400 };
+  const diagonalActions: SpriteAction[] = [
+    ...sampleActions,
+    { id: 'up_right_walk', name: '右上走', binding: 'move_up_right', startFrame: 20, endFrame: 23, fps: 10, loop: true, flipX: false },
+  ];
+
+  const s = stepStageSimulation(
+    initialState,
+    diagonalActions,
+    baseConfig,
+    24,
+    new Set(['w', 'd']),
+    100,
+    bounds,
+    true
+  );
+
+  assert.equal(s.currentActionId, 'up_right_walk');
+  // Diagonal collapses facing onto its horizontal component for auto-flip semantics
+  assert.equal(s.facing, 'right');
+  assert.equal(s.flipX, false);
+  assert.ok(Math.abs(s.x - (200 + Math.SQRT1_2 * 200 * 0.1)) < 1e-6);
+  assert.ok(Math.abs(s.y - (200 - Math.SQRT1_2 * 200 * 0.1)) < 1e-6);
+});
+
+test('stepStageSimulation falls back to the horizontal action when no diagonal binding exists', () => {
+  const bounds = { width: 400, height: 400 };
+  const s = stepStageSimulation(
+    initialState,
+    sampleActions,
+    baseConfig,
+    24,
+    new Set(['w', 'd']),
+    100,
+    bounds,
+    true
+  );
+
+  // Legacy behaviour preserved: W+D without a move_up_right action plays move_right
+  assert.equal(s.currentActionId, 'right');
+  assert.equal(s.facing, 'right');
+  assert.equal(s.frameIndex, 9);
 });
 
 test('getFrameRect slices uniform grid and explicit atlas rects accurately', () => {
@@ -230,4 +287,94 @@ test('triggerSkillState snaps skill start onto first non-blank frame', () => {
   const s = triggerSkillState(initialState, skill, 24, blank);
   assert.equal(s.frameIndex, 18);
   assert.equal(s.activeSkillId, 'slash');
+});
+
+test('stepStageSimulation walks toward a click-to-walk moveTarget and keeps it until arrival', () => {
+  const bounds = { width: 400, height: 400 };
+  const state: StageRuntimeState = { ...initialState, moveTarget: { x: 400, y: 200 } };
+
+  const s = stepStageSimulation(
+    { ...state },
+    sampleActions,
+    baseConfig,
+    24,
+    new Set<string>(),
+    100,
+    bounds,
+    true
+  );
+
+  assert.equal(s.x, 220); // 200px/s * 0.1s toward the target
+  assert.equal(s.y, 200);
+  assert.ok(s.isMoving);
+  assert.equal(s.currentActionId, 'right');
+  assert.deepEqual(s.moveTarget, { x: 400, y: 200 });
+});
+
+test('stepStageSimulation snaps onto the moveTarget and clears it when within one step', () => {
+  const bounds = { width: 400, height: 400 };
+  const state: StageRuntimeState = { ...initialState, moveTarget: { x: 210, y: 200 } };
+
+  const s = stepStageSimulation(
+    { ...state },
+    sampleActions,
+    baseConfig,
+    24,
+    new Set<string>(),
+    100,
+    bounds,
+    true
+  );
+
+  assert.equal(s.x, 210);
+  assert.equal(s.y, 200);
+  assert.equal(s.moveTarget, null);
+  assert.equal(s.isMoving, false);
+  assert.equal(s.currentActionId, 'idle');
+});
+
+test('stepStageSimulation cancels moveTarget navigation when a walk key is pressed', () => {
+  const bounds = { width: 400, height: 400 };
+  const state: StageRuntimeState = { ...initialState, moveTarget: { x: 380, y: 380 } };
+
+  const s = stepStageSimulation(
+    { ...state },
+    sampleActions,
+    baseConfig,
+    24,
+    new Set(['d']),
+    100,
+    bounds,
+    true
+  );
+
+  assert.equal(s.moveTarget, null);
+  assert.ok(s.x > 200); // keyboard vector applied instead
+  assert.equal(s.currentActionId, 'right');
+});
+
+test('stepStageSimulation auto-walk uses 8-way primaryDir so diagonal bindings play', () => {
+  const bounds = { width: 600, height: 600 };
+  const diagonalActions: SpriteAction[] = [
+    ...sampleActions,
+    { id: 'up_right_walk', name: '右上走', binding: 'move_up_right', startFrame: 20, endFrame: 23, fps: 10, loop: true, flipX: false },
+  ];
+  const state: StageRuntimeState = { ...initialState, x: 300, y: 300, moveTarget: { x: 500, y: 100 } };
+
+  const s = stepStageSimulation(
+    { ...state },
+    diagonalActions,
+    baseConfig,
+    24,
+    new Set<string>(),
+    100,
+    bounds,
+    true
+  );
+
+  assert.equal(s.currentActionId, 'up_right_walk');
+  assert.equal(s.facing, 'right');
+  assert.ok(s.x > 300 && s.y < 300);
+  const len = Math.hypot(s.x - 300, s.y - 300);
+  assert.ok(Math.abs(len - 20) < 1e-6); // full moveSpeed toward the target
 });

@@ -79,6 +79,26 @@ test('media display nodes expose media-specific connection targets', () => {
   });
 });
 
+test('pixellab anim preview accepts upstream image connections (topology only, no param consumption)', () => {
+  // 动作模板预览节点支持连线（与 actionTable 同构先例）：图片产出节点可连入；
+  // 节点本身不消费输入参数，连线仅建立拓扑，派生输入只进展示层。
+  assert.deepEqual(getConnectionTargets(NODE_TYPES.textToImage, NODE_TYPES.pixellabAnim), {
+    inputType: CONNECTION_INPUT_TYPES.image,
+    targets: getFileUploadTargets(NODE_TYPES.pixellabAnim),
+  });
+  // 作为 source：导出产出按 image 口径（output.images 序列帧/精灵图）供下游连接
+  assert.equal(
+    getConnectionTargets(NODE_TYPES.pixellabAnim, NODE_TYPES.imageDisplay).inputType,
+    CONNECTION_INPUT_TYPES.image,
+  );
+  // 输入源选择对话框（UploadSection「从画布节点选择输入」）与拖线口径一致
+  const nodes = [{ id: 'gen', type: NODE_TYPES.textToImage, data: {} }];
+  assert.deepEqual(
+    getNodeOutputCandidates(nodes, 'self', NODE_TYPES.pixellabAnim).map((c) => c.id),
+    ['gen'],
+  );
+});
+
 test('explicit storyboard asset types only expose compatible target inputs', () => {
   assert.deepEqual(
     getConnectionTargetsForInputType(CONNECTION_INPUT_TYPES.video, NODE_TYPES.editImage),

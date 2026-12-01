@@ -51,6 +51,10 @@ function sanitizeAction(raw: unknown): SpriteAction | null {
     'move_down',
     'move_left',
     'move_right',
+    'move_up_left',
+    'move_up_right',
+    'move_down_left',
+    'move_down_right',
     'jump',
     'skill',
   ]);

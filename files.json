@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "46e9eab9675307b605e2acdce99c029f",
+  "md5": "44c88acff128cd9ef2134fd7d9c3ddc3",
   "files": [
     {
       "path": "manifest.json",
@@ -1426,11 +1426,11 @@
     },
     {
       "path": "src/utils/connection-targets.test.js",
-      "md5": "0aa5e404e127516fcfe117f5efbdcb56"
+      "md5": "1733543ce93385d0b7419aebf410ce24"
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "ba234ff37dcb45289c93abbff3fca87a"
+      "md5": "d4d587b42e213c71c7534557e9ede645"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -5301,16 +5301,8 @@
       "md5": "b7d28c2ed1055bfe60d2b756d9a4e85f"
     },
     {
-      "path": "src/vendor/spritestage/dist/assets/index-A3-s7m8N.css",
-      "md5": "1cca3fd20786219dc3284ab07488ca00"
-    },
-    {
-      "path": "src/vendor/spritestage/dist/assets/index-CH19sivm.js",
-      "md5": "03345d059f15e5ba1c75a73bb92dbe50"
-    },
-    {
       "path": "src/vendor/spritestage/dist/index.html",
-      "md5": "37d838e7035556af1b6e8e979b171446"
+      "md5": "6875856bdf298de13c5722edd98549e7"
     },
     {
       "path": "src/vendor/tessera-pixel-studio/.gitattributes",
@@ -6992,7 +6984,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/components/InspectorPanel.tsx",
-      "md5": "e063b8450a07b949af726028a234fe38"
+      "md5": "dcca5949a6fb8a084d71c993ca9aae23"
     },
     {
       "path": "src/vendor/spritestage/src/components/SequenceStrip.tsx",
@@ -7004,7 +6996,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/components/StageCanvas.tsx",
-      "md5": "0f540377f316a8cb23535381f131e69b"
+      "md5": "f14f50ad0b2f3fd7d69f5476e420f85a"
     },
     {
       "path": "src/vendor/spritestage/src/components/TopBar.tsx",
@@ -7020,23 +7012,23 @@
     },
     {
       "path": "src/vendor/spritestage/src/types/sprite.ts",
-      "md5": "6b840c48633307be43aee6a427b73b66"
+      "md5": "42a0498ef78a8bda616b72b72d338c6a"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.test.ts",
-      "md5": "b8a36b2bc3cc7452e2794bd78efe6fde"
+      "md5": "b535f323f986a27edfc5b43eff8d0063"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.ts",
-      "md5": "5e457994dd60e7d69275831cefa73423"
+      "md5": "1174d885200819a2a90c340ed5c19d67"
     },
     {
       "path": "src/vendor/spritestage/src/utils/assetImporters.test.ts",
-      "md5": "5a54ddf51642d2d320a5a717beab8f47"
+      "md5": "461434873557478a2cdf0697941dd0eb"
     },
     {
       "path": "src/vendor/spritestage/src/utils/assetImporters.ts",
-      "md5": "e2ccc7da4dd878e6b998b32fd89e636b"
+      "md5": "253e110323e9eb0bb02b302cf838ecf8"
     },
     {
       "path": "src/vendor/spritestage/src/utils/defaultSpriteSheet.ts",
@@ -7056,7 +7048,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/utils/storage.ts",
-      "md5": "09d6b9a022691b9975f8e404482c3dc8"
+      "md5": "7763063009ce435596b336e00609a762"
     },
     {
       "path": "src/vendor/spritestage/tsconfig.json",

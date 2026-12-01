@@ -8,6 +8,45 @@ import type {
 
 const DEFAULT_SKILL_KEYS = ['j', 'k', 'l', 'u', 'i', 'o', 'q', 'e'];
 
+interface DiagonalNameDef {
+  binding: 'move_up_left' | 'move_up_right' | 'move_down_left' | 'move_down_right';
+  vertical: RegExp;
+  horizontal: RegExp;
+  exact: RegExp;
+}
+
+/**
+ * Diagonal walk-name patterns, tested BEFORE the axis rules so names like
+ * "walk_up_left" / "upleft" / "north_west" / "左上走" resolve to the diagonal
+ * binding instead of being swallowed by the plain up/left matchers.
+ */
+const DIAGONAL_NAME_DEFS: DiagonalNameDef[] = [
+  {
+    binding: 'move_up_left',
+    vertical: /(up|north|上)/,
+    horizontal: /(left|west|左)/,
+    exact: /^(up_?left|upleft|move_up_left|walk_up_?left|run_up_?left|north_?west|northwest|nw|左上)$/,
+  },
+  {
+    binding: 'move_up_right',
+    vertical: /(up|north|上)/,
+    horizontal: /(right|east|右)/,
+    exact: /^(up_?right|upright|move_up_right|walk_up_?right|run_up_?right|north_?east|northeast|ne|右上)$/,
+  },
+  {
+    binding: 'move_down_left',
+    vertical: /(down|south|下)/,
+    horizontal: /(left|west|左)/,
+    exact: /^(down_?left|downleft|move_down_left|walk_down_?left|run_down_?left|south_?west|southwest|sw|左下)$/,
+  },
+  {
+    binding: 'move_down_right',
+    vertical: /(down|south|下)/,
+    horizontal: /(right|east|右)/,
+    exact: /^(down_?right|downright|move_down_right|walk_down_?right|run_down_?right|south_?east|southeast|se|右下)$/,
+  },
+];
+
 /**
  * Automatically infer movement/idle/skill binding from an animation name.
  */
@@ -21,6 +60,18 @@ export function inferBindingFromName(
   if (/(idle|stand|wait|breath|待机)/.test(lower) && !usedBindings.has('idle')) {
     usedBindings.add('idle');
     return { binding: 'idle', loop: true, flipX: false };
+  }
+
+  // Diagonal bindings first (see DIAGONAL_NAME_DEFS comment)
+  for (const def of DIAGONAL_NAME_DEFS) {
+    const bothAxes = def.vertical.test(lower) && def.horizontal.test(lower);
+    const looksLikeMove = /(walk|run|move|行|走|移)/.test(lower);
+    if ((bothAxes && looksLikeMove) || def.exact.test(lower)) {
+      if (!usedBindings.has(def.binding)) {
+        usedBindings.add(def.binding);
+        return { binding: def.binding, loop: true, flipX: false };
+      }
+    }
   }
 
   if (/(up|north|back|上)/.test(lower) && /(walk|run|move|行|走|移)/.test(lower) && !usedBindings.has('move_up')) {

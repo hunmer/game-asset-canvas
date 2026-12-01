@@ -58,6 +58,10 @@ const BINDING_OPTIONS: Array<{ value: ActionBinding; label: string; short: strin
   { value: 'move_down', label: '下 (S)', short: 'S' },
   { value: 'move_left', label: '左 (A)', short: 'A' },
   { value: 'move_right', label: '右 (D)', short: 'D' },
+  { value: 'move_up_left', label: '左上 (W+A)', short: 'W+A' },
+  { value: 'move_up_right', label: '右上 (W+D)', short: 'W+D' },
+  { value: 'move_down_left', label: '左下 (S+A)', short: 'S+A' },
+  { value: 'move_down_right', label: '右下 (S+D)', short: 'S+D' },
   { value: 'jump', label: '跳跃 (Space)', short: 'SPACE' },
   { value: 'skill', label: '技能键', short: '技能' },
 ];

@@ -151,6 +151,10 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.promptReverse,
   NODE_TYPES.videoGenerator,
   NODE_TYPES.actionTable,
+  // 动作模板预览：节点本身不消费输入参数（对话框导入产出），加入注册表仅为了
+  // 支持上游图片节点连线（与 actionTable 同构先例：连线可建立，派生输入只在
+  // 展示层注入 data.images，不回写真值、不参与节点执行）。
+  NODE_TYPES.pixellabAnim,
   NODE_TYPES.imageCompare,
   NODE_TYPES.depthExtract,
   NODE_TYPES.directorDesk,

@@ -1,7 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAtlasJson, parseGodotTres, parseUnityMeta } from './assetImporters';
+import { inferBindingFromName, parseAtlasJson, parseGodotTres, parseUnityMeta } from './assetImporters';
+import type { ActionBinding } from '../types/sprite';
 import { SAMPLE_GODOT_TRES, SAMPLE_UNITY_META } from './defaultSpriteSheet';
+
+test('inferBindingFromName resolves diagonal walk names to diagonal bindings', () => {
+  const fresh = (): { usedBindings: Set<ActionBinding>; usedSkillKeys: Set<string> } => ({
+    usedBindings: new Set<ActionBinding>(),
+    usedSkillKeys: new Set<string>(),
+  });
+
+  assert.equal(inferBindingFromName('walk_up_left', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_up_left');
+  assert.equal(inferBindingFromName('run_upright', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_up_right');
+  assert.equal(inferBindingFromName('move_down-left', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_down_left');
+  assert.equal(inferBindingFromName('south_east walk', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_down_right');
+  assert.equal(inferBindingFromName('左上走', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_up_left');
+  assert.equal(inferBindingFromName('upleft', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_up_left');
+
+  // Pure axis names must not be captured by diagonal rules
+  assert.equal(inferBindingFromName('walk_up', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_up');
+  assert.equal(inferBindingFromName('walk_left', fresh().usedBindings, fresh().usedSkillKeys).binding, 'move_left');
+});
 
 test('parseGodotTres parses Godot 4 SpriteFrames animations and atlas rects', () => {
   const pack = parseGodotTres(SAMPLE_GODOT_TRES, 'azure_knight.tres');

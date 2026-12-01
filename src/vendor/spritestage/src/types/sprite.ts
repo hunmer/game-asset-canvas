@@ -4,6 +4,10 @@ export type ActionBinding =
   | 'move_down'
   | 'move_left'
   | 'move_right'
+  | 'move_up_left'
+  | 'move_up_right'
+  | 'move_down_left'
+  | 'move_down_right'
   | 'jump'
   | 'skill';
 
@@ -82,6 +86,8 @@ export interface StageRuntimeState {
   facing: 'down' | 'up' | 'left' | 'right';
   isMoving: boolean;
   manualPreviewFrame: number | null;
+  /** Click-to-walk target on the stage (CSS pixels, same space as x/y). Keyboard input cancels it. */
+  moveTarget: { x: number; y: number } | null;
 }
 
 export interface ParsedAssetPack {

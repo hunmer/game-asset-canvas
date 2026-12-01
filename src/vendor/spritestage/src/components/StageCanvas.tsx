@@ -134,6 +134,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     facing: 'down',
     isMoving: false,
     manualPreviewFrame: null,
+    moveTarget: null,
   });
 
   // Sync manualPreviewFrame prop into runtimeRef
@@ -371,6 +372,25 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
           curConfig.pixelated
         );
 
+        // Click-to-walk target marker (cleared on arrival, so it fades out automatically)
+        if (nextState.moveTarget) {
+          const t = nextState.moveTarget;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(34, 197, 94, 0.95)';
+          ctx.lineWidth = 1.5;
+          const r = 7;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y - r);
+          ctx.lineTo(t.x + r, t.y);
+          ctx.lineTo(t.x, t.y + r);
+          ctx.lineTo(t.x - r, t.y);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.95)';
+          ctx.fillRect(t.x - 1.5, t.y - 1.5, 3, 3);
+          ctx.restore();
+        }
+
         const displayFrame =
           nextState.manualPreviewFrame !== null
             ? Math.max(0, Math.min(totalFrames - 1, nextState.manualPreviewFrame))
@@ -511,6 +531,22 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     runtimeRef.current.vz = 0;
   };
 
+  // Click-to-walk: clicking the stage sets an auto-navigation target the rAF loop walks toward.
+  // Keyboard walk input cancels it inside stepStageSimulation.
+  const handleStageClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    const native = e.nativeEvent;
+    const x = native.offsetX;
+    const y = native.offsetY;
+    const stage = stageSizeRef.current;
+    if (x < 0 || y < 0 || x > stage.width || y > stage.height) return;
+    hasUserMovedRef.current = true;
+    if (propsRef.current.manualPreviewFrame !== null) {
+      propsRef.current.onClearManualPreview();
+    }
+    runtimeRef.current = { ...runtimeRef.current, moveTarget: { x, y } };
+  };
+
   // Virtual pointer hold for on-screen WASD keys
   const pressVirtualKey = (key: string) => {
     hasUserMovedRef.current = true;
@@ -583,7 +619,11 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         }}
         className="flex-1 relative min-h-0 overflow-hidden select-none"
       >
-        <canvas ref={canvasRef} className="block w-full h-full" />
+        <canvas
+          ref={canvasRef}
+          className="block w-full h-full cursor-crosshair"
+          onClick={handleStageClick}
+        />
 
         {/* Top-left clean unboxed telemetry readout */}
         <div
