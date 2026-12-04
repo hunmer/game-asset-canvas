@@ -2,12 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARACTER_WALK_PRESET } from './character-walk-preset.js';
 import { characterWalkCheckpointKey, executeCharacterWalk, resolveCharacterWalkRun } from './character-walk-run.js';
+import { applyAssetToInputSource, applyAssetToNodeStates, countManualImageSlots } from './group-execution.js';
 
 function setup() {
   const { nodes, edges } = structuredClone(CHARACTER_WALK_PRESET);
   nodes.find(({ type }) => type === 'inputSource').data.inputFields[0].value = '/role.png';
   return { nodes, edges, plan: resolveCharacterWalkRun(nodes, edges, 'inputSource') };
 }
+
+test('分组素材实例为输入源提供各自的角色图，并保留手动角色图及动作选项', () => {
+  const { nodes, edges, plan } = setup();
+  const source = nodes.find(({ type }) => type === 'inputSource');
+  const sourceIds = [source.id];
+  const template = { [source.id]: source.data };
+  assert.equal(countManualImageSlots(nodes, edges, sourceIds), 1);
+
+  const first = applyAssetToNodeStates(template, nodes, edges, sourceIds, '/asset-a.png');
+  const second = applyAssetToNodeStates(template, nodes, edges, sourceIds, '/asset-b.png');
+  const restored = applyAssetToInputSource(source.data, '/asset-a.png');
+  assert.deepEqual(restored.inputFields, source.data.inputFields);
+  assert.equal(applyAssetToInputSource(restored, '/asset-a.png'), restored);
+
+  for (const [data, expectedImage] of [
+    [first[source.id], '/asset-a.png'], [second[source.id], '/asset-b.png'],
+    [restored, '/asset-a.png'], [source.data, '/role.png'],
+  ]) {
+    const graph = nodes.map((node) => node.id === source.id ? { ...node, data } : node);
+    const run = resolveCharacterWalkRun(graph, edges, source.id);
+    assert.equal(run.character, expectedImage);
+    assert.equal(run.walk.listId, plan.walk.listId);
+  }
+});
 
 test('旧预设可自动发现连线，视角覆盖和断点校验随输入更新', () => {
   const { nodes, edges, plan } = setup();

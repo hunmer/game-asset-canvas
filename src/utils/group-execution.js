@@ -390,6 +390,10 @@ export function applyAssetToNodeStates(nodeStates, nodes, edges, nodeIds, assetU
     if (!idSet.has(node.id) || !result[node.id]) continue;
     delete result[node.id].groupAssetInputUrls;
     const incoming = incomingCount.get(node.id) || 0;
+    if (node.type === NODE_TYPES.inputSource) {
+      result[node.id] = applyAssetToInputSource(result[node.id], assetUrl);
+      continue;
+    }
     if (node.type === NODE_TYPES.imageCompare) {
       if (incoming < 1) {
         result[node.id].first = { ...(result[node.id].first || {}), uploadedImages: [assetUrl] };
@@ -414,11 +418,19 @@ export function applyAssetToNodeStates(nodeStates, nodes, edges, nodeIds, assetU
   return result;
 }
 
+export function applyAssetToInputSource(data, assetUrl) {
+  if (data.groupAssetInputUrls?.[0] === assetUrl) return data;
+  return { ...data, groupAssetInputUrls: [assetUrl] };
+}
+
 function isManualUploadNode(node) {
   return MANUAL_UPLOAD_NODE_TYPES.has(node.type) || isImageProcessNodeType(node.type);
 }
 
 function manualSlotCount(node, incoming) {
+  if (node.type === NODE_TYPES.inputSource) {
+    return (node.data?.inputFields || []).filter((field) => field.type === 'image').length;
+  }
   if (node.type === NODE_TYPES.imageCompare) return Math.max(0, 2 - incoming);
   if (node.type === NODE_TYPES.imageDisplay) return incoming === 0 ? 1 : 0;
   return isManualUploadNode(node) && incoming === 0 ? 1 : 0;

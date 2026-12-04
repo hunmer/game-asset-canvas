@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { genId } from '../utils/canvas-id';
+import { NODE_TYPES } from '../utils/constants';
 import { collectGroupNodeIds } from '../utils/group-helpers';
 import {
   GROUP_EXECUTION_MODES,
   applyExecutionNodePatch,
   applyGroupPropertiesToRuns,
   applyNodePropertiesToAssetRuns,
+  applyAssetToInputSource,
   applyAssetToNodeStates,
   clampExecutionCount,
   cloneSerializable,
@@ -89,13 +91,19 @@ export default function useGroupExecution({ groups, nodes, edges, updateCanvasDa
     groupsRef.current = applyCanvasCollectionUpdate(groupsRef.current, groupRequest);
     updateCanvasData(groupRequest);
     if (!nodeStates) return;
+    const assets = execution.assets;
+    const activeAssetUrl = execution.mode === GROUP_EXECUTION_MODES.assets
+      ? assets.runs.find((run) => run.id === assets.activeId)?.url : null;
+    const inputSourceIds = new Set(activeAssetUrl ? nodesRef.current
+      .filter((node) => node.type === NODE_TYPES.inputSource).map((node) => node.id) : []);
     Object.entries(nodeStates).forEach(([nodeId, data]) => {
       const nodeRequest = {
         source: 'group-execution',
         targetType: 'node',
         targetId: nodeId,
         key: 'data',
-        value: cloneSerializable(data),
+        value: cloneSerializable(inputSourceIds.has(nodeId)
+          ? applyAssetToInputSource(data, activeAssetUrl) : data),
         method: 'replace',
       };
       nodesRef.current = applyCanvasCollectionUpdate(nodesRef.current, nodeRequest);
@@ -537,6 +545,22 @@ export default function useGroupExecution({ groups, nodes, edges, updateCanvasDa
     };
     commit(targetGroupId, execution, template);
   }, [commit, getContext]);
+
+  useEffect(() => {
+    for (const group of groups) {
+      const execution = group.batchExecution;
+      if (execution?.mode !== GROUP_EXECUTION_MODES.assets || !execution.assets?.activeId) continue;
+      const run = execution.assets.runs?.find((item) => item.id === execution.assets.activeId);
+      if (!run?.url) continue;
+      const nodeIds = new Set(collectGroupNodeIds(groups, group.id));
+      // 旧素材实例的当前画布快照可能还没有注入图片。
+      const missing = nodesRef.current.filter((node) => nodeIds.has(node.id)
+        && node.type === NODE_TYPES.inputSource && !node.data?.groupAssetInputUrls?.[0]);
+      if (missing.length) {
+        commit(group.id, execution, Object.fromEntries(missing.map((node) => [node.id, node.data || {}])));
+      }
+    }
+  }, [commit, groups, nodes]);
 
   useEffect(() => {
     for (const targetGroup of groups) {

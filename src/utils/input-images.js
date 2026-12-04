@@ -26,7 +26,7 @@ import {
 } from './connection-targets.js';
 import { resolveStoryboardHandleAssets } from './storyboard-assets.js';
 import { isEdgeEnabled } from './canvas-edges.js';
-import { getSourceVariable, isVariableNode, PREFERRED_INPUT, selectorBranch, variableInputType } from './canvas-variables.js';
+import { getSourceVariable, inputSourceGroupImage, isVariableNode, PREFERRED_INPUT, selectorBranch, variableInputType } from './canvas-variables.js';
 import { ACTION_LISTS, buildActionQueue } from './pixellab-anim.js';
 
 function selectedEdgeAsset(edge, inputType) {
@@ -162,7 +162,9 @@ export function resolveVariableOutputs(nodes, edges) {
   function readPort(node, handle, type, visited) {
     if (node.type === NODE_TYPES.inputSource) {
       const field = getSourceVariable(node, handle);
-      return field && variableInputType(field.type) === type ? readValue(field) : null;
+      if (!field || variableInputType(field.type) !== type) return null;
+      const groupImage = inputSourceGroupImage(node.data, field);
+      return groupImage ? { images: [groupImage] } : readValue(field);
     }
     if (variableInputType(node.data?.selectorField?.type) !== type || visited.has(node.id)) return null;
     const result = readSelector(node, type, visited);

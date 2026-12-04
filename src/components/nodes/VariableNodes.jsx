@@ -7,7 +7,7 @@ import NodeShell from './NodeShell';
 import { genId } from '../../utils/canvas-id';
 import { NODE_TYPES } from '../../utils/constants';
 import {
-  VARIABLE_TYPES, PREFERRED_INPUT, OTHERWISE_OUTPUT, fieldHandle, branchHandle, selectorBranch,
+  VARIABLE_TYPES, PREFERRED_INPUT, OTHERWISE_OUTPUT, fieldHandle, branchHandle, inputSourceGroupImage, selectorBranch,
 } from '../../utils/canvas-variables';
 
 const CONTROL = 'min-w-0 rounded border border-border bg-background px-2 py-1 text-xs';
@@ -110,6 +110,7 @@ export function InputSourceNode({ id, data, selected }) {
     {data.instructions && <p className="text-xs text-muted-foreground">{data.instructions}</p>}
     {fields.map((field, index) => {
       const label = field.label || `变量 ${index + 1}`;
+      const groupImage = inputSourceGroupImage(data, field);
       return <div key={field.id} className="grid gap-1.5 rounded-md border border-border p-2">
         <span className="text-xs font-medium">{label}</span>
         {editing && <>
@@ -126,7 +127,9 @@ export function InputSourceNode({ id, data, selected }) {
           {field.type === 'select' && <OptionsEditor label={`${label}选项`} options={field.options}
             onChange={(options) => update(field, { options, ...(options.some(({ value }) => value === field.value) ? {} : { value: '' }) })} />}
         </>}
-        <VariableValue key={field.type} field={field} label={label} nodeId={id} onChange={(value) => update(field, { value })} />
+        {groupImage
+          ? <FileUpload nodeId={id} max={0} extraItems={[{ src: groupImage, badge: '分组素材' }]} />
+          : <VariableValue key={field.type} field={field} label={label} nodeId={id} onChange={(value) => update(field, { value })} />}
       </div>;
     })}
     <div className="flex gap-2">

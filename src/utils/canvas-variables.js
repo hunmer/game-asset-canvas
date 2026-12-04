@@ -16,6 +16,10 @@ export function getSourceVariable(node, handle) {
   return handle ? fields.find((field) => fieldHandle(field.id) === handle) : fields.length === 1 ? fields[0] : undefined;
 }
 
+export function inputSourceGroupImage(data, field) {
+  return field.type === 'image' ? data.groupAssetInputUrls?.[0] : undefined;
+}
+
 export function selectorBranch(field, text) {
   const match = field?.options?.find((option) => option.value === text);
   return match ? branchHandle(match.value) : OTHERWISE_OUTPUT;
