@@ -32,9 +32,9 @@ export const NODE_TYPES = {
   // 图像处理：拆分后的独立节点（一个处理器 = 一个节点类型）
   // （GIF 拆帧/合成已下线，GIF 拆帧能力并入帧编辑器 frameEditor；
   //   ipSpriteSplit/Sheet 拆分已下线，序列帧场景用图片拆分器的精灵图模式；
-  //   ipWhiteKey/色度键抠图已下线，统一用抠图节点 cutout 的对应模式）
+  //   ipWhiteKey/色度键抠图已下线，统一用抠图节点 cutout 的对应模式；
+  //   ipPixelDownscale/像素画降采样已下线）
   ipSpriteMerge: 'ipSpriteMerge',
-  ipPixelDownscale: 'ipPixelDownscale',
   // 图片放大/图片压缩：vendor/depth-anything-web iframe 引擎（swin2SR 本地放大含云端工作流选项 / jsquash 压缩）
   ipEnhance: 'ipEnhance',
   ipCompress: 'ipCompress',
@@ -126,7 +126,6 @@ export const NODE_TYPES = {
  */
 export const NODE_TYPE_TO_PROCESSOR = {
   [NODE_TYPES.ipSpriteMerge]: 'sprite-merge',
-  [NODE_TYPES.ipPixelDownscale]: 'pixel-downscale',
   [NODE_TYPES.ipEnhance]: 'enhance',
   [NODE_TYPES.ipCompress]: 'compress',
   [NODE_TYPES.ipCrop]: 'crop',
@@ -422,7 +421,6 @@ export const NODE_META = {
   [NODE_TYPES.gridStitchStudio]: { label: '网格拼接', subtitle: '多图网格拼接工作台', icon: '▦', color: '#14b8a6' },
   [NODE_TYPES.gridCutStudio]: { label: '网格拆分', subtitle: '多文件网格切片工作台', icon: '✂️', color: '#0ea5e9' },
   [NODE_TYPES.tachiSnap]: { label: '完美像素', subtitle: 'WASM 像素化/精灵图工作台', icon: '📷', color: '#8b5cf6' },
-  [NODE_TYPES.ipPixelDownscale]: { label: '像素画降采样', subtitle: 'OkLab 聚类降采样出像素画', icon: '🧮', color: '#14b8a6' },
   [NODE_TYPES.ipEnhance]: { label: '图片放大', subtitle: 'swin2SR 本地放大 / 云端工作流', icon: '🔼', color: '#14b8a6' },
   [NODE_TYPES.ipCompress]: { label: '图片压缩', subtitle: 'jsquash 本地压缩（JPEG/WebP/PNG）', icon: '🗜️', color: '#14b8a6' },
   [NODE_TYPES.ipCrop]: { label: '裁切图片', subtitle: '按比例或区域裁剪图片', icon: '📐', color: '#14b8a6' },
@@ -572,37 +570,7 @@ export const IMAGE_PROCESSORS = [
       { key: 'spacing', label: '间隔(px)', type: 'number', default: 0, min: 0, max: 64 },
     ],
   },
-  // ---- 像素处理 ----
-  {
-    id: 'pixel-downscale', label: '像素画降采样', category: 'pixel', autoRun: true,
-    desc: '把大图/AI 图重绘为手作像素画（块内 OkLab 聚类取色，可选全局量化与最近邻放大输出）',
-    params: [
-      {
-        key: 'by', label: '目标方式', type: 'select', default: 'width',
-        options: [{ value: 'width', label: '按宽度' }, { value: 'factor', label: '按倍数' }],
-      },
-      { key: 'width', label: '目标宽(px)', type: 'number', default: 64, min: 8, max: 512, showWhen: { key: 'by', eq: 'width' } },
-      { key: 'factor', label: '缩小倍数', type: 'number', default: 8, min: 1.5, max: 32, step: 0.5, showWhen: { key: 'by', eq: 'factor' } },
-      {
-        key: 'mode', label: '取色模式', type: 'select', default: 'k-centroid',
-        options: [
-          { value: 'k-centroid', label: 'K-Centroid 聚类' },
-          { value: 'dominant', label: '主导色' },
-          { value: 'nearest', label: '最近邻' },
-        ],
-      },
-      {
-        key: 'k', label: '聚类簇数', type: 'select', default: '2', showWhen: { key: 'mode', eq: 'k-centroid' },
-        options: [{ value: '2', label: '2 簇' }, { value: '3', label: '3 簇' }],
-      },
-      { key: 'colors', label: '颜色数(0=全部)', type: 'number', default: 0, min: 0, max: 64 },
-      { key: 'alphaThreshold', label: '透明门限(0-1)', type: 'number', default: 0.5, min: 0, max: 1, step: 0.05 },
-      {
-        key: 'exportScale', label: '输出放大', type: 'select', default: '1',
-        options: [{ value: '1', label: '1×' }, { value: '2', label: '2×' }, { value: '4', label: '4×' }, { value: '8', label: '8×' }],
-      },
-    ],
-  },
+  // （pixel-downscale/像素画降采样已下线）
   {
     id: 'chroma-key', label: '色度键抠图', category: 'matte',
     desc: '绿幕/蓝幕/自定义键色抠除，带平滑带',

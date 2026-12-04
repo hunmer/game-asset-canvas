@@ -69,7 +69,7 @@ export function scaleNearestAlpha(alpha, w, h, nw, nh) {
 }
 
 /**
- * 提取 alpha 通道为独立 Uint8ClampedArray（pixel-downscale 流程用）。
+ * 提取 alpha 通道为独立 Uint8ClampedArray（原 pixel-downscale 流程用，该处理器已下线，当前无调用方）。
  * @param {ImageData} img
  * @returns {Uint8ClampedArray}
  */

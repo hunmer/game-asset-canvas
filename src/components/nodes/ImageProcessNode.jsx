@@ -24,7 +24,7 @@ import {
  * 图像处理节点：固定处理器 + 调参 + 执行 → 产出图（本地算法/云端工作流）。
  * 参数表单不在节点本体展示：节点底部「打开编辑器」按钮弹出对话框，左侧原图/结果对比、右侧调参。
  *
- * 拆分后每种处理器对应一个独立节点类型（ipPixelDownscale / ipCompress …），processorId 由
+ * 拆分后每种处理器对应一个独立节点类型（ipSpriteMerge / ipCompress …），processorId 由
  * nodeType 经 NODE_TYPE_TO_PROCESSOR 反查固定，UI 不再有下拉切换。
  * 旧 imageProcess 单节点（兼容已有 canvas.json）仍从 data.params.processor 读取。
  *
@@ -48,7 +48,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
   const [editorOpen, setEditorOpen] = useState(false);
   const params = data?.params || {};
   // 拆分后节点：nodeType 反查固定 processorId；旧 imageProcess 单节点：从 data.params.processor 读
-  const processorId = NODE_TYPE_TO_PROCESSOR[type] || params.processor || 'pixel-downscale';
+  const processorId = NODE_TYPE_TO_PROCESSOR[type] || params.processor || 'crop';
   const processorParams = params.processorParams || {};
   const uploadedImages = Array.isArray(data?.uploadedImages) ? data.uploadedImages : [];
   const rawUpstream = Array.isArray(data?.images) ? data.images : [];
@@ -127,7 +127,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
     onProcessLocal?.(id, processorId, executionParams, inputImages, type);
   }, [onProcessLocal, id, processorId, processorParams, inputImages, type, isGridStitch, gridStitchData]);
 
-  // autoRun 处理器（constants.js IMAGE_PROCESSORS 里 autoRun:true，如像素画降采样）：
+  // autoRun 处理器（constants.js IMAGE_PROCESSORS 里 autoRun:true，当前清单已无该类处理器，机制保留备用）：
   // 表单/输入变化自动执行，无需点击
   const isAutoRun = Boolean(processor?.autoRun);
   const autoRunReady = isAutoRun && !running && !uploading && inputImages.length >= 1
@@ -250,7 +250,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
         {multipleIn && inputImages.length < minInputs && ` · 需 ≥${minInputs} 张`}
       </div>
 
-      {/* 图片对比：像素画降采样自动执行后，原图 vs 结果滑块对比（同 ImageCompareNode 的本地组件） */}
+      {/* 图片对比：autoRun 处理器自动执行后，原图 vs 结果滑块对比（同 ImageCompareNode 的本地组件） */}
       {isAutoRun && compareBefore && compareAfter && (
         <ImageComparePreview before={compareBefore} after={compareAfter} allowFullscreen />
       )}
@@ -354,7 +354,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
 /**
  * 参数编辑器对话框：左侧原图/结果滑块对比（ImageComparePreview），右侧参数表单（ParamField）。
  * - 表单改动经 onChange(key, value) 实时写回节点 data.params.processorParams；
- *   autoRun 处理器（如像素画降采样）会随之自动重跑并刷新左侧对比图，其余处理器点「应用」执行并写回节点输出。
+ *   autoRun 处理器会随之自动重跑并刷新左侧对比图，其余处理器点「应用」执行并写回节点输出。
  * - 对比图取首张输入 vs 首张产出；尚无产出时左侧显示占位提示。
  */
 function ProcessEditorDialog({

@@ -68,9 +68,9 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.imageProcess]: ImageProcessNode,
   // 拆分后的图像处理节点全部复用 ImageProcessNode（按 nodeType 反查 processorId）
   // （ipGifSplit/ipGifMerge/ipChromaKey 已下线，GIF 拆帧并入帧编辑器，抠图用 cutout；
-  //   ipSpriteSplit/Sheet 拆分已下线，并入图片拆分器的精灵图模式）
+  //   ipSpriteSplit/Sheet 拆分已下线，并入图片拆分器的精灵图模式；
+  //   ipPixelDownscale/像素画降采样已下线）
   [NODE_TYPES.ipSpriteMerge]: ImageProcessNode,
-  [NODE_TYPES.ipPixelDownscale]: ImageProcessNode,
   // Depth Anything Web 节点：iframe 本地引擎三合一（深度图/放大/压缩）。
   // 三个独立引擎节点（共用 vendor/depth-anything-web iframe：ipEnhance=upscale / ipCompress=compress / depthExtract=depth）
   [NODE_TYPES.ipEnhance]: DepthEngineNode,
@@ -157,7 +157,6 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.gridStitchStudio, category: 'image-process' },
   { type: NODE_TYPES.gridCutStudio, category: 'image-process' },
   { type: NODE_TYPES.tachiSnap, category: 'image-process' },
-  { type: NODE_TYPES.ipPixelDownscale, category: 'image-process' },
   { type: NODE_TYPES.ipEnhance, category: 'image-process' },
   { type: NODE_TYPES.ipCompress, category: 'image-process' },
   { type: NODE_TYPES.depthExtract, category: 'image-process' },
@@ -301,7 +300,7 @@ export function initialData(type) {
       status: 'idle',
       output: { images: [] },
       uploadedImages: [],
-      params: { processor: 'pixel-downscale', processorParams: defaultProcessorParams('pixel-downscale') },
+      params: { processor: 'crop', processorParams: defaultProcessorParams('crop') },
     };
   }
   // 引擎节点（ipEnhance/ipCompress/depthExtract）：vendor/depth-anything-web iframe 本地推理。

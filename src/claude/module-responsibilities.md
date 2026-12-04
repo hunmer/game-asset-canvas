@@ -1,6 +1,6 @@
 # 模块职责
 
-## 节点类型清单（utils/constants.js NODE_TYPES，37 个）
+## 节点类型清单（utils/constants.js NODE_TYPES，36 个）
 
 | type | label | 说明 | 是否 receiver |
 |------|-------|------|--------------|
@@ -10,7 +10,7 @@
 | editImage | 编辑图片 🖌️ | 调 edit_image 工作流（需上游图；#1/#2 参考图 mention） | 是 |
 | imageDisplay | 图片展示 🖼️ | 上传/URL/上游/历史均可入；有连入边时优先派生输入转发 | 是 |
 | imageProcess | 图像处理 🔧 | 旧单节点（兼容已有 canvas.json，新画布不再添加） | 是 |
-| ipGifSplit/ipGifMerge/ipSpriteSplit/ipSpriteMerge/ipPixelate/ipResizeNearest/ipInnerStroke/ipChromaKey/ipWhiteKey/ipComposeOverlay | 11 个拆分节点 🔧 | 一个处理器 = 一个节点类型，共用 `ImageProcessNode` 组件；`ipSpriteMerge` 对外名「网格拼接」挂 `GridStitchDialog` | 是 |
+| ipSpriteMerge | 网格拼接（旧版）🔧 | 唯一现存的 ImageProcessNode 拆分节点（一个处理器 = 一个节点类型）；对外名「网格拼接」挂 `GridStitchDialog`（ipGifSplit/ipGifMerge/ipSpriteSplit/ipChromaKey/ipWhiteKey/ipPixelDownscale 等拆分类型已陆续下线） | 是 |
 | ipEnhance/ipCompress | 图片放大 🔼 / 图片压缩 🗜️ | 引擎节点（`DepthEngineNode`）：vendor/depth-anything-web iframe 本地推理（swin2SR 放大含云端工作流选项 / jsquash 压缩） | 是 |
 | imageEditor | 图片编辑 🎨 | Painterro 浏览器端画笔/文字/裁切/马赛克 | 是（单图） |
 | maskPaint | 蒙版绘制 🎭 | 浏览器端蒙版画笔（MaskPaintNode + MaskPaintDialog） | 是 |
@@ -107,8 +107,8 @@
 | depth-anything-bridge.js | vendor/depth-anything-web 隐藏 iframe 桥（daw:* 协议，depth/upscale/compress 本地推理，产出 uploadFile 转 http URL） |
 | jszip-runtime.js / ui-splitter-helpers.js | 宿主侧 JSZip UMD 加载 / 拆分器辅助 |
 
-### image-ops（src/utils/image-ops/，11 个）
-`index.js` PROCESSORS 注册表 + runProcessor 统一入口；`cdn.js` vendor/CDN 加载封装；`io.js` canvas I/O；`imageDataOps.js` 纯 ImageData 操作；`spriteSheet.js` Sheet 拆分/合成/网格拼接；`sprite-splitter.js`；`pixelate.js`（降采样+Wu 量化）；`matte.js`（chromaKey/whiteKey/erodeAlpha）；`stroke.js`（resizeNearest/innerStroke/crop）；`compose.js`（多图层合成）。（gif 拆帧/合成处理器与 `gif.js` 已于 2026-11-23 下线，GIF 拆帧由帧编辑器 framepacker 承接；`chroma-key` 处理器保留供 cutout 节点。）
+### image-ops（src/utils/image-ops/，10 个）
+`index.js` PROCESSORS 注册表 + runProcessor 统一入口；`cdn.js` vendor/CDN 加载封装；`io.js` canvas I/O；`imageDataOps.js` 纯 ImageData 操作；`spriteSheet.js` Sheet 拆分/合成/网格拼接；`sprite-splitter.js`；`matte.js`（chromaKey/whiteKey/erodeAlpha）；`stroke.js`（resizeNearest/innerStroke/crop）；`compose.js`（多图层合成）。（gif 拆帧/合成处理器与 `gif.js` 已于 2026-11-23 下线，GIF 拆帧由帧编辑器 framepacker 承接；`chroma-key` 处理器保留供 cutout 节点；`pixel-downscale.js` 像素画降采样已于 2026-12-05 删除。）
 
 ## components（src/components/）
 

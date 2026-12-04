@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "6301f4a8390fe45cb2c1dfe26e68719b",
+  "md5": "f53878e0576e230fe387dbeacc604d99",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "8f6b79b59cc35f0c4fab531060575b1f"
+      "md5": "8c5288fc39949a84f2a68c797a9cb87b"
     },
     {
       "path": "src/CLAUDE.md",
@@ -46,7 +46,7 @@
     },
     {
       "path": "src/api/constants.js",
-      "md5": "79412bfa3e40a29d05b7b1f67ffae90b"
+      "md5": "63fee3fcd5f1fe6eb994137d76283732"
     },
     {
       "path": "src/api/helpers.js",
@@ -54,7 +54,7 @@
     },
     {
       "path": "src/api.js",
-      "md5": "2b3cf0d9c331feefa54a875982cf7523"
+      "md5": "d113202d5c75bf46c781e615af432bd7"
     },
     {
       "path": "src/api.test.js",
@@ -842,7 +842,7 @@
     },
     {
       "path": "src/components/nodes/ImageComparePreview.jsx",
-      "md5": "c94469b1c6261f4af36ab59324339488"
+      "md5": "b8ca018815991371efc616c44162ca68"
     },
     {
       "path": "src/components/nodes/ImageComparePreview.test.mjs",
@@ -858,7 +858,7 @@
     },
     {
       "path": "src/components/nodes/ImageProcessNode.jsx",
-      "md5": "1d13f4ec9b022f46152241a602ab7810"
+      "md5": "6449805b9f0e278f0f8864621d358df9"
     },
     {
       "path": "src/components/nodes/ImageProcessNode.test.mjs",
@@ -1346,7 +1346,7 @@
     },
     {
       "path": "src/tools.js",
-      "md5": "ce06ed9afba6356ae3b68815c0d5355a"
+      "md5": "f7712f1304581010b826236d03fce4d2"
     },
     {
       "path": "src/utils/action-table.js",
@@ -1377,6 +1377,10 @@
       "md5": "729adb68e61556fb2c4ba27d30d47e98"
     },
     {
+      "path": "src/utils/asset-library.test.js",
+      "md5": "608cc4f37d0d34c33f6af57ac87bdf7f"
+    },
+    {
       "path": "src/utils/batch-run.js",
       "md5": "84f9ec778b6f493a185e599018408c34"
     },
@@ -1386,7 +1390,7 @@
     },
     {
       "path": "src/utils/canvas-constants.js",
-      "md5": "203b5020598bd990a42550f00c104ba6"
+      "md5": "259bdf7bca00ce969419824e7426db0a"
     },
     {
       "path": "src/utils/canvas-context-menu.js",
@@ -1502,7 +1506,7 @@
     },
     {
       "path": "src/utils/constants.js",
-      "md5": "a7609f37c3728310e5420122b6c89dea"
+      "md5": "7f7e0e6ba82b906bb98b9c0c0c4aa69c"
     },
     {
       "path": "src/utils/conversation-records.js",
@@ -1646,11 +1650,11 @@
     },
     {
       "path": "src/utils/image-ops/imageDataOps.js",
-      "md5": "11aa7299620cd34f0ac91c295871e466"
+      "md5": "1f769ff335c9b182befdb30b5dd63494"
     },
     {
       "path": "src/utils/image-ops/index.js",
-      "md5": "51ea0d62c74a898dc094240647d2c683"
+      "md5": "8b9a6fb048e038a0806ae4e68c3f7e45"
     },
     {
       "path": "src/utils/image-ops/io.js",
@@ -1659,10 +1663,6 @@
     {
       "path": "src/utils/image-ops/matte.js",
       "md5": "a1ccf78c35fafc73b2307eba62cb9a68"
-    },
-    {
-      "path": "src/utils/image-ops/pixel-downscale.js",
-      "md5": "d000c18ba6513256cb66c4456761b48a"
     },
     {
       "path": "src/utils/image-ops/sprite-splitter.js",
@@ -2035,6 +2035,14 @@
     {
       "path": "src/vendor/camp-builder/dist/assets/empty_map.png",
       "md5": "9f8b028b0e68b976b18b2ec34f331347"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/index-Dz8rGEaD.css",
+      "md5": "f044c2437867570bd6378d0c88cb0077"
+    },
+    {
+      "path": "src/vendor/camp-builder/dist/assets/index-nXc8MxqO.js",
+      "md5": "a3f7860014b2764ee0b63842ade1e3f3"
     },
     {
       "path": "src/vendor/camp-builder/dist/assets/ref.jpg",
@@ -5777,6 +5785,10 @@
     {
       "path": "src/vendor/camp-builder/src/stage/Stage.jsx",
       "md5": "ef9c81cd0ebe3b4d938c664b8ecca87e"
+    },
+    {
+      "path": "src/vendor/camp-builder/src/useTheme.js",
+      "md5": "89521c4e70ae362c1d6ae509f8be1ecc"
     },
     {
       "path": "src/vendor/camp-builder/src/utils/diffExtract.js",

@@ -26,11 +26,11 @@ const VALID_NODE_TYPES = [
   'imageDisplay',  // 图片展示
   'imageProcess',  // 图像处理（旧单节点，兼容）
   // 图像处理拆分节点（一个处理器 = 一个节点类型）
-  // （ipGifSplit/ipGifMerge/ipChromaKey 已下线；ipSpriteSplit/Sheet 拆分已并入图片拆分器精灵图模式）
+  // （ipGifSplit/ipGifMerge/ipChromaKey 已下线；ipSpriteSplit/Sheet 拆分已并入图片拆分器精灵图模式；
+  //   ipPixelDownscale/像素画降采样已下线）
   'ipSpriteMerge',    // 网格拼接（旧版）
   'gridStitchStudio', // 网格拼接工作台（GridStitchStudio）
   'gridCutStudio',    // 网格拆分工作台（GridCutStudio）
-  'ipPixelDownscale', // 像素画降采样
   'ipEnhance',        // 图片放大（swin2SR 本地引擎/云端工作流）
   'ipCompress',       // 图片压缩（jsquash 本地引擎）
   'pixelEditor',   // 像素编辑器
@@ -67,7 +67,6 @@ const NODE_LABELS = {
   ipSpriteMerge: '网格拼接（旧版）',
   gridStitchStudio: '网格拼接',
   gridCutStudio: '网格拆分',
-  ipPixelDownscale: '像素画降采样',
   ipEnhance: '图片放大',
   ipCompress: '图片压缩',
   pixelEditor: '像素编辑器',

@@ -1,8 +1,8 @@
 {
   "project": "game-asset-canvas",
-  "description": "Flow Spaces 节点化游戏资产生成画布：37 种节点编排 AI 工作流与本地图像算法，含素材库、分镜、Agent RPC 与多工作区。",
-  "generated": "2026-11-29T20:22:23",
-  "head_commit": "6e03fb8",
+  "description": "Flow Spaces 节点化游戏资产生成画布：36 种节点编排 AI 工作流与本地图像算法，含素材库、分镜、Agent RPC 与多工作区。",
+  "generated": "2026-12-05",
+  "head_commit": "a6eaeee",
   "codeExcludePrefixes": [
     "src/vendor/",
     "dist/"
@@ -21,13 +21,13 @@
             {
               "path": "src/components/Canvas.jsx",
               "type": "jsx",
-              "lines": 2622,
+              "lines": 2766,
               "role": "画布编排层：装配 hooks/ReactFlow/面板/覆盖对话框（~2600 行）"
             },
             {
               "path": "src/components/canvas/CanvasWorkspace.jsx",
               "type": "jsx",
-              "lines": 174,
+              "lines": 195,
               "role": "工作区容器（页面侧栏 + 画布 + 面板装配）"
             },
             {
@@ -47,13 +47,13 @@
             {
               "path": "src/hooks/useCanvasState.js",
               "type": "js",
-              "lines": 412,
+              "lines": 441,
               "role": "画布状态单一数据源（nodes/edges/groups + updateCanvasData）"
             },
             {
               "path": "src/utils/canvas-constants.js",
               "type": "js",
-              "lines": 477,
+              "lines": 527,
               "role": "画布常量（snapGrid/默认视口等）"
             },
             {
@@ -128,7 +128,7 @@
             {
               "path": "src/utils/edge-display.js",
               "type": "js",
-              "lines": 108,
+              "lines": 109,
               "role": "边展示样式（状态色/动画）"
             }
           ],
@@ -158,7 +158,7 @@
             {
               "path": "src/components/canvas/AlignmentGuides.jsx",
               "type": "jsx",
-              "lines": 26,
+              "lines": 38,
               "role": "对齐辅助线渲染（移动时吸附提示）"
             },
             {
@@ -296,13 +296,13 @@
             {
               "path": "src/components/canvas/GroupMiniMap.jsx",
               "type": "jsx",
-              "lines": 58,
+              "lines": 55,
               "role": "分组小地图（分组缩略导航）"
             },
             {
               "path": "src/components/canvas/GroupOverlays.jsx",
               "type": "jsx",
-              "lines": 278,
+              "lines": 280,
               "role": "分组覆盖层（框选/标题栏/绑定连接点）"
             },
             {
@@ -320,7 +320,7 @@
             {
               "path": "src/hooks/useGroupOperations.js",
               "type": "js",
-              "lines": 330,
+              "lines": 320,
               "role": "分组操作 hook（成组/解组/移动）"
             },
             {
@@ -338,13 +338,13 @@
             {
               "path": "src/utils/group-minimap.js",
               "type": "js",
-              "lines": 42,
+              "lines": 72,
               "role": "分组小地图布局计算"
             },
             {
               "path": "src/utils/group-output-edges.js",
               "type": "js",
-              "lines": 16,
+              "lines": 17,
               "role": "分组绑定边路径（FloatingEdge）"
             }
           ],
@@ -410,7 +410,7 @@
             {
               "path": "src/components/nodes/NodeHoverMenu.jsx",
               "type": "jsx",
-              "lines": 125,
+              "lines": 168,
               "role": "节点悬浮快捷菜单（复制/删除/执行）"
             },
             {
@@ -422,7 +422,7 @@
             {
               "path": "src/components/nodes/NodeShell.jsx",
               "type": "jsx",
-              "lines": 681,
+              "lines": 712,
               "role": "节点外壳（标题/句柄/选中态/内容槽）"
             },
             {
@@ -471,13 +471,13 @@
             {
               "path": "src/api/constants.js",
               "type": "js",
-              "lines": 25,
-              "role": "API 侧 VALID_NODE_TYPES 39 类型白名单"
+              "lines": 27,
+              "role": "API 侧 VALID_NODE_TYPES 38 类型白名单"
             },
             {
               "path": "src/utils/constants.js",
               "type": "js",
-              "lines": 1153,
+              "lines": 1150,
               "role": "节点类型单一数据源（NODE_TYPES 全量定义，~1100 行）"
             }
           ],
@@ -533,13 +533,13 @@
             {
               "path": "src/hooks/useNodeCrud.js",
               "type": "js",
-              "lines": 714,
+              "lines": 719,
               "role": "节点增删改 hook（创建/删除/粘贴入画布）"
             },
             {
               "path": "src/utils/connection-targets.js",
               "type": "js",
-              "lines": 200,
+              "lines": 229,
               "role": "连接目标解析（类型兼容候选）"
             },
             {
@@ -597,15 +597,9 @@
               "role": "上游图片列表（连线来源缩略图）"
             },
             {
-              "path": "src/hooks/useImportImagesPicker.js",
-              "type": "js",
-              "lines": 67,
-              "role": "导入图片共享逻辑（file input+toast，Toolbar/右键复用）"
-            },
-            {
               "path": "src/utils/input-images.js",
               "type": "js",
-              "lines": 544,
+              "lines": 680,
               "role": "输入图片解析（上游选择/上传合并）"
             }
           ],
@@ -692,13 +686,13 @@
             {
               "path": "src/hooks/useDecoratedNodes.js",
               "type": "js",
-              "lines": 286,
+              "lines": 318,
               "role": "派生节点计算（选中/派生数据注入 ReactFlow）"
             },
             {
               "path": "src/hooks/useImageOutputs.js",
               "type": "js",
-              "lines": 280,
+              "lines": 401,
               "role": "节点输出协议 hook（images[]/resources[] 派生）"
             },
             {
@@ -753,7 +747,7 @@
             {
               "path": "src/hooks/useNodeExecutions.js",
               "type": "js",
-              "lines": 729,
+              "lines": 731,
               "role": "节点执行状态机 hook（提交/进度/中断/写回）"
             },
             {
@@ -795,7 +789,7 @@
             {
               "path": "src/utils/workflow.js",
               "type": "js",
-              "lines": 752,
+              "lines": 770,
               "role": "工作流收口（runWorkflow/超时 resolveMaxWaitMs/中断）"
             }
           ],
@@ -988,13 +982,13 @@
             {
               "path": "src/components/nodes/ActionTableNode.jsx",
               "type": "jsx",
-              "lines": 103,
+              "lines": 130,
               "role": "动作表节点（九宫格提示词+GridStitch 拼图预览）"
             },
             {
               "path": "src/utils/action-table.js",
               "type": "js",
-              "lines": 36,
+              "lines": 46,
               "role": "动作表提示词构建（3x3 模板/位置文案）"
             }
           ],
@@ -1026,7 +1020,7 @@
             {
               "path": "src/hooks/usePromptLibrary.js",
               "type": "js",
-              "lines": 105,
+              "lines": 104,
               "role": "提示词库 hook（用户库读写）"
             },
             {
@@ -1053,7 +1047,7 @@
             {
               "path": "src/api.js",
               "type": "js",
-              "lines": 1269,
+              "lines": 1270,
               "role": "Agent 对外 API：add_node/connect_nodes/execute_node 等 ~15 工具实现"
             },
             {
@@ -1071,7 +1065,8 @@
             {
               "path": "agents.json",
               "type": "json",
-              "role": "Agent 装配声明（36KB：人设/工具/模型）"
+              "role": "Agent 装配声明（36KB：人设/工具/模型）",
+              "lines": 104
             }
           ],
           "tests": [
@@ -1090,7 +1085,7 @@
             {
               "path": "src/tools.js",
               "type": "js",
-              "lines": 615,
+              "lines": 622,
               "role": "Agent 工具 schema 元数据（与 api.js 工具一一对应）"
             }
           ],
@@ -1104,7 +1099,7 @@
             {
               "path": "src/hooks/useCanvasAgentRpc.js",
               "type": "js",
-              "lines": 762,
+              "lines": 765,
               "role": "Agent RPC hook（13 case：addNode/connect/execute…）"
             },
             {
@@ -1132,7 +1127,7 @@
         {
           "id": "image-ops",
           "name": "图像算子库",
-          "desc": "utils/image-ops：像素级算子（下采样/合成/蒙版/描边/精灵切分等）。",
+          "desc": "utils/image-ops：像素级算子（合成/蒙版/描边/精灵切分等）。",
           "files": [
             {
               "path": "src/utils/image-ops/cdn.js",
@@ -1155,7 +1150,7 @@
             {
               "path": "src/utils/image-ops/index.js",
               "type": "js",
-              "lines": 417,
+              "lines": 408,
               "role": "image-ops 出口（统一导入）"
             },
             {
@@ -1169,12 +1164,6 @@
               "type": "js",
               "lines": 135,
               "role": "抠图蒙版羽化（matte 处理）"
-            },
-            {
-              "path": "src/utils/image-ops/pixel-downscale.js",
-              "type": "js",
-              "lines": 1111,
-              "role": "像素级下采样（ipPixelDownscale）"
             },
             {
               "path": "src/utils/image-ops/sprite-splitter.js",
@@ -1249,7 +1238,7 @@
             {
               "path": "src/utils/export.js",
               "type": "js",
-              "lines": 780,
+              "lines": 794,
               "role": "导出打包（jszip zip 目录结构）"
             },
             {
@@ -1391,13 +1380,13 @@
             {
               "path": "src/components/FrameEditorDialog.jsx",
               "type": "jsx",
-              "lines": 194,
+              "lines": 388,
               "role": "帧编辑器对话框"
             },
             {
               "path": "src/components/nodes/FrameEditorNode.jsx",
               "type": "jsx",
-              "lines": 128,
+              "lines": 138,
               "role": "帧编辑节点"
             }
           ],
@@ -1443,13 +1432,13 @@
             {
               "path": "src/components/nodes/AudioDisplayNode.jsx",
               "type": "jsx",
-              "lines": 545,
+              "lines": 560,
               "role": "音频透传展示节点（audioDisplay）"
             },
             {
               "path": "src/components/nodes/ImageDisplayNode.jsx",
               "type": "jsx",
-              "lines": 306,
+              "lines": 319,
               "role": "图片透传展示节点（转发派生输入含空数组）"
             },
             {
@@ -1461,7 +1450,7 @@
             {
               "path": "src/components/nodes/VideoDisplayNode.jsx",
               "type": "jsx",
-              "lines": 518,
+              "lines": 531,
               "role": "视频透传展示节点"
             },
             {
@@ -1492,7 +1481,7 @@
             {
               "path": "src/components/nodes/VideoResult.jsx",
               "type": "jsx",
-              "lines": 49,
+              "lines": 74,
               "role": "统一视频播放器（compact/videoRef/onLoadedMetadata）"
             }
           ],
@@ -1609,7 +1598,8 @@
             {
               "path": "src/catalogs/GALLERY_NOTICES.md",
               "type": "md",
-              "role": "图库目录构建说明"
+              "role": "图库目录构建说明",
+              "lines": 113
             },
             {
               "path": "src/data/gallery/",
@@ -1633,7 +1623,7 @@
             {
               "path": "src/components/AssetLibrary.jsx",
               "type": "jsx",
-              "lines": 964,
+              "lines": 1065,
               "role": "本地素材库面板（上传/浏览/引用）"
             },
             {
@@ -1651,13 +1641,13 @@
             {
               "path": "src/hooks/useAssetLibrary.js",
               "type": "js",
-              "lines": 181,
+              "lines": 329,
               "role": "素材库状态 hook（增删/引用）"
             },
             {
               "path": "src/utils/asset-library.js",
               "type": "js",
-              "lines": 18,
+              "lines": 42,
               "role": "素材库数据助手"
             }
           ],
@@ -1675,15 +1665,9 @@
           "desc": "CharacterStage 角色精灵舞台、角色库 Tab 与角色设定图预设。",
           "files": [
             {
-              "path": "src/components/CharacterStageDialog.jsx",
-              "type": "jsx",
-              "lines": 474,
-              "role": "角色舞台全屏对话框（精灵表播放/管理）"
-            },
-            {
               "path": "src/components/nodes/CharacterStageNode.jsx",
               "type": "jsx",
-              "lines": 70,
+              "lines": 151,
               "role": "角色舞台节点（精灵表播放）"
             },
             {
@@ -1707,22 +1691,26 @@
             {
               "path": "src/assets/character-presets/free-character-pack/character.tscn",
               "type": "gd",
-              "role": "Godot 场景（免费包原始工程残留示例）"
+              "role": "Godot 场景（免费包原始工程残留示例）",
+              "lines": 117
             },
             {
               "path": "src/assets/character-presets/free-character-pack/main.gd",
               "type": "gd",
-              "role": "Godot 脚本（免费包示例工程）"
+              "role": "Godot 脚本（免费包示例工程）",
+              "lines": 83
             },
             {
               "path": "src/assets/character-presets/free-character-pack/main.tscn",
               "type": "gd",
-              "role": "Godot 场景（免费包示例工程）"
+              "role": "Godot 场景（免费包示例工程）",
+              "lines": 33
             },
             {
               "path": "src/assets/character-presets/free-character-pack/player.gd",
               "type": "gd",
-              "role": "Godot 玩家脚本（免费包示例工程）"
+              "role": "Godot 玩家脚本（免费包示例工程）",
+              "lines": 48
             },
             {
               "path": "src/assets/character-presets/",
@@ -1840,7 +1828,8 @@
             {
               "path": "src/python/requirements.txt",
               "type": "config",
-              "role": "Python 依赖（图集索引器）"
+              "role": "Python 依赖（图集索引器）",
+              "lines": 2
             }
           ],
           "tests": [
@@ -1947,19 +1936,19 @@
             {
               "path": "src/components/PixellabAnimDialog.jsx",
               "type": "jsx",
-              "lines": 227,
+              "lines": 241,
               "role": "Pixellab 动画生成对话框"
             },
             {
               "path": "src/components/nodes/PixellabAnimNode.jsx",
               "type": "jsx",
-              "lines": 89,
+              "lines": 170,
               "role": "Pixellab 动画节点（含选择持久化/批量导出）"
             },
             {
               "path": "src/utils/pixellab-anim.js",
               "type": "js",
-              "lines": 45,
+              "lines": 190,
               "role": "Pixellab 动画客户端（选择持久化/BVH 商店/zip 导出）"
             }
           ],
@@ -1999,7 +1988,7 @@
             {
               "path": "src/components/GridStitchStudioDialog.jsx",
               "type": "jsx",
-              "lines": 281,
+              "lines": 264,
               "role": "网格拼接工作室（gridstitch: 协议 iframe）"
             },
             {
@@ -2237,7 +2226,8 @@
             {
               "path": "src/services/lib/README.md",
               "type": "md",
-              "role": "本地 Python 程序库说明"
+              "role": "本地 Python 程序库说明",
+              "lines": 107
             }
           ],
           "tests": [
@@ -2340,7 +2330,7 @@
             {
               "path": "src/services/canvas.js",
               "type": "js",
-              "lines": 550,
+              "lines": 830,
               "role": "服务端单写者（31 handler：读写画布/资产/配置）"
             },
             {
@@ -2430,25 +2420,25 @@
             {
               "path": "src/components/SavePresetDialog.jsx",
               "type": "jsx",
-              "lines": 93,
+              "lines": 104,
               "role": "保存节点预设对话框"
             },
             {
               "path": "src/components/right-panel/PresetsTab.jsx",
               "type": "jsx",
-              "lines": 124,
+              "lines": 298,
               "role": "预设 Tab（预设列表/应用）"
             },
             {
               "path": "src/hooks/useNodePresets.js",
               "type": "js",
-              "lines": 66,
+              "lines": 72,
               "role": "节点预设 hook（保存/列出/应用）"
             },
             {
               "path": "src/utils/node-preset.js",
               "type": "js",
-              "lines": 184,
+              "lines": 205,
               "role": "节点预设存取（configs/node-presets）"
             }
           ],
@@ -2555,7 +2545,7 @@
             {
               "path": "src/components/canvas/ConversationView.jsx",
               "type": "jsx",
-              "lines": 213,
+              "lines": 215,
               "role": "对话视图（草稿表单驱动的画布对话）"
             },
             {
@@ -2704,7 +2694,7 @@
             {
               "path": "src/components/Toolbar.jsx",
               "type": "jsx",
-              "lines": 416,
+              "lines": 427,
               "role": "顶部工具栏（文件/导入/导出/布局）"
             },
             {
@@ -2742,7 +2732,7 @@
             {
               "path": "src/components/right-panel/index.jsx",
               "type": "jsx",
-              "lines": 274,
+              "lines": 276,
               "role": "右栏 Tab 装配（index）"
             },
             {
@@ -2783,43 +2773,50 @@
             {
               "path": "pack.mjs",
               "type": "mjs",
-              "lines": 102,
+              "lines": 118,
               "role": "打包器：扫描生成 files.json/checksums.json（md5 增量发布）"
             },
             {
               "path": ".gitignore",
               "type": "config",
-              "role": "忽略规则（data/configs/tmp/chat/vendor spritesheets 等）"
+              "role": "忽略规则（data/configs/tmp/chat/vendor spritesheets 等）",
+              "lines": 14
             },
             {
               "path": "checksums.json",
               "type": "json",
-              "role": "校验和（生成物）"
+              "role": "校验和（生成物）",
+              "lines": 3
             },
             {
               "path": "cover.jpg",
               "type": "img",
-              "role": "商店封面（AI 生成）"
+              "role": "商店封面（AI 生成）",
+              "lines": 1966
             },
             {
               "path": "files.json",
               "type": "json",
-              "role": "发布文件清单（1360 条 md5，生成物）"
+              "role": "发布文件清单（1360 条 md5，生成物）",
+              "lines": 7318
             },
             {
               "path": "icon.png",
               "type": "img",
-              "role": "应用图标（AI 生成）"
+              "role": "应用图标（AI 生成）",
+              "lines": 2700
             },
             {
               "path": "manifest.json",
               "type": "json",
-              "role": "mini-app 清单（id/type/mainFile/enabledPlugins/enableAgents）"
+              "role": "mini-app 清单（id/type/mainFile/enabledPlugins/enableAgents）",
+              "lines": 31
             },
             {
               "path": "package.json",
               "type": "json",
-              "role": "工程脚本（pack/build/build:vendor）"
+              "role": "工程脚本（pack/build/build:vendor）",
+              "lines": 12
             }
           ],
           "tests": []
@@ -2887,102 +2884,122 @@
             {
               "path": "README.md",
               "type": "md",
-              "role": "项目说明（模板商店安装机制）"
+              "role": "项目说明（模板商店安装机制）",
+              "lines": 30
             },
             {
               "path": "docs/video-editor-handoff.md",
               "type": "md",
-              "role": "视频编辑器下线交接（历史）"
+              "role": "视频编辑器下线交接（历史）",
+              "lines": 232
             },
             {
               "path": "handoffs/handoff-conversation-view-2026-11-28.md",
               "type": "md",
-              "role": "对话视图交接（历史）"
+              "role": "对话视图交接（历史）",
+              "lines": 85
             },
             {
               "path": "handoffs/handoff-data-state-updates.md",
               "type": "md",
-              "role": "状态更新协议交接（历史）"
+              "role": "状态更新协议交接（历史）",
+              "lines": 192
             },
             {
               "path": "handoffs/handoff-storyboard.md",
               "type": "md",
-              "role": "分镜交接（历史）"
+              "role": "分镜交接（历史）",
+              "lines": 70
             },
             {
               "path": "handoffs/spine-editor-handoff.md",
               "type": "md",
-              "role": "Spine 编辑器迁移交接（历史）"
+              "role": "Spine 编辑器迁移交接（历史）",
+              "lines": 266
             },
             {
               "path": "src/CLAUDE.md",
               "type": "md",
-              "role": "AI 上下文轻量索引"
+              "role": "AI 上下文轻量索引",
+              "lines": 79
             },
             {
               "path": "src/Memory.md",
               "type": "md",
-              "role": "跨轮硬规则/教训"
+              "role": "跨轮硬规则/教训",
+              "lines": 36
             },
             {
               "path": "src/claude/changelog.md",
               "type": "md",
-              "role": "索引更新记录"
+              "role": "索引更新记录",
+              "lines": 38
             },
             {
               "path": "src/claude/conventions.md",
               "type": "md",
-              "role": "开发约定详情"
+              "role": "开发约定详情",
+              "lines": 94
             },
             {
               "path": "src/claude/data-model.md",
               "type": "md",
-              "role": "数据模型详情"
+              "role": "数据模型详情",
+              "lines": 479
             },
             {
               "path": "src/claude/dependencies-and-config.md",
               "type": "md",
-              "role": "依赖与配置详情"
+              "role": "依赖与配置详情",
+              "lines": 131
             },
             {
               "path": "src/claude/entrypoints.md",
               "type": "md",
-              "role": "入口与启动详情"
+              "role": "入口与启动详情",
+              "lines": 102
             },
             {
               "path": "src/claude/faq.md",
               "type": "md",
-              "role": "FAQ 详情"
+              "role": "FAQ 详情",
+              "lines": 163
             },
             {
               "path": "src/claude/file-map.md",
               "type": "md",
-              "role": "文件索引详情"
+              "role": "文件索引详情",
+              "lines": 125
             },
             {
               "path": "src/claude/module-responsibilities.md",
               "type": "md",
-              "role": "模块职责详情"
+              "role": "模块职责详情",
+              "lines": 154
             },
             {
               "path": "src/claude/overview.md",
               "type": "md",
-              "role": "架构总览详情"
+              "role": "架构总览详情",
+              "lines": 93
             },
             {
               "path": "src/claude/public-interfaces.md",
               "type": "md",
-              "role": "对外接口详情"
+              "role": "对外接口详情",
+              "lines": 122
             },
             {
               "path": "src/claude/testing-and-quality.md",
               "type": "md",
-              "role": "测试与质量详情"
+              "role": "测试与质量详情",
+              "lines": 66
             },
             {
               "path": "src/handoff.md",
               "type": "md",
-              "role": "活文档：逐轮改动与坑点（505 行，优先级最高）"
+              "role": "活文档：逐轮改动与坑点（505 行，优先级最高）",
+              "lines": 7
             }
           ],
           "tests": []

@@ -80,7 +80,7 @@ export default function ImageComparePreview({ before, after, allowFullscreen = f
         <ReactCompareSlider
           defaultPosition={50}
           itemOne={<ReactCompareSliderImage src={before} alt="原图" style={{ objectFit: 'contain', ...(expanded ? { height: '70vh' } : {}) }} />}
-          itemTwo={<ReactCompareSliderImage src={after} alt="降采样结果" style={{ objectFit: 'contain', ...(expanded ? { height: '70vh' } : {}) }} />}
+          itemTwo={<ReactCompareSliderImage src={after} alt="处理结果" style={{ objectFit: 'contain', ...(expanded ? { height: '70vh' } : {}) }} />}
           style={{
             width: '100%',
             transform: fill && !expanded ? `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` : undefined,
@@ -163,7 +163,7 @@ export default function ImageComparePreview({ before, after, allowFullscreen = f
             aria-describedby={undefined}
           >
             <DialogHeader>
-              <DialogTitle>像素画降采样 · 图片对比</DialogTitle>
+              <DialogTitle>图片对比</DialogTitle>
             </DialogHeader>
             {open && comparison(true)}
           </DialogContent>

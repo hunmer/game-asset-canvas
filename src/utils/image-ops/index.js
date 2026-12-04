@@ -20,7 +20,6 @@
  */
 import { chromaKey, erodeAlpha, hexToRgb, whiteKey } from './matte';
 import { composeLayers } from './compose';
-import { pixelDownscale } from './pixel-downscale';
 import { composeSpriteSheet, splitByTransparent, splitSpriteSheet } from './spriteSheet';
 import { imageDataToUrl, urlToImageData } from './io';
 import { innerStroke, resizeNearest } from './stroke';
@@ -64,14 +63,6 @@ export const PROCESSORS = {
   },
 
   // ============ 像素 ============
-  'pixel-downscale': {
-    async run(inputs, params) {
-      const [img] = inputs;
-      if (!img) throw new Error('像素画降采样需要输入图');
-      const result = await pixelDownscale(img, params);
-      return [result.image];
-    },
-  },
   'resize-nearest': {
     async run(inputs, params) {
       const [img] = inputs;
