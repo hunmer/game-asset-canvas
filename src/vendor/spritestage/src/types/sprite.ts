@@ -92,6 +92,8 @@ export interface StageRuntimeState {
   manualPreviewFrame: number | null;
   /** Click-to-walk target on the stage (CSS pixels, same space as x/y). Keyboard input cancels it. */
   moveTarget: { x: number; y: number } | null;
+  /** 试播循环目标动作（侧边动作列表 / 底部播放按钮触发）：以最高优先级钉住该动作循环播放，末帧驻留 2s 后重播；键盘/点击等交互置回 null */
+  previewLoopActionId: string | null;
 }
 
 export interface ParsedAssetPack {

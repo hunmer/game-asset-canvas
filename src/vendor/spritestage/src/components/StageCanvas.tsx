@@ -47,6 +47,10 @@ interface StageCanvasProps {
   /** 调整脚底水平线期间为 true：舞台上短暂显示脚底参考线 */
   footLineHighlight?: boolean;
   triggerActionRequest: { actionId: string; nonce: number } | null;
+  /** 底部播放按钮触发的试播循环请求（目标动作 + 递增 nonce），侧边试播走 triggerActionRequest */
+  previewLoopRequest: { actionId: string; nonce: number } | null;
+  /** 舞台内技能键帽点击 = 试播该动作（与侧边 Play 一致：钉住循环 + 2s 间隔） */
+  onTriggerAction: (id: string) => void;
   onClearManualPreview: () => void;
   onUpdateConfig: (patch: Partial<StageConfig>) => void;
   onHudChange: (snapshot: StageHudSnapshot) => void;
@@ -67,6 +71,8 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
   blankFrames,
   footLineHighlight,
   triggerActionRequest,
+  previewLoopRequest,
+  onTriggerAction,
   onClearManualPreview,
   onUpdateConfig,
   onHudChange,
@@ -140,7 +146,15 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     isMoving: false,
     manualPreviewFrame: null,
     moveTarget: null,
+    previewLoopActionId: null,
   });
+
+  // Any real interaction (walk/jump/skill key, stage click) exits preview-loop playback.
+  const clearPreviewLoop = () => {
+    if (runtimeRef.current.previewLoopActionId !== null) {
+      runtimeRef.current = { ...runtimeRef.current, previewLoopActionId: null };
+    }
+  };
 
   // Sync manualPreviewFrame prop into runtimeRef
   useEffect(() => {
@@ -150,7 +164,8 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     }
   }, [manualPreviewFrame]);
 
-  // Handle explicit action trigger requests (from sidebar Play button or on-stage keycap)
+  // Handle explicit action trigger requests (from sidebar Play button or on-stage keycap).
+  // 试播语义：被触发的动作进入试播循环（钉住 + 末帧驻留 2s 重播），键盘/点击交互退出。
   useEffect(() => {
     if (!triggerActionRequest) return;
     const target = propsRef.current.actions.find((a) => a.id === triggerActionRequest.actionId);
@@ -158,9 +173,15 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     const total = getTotalFrameCount(propsRef.current.grid, propsRef.current.sheet.atlasFrames);
     const curBlank = propsRef.current.blankFrames;
     if (target.binding === 'skill') {
-      runtimeRef.current = triggerSkillState(runtimeRef.current, target, total, curBlank);
+      runtimeRef.current = {
+        ...triggerSkillState(runtimeRef.current, target, total, curBlank),
+        previewLoopActionId: target.id,
+      };
     } else if (target.binding === 'jump') {
-      runtimeRef.current = triggerJumpState(runtimeRef.current, target, total, true, curBlank);
+      runtimeRef.current = {
+        ...triggerJumpState(runtimeRef.current, target, total, true, curBlank),
+        previewLoopActionId: target.id,
+      };
     } else {
       const start = getPlayableFrames(target, total, curBlank)[0];
       runtimeRef.current = {
@@ -169,6 +190,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         vz: 0,
         activeSkillId: null,
         currentActionId: target.id,
+        previewLoopActionId: target.id,
         frameIndex: start,
         frameTimerMs: 0,
         flipX: target.flipX,
@@ -177,6 +199,29 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     }
     propsRef.current.onClearManualPreview();
   }, [triggerActionRequest]);
+
+  // Bottom play-bar preview loop request: pin the requested action into preview loop playback.
+  useEffect(() => {
+    if (!previewLoopRequest) return;
+    const target = propsRef.current.actions.find((a) => a.id === previewLoopRequest.actionId);
+    if (!target) return;
+    const total = getTotalFrameCount(propsRef.current.grid, propsRef.current.sheet.atlasFrames);
+    const start = getPlayableFrames(target, total, propsRef.current.blankFrames)[0];
+    runtimeRef.current = {
+      ...runtimeRef.current,
+      z: 0,
+      vz: 0,
+      activeSkillId: null,
+      currentActionId: target.id,
+      previewLoopActionId: target.id,
+      frameIndex: start,
+      frameTimerMs: 0,
+      flipX: target.flipX,
+      manualPreviewFrame: null,
+      moveTarget: null,
+    };
+    propsRef.current.onClearManualPreview();
+  }, [previewLoopRequest]);
 
   // Keyboard listeners on window
   useEffect(() => {
@@ -217,6 +262,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         if (propsRef.current.manualPreviewFrame !== null) {
           propsRef.current.onClearManualPreview();
         }
+        clearPreviewLoop();
         if (!pressedKeysRef.current.has(key)) {
           pressedKeysRef.current.add(key);
           syncKeysUi();
@@ -230,6 +276,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
           propsRef.current.onClearManualPreview();
         }
         if (!e.repeat) {
+          clearPreviewLoop();
           const total = getTotalFrameCount(
             propsRef.current.grid,
             propsRef.current.sheet.atlasFrames
@@ -253,6 +300,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
           propsRef.current.onClearManualPreview();
         }
         if (!e.repeat) {
+          clearPreviewLoop();
           const total = getTotalFrameCount(
             propsRef.current.grid,
             propsRef.current.sheet.atlasFrames
@@ -584,6 +632,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     if (propsRef.current.manualPreviewFrame !== null) {
       propsRef.current.onClearManualPreview();
     }
+    clearPreviewLoop();
     runtimeRef.current = { ...runtimeRef.current, moveTarget: { x, y } };
   };
 
@@ -593,6 +642,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     if (propsRef.current.manualPreviewFrame !== null) {
       propsRef.current.onClearManualPreview();
     }
+    clearPreviewLoop();
     pressedKeysRef.current.add(key);
     setActiveKeysList(Array.from(pressedKeysRef.current));
   };
@@ -606,6 +656,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     if (propsRef.current.manualPreviewFrame !== null) {
       propsRef.current.onClearManualPreview();
     }
+    clearPreviewLoop();
     const total = getTotalFrameCount(propsRef.current.grid, propsRef.current.sheet.atlasFrames);
     const jumpAction = findJumpAction(propsRef.current.actions);
     runtimeRef.current = triggerJumpState(
@@ -613,19 +664,6 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
       jumpAction,
       total,
       false,
-      propsRef.current.blankFrames
-    );
-  };
-
-  const fireVirtualSkill = (action: SpriteAction) => {
-    if (propsRef.current.manualPreviewFrame !== null) {
-      propsRef.current.onClearManualPreview();
-    }
-    const total = getTotalFrameCount(propsRef.current.grid, propsRef.current.sheet.atlasFrames);
-    runtimeRef.current = triggerSkillState(
-      runtimeRef.current,
-      action,
-      total,
       propsRef.current.blankFrames
     );
   };
@@ -818,7 +856,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
                 <button
                   key={act.id}
                   type="button"
-                  onClick={() => fireVirtualSkill(act)}
+                  onClick={() => onTriggerAction(act.id)}
                   aria-label={`触发技能 ${act.name} (${act.hotkey?.toUpperCase()})`}
                   title={act.name}
                   className={`h-7 min-w-7 px-2 rounded-md border text-[11px] font-mono font-semibold uppercase transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${

@@ -131,6 +131,10 @@ export default function App() {
     actionId: string;
     nonce: number;
   } | null>(null);
+  const [previewLoopRequest, setPreviewLoopRequest] = useState<{
+    actionId: string;
+    nonce: number;
+  } | null>(null);
 
   const [hud, setHud] = useState<StageHudSnapshot>({
     actionId: hydratedWorkspace.actions[0]?.id ?? null,
@@ -533,13 +537,25 @@ export default function App() {
   }, []);
 
   const handleTogglePlay = useCallback(() => {
+    // 恢复播放（暂停→播放 / 手动选帧→播放）时，对当前动作开启试播循环（循环播放，每轮间隔 2 秒）
+    const beginPreviewLoop = () => {
+      const targetId = hud.actionId ?? selectedActionId ?? actions[0]?.id ?? null;
+      if (!targetId) return;
+      setPreviewLoopRequest((prev) => ({ actionId: targetId, nonce: (prev?.nonce ?? 0) + 1 }));
+    };
     if (manualPreviewFrame !== null) {
       setManualPreviewFrame(null);
       setIsPlaying(true);
+      beginPreviewLoop();
       return;
     }
-    setIsPlaying((prev) => !prev);
-  }, [manualPreviewFrame]);
+    if (!isPlaying) {
+      setIsPlaying(true);
+      beginPreviewLoop();
+    } else {
+      setIsPlaying(false);
+    }
+  }, [manualPreviewFrame, isPlaying, hud.actionId, selectedActionId, actions]);
 
   const handleStepFrame = useCallback(
     (delta: number) => {
@@ -710,6 +726,8 @@ export default function App() {
               blankFrames={blankFrames}
               footLineHighlight={footLineHighlight}
               triggerActionRequest={triggerActionRequest}
+              previewLoopRequest={previewLoopRequest}
+              onTriggerAction={handleTriggerAction}
               onClearManualPreview={() => setManualPreviewFrame(null)}
               onUpdateConfig={handleUpdateConfig}
               onHudChange={setHud}

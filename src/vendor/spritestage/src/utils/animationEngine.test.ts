@@ -48,6 +48,7 @@ const initialState: StageRuntimeState = {
   isMoving: false,
   manualPreviewFrame: null,
   moveTarget: null,
+  previewLoopActionId: null,
 };
 
 test('resolveMovementVector normalizes diagonal movement speed', () => {
@@ -379,4 +380,69 @@ test('stepStageSimulation auto-walk uses 8-way primaryDir so diagonal bindings p
   assert.ok(s.x > 300 && s.y < 300);
   const len = Math.hypot(s.x - 300, s.y - 300);
   assert.ok(Math.abs(len - 20) < 1e-6); // full moveSpeed toward the target
+});
+
+test('preview loop pins the auditioned action and replays after a 2s hold on the last frame', () => {
+  const bounds = { width: 400, height: 400 };
+  // 试播斩击（skill、loop=false、帧 16-18，fps 10 → 每帧 100ms）
+  let s: StageRuntimeState = {
+    ...initialState,
+    currentActionId: 'slash',
+    activeSkillId: 'slash',
+    frameIndex: 16,
+    frameTimerMs: 0,
+    previewLoopActionId: 'slash',
+  };
+
+  s = stepStageSimulation(s, sampleActions, baseConfig, 24, new Set(), 100, bounds, true);
+  assert.equal(s.currentActionId, 'slash');
+  assert.equal(s.frameIndex, 17);
+
+  s = stepStageSimulation(s, sampleActions, baseConfig, 24, new Set(), 100, bounds, true);
+  assert.equal(s.frameIndex, 18);
+
+  // 末帧驻留：1.9s 内保持在末帧且不退出 skill 模式（dt 被钳制到 100ms，用 19 步累积）
+  for (let i = 0; i < 19; i += 1) {
+    s = stepStageSimulation(s, sampleActions, baseConfig, 24, new Set(), 100, bounds, true);
+    assert.equal(s.frameIndex, 18);
+  }
+  assert.equal(s.activeSkillId, 'slash');
+  assert.equal(s.previewLoopActionId, 'slash');
+
+  // 驻留满 2s → 从头重播
+  s = stepStageSimulation(s, sampleActions, baseConfig, 24, new Set(), 100, bounds, true);
+  assert.equal(s.frameIndex, 16);
+});
+
+test('preview loop pins a move-bound action even while standing still', () => {
+  const bounds = { width: 400, height: 400 };
+  // 正常静止时 resolve 会回 idle；试播钉住 right（帧 8-11）
+  let s: StageRuntimeState = {
+    ...initialState,
+    currentActionId: 'right',
+    frameIndex: 8,
+    frameTimerMs: 0,
+    previewLoopActionId: 'right',
+  };
+  for (let i = 0; i < 6; i += 1) {
+    s = stepStageSimulation(s, sampleActions, baseConfig, 24, new Set(), 100, bounds, true);
+    assert.equal(s.currentActionId, 'right');
+    assert.ok(s.frameIndex >= 8 && s.frameIndex <= 11);
+  }
+});
+
+test('preview loop marker is dropped when the action no longer exists', () => {
+  const bounds = { width: 400, height: 400 };
+  const s = stepStageSimulation(
+    { ...initialState, previewLoopActionId: 'gone' },
+    sampleActions,
+    baseConfig,
+    24,
+    new Set(),
+    100,
+    bounds,
+    true
+  );
+  assert.equal(s.previewLoopActionId, null);
+  assert.equal(s.currentActionId, 'idle');
 });

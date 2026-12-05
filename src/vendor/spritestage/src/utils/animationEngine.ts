@@ -302,6 +302,18 @@ export function resolveActiveAction(
     return { action: null, flipX: state.flipX, isSkill: false };
   }
 
+  // 0. Preview loop pins the auditioned action above everything else (skill/jump/movement/idle).
+  //    Cleared by user interaction (keyboard / stage click) or when the action is deleted.
+  const previewLoopId = state.previewLoopActionId ?? null;
+  if (previewLoopId) {
+    const previewAction = actions.find((a) => a.id === previewLoopId);
+    if (previewAction) {
+      const previewFlip =
+        autoFlipX && state.facing === 'left' ? !previewAction.flipX : previewAction.flipX;
+      return { action: previewAction, flipX: previewFlip, isSkill: false };
+    }
+  }
+
   // 1. Active skill takes priority until finished
   if (state.activeSkillId) {
     const skill = actions.find((a) => a.id === state.activeSkillId);
@@ -405,6 +417,11 @@ export function resolveActiveAction(
     autoFlipX && state.facing === 'left' ? !chosenIdle.flipX : chosenIdle.flipX;
   return { action: chosenIdle, flipX: idleFlip, isSkill: false };
 }
+
+/**
+ * 试播循环重播间隔：动作播到末帧后驻留这段时间再从头重播。
+ */
+export const PREVIEW_REPLAY_GAP_MS = 2000;
 
 /**
  * Trigger a skill action immediately on runtime state.
@@ -566,6 +583,9 @@ export function stepStageSimulation(
   const action = resolved.action;
   const playable = getPlayableFrames(action, totalFrames, blankFrames);
   const actionChanged = state.currentActionId !== action.id;
+  // 试播循环是否钉住了当前动作（resolve 已保证 preview 目标优先；此处动作被删时自动失效）
+  const previewLoopId = state.previewLoopActionId ?? null;
+  const previewLoop = previewLoopId !== null && action.id === previewLoopId;
 
   let frameIndex = state.frameIndex;
   let frameTimerMs = state.frameTimerMs;
@@ -584,13 +604,25 @@ export function stepStageSimulation(
     const frameDurationMs = 1000 / effectiveFps;
     frameTimerMs += clampedDt;
 
-    while (frameTimerMs >= frameDurationMs) {
-      frameTimerMs -= frameDurationMs;
-      if (pos < playable.length - 1) {
-        pos += 1;
-      } else if (action.loop) {
+    // 试播循环：目标动作播到末帧后驻留 PREVIEW_REPLAY_GAP_MS 再从头重播（忽略动作自身 loop 设置）
+    if (previewLoop && pos >= playable.length - 1) {
+      if (frameTimerMs >= PREVIEW_REPLAY_GAP_MS) {
         pos = 0;
-      } else if (resolved.isSkill) {
+        frameTimerMs = 0;
+        frameIndex = playable[pos];
+      }
+    } else {
+      while (frameTimerMs >= frameDurationMs) {
+        frameTimerMs -= frameDurationMs;
+        if (pos < playable.length - 1) {
+          pos += 1;
+          if (previewLoop && pos === playable.length - 1) {
+            // 进入末帧时清零计时，驻留间隔从末帧起算
+            frameTimerMs = 0;
+          }
+        } else if (previewLoop || action.loop) {
+          pos = 0;
+        } else if (resolved.isSkill) {
         // Non-looping skill finished: exit skill mode cleanly
         activeSkillId = null;
         frameTimerMs = 0;
@@ -625,9 +657,14 @@ export function stepStageSimulation(
         frameTimerMs = 0;
         break;
       }
+      }
+      frameIndex = playable[pos];
     }
-    frameIndex = playable[pos];
   }
+
+  // 试播目标已被删除时清掉孤儿标记（resolve 钉住时 previewLoop 恒为 true，字段原样透传）
+  const nextPreviewLoopId =
+    previewLoopId !== null && actions.some((a) => a.id === previewLoopId) ? previewLoopId : null;
 
   return {
     ...state,
@@ -643,5 +680,6 @@ export function stepStageSimulation(
     frameTimerMs,
     flipX: resolved.flipX,
     moveTarget,
+    previewLoopActionId: nextPreviewLoopId,
   };
 }

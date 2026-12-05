@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "babaadb07e3789f550459fc9ec4bd4be",
+  "md5": "7e3fce587f57fc915dad2b88bb8e9a30",
   "files": [
     {
       "path": "manifest.json",
@@ -5405,8 +5405,8 @@
       "md5": "b7d28c2ed1055bfe60d2b756d9a4e85f"
     },
     {
-      "path": "src/vendor/spritestage/dist/assets/index-DqKKA_8I.js",
-      "md5": "be07f68234821a2053c38a91a740118a"
+      "path": "src/vendor/spritestage/dist/assets/index-KmsH5fYi.js",
+      "md5": "9866c890cd843cfee67e981af71374fc"
     },
     {
       "path": "src/vendor/spritestage/dist/assets/index-vnqKQDcD.css",
@@ -5414,7 +5414,7 @@
     },
     {
       "path": "src/vendor/spritestage/dist/index.html",
-      "md5": "fa73b718448bf532e2e894748c53e52e"
+      "md5": "dc45e25ea0881f06dfb918ae2ccdd587"
     },
     {
       "path": "src/vendor/tachisnap-studio/dist/assets/index-Cjoe0cWL.css",
@@ -7124,7 +7124,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/App.tsx",
-      "md5": "a09d24cb7f546cf44609b52750249766"
+      "md5": "891406369ac4a0efa558594fd2dff3ad"
     },
     {
       "path": "src/vendor/spritestage/src/components/GridSetupModal.tsx",
@@ -7152,7 +7152,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/components/StageCanvas.tsx",
-      "md5": "73390351ee5983bea2fb095e7243069d"
+      "md5": "9049782fd07b03a7703b26ffe9b23c92"
     },
     {
       "path": "src/vendor/spritestage/src/components/TopBar.tsx",
@@ -7168,15 +7168,15 @@
     },
     {
       "path": "src/vendor/spritestage/src/types/sprite.ts",
-      "md5": "84a9073ce7994a00ed0b540a8af55c81"
+      "md5": "b8c59b863dfd1e23f20eec08ba72d3b4"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.test.ts",
-      "md5": "4487cb9b3483e7f2bac71cbfe68ec271"
+      "md5": "a1b36cedca20d6df604f7179b69fb522"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.ts",
-      "md5": "1174d885200819a2a90c340ed5c19d67"
+      "md5": "12f3c7bd1a8f111d60767e9ef24bed98"
     },
     {
       "path": "src/vendor/spritestage/src/utils/assetImporters.test.ts",
