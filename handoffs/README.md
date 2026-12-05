@@ -9,6 +9,7 @@ ReactFlow 节点编排的 Flow Spaces mini-app，支持游戏素材生成、编�
 - [画布节点与素材功能](handoff-canvas-nodes.md) · 素材库、图像与像素节点、本地 Python 和分镜创作。
 - [Agent 工具与画布 RPC](handoff-agent-rpc.md) · Agent 请求链路、工具清单和新增 Agent 步骤。
 - [Vendor 资源与宿主集成](handoff-vendor-integrations.md) · 第三方编辑器、iframe 消息、构建和资源加载。
+- [2026-12-05 改动交接](handoff-2026-12-05.md) · 角色舞台首次载入无网格图片弹网格选择对话框（几行几列+实时预览）。
 - [2026-12-01 改动交接](handoff-2026-12-01.md) · pixellab-anim 导出视频/动作表前弹循环设置对话框、data 目录从产物逆向恢复、新增完美像素节点（tachiSnap）。
 - [2026-11-30 改动交接](handoff-2026-11-30.md) · 帧编辑器批量应用参数、节点输出下载、骨骼动画入口、导入文件支持视频/文本等。
 - [2026-11-29 改动交接](handoff-2026-11-29.md) · 素材图库、画布交互、视频展示等当日改动。

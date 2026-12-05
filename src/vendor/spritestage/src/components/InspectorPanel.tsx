@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   FlipHorizontal2,
   ImagePlus,
+  Layers,
   Pencil,
   Play,
   Plus,
@@ -22,6 +24,7 @@ import type {
   StagePreset,
 } from '../types/sprite';
 import { normalizeKey } from '../utils/animationEngine';
+import { RowsPerActionDialog } from './RowsPerActionDialog';
 
 interface InspectorPanelProps {
   actions: SpriteAction[];
@@ -29,6 +32,9 @@ interface InspectorPanelProps {
   editingActionId: string | null;
   playingActionId: string | null;
   totalFrames: number;
+  /** 当前网格行数；图集帧模式下传 null（按行添加不可用） */
+  gridRows: number | null;
+  gridCols: number;
   config: StageConfig;
   customBackground: CustomBackgroundSource | null;
   presets: StagePreset[];
@@ -37,6 +43,7 @@ interface InspectorPanelProps {
   onSelectAction: (id: string) => void;
   onToggleEditAction: (id: string) => void;
   onAddAction: () => void;
+  onAddActionsByRows: (rowsPerAction: number) => void;
   onClearAllActions: () => void;
   onUpdateAction: (id: string, patch: Partial<SpriteAction>) => void;
   onDeleteAction: (id: string) => void;
@@ -81,12 +88,97 @@ const BACKGROUND_FIT_OPTIONS: Array<{ value: BackgroundFit; label: string }> = [
   { value: 'tile', label: '平铺' },
 ];
 
+/** 「新增动作」下拉菜单：单个添加 / 按行数批量添加 */
+const AddActionMenu: React.FC<{
+  variant?: 'compact' | 'prominent';
+  byRowsDisabled?: boolean;
+  onAddAction: () => void;
+  onAddByRows: () => void;
+}> = ({ variant = 'compact', byRowsDisabled = false, onAddAction, onAddByRows }) => {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // 点击菜单外部 / Escape 关闭
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={
+          variant === 'prominent'
+            ? 'inline-flex items-center gap-1 h-7 px-3 rounded-md text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer'
+            : 'inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors whitespace-nowrap cursor-pointer'
+        }
+      >
+        <Plus className="w-3.5 h-3.5" />
+        <span>{variant === 'prominent' ? '新增动作' : '新增'}</span>
+        <ChevronDown className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="新增动作选项"
+          className="absolute right-0 top-full mt-1 z-50 w-48 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg py-1"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onAddAction();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer text-left"
+          >
+            <Plus className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+            添加动作
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              if (byRowsDisabled) return;
+              setOpen(false);
+              onAddByRows();
+            }}
+            disabled={byRowsDisabled}
+            title={byRowsDisabled ? '图集帧模式下不可用' : undefined}
+            className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer text-left"
+          >
+            <Layers className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+            根据行数添加动作
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   actions,
   selectedActionId,
   editingActionId,
   playingActionId,
   totalFrames,
+  gridRows,
+  gridCols,
   config,
   customBackground,
   presets,
@@ -95,6 +187,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onSelectAction,
   onToggleEditAction,
   onAddAction,
+  onAddActionsByRows,
   onClearAllActions,
   onUpdateAction,
   onDeleteAction,
@@ -114,6 +207,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   const [newPresetName, setNewPresetName] = useState('');
   const [editingPresetId, setEditingPresetId] = useState<string | null>(null);
   const [editingPresetName, setEditingPresetName] = useState('');
+  const [rowsDialogOpen, setRowsDialogOpen] = useState(false);
 
   // Capture next key press when binding a skill hotkey
   useEffect(() => {
@@ -212,14 +306,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               >
                 清空
               </button>
-              <button
-                type="button"
-                onClick={onAddAction}
-                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>新增</span>
-              </button>
+              <AddActionMenu
+                onAddAction={onAddAction}
+                onAddByRows={() => setRowsDialogOpen(true)}
+                byRowsDisabled={gridRows == null}
+              />
             </div>
           )}
         </div>
@@ -235,14 +326,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <span className="text-xs text-slate-400 dark:text-slate-500">
                   暂无动作
                 </span>
-                <button
-                  type="button"
-                  onClick={onAddAction}
-                  className="inline-flex items-center gap-1 h-7 px-3 rounded-md text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>新增动作</span>
-                </button>
+                <AddActionMenu
+                  variant="prominent"
+                  onAddAction={onAddAction}
+                  onAddByRows={() => setRowsDialogOpen(true)}
+                  byRowsDisabled={gridRows == null}
+                />
               </div>
             ) : (
               actions.map((action) => {
@@ -788,10 +877,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             format={(v) => Number(v.toFixed(2)).toString()}
             onChange={(v) => onUpdateConfig({ scale: v })}
           />
+          <SliderRow
+            label="脚底线"
+            value={Math.round((config.footLineY ?? 0.92) * 100)}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            format={(v) => v.toString()}
+            onChange={(v) => onUpdateConfig({ footLineY: v / 100 })}
+          />
         </div>
 
-        {/* Crisp pixel & Auto flipX toggles */}
-        <div className="grid grid-cols-2 gap-2 pt-0.5">
+        {/* Crisp pixel & Auto flipX & Foot shadow toggles */}
+        <div className="grid grid-cols-3 gap-2 pt-0.5">
           <button
             type="button"
             onClick={() => onUpdateConfig({ pixelated: !config.pixelated })}
@@ -817,8 +916,35 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           >
             自动左右翻转
           </button>
+
+          <button
+            type="button"
+            onClick={() => onUpdateConfig({ showFootShadow: !(config.showFootShadow ?? true) })}
+            aria-pressed={config.showFootShadow ?? true}
+            title="在脚底水平线处绘制椭圆阴影"
+            className={`h-7 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              config.showFootShadow ?? true
+                ? 'border-blue-600 bg-blue-600/10 text-blue-700 dark:text-blue-300 dark:bg-blue-500/20'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            脚底阴影
+          </button>
         </div>
       </div>
+
+      {/* 根据行数添加动作 */}
+      <RowsPerActionDialog
+        open={rowsDialogOpen}
+        gridRows={gridRows}
+        gridCols={gridCols}
+        totalFrames={totalFrames}
+        onConfirm={(rowsPerAction) => {
+          setRowsDialogOpen(false);
+          onAddActionsByRows(rowsPerAction);
+        }}
+        onClose={() => setRowsDialogOpen(false)}
+      />
     </aside>
   );
 };

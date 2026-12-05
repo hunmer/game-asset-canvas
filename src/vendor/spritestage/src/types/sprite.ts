@@ -61,6 +61,10 @@ export interface StageConfig {
   autoFlipX: boolean;
   showGridOverlay: boolean;
   showOrigin: boolean;
+  /** 是否绘制人物脚底阴影（旧快照缺省视为 true，与旧版一致） */
+  showFootShadow: boolean;
+  /** 脚底水平线：脚底在帧内的相对高度 0(顶)–1(底)；旧快照缺省 0.92 对齐旧版固定阴影位置 */
+  footLineY: number;
 }
 
 export interface SpriteSheetSource {

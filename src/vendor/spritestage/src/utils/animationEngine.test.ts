@@ -23,6 +23,8 @@ const baseConfig: StageConfig = {
   autoFlipX: true,
   showGridOverlay: false,
   showOrigin: false,
+  showFootShadow: true,
+  footLineY: 0.92,
 };
 
 const sampleActions: SpriteAction[] = [

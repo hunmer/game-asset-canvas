@@ -40,6 +40,8 @@ const defaults: PersistedWorkspaceState = {
     autoFlipX: true,
     showGridOverlay: false,
     showOrigin: false,
+    showFootShadow: true,
+    footLineY: 0.92,
   },
 };
 

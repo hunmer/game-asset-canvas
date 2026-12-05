@@ -44,6 +44,8 @@ interface StageCanvasProps {
   isCapturingKey: boolean;
   manualPreviewFrame: number | null;
   blankFrames: ReadonlySet<number>;
+  /** 调整脚底水平线期间为 true：舞台上短暂显示脚底参考线 */
+  footLineHighlight?: boolean;
   triggerActionRequest: { actionId: string; nonce: number } | null;
   onClearManualPreview: () => void;
   onUpdateConfig: (patch: Partial<StageConfig>) => void;
@@ -63,6 +65,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
   isCapturingKey,
   manualPreviewFrame,
   blankFrames,
+  footLineHighlight,
   triggerActionRequest,
   onClearManualPreview,
   onUpdateConfig,
@@ -98,6 +101,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     isCapturingKey,
     manualPreviewFrame,
     blankFrames,
+    footLineHighlight,
     onClearManualPreview,
     onHudChange,
   });
@@ -113,6 +117,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
     isCapturingKey,
     manualPreviewFrame,
     blankFrames,
+    footLineHighlight,
     onClearManualPreview,
     onHudChange,
   };
@@ -336,6 +341,7 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
         isPlaying: curPlaying,
         isDark: curDark,
         blankFrames: curBlank,
+        footLineHighlight: curFootHighlight,
         onHudChange: reportHud,
       } = propsRef.current;
 
@@ -410,26 +416,33 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
           const spriteCenterY = nextState.y - nextState.z;
           const shadowScale = Math.max(0.45, 1 - nextState.z / 160);
 
-          // Ground shadow pinned at ground Y, shrinking smoothly with jump height
-          ctx.save();
-          const baseAlpha = curConfig.background === 'studio' || curDark ? 0.45 : 0.14;
-          const shadowAlpha = Math.max(0.05, baseAlpha * shadowScale);
-          ctx.fillStyle =
-            curConfig.background === 'studio' || curDark
-              ? `rgba(2, 6, 23, ${shadowAlpha.toFixed(3)})`
-              : `rgba(15, 23, 42, ${shadowAlpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.ellipse(
-            nextState.x,
-            nextState.y + drawH * 0.42,
-            Math.max(8, drawW * 0.24 * shadowScale),
-            Math.max(4, drawH * 0.08 * shadowScale),
-            0,
-            0,
-            Math.PI * 2
-          );
-          ctx.fill();
-          ctx.restore();
+          // Foot line: relative height of the feet inside the sprite (0 top .. 1 bottom).
+          // Legacy snapshots default to 0.92, matching the old fixed shadow offset (y + 0.42 * drawH).
+          const footLineY = Math.min(1.05, Math.max(-0.05, curConfig.footLineY ?? 0.92));
+          const footGroundY = nextState.y + (footLineY - 0.5) * drawH;
+
+          // Ground shadow pinned at the foot line, shrinking smoothly with jump height
+          if (curConfig.showFootShadow ?? true) {
+            ctx.save();
+            const baseAlpha = curConfig.background === 'studio' || curDark ? 0.45 : 0.14;
+            const shadowAlpha = Math.max(0.05, baseAlpha * shadowScale);
+            ctx.fillStyle =
+              curConfig.background === 'studio' || curDark
+                ? `rgba(2, 6, 23, ${shadowAlpha.toFixed(3)})`
+                : `rgba(15, 23, 42, ${shadowAlpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(
+              nextState.x,
+              footGroundY,
+              Math.max(8, drawW * 0.24 * shadowScale),
+              Math.max(4, drawH * 0.08 * shadowScale),
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+            ctx.restore();
+          }
 
           // Draw sprite lifted vertically by jump height z
           ctx.save();
@@ -478,6 +491,33 @@ export const StageCanvas: React.FC<StageCanvasProps> = ({
             ctx.moveTo(cx, cy - 8);
             ctx.lineTo(cx, cy + 8);
             ctx.stroke();
+            ctx.restore();
+          }
+
+          // Foot line guide: shown briefly while the foot line slider is being adjusted
+          if (curFootHighlight) {
+            const halfW = Math.max(drawW * 0.65, 28);
+            const lx = Math.round(nextState.x);
+            const ly = Math.round(footGroundY) + 0.5;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(14, 165, 233, 0.95)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(lx - halfW + 0.5, ly);
+            ctx.lineTo(lx + halfW + 0.5, ly);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(lx - halfW + 0.5, ly - 3.5);
+            ctx.lineTo(lx - halfW + 0.5, ly + 3.5);
+            ctx.moveTo(lx + halfW + 0.5, ly - 3.5);
+            ctx.lineTo(lx + halfW + 0.5, ly + 3.5);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.95)';
+            ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`脚底线 ${Math.round(footLineY * 100)}%`, lx + halfW - 3, ly - 5);
             ctx.restore();
           }
         }

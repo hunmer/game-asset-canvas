@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GridSetupModal } from './components/GridSetupModal';
 import { ImportModal } from './components/ImportModal';
 import { InspectorPanel } from './components/InspectorPanel';
+import { planRowChunkActions } from './components/RowsPerActionDialog';
 import { SequenceStrip } from './components/SequenceStrip';
 import { SpriteGridEditor } from './components/SpriteGridEditor';
 import { StageCanvas, type StageHudSnapshot } from './components/StageCanvas';
@@ -41,6 +43,8 @@ const DEFAULT_STAGE_CONFIG: StageConfig = {
   autoFlipX: true,
   showGridOverlay: false,
   showOrigin: false,
+  showFootShadow: true,
+  footLineY: 0.92,
 };
 
 const DEFAULT_PRESETS: StagePreset[] = [
@@ -117,6 +121,12 @@ export default function App() {
   const [manualPreviewFrame, setManualPreviewFrame] = useState<number | null>(null);
   const [capturingActionId, setCapturingActionId] = useState<string | null>(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  // 宿主注入图片但未携带网格时的行列选择弹窗（非 null 即打开）
+  const [gridSetupSheet, setGridSetupSheet] = useState<{ key: string; name: string } | null>(null);
+  // 顶栏「网格」按钮手动打开的行列调节弹窗（与首开引导共用 GridSetupModal）
+  const [manualGridOpen, setManualGridOpen] = useState(false);
+  // 用户跳过后不再对同一张图重复弹（切到其它无网格图仍会弹）
+  const gridSetupSkippedKeysRef = useRef<Set<string>>(new Set());
   const [triggerActionRequest, setTriggerActionRequest] = useState<{
     actionId: string;
     nonce: number;
@@ -339,6 +349,16 @@ export default function App() {
         });
       }
     }
+    // 首次载入图片但未设置网格（非图集帧模式）→ 弹出行列选择；
+    // 带网格（草稿/竖长表默认/预设）则收起弹窗
+    if (sheetInfo?.dataUrl && !sheetInfo.atlasFrames && !state?.grid) {
+      const key = sheetInfo.url ?? `${sheetInfo.fileName ?? ''}|${sheetInfo.dataUrl.length}`;
+      if (!gridSetupSkippedKeysRef.current.has(key)) {
+        setGridSetupSheet({ key, name: sheetInfo.fileName || 'sprite-sheet.png' });
+      }
+    } else {
+      setGridSetupSheet(null);
+    }
   }, [customBackground]);
 
   const bridgeSnapshot = useMemo(
@@ -350,6 +370,17 @@ export default function App() {
     snapshot: bridgeSnapshot,
     onLoadMedia: handleHostLoadMedia,
   });
+
+  // 调整「脚底水平线」时在舞台上短暂高亮参考线（跳过首次挂载）
+  const [footLineHighlight, setFootLineHighlight] = useState(false);
+  const footLineYPrevRef = useRef<number | undefined>(config.footLineY);
+  useEffect(() => {
+    if (footLineYPrevRef.current === config.footLineY) return;
+    footLineYPrevRef.current = config.footLineY;
+    setFootLineHighlight(true);
+    const t = window.setTimeout(() => setFootLineHighlight(false), 1400);
+    return () => window.clearTimeout(t);
+  }, [config.footLineY]);
 
   const handleAddAction = useCallback(() => {
     const usedKeys = new Set(
@@ -378,6 +409,44 @@ export default function App() {
     setEditingActionId(null);
     setCapturingActionId(null);
   }, []);
+
+  /** 根据网格行批量添加动作：每 rowsPerAction 行合并为一个动作 */
+  const handleAddActionsByRows = useCallback(
+    (rowsPerAction: number) => {
+      if (sheet.atlasFrames) return;
+      const plans = planRowChunkActions(grid, rowsPerAction, totalFrames);
+      if (plans.length === 0) return;
+      const usedKeys = new Set(
+        actions.filter((a) => a.binding === 'skill' && a.hotkey).map((a) => a.hotkey!)
+      );
+      const keyPool = ['j', 'k', 'l', 'u', 'i', 'o', 'q', 'e', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'z', 'c', 'v'];
+      // 编号接在已有「动作 N」之后，避免重名
+      const startNo =
+        actions.reduce((acc, a) => {
+          const m = /^动作 (\d+)$/.exec(a.name);
+          return m ? Math.max(acc, Number(m[1])) : acc;
+        }, 0) + 1;
+      const base = Date.now();
+      const newActions: SpriteAction[] = plans.map((chunk, i) => {
+        const nextKey = keyPool.find((k) => !usedKeys.has(k));
+        if (nextKey) usedKeys.add(nextKey);
+        return {
+          id: `act_${base}_${i}`,
+          name: `动作 ${startNo + i}`,
+          binding: 'skill' as const,
+          hotkey: nextKey,
+          startFrame: chunk.startFrame,
+          endFrame: chunk.endFrame,
+          fps: config.fps,
+          loop: false,
+          flipX: false,
+        };
+      });
+      setActions((prev) => [...prev, ...newActions]);
+      setSelectedActionId(newActions[newActions.length - 1].id);
+    },
+    [actions, config.fps, grid, sheet.atlasFrames, totalFrames]
+  );
 
   const handleUpdateAction = useCallback((id: string, patch: Partial<SpriteAction>) => {
     setActions((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a)));
@@ -428,6 +497,32 @@ export default function App() {
     setSheet((prev) =>
       prev.atlasFrames ? { ...prev, atlasFrames: undefined, sourceFormat: 'image' } : prev
     );
+  }, []);
+
+  // 网格选择弹窗：应用行列 / 跳过（跳过后同一张图不再弹）
+  const handleApplyGridSetup = useCallback(
+    (nextGrid: GridConfig) => {
+      handleGridChange(nextGrid);
+      setGridSetupSheet(null);
+    },
+    [handleGridChange]
+  );
+  const handleSkipGridSetup = useCallback(() => {
+    setGridSetupSheet((prev) => {
+      if (prev) gridSetupSkippedKeysRef.current.add(prev.key);
+      return null;
+    });
+  }, []);
+  // 顶栏手动打开：首开引导未在弹时才允许（首开弹窗打开期间按钮不可达），应用=改网格，跳过=仅关闭（不记 skipped）
+  const handleApplyGridSetupManually = useCallback(
+    (nextGrid: GridConfig) => {
+      handleGridChange(nextGrid);
+      setManualGridOpen(false);
+    },
+    [handleGridChange]
+  );
+  const handleSkipGridSetupManually = useCallback(() => {
+    setManualGridOpen(false);
   }, []);
 
   const handleTriggerAction = useCallback((id: string) => {
@@ -579,6 +674,10 @@ export default function App() {
         onToggleTheme={() => setIsDark((d) => !d)}
         onUploadImage={(file) => loadImageFile(file, false)}
         onOpenImportModal={() => setImportModalOpen(true)}
+        onOpenGridSetup={() => {
+          if (sheet.src && !sheet.atlasFrames) setManualGridOpen(true);
+        }}
+        gridAdjustable={Boolean(sheet.src) && !sheet.atlasFrames}
       />
 
       <main className="flex-1 flex min-h-0">
@@ -609,6 +708,7 @@ export default function App() {
               isCapturingKey={capturingActionId !== null}
               manualPreviewFrame={manualPreviewFrame}
               blankFrames={blankFrames}
+              footLineHighlight={footLineHighlight}
               triggerActionRequest={triggerActionRequest}
               onClearManualPreview={() => setManualPreviewFrame(null)}
               onUpdateConfig={handleUpdateConfig}
@@ -647,6 +747,8 @@ export default function App() {
           editingActionId={editingActionId}
           playingActionId={hud.actionId}
           totalFrames={totalFrames}
+          gridRows={sheet.atlasFrames ? null : grid.rows}
+          gridCols={grid.cols}
           config={config}
           customBackground={customBackground}
           presets={presets}
@@ -655,6 +757,7 @@ export default function App() {
           onSelectAction={setSelectedActionId}
           onToggleEditAction={handleToggleEditAction}
           onAddAction={handleAddAction}
+          onAddActionsByRows={handleAddActionsByRows}
           onClearAllActions={handleClearAllActions}
           onUpdateAction={handleUpdateAction}
           onDeleteAction={handleDeleteAction}
@@ -677,6 +780,17 @@ export default function App() {
         onClose={() => setImportModalOpen(false)}
         onApplyPack={handleApplyPack}
         onResetDefault={handleResetDefault}
+      />
+
+      <GridSetupModal
+        open={gridSetupSheet !== null || manualGridOpen}
+        sheetName={gridSetupSheet?.name ?? sheet.name}
+        initialGrid={gridSetupSheet !== null ? undefined : grid}
+        sheetSrc={sheet.src}
+        sheetWidth={sheet.width}
+        sheetHeight={sheet.height}
+        onApply={gridSetupSheet !== null ? handleApplyGridSetup : handleApplyGridSetupManually}
+        onSkip={gridSetupSheet !== null ? handleSkipGridSetup : handleSkipGridSetupManually}
       />
     </div>
   );
