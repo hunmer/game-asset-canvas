@@ -6843,6 +6843,20 @@ version 0.6.9
     var m = getMeta().filter(function (x) { return x.value === state.animId; })[0];
     return (m ? m.label : state.animId) + " · " + tDir(state.dir) + (state.rotation ? " " + state.rotation + "°" : "");
   }
+  // ---------- 视图角度文件名段：非默认视角导出时把旋转角/相机高度写进精灵图文件名 ----------
+  // rot = 绝对朝向角（基准方向角 + 旋转偏移，与自由旋转滑杆、批量缩略图标题显示一致）；
+  // cam = 相机高度滑杆值（1 位小数）。两者为 0（默认视角）时整段省略，标准视角导出保持既有文件名不变。
+  function facingAngle(rotation, baseDir) {
+    return Math.round(normalizeRotation(directionAngle(baseDir) + (Number(rotation) || 0))) % 360;
+  }
+  function camAngleTag(cameraHeight) {
+    var cam = Math.round((Number(cameraHeight) || 0) * 10) / 10;
+    return cam ? ".cam" + cam : "";
+  }
+  function viewAngleTag(rotation, cameraHeight, baseDir) {
+    var facing = facingAngle(rotation, baseDir);
+    return (facing ? ".rot" + facing : "") + camAngleTag(cameraHeight);
+  }
   // ---------- 批量导出循环的续接钩子：单个导出完成（含异步收尾）后调用 notifyExportDone ----------
   var exportDoneCb = null;
   function notifyExportDone() {
@@ -7041,6 +7055,9 @@ version 0.6.9
     var ctx = sheet.getContext("2d");
     var meta = {
       animation: state.animId, direction: state.dir,
+      facingDegrees: facingAngle(state.rotation, state.dir), // 与文件名 rot 一致的绝对朝向角
+      rotationDegrees: state.rotation || 0,                  // 相对基准方向的旋转偏移（与 URL rot= 同义）
+      cameraHeightDegrees: state.cameraHeight,               // 与文件名 cam 一致的相机高度角
       frames: frames.length, fps: 8,
       columns: cols, rows: rows,
       frameWidth: W, frameHeight: H,
@@ -7059,7 +7076,7 @@ version 0.6.9
       }
       setProgress(T().exporting + " " + i + " / " + frames.length);
       if (i < frames.length) { setTimeout(step, 0); return; }
-      var prefix = state.animId + "." + state.dir;
+      var prefix = state.animId + "." + state.dir + viewAngleTag(state.rotation, state.cameraHeight, state.dir);
       var pngUrl = sheet.toDataURL("image/png");
       var jsonUrl = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
       if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
@@ -7112,13 +7129,14 @@ version 0.6.9
         state.anim = getAnim(state.animId, dir);
         state.dir = dir;
         state.frame = Math.min(saved.frame, state.anim.f.length - 1);
+        state.rotation = 0; // 逐方向渲染前重置旋转，避免上一方向的自由旋转泄漏进后续方向格
         renderFrame();
         var slot = count === 8 && i >= 4 ? i + 1 : i;
         var x = (slot % columns) * cell, y = Math.floor(slot / columns) * cell;
         ctx.drawImage(renderer.domElement, x, y);
         meta.framesList.push({ direction: dir, frame: state.frame + 1, x: x, y: y, w: cell, h: cell });
       });
-      var prefix = state.animId + "." + count + "-directions.frame_" + (saved.frame + 1);
+      var prefix = state.animId + "." + count + "-directions" + camAngleTag(state.cameraHeight) + ".frame_" + (saved.frame + 1);
       var png = sheet.toDataURL("image/png");
       var json = "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2))));
       if (batchCollect) { // 批量：并入收集器（png+json），末尾统一交付
@@ -7213,6 +7231,7 @@ version 0.6.9
     var meta = {
       animation: state.animId, model: state.model || "mannequin",
       pack: pack, layout: "one-direction-per-row",
+      cameraHeightDegrees: state.cameraHeight, // 与文件名 cam 一致的相机高度角
       directions: dirs, fps: 8,
       frameWidth: cell, frameHeight: cell,
       columns: maxFrames, rows: count, frames: total,
@@ -7238,13 +7257,13 @@ version 0.6.9
       setProgress(T().exporting + " " + done + " / " + total);
       if (di < dirs.length) { setTimeout(step, 0); return; }
       // 渲染完成：组装产物（png + 坐标 JSON）并交付
-      var prefix = state.animId + "." + count + "dir";
+      var prefix = state.animId + "." + count + "dir" + camAngleTag(state.cameraHeight);
       var files = [];
       if (merged) {
         files.push({ name: prefix + ".spritesheet.png", dataUrl: merged.toDataURL("image/png"), mime: "image/png" });
       } else {
         for (var r = 0; r < anims.length; r++) {
-          files.push({ name: state.animId + "." + dirs[r] + ".spritesheet.png", dataUrl: rowCtxs[r].canvas.toDataURL("image/png"), mime: "image/png" });
+          files.push({ name: state.animId + "." + dirs[r] + camAngleTag(state.cameraHeight) + ".spritesheet.png", dataUrl: rowCtxs[r].canvas.toDataURL("image/png"), mime: "image/png" });
         }
       }
       files.push({ name: prefix + ".spritesheet.json", dataUrl: "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2)))), mime: "application/json" });
