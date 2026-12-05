@@ -344,6 +344,137 @@
     }
   }
 
+  // 全帧方向精灵图：所有方向 × 全部帧，一个方向一行。pack "zip"=每方向一张独立 PNG（1×N 行图）打包 zip；
+  // "merged"=所有方向合并单张 PNG（行=方向，列=帧）。帧多时格子自适应缩小，保证最长边 ≤ 8192px。
+  function exportDirectionSpriteSheet(count, pack, mode) {
+    if (exporting || !state.anim) return;
+    var dirs = count === 4 ? ["south", "east", "north", "west"] :
+      ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
+    var missing = dirs.filter(function (dir) { return !getAnim(state.animId, dir); });
+    if (missing.length) { alert(T().missingDirections + missing.map(tDir).join(", ")); return; }
+    var anims = dirs.map(function (dir) { return getAnim(state.animId, dir); });
+    var maxFrames = 1, total = 0;
+    anims.forEach(function (a) { maxFrames = Math.max(maxFrames, a.f.length); total += a.f.length; });
+    var cell = Math.max(64, Math.min(512, Math.floor(8192 / maxFrames)));
+    cell -= cell % 2;
+    var saved = { anim: state.anim, dir: state.dir, frame: state.frame, rotation: state.rotation };
+    var savedCamera = camera.clone();
+    var size = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio();
+    var was = pauseForExport();
+    exporting = true;
+    var merged = null, mctx = null, rowCtxs = null;
+    try {
+      state.rotation = 0; // 精灵图取标准朝向，附加旋转导出后恢复
+      // 所有方向所有帧共用取景范围，避免角色大小跳变。
+      var allFrames = [];
+      anims.forEach(function (a) { allFrames = allFrames.concat(a.f); });
+      frameCamera({ t: saved.anim.t, f: allFrames }, 1);
+      renderer.setPixelRatio(1);
+      renderer.setSize(cell, cell, false);
+      if (pack === "merged") {
+        merged = document.createElement("canvas");
+        merged.width = maxFrames * cell; merged.height = count * cell;
+        mctx = merged.getContext("2d");
+        if (!mctx) throw new Error("Canvas 2D unavailable");
+      } else {
+        rowCtxs = anims.map(function (a) {
+          var c = document.createElement("canvas");
+          c.width = a.f.length * cell; c.height = cell;
+          var cx = c.getContext("2d");
+          if (!cx) throw new Error("Canvas 2D unavailable");
+          return cx;
+        });
+      }
+    } catch (e) { // 初始化失败：恢复状态并结束（batchCollect 场景下也必须回调，避免批量循环卡住）
+      console.error("[PixellabSpriteExport]", e);
+      alert(T().exportError + e.message);
+      state.anim = saved.anim; state.dir = saved.dir; state.frame = saved.frame; state.rotation = saved.rotation;
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(size.x, size.y, false);
+      camera.copy(savedCamera);
+      exporting = false;
+      renderFrame();
+      if (!batchActive) {
+        hideProgress();
+        modalEl().classList.remove("show");
+        resumeAfterExport(was);
+      }
+      notifyExportDone();
+      return;
+    }
+    var meta = {
+      animation: state.animId, model: state.model || "mannequin",
+      pack: pack, layout: "one-direction-per-row",
+      directions: dirs, fps: 8,
+      frameWidth: cell, frameHeight: cell,
+      columns: maxFrames, rows: count, frames: total,
+      perDirection: []
+    };
+    anims.forEach(function (a, i) {
+      meta.perDirection.push({ direction: dirs[i], row: i, frames: a.f.length, frameList: [] });
+    });
+    var di = 0, fi = 0, done = 0;
+    showProgress(T().exporting + " 0 / " + total);
+    (function step() {
+      var budget = 2; // 每批渲染 2 帧，保持进度条刷新与页面响应
+      while (budget-- > 0 && di < dirs.length) {
+        var anim = anims[di];
+        state.anim = anim; state.dir = dirs[di]; state.frame = fi;
+        renderFrame();
+        if (merged) mctx.drawImage(renderer.domElement, fi * cell, di * cell);
+        else rowCtxs[di].drawImage(renderer.domElement, fi * cell, 0);
+        meta.perDirection[di].frameList.push({ frame: fi + 1, x: fi * cell, y: merged ? di * cell : 0, w: cell, h: cell });
+        fi++; done++;
+        if (fi >= anim.f.length) { di++; fi = 0; }
+      }
+      setProgress(T().exporting + " " + done + " / " + total);
+      if (di < dirs.length) { setTimeout(step, 0); return; }
+      // 渲染完成：组装产物（png + 坐标 JSON）并交付
+      var prefix = state.animId + "." + count + "dir";
+      var files = [];
+      if (merged) {
+        files.push({ name: prefix + ".spritesheet.png", dataUrl: merged.toDataURL("image/png"), mime: "image/png" });
+      } else {
+        for (var r = 0; r < anims.length; r++) {
+          files.push({ name: state.animId + "." + dirs[r] + ".spritesheet.png", dataUrl: rowCtxs[r].canvas.toDataURL("image/png"), mime: "image/png" });
+        }
+      }
+      files.push({ name: prefix + ".spritesheet.json", dataUrl: "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(meta, null, 2)))), mime: "application/json" });
+      if (batchCollect) { // 批量：并入收集器，末尾统一交付
+        for (var j = 0; j < files.length; j++) batchCollect.files.push(files[j]);
+      } else if (mode === "import") {
+        // 复用 kind "sheet"：画布端取全部 png 建图片产出，json 留作网格信息展示
+        postExport("sheet", files, { grid: { columns: maxFrames, rows: count, frameWidth: cell, frameHeight: cell, frames: total, directions: count, pack: pack } });
+      } else if (pack === "zip") {
+        try {
+          if (!window.fflate || !window.fflate.zipSync) throw new Error("fflate unavailable");
+          var zip = {};
+          for (var z = 0; z < files.length; z++) zip[files[z].name] = dataUrlToU8(files[z].dataUrl);
+          downloadBlob(new Blob([window.fflate.zipSync(zip)], { type: "application/zip" }), prefix + ".spritesheet.zip");
+        } catch (e) {
+          console.error("[PixellabSpriteZip]", e);
+          alert(T().exportError + e.message);
+        }
+      } else {
+        downloadDataUrl(files[0].dataUrl, files[0].name);
+        setTimeout(function () { downloadDataUrl(files[1].dataUrl, files[1].name); }, 200);
+      }
+      // 收尾：恢复导出前状态（异步渲染循环无法用 try/finally，等价逻辑放在完成回调）
+      exporting = false;
+      state.anim = saved.anim; state.dir = saved.dir; state.frame = saved.frame; state.rotation = saved.rotation;
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(size.x, size.y, false);
+      camera.copy(savedCamera);
+      renderFrame();
+      if (!batchActive) {
+        hideProgress();
+        modalEl().classList.remove("show");
+        resumeAfterExport(was);
+      }
+      notifyExportDone();
+    })();
+  }
+
   // ---------- 批量导出（header 左侧缩略图队列：+ 添加当前动作，hover 右上角×删除，>1 时显示「导出全部」）----------
   var batchList = [];
   var activeBatchItem = null; // 通过队列缩略图选中后，参数修改只写入这个条目
@@ -695,6 +826,8 @@
     document.getElementById("opt-sheet-dsc").textContent = dialogBatch ? t.sheetDscB : t.sheetDsc;
     document.getElementById("opt-four-dsc").textContent = dialogBatch ? t.fourDscB : t.fourDsc;
     document.getElementById("opt-eight-dsc").textContent = dialogBatch ? t.eightDscB : t.eightDsc;
+    document.getElementById("opt-sprite-four-dsc").textContent = dialogBatch ? t.spriteFourDscB : t.spriteFourDsc;
+    document.getElementById("opt-sprite-eight-dsc").textContent = dialogBatch ? t.spriteEightDscB : t.spriteEightDsc;
   }
   function openBatchExport() {
     if (exporting || batchActive || !batchList.length) return;
@@ -704,13 +837,13 @@
     hideProgress();
     modalEl().classList.add("show");
   }
-  function runBatch(kind, mode, items, loops) {
+  function runBatch(kind, mode, items, loops, pack) {
     if (exporting || batchActive || !(items || batchList).length) return;
     var was = pauseForExport();
     // 方向图需要全方向数据：先过滤缺失项（批量中逐个 alert 太吵，汇总一次）
     var needDirs = null;
-    if (kind === "four") needDirs = ["south", "east", "north", "west"];
-    else if (kind === "eight") needDirs = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
+    if (kind === "four" || kind === "sprite4") needDirs = ["south", "east", "north", "west"];
+    else if (kind === "eight" || kind === "sprite8") needDirs = ["north-west", "north", "north-east", "west", "east", "south-west", "south", "south-east"];
     var list = (items || batchList).slice(), skipped = [];
     if (needDirs) {
       list = list.filter(function (it) {
@@ -777,6 +910,8 @@
       else if (kind === "frames") exportFrames(mode);
       else if (kind === "sheet") exportSpriteSheet(mode);
       else if (kind === "four") exportDirectionSheet(4, mode);
+      else if (kind === "sprite4") exportDirectionSpriteSheet(4, pack || "merged", mode);
+      else if (kind === "sprite8") exportDirectionSpriteSheet(8, pack || "merged", mode);
       else exportDirectionSheet(8, mode);
     })();
   }
@@ -951,18 +1086,18 @@
       // 动作表导出前先弹循环设置（选遍数 + 预览总秒数），确认后才开始录制
       openLoopDialog({ table: true, items: items, onConfirm: function (loops) { runBatch("video", "action-table", items, loops); } });
     });
-    ["video", "frames", "sheet", "four", "eight"].forEach(function (k) {
+    ["video", "frames", "sheet", "four", "eight", "sprite-four", "sprite-eight"].forEach(function (k) {
       var imBtn = document.getElementById("opt-" + k + "-im");
       if (imBtn && !embedded) imBtn.style.display = "none";
     });
     // 整行点击 = 下载（保留原交互）；行内按钮各自处理。对话框处于批量模式时操作作用于整个队列
-    function doExport(k, mode, count) {
+    function doExport(k, mode, count, pack) {
       if (dialogBatch) {
         if (k === "video") { // 批量视频：先选循环遍数（含秒数预览），确认后执行
           openLoopDialog({ items: batchList, onConfirm: function (loops) { runBatch("video", mode, null, loops); } });
           return;
         }
-        runBatch(k, mode);
+        runBatch(k, mode, null, null, pack);
         return;
       }
       if (k === "video") { // 单动作视频：先选循环遍数（含秒数预览），确认后执行
@@ -971,6 +1106,7 @@
       }
       if (k === "frames") exportFrames(mode);
       else if (k === "sheet") exportSpriteSheet(mode);
+      else if (k === "sprite4" || k === "sprite8") exportDirectionSpriteSheet(count, pack, mode);
       else exportDirectionSheet(count, mode);
     }
     document.getElementById("opt-video").addEventListener("click", function () { doExport("video", "download", 0); });
@@ -978,12 +1114,25 @@
     document.getElementById("opt-sheet").addEventListener("click", function () { doExport("sheet", "download", 0); });
     document.getElementById("opt-four").addEventListener("click", function () { doExport("four", "download", 4); });
     document.getElementById("opt-eight").addEventListener("click", function () { doExport("eight", "download", 8); });
+    // 全帧方向精灵图：整行点击 = 合并单张 PNG 导出
+    document.getElementById("opt-sprite-four").addEventListener("click", function () { doExport("sprite4", "download", 4, "merged"); });
+    document.getElementById("opt-sprite-eight").addEventListener("click", function () { doExport("sprite8", "download", 8, "merged"); });
     [["video", 0], ["frames", 0], ["sheet", 0], ["four", 4], ["eight", 8]].forEach(function (pair) {
       var k = pair[0], count = pair[1];
       var dl = document.getElementById("opt-" + k + "-dl");
       var im = document.getElementById("opt-" + k + "-im");
       if (dl) dl.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "download", count); });
       if (im) im.addEventListener("click", function (e) { e.stopPropagation(); doExport(k, "import", count); });
+    });
+    // 全帧方向精灵图行内按钮：ZIP = 每方向一张独立 PNG 打包，PNG = 合并单张，导入 = 合并单张进画布
+    [["sprite-four", 4], ["sprite-eight", 8]].forEach(function (pair) {
+      var sk = pair[0], sn = pair[1];
+      var zipBtn = document.getElementById("opt-" + sk + "-zip");
+      var pngBtn = document.getElementById("opt-" + sk + "-png");
+      var imBtn = document.getElementById("opt-" + sk + "-im");
+      if (zipBtn) zipBtn.addEventListener("click", function (e) { e.stopPropagation(); doExport("sprite" + sn, "download", sn, "zip"); });
+      if (pngBtn) pngBtn.addEventListener("click", function (e) { e.stopPropagation(); doExport("sprite" + sn, "download", sn, "merged"); });
+      if (imBtn) imBtn.addEventListener("click", function (e) { e.stopPropagation(); doExport("sprite" + sn, "import", sn, "merged"); });
     });
   }
 

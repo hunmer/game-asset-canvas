@@ -55,6 +55,12 @@
     if (fourTtl) fourTtl.textContent = T().fourTtl;
     var eightTtl = document.getElementById("opt-eight-ttl");
     if (eightTtl) eightTtl.textContent = T().eightTtl;
+    var spSpriteTitle = document.getElementById("sprite-export-title");
+    if (spSpriteTitle) spSpriteTitle.textContent = T().spriteTitle;
+    var spriteFourTtl = document.getElementById("opt-sprite-four-ttl");
+    if (spriteFourTtl) spriteFourTtl.textContent = T().spriteFourTtl;
+    var spriteEightTtl = document.getElementById("opt-sprite-eight-ttl");
+    if (spriteEightTtl) spriteEightTtl.textContent = T().spriteEightTtl;
     buildJointPanel();
     updateStoreLang(); // BVH 商店文案+已导入 meta 语言重写（须在 buildList 之前，重写后列表立即用新语言）
     buildTabs(); buildDirs(); buildList();
