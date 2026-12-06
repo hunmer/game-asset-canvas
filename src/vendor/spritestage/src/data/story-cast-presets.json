@@ -1,0 +1,238 @@
+{
+  "grid": {
+    "cols": 6,
+    "rows": 22
+  },
+  "actions": [
+    {
+      "id": "story_cast_idle",
+      "name": "待机",
+      "binding": "idle",
+      "startFrame": 60,
+      "endFrame": 65,
+      "fps": 8,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_down",
+      "name": "跑·向下",
+      "binding": "move_down",
+      "startFrame": 42,
+      "endFrame": 47,
+      "fps": 8,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_left",
+      "name": "跑·向左",
+      "binding": "move_left",
+      "startFrame": 48,
+      "endFrame": 53,
+      "fps": 8,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_right",
+      "name": "跑·向右",
+      "binding": "move_right",
+      "startFrame": 48,
+      "endFrame": 53,
+      "fps": 8,
+      "loop": true,
+      "flipX": true
+    },
+    {
+      "id": "story_cast_run_up",
+      "name": "跑·向上",
+      "binding": "move_up",
+      "startFrame": 54,
+      "endFrame": 59,
+      "fps": 8,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_down_right",
+      "name": "跑·向右下",
+      "binding": "move_down_right",
+      "startFrame": 82,
+      "endFrame": 89,
+      "fps": 10,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_down_left",
+      "name": "跑·向左下",
+      "binding": "move_down_left",
+      "startFrame": 82,
+      "endFrame": 89,
+      "fps": 10,
+      "loop": true,
+      "flipX": true
+    },
+    {
+      "id": "story_cast_run_up_right",
+      "name": "跑·向右上",
+      "binding": "move_up_right",
+      "startFrame": 107,
+      "endFrame": 114,
+      "fps": 10,
+      "loop": true,
+      "flipX": false
+    },
+    {
+      "id": "story_cast_run_up_left",
+      "name": "跑·向左上",
+      "binding": "move_up_left",
+      "startFrame": 107,
+      "endFrame": 114,
+      "fps": 10,
+      "loop": true,
+      "flipX": true
+    },
+    {
+      "id": "story_cast_preview_00",
+      "name": "动作 1",
+      "binding": "skill",
+      "startFrame": 0,
+      "endFrame": 5,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "j"
+    },
+    {
+      "id": "story_cast_preview_01",
+      "name": "动作 2",
+      "binding": "skill",
+      "startFrame": 6,
+      "endFrame": 11,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "k"
+    },
+    {
+      "id": "story_cast_preview_02",
+      "name": "动作 3",
+      "binding": "skill",
+      "startFrame": 12,
+      "endFrame": 17,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "l"
+    },
+    {
+      "id": "story_cast_preview_03",
+      "name": "动作 4",
+      "binding": "skill",
+      "startFrame": 18,
+      "endFrame": 23,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "u"
+    },
+    {
+      "id": "story_cast_preview_04",
+      "name": "动作 5",
+      "binding": "skill",
+      "startFrame": 24,
+      "endFrame": 26,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "i"
+    },
+    {
+      "id": "story_cast_preview_05",
+      "name": "动作 6",
+      "binding": "skill",
+      "startFrame": 30,
+      "endFrame": 35,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "o"
+    },
+    {
+      "id": "story_cast_preview_06",
+      "name": "动作 7",
+      "binding": "skill",
+      "startFrame": 36,
+      "endFrame": 38,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "p"
+    },
+    {
+      "id": "story_cast_preview_10",
+      "name": "动作 8",
+      "binding": "skill",
+      "startFrame": 60,
+      "endFrame": 65,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "n"
+    },
+    {
+      "id": "story_cast_preview_11",
+      "name": "动作 9",
+      "binding": "skill",
+      "startFrame": 66,
+      "endFrame": 71,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "q"
+    },
+    {
+      "id": "story_cast_preview_12",
+      "name": "动作 10",
+      "binding": "skill",
+      "startFrame": 72,
+      "endFrame": 77,
+      "fps": 8,
+      "loop": false,
+      "flipX": false,
+      "hotkey": "e"
+    }
+  ],
+  "config": {
+    "fps": 10,
+    "moveSpeed": 220,
+    "scale": 2.5,
+    "background": "grid",
+    "backgroundFit": "cover",
+    "pixelated": true,
+    "autoFlipX": true,
+    "showGridOverlay": false,
+    "showOrigin": false,
+    "showFootShadow": true,
+    "footLineY": 1
+  },
+  "characters": [
+    {
+      "id": "story_cast_hero",
+      "name": "主角",
+      "updatedAt": 100
+    },
+    {
+      "id": "story_cast_best_friend",
+      "name": "主角挚友",
+      "updatedAt": 101
+    },
+    {
+      "id": "story_cast_elf_companion",
+      "name": "精灵同伴",
+      "updatedAt": 102
+    }
+  ]
+}
