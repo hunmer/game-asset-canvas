@@ -11,14 +11,14 @@ import UploadSection from './UploadSection';
  * 角色舞台节点：iframe 加载本地 SpriteStage 构建产物（vendor/spritestage），
  * 用 WASD / 技能热键在舞台上实测精灵图序列帧动作（网格切分、Godot/Unity/图集导入）。
  *
- * 输入（可选，作为精灵表载入测试台；多张时载入第一张，可在对话框顶部切换）：
+ * 输入（可选，作为精灵表载入测试台；优先恢复上次编辑的输入，否则载入第一张，可在对话框顶部切换）：
  * 1. FileUpload 用户上传的图（data.uploadedImages: string[]，持久化）
  * 2. 上游连线推入的图（data.images: string[]，由 computeInputImages 派生）
  *
  * 产出：对话框「导出舞台截图」经 postMessage 回传 dataUrl → uploadFile 落地 →
  *      写 data.output.images，下游可用。
  *
- * 草稿：iframe 防抖推送编辑状态，关闭对话框时回写 data.editorState
+ * 草稿：iframe 推送编辑状态，应用网格或关闭对话框时回写 data.editorState
  *      （网格/动作/舞台配置/精灵表身份/背景图），重开时恢复。
  */
 export default function CharacterStageNode({ id, data, selected }) {
@@ -121,7 +121,7 @@ export default function CharacterStageNode({ id, data, selected }) {
 
       <div className="text-[11px] text-muted-foreground">
         {allInputs.length
-          ? `精灵表输入：${allInputs.length} 张（载入第一张）`
+          ? `精灵表输入：${allInputs.length} 张`
           : '无输入（可用免费合集预设或编辑器内导入）'}
       </div>
 

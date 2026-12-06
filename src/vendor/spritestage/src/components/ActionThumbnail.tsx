@@ -13,10 +13,11 @@ interface ActionThumbnailProps {
   grid: GridConfig;
   atlasFrames?: AtlasFrame[];
   pixelated: boolean;
+  size?: number;
 }
 
 export const ActionThumbnail = React.memo(function ActionThumbnail({
-  action, active, totalFrames, defaultFps, blankFrames, imageElement, grid, atlasFrames, pixelated,
+  action, active, totalFrames, defaultFps, blankFrames, imageElement, grid, atlasFrames, pixelated, size = 48,
 }: ActionThumbnailProps) {
   const { startFrame, endFrame, fps, flipX } = action;
   const frames = useMemo(
@@ -52,7 +53,7 @@ export const ActionThumbnail = React.memo(function ActionThumbnail({
         atlasFrames={atlasFrames}
         pixelated={pixelated}
         flipX={flipX}
-        size={48}
+        size={size}
       />
     </span>
   );

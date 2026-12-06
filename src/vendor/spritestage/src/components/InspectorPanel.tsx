@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import type {
   ActionBinding,
+  AtlasFrame,
+  GridConfig,
   BackgroundFit,
   CustomBackgroundSource,
   SpriteAction,
@@ -25,11 +27,18 @@ import type {
 } from '../types/sprite';
 import { normalizeKey } from '../utils/animationEngine';
 import { RowsPerActionDialog } from './RowsPerActionDialog';
+import { ActionThumbnail } from './ActionThumbnail';
+import { getActionRangeColor } from '../utils/actionRangeColor';
 
 interface InspectorPanelProps {
   actions: SpriteAction[];
   selectedActionId: string | null;
   editingActionId: string | null;
+  showOtherActionRanges: boolean;
+  imageElement: HTMLImageElement | null;
+  grid: GridConfig;
+  atlasFrames?: AtlasFrame[];
+  blankFrames: ReadonlySet<number>;
   playingActionId: string | null;
   totalFrames: number;
   /** 当前网格行数；图集帧模式下传 null（按行添加不可用） */
@@ -175,6 +184,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   actions,
   selectedActionId,
   editingActionId,
+  showOtherActionRanges,
+  imageElement,
+  grid,
+  atlasFrames,
+  blankFrames,
   playingActionId,
   totalFrames,
   gridRows,
@@ -204,6 +218,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 }) => {
   const bgInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<'actions' | 'presets'>('actions');
+  const [hoveredActionId, setHoveredActionId] = useState<string | null>(null);
+  const [inlineEditingActionId, setInlineEditingActionId] = useState<string | null>(null);
   const [newPresetName, setNewPresetName] = useState('');
   const [editingPresetId, setEditingPresetId] = useState<string | null>(null);
   const [editingPresetName, setEditingPresetName] = useState('');
@@ -280,7 +296,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('presets')}
+              onClick={() => {
+                setActiveTab('presets');
+                setHoveredActionId(null);
+                setInlineEditingActionId(null);
+              }}
               aria-pressed={activeTab === 'presets'}
               className={`h-7 px-2.5 rounded text-xs font-medium transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 ${
                 activeTab === 'presets'
@@ -334,7 +354,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 />
               </div>
             ) : (
-              actions.map((action) => {
+              actions.map((action, index) => {
                 const isSelected = action.id === selectedActionId;
                 const isEditingOnGrid = action.id === editingActionId;
                 const isLive = action.id === playingActionId;
@@ -348,6 +368,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 return (
                   <div
                     key={action.id}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+                        setHoveredActionId(action.id);
+                      }
+                    }}
+                    onPointerLeave={() => setHoveredActionId(null)}
                     className={`px-3.5 py-2.5 transition-colors ${
                       isSelected || isEditingOnGrid
                         ? 'bg-blue-50/75 dark:bg-blue-950/35'
@@ -361,6 +387,24 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                         onClick={() => onSelectAction(action.id)}
                         className="flex-1 min-w-0 flex items-center gap-2 text-left cursor-pointer"
                       >
+                        <ActionThumbnail
+                          action={action}
+                          active={isEditingOnGrid || hoveredActionId === action.id || (isSelected && inlineEditingActionId === action.id)}
+                          totalFrames={totalFrames}
+                          defaultFps={config.fps}
+                          blankFrames={blankFrames}
+                          imageElement={imageElement}
+                          grid={grid}
+                          atlasFrames={atlasFrames}
+                          pixelated={config.pixelated}
+                        />
+                        {editingActionId && showOtherActionRanges && !isEditingOnGrid && (
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: getActionRangeColor(index) }}
+                          />
+                        )}
                         <span
                           className={`text-xs font-semibold truncate ${
                             isLive || isEditingOnGrid
@@ -422,7 +466,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
                     {/* Inline Editor when selected */}
                     {isSelected && (
-                      <div className="mt-2.5 pt-2.5 border-t border-blue-200/60 dark:border-blue-900/50 space-y-2">
+                      <div
+                        className="mt-2.5 pt-2.5 border-t border-blue-200/60 dark:border-blue-900/50 space-y-2"
+                        onFocus={() => setInlineEditingActionId(action.id)}
+                        onBlur={(event) => {
+                          if (!event.currentTarget.contains(event.relatedTarget)) setInlineEditingActionId(null);
+                        }}
+                      >
                         {/* Name & Binding row */}
                         <div className="grid grid-cols-2 gap-2">
                           <input

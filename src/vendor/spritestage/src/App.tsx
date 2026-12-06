@@ -7,6 +7,10 @@ import { SequenceStrip } from './components/SequenceStrip';
 import { SpriteGridEditor } from './components/SpriteGridEditor';
 import { StageCanvas, type StageHudSnapshot } from './components/StageCanvas';
 import { TopBar } from './components/TopBar';
+import storyCast from './data/story-cast-presets.json';
+import heroSheet from '../../../assets/character-presets/story_cast/hero.png?url';
+import bestFriendSheet from '../../../assets/character-presets/story_cast/best_friend.png?url';
+import elfCompanionSheet from '../../../assets/character-presets/story_cast/elf_companion.png?url';
 import type {
   CustomBackgroundSource,
   GridConfig,
@@ -46,6 +50,19 @@ const DEFAULT_STAGE_CONFIG: StageConfig = {
   showFootShadow: true,
   footLineY: 0.92,
 };
+
+const STORY_CAST_SHEETS: Record<string, { src: string; name: string }> = {
+  story_cast_hero: { src: heroSheet, name: 'hero.png' },
+  story_cast_best_friend: { src: bestFriendSheet, name: 'best_friend.png' },
+  story_cast_elf_companion: { src: elfCompanionSheet, name: 'elf_companion.png' },
+};
+
+const STORY_CAST_PRESETS: StagePreset[] = storyCast.characters.map((character) => ({
+  ...character,
+  grid: storyCast.grid,
+  actions: storyCast.actions as SpriteAction[],
+  config: { ...DEFAULT_STAGE_CONFIG, ...storyCast.config, background: 'grid', backgroundFit: 'cover' },
+}));
 
 const DEFAULT_PRESETS: StagePreset[] = [
   {
@@ -111,10 +128,11 @@ export default function App() {
     hydratedWorkspace.actions[0]?.id ?? null
   );
   const [editingActionId, setEditingActionId] = useState<string | null>(null);
+  const [showOtherActionRanges, setShowOtherActionRanges] = useState(true);
   const [config, setConfig] = useState<StageConfig>(hydratedWorkspace.config);
 
   // Persisted presets
-  const [presets, setPresets] = useState<StagePreset[]>(() => loadPresets(DEFAULT_PRESETS));
+  const [presets, setPresets] = useState<StagePreset[]>(() => loadPresets(DEFAULT_PRESETS, undefined, STORY_CAST_PRESETS));
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
@@ -123,6 +141,7 @@ export default function App() {
   const [importModalOpen, setImportModalOpen] = useState(false);
   // 宿主注入图片但未携带网格时的行列选择弹窗（非 null 即打开）
   const [gridSetupSheet, setGridSetupSheet] = useState<{ key: string; name: string } | null>(null);
+  const [gridSetupPending, setGridSetupPending] = useState(false);
   // 顶栏「网格」按钮手动打开的行列调节弹窗（与首开引导共用 GridSetupModal）
   const [manualGridOpen, setManualGridOpen] = useState(false);
   // 用户跳过后不再对同一张图重复弹（切到其它无网格图仍会弹）
@@ -306,6 +325,7 @@ export default function App() {
 
   const handleResetDefault = useCallback(() => {
     setSheet(initialSheet);
+    setGridSetupPending(false);
     setGrid(DEFAULT_GRID);
     setActions(DEFAULT_ACTIONS);
     setSelectedActionId(DEFAULT_ACTIONS[0]?.id ?? null);
@@ -354,8 +374,11 @@ export default function App() {
       }
     }
     // 首次载入图片但未设置网格（非图集帧模式）→ 弹出行列选择；
-    // 带网格（草稿/竖长表默认/预设）则收起弹窗
-    if (sheetInfo?.dataUrl && !sheetInfo.atlasFrames && !state?.grid) {
+    // 带网格或图集帧则直接恢复。
+    if (!sheetInfo?.dataUrl) return;
+    const needsGrid = !sheetInfo.atlasFrames?.length && !state?.grid;
+    setGridSetupPending(needsGrid);
+    if (needsGrid) {
       const key = sheetInfo.url ?? `${sheetInfo.fileName ?? ''}|${sheetInfo.dataUrl.length}`;
       if (!gridSetupSkippedKeysRef.current.has(key)) {
         setGridSetupSheet({ key, name: sheetInfo.fileName || 'sprite-sheet.png' });
@@ -366,10 +389,10 @@ export default function App() {
   }, [customBackground]);
 
   const bridgeSnapshot = useMemo(
-    () => ({ grid, actions, config, sheet, customBackground }),
-    [grid, actions, config, sheet, customBackground]
+    () => ({ grid, actions, config, sheet, customBackground, gridSetupPending }),
+    [grid, actions, config, sheet, customBackground, gridSetupPending]
   );
-  useHostBridge({
+  const sendSnapshot = useHostBridge({
     defaultSheetSrc: initialSheet.src,
     snapshot: bridgeSnapshot,
     onLoadMedia: handleHostLoadMedia,
@@ -498,18 +521,29 @@ export default function App() {
 
   const handleGridChange = useCallback((nextGrid: GridConfig) => {
     setGrid(nextGrid);
+    setGridSetupPending(false);
     setSheet((prev) =>
       prev.atlasFrames ? { ...prev, atlasFrames: undefined, sourceFormat: 'image' } : prev
     );
   }, []);
 
-  // 网格选择弹窗：应用行列 / 跳过（跳过后同一张图不再弹）
+  const applyGridSetup = useCallback((nextGrid: GridConfig) => {
+    handleGridChange(nextGrid);
+    sendSnapshot({
+      ...bridgeSnapshot,
+      grid: nextGrid,
+      gridSetupPending: false,
+      sheet: sheet.atlasFrames ? { ...sheet, atlasFrames: undefined, sourceFormat: 'image' } : sheet,
+    }, true);
+  }, [bridgeSnapshot, handleGridChange, sendSnapshot, sheet]);
+
+  // 网格选择弹窗：应用行列 / 跳过（跳过后本次打开期间同一张图不再弹）
   const handleApplyGridSetup = useCallback(
     (nextGrid: GridConfig) => {
-      handleGridChange(nextGrid);
+      applyGridSetup(nextGrid);
       setGridSetupSheet(null);
     },
-    [handleGridChange]
+    [applyGridSetup]
   );
   const handleSkipGridSetup = useCallback(() => {
     setGridSetupSheet((prev) => {
@@ -520,10 +554,10 @@ export default function App() {
   // 顶栏手动打开：首开引导未在弹时才允许（首开弹窗打开期间按钮不可达），应用=改网格，跳过=仅关闭（不记 skipped）
   const handleApplyGridSetupManually = useCallback(
     (nextGrid: GridConfig) => {
-      handleGridChange(nextGrid);
+      applyGridSetup(nextGrid);
       setManualGridOpen(false);
     },
-    [handleGridChange]
+    [applyGridSetup]
   );
   const handleSkipGridSetupManually = useCallback(() => {
     setManualGridOpen(false);
@@ -621,9 +655,17 @@ export default function App() {
             ? 'grid'
             : found.config.background,
       }));
-      setSheet((prev) =>
-        prev.atlasFrames ? { ...prev, atlasFrames: undefined, sourceFormat: 'image' } : prev
-      );
+      const presetSheet = STORY_CAST_SHEETS[found.id];
+      if (presetSheet) {
+        const src = new URL(presetSheet.src, window.location.href).href;
+        setSheet({ name: presetSheet.name, src, width: 0, height: 0, sourceFormat: 'image', presetUrl: src });
+        setGridSetupSheet(null);
+      } else {
+        setSheet((prev) =>
+          prev.atlasFrames ? { ...prev, atlasFrames: undefined, sourceFormat: 'image' } : prev
+        );
+      }
+      setGridSetupPending(false);
       setSelectedActionId(found.actions[0]?.id ?? null);
       setEditingActionId(null);
       setActivePresetId(found.id);
@@ -704,6 +746,9 @@ export default function App() {
               sheet={sheet}
               grid={grid}
               action={editingAction}
+              actions={actions}
+              showOtherActionRanges={showOtherActionRanges}
+              onToggleOtherActionRanges={() => setShowOtherActionRanges((show) => !show)}
               pixelated={config.pixelated}
               onGridChange={handleGridChange}
               onRangeChange={(startFrame, endFrame) =>
@@ -746,6 +791,8 @@ export default function App() {
             currentFrame={hud.frameIndex}
             manualPreviewFrame={manualPreviewFrame}
             selectedAction={selectedAction}
+            defaultFps={config.fps}
+            blankFrames={blankFrames}
             onTogglePlay={handleTogglePlay}
             onStepFrame={handleStepFrame}
             onSelectFrame={(idx) => {
@@ -763,6 +810,11 @@ export default function App() {
           actions={actions}
           selectedActionId={selectedActionId}
           editingActionId={editingActionId}
+          showOtherActionRanges={showOtherActionRanges}
+          imageElement={imageElement}
+          grid={grid}
+          atlasFrames={sheet.atlasFrames}
+          blankFrames={blankFrames}
           playingActionId={hud.actionId}
           totalFrames={totalFrames}
           gridRows={sheet.atlasFrames ? null : grid.rows}

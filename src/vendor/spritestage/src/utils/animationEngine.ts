@@ -158,7 +158,7 @@ export function getTotalFrameCount(
  * Normalize an action's [startFrame, endFrame] safely within [0, totalFrames - 1].
  */
 export function getNormalizedRange(
-  action: SpriteAction,
+  action: Pick<SpriteAction, 'startFrame' | 'endFrame'>,
   totalFrames: number
 ): { start: number; end: number; count: number } {
   const maxIdx = Math.max(0, totalFrames - 1);
@@ -176,7 +176,7 @@ export function getNormalizedRange(
  * If every frame in range is blank, falls back to [start] (renders as before).
  */
 export function getPlayableFrames(
-  action: SpriteAction,
+  action: Pick<SpriteAction, 'startFrame' | 'endFrame'>,
   totalFrames: number,
   blankFrames?: ReadonlySet<number>
 ): number[] {

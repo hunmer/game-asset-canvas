@@ -13,13 +13,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/u
  *   - 父→iframe `spritestage:export`：请求舞台截图
  *   - iframe→父 `spritestage:exported`：payload = { images: [{ dataUrl, fileName }] } / { error }
  *       每张 dataUrl 经宿主 uploadFile 转 http URL 后 onSave(urls) 写节点产出
- *   - iframe→父 `spritestage:state`（防抖快照）：payload = { grid, actions, config,
+ *   - iframe→父 `spritestage:state`（应用网格时立即发送）：payload = { grid, actions, config, gridSetupPending, gridApplied,
  *       sheet: { origin, url?, fileName?, dataUrl?, atlasFrames?, sourceFormat? },
  *       background: { present, url?, fileName?, dataUrl? } }
- *       存 ref，关闭对话框时把编辑器内导入的素材上传落地并 onPersistState 快照
+ *       应用网格或关窗时把编辑器内导入的素材上传落地并 onPersistState 快照
  *
  * 素材来源（单表应用，一次载入一张）：
- * 1. 编辑器内导入（origin=editor，关闭时上传落 URL 持久化）
+ * 1. 编辑器内导入（origin=editor，保存草稿时上传并记录 URL）
  * 2. 节点输入：上传图 + 上游连线（多张时载入第一张，可在此切换）
  * 3. 免费合集预设（assets/character-presets/free-character-pack，6 列×13 行）
  * 4. 内置默认骑士表（在应用内「恢复默认」）
@@ -29,7 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@flow-spaces/u
  * @param {string[]} props.inputs 输入精灵表 URL（上传 + 上游连线，已排序去重）
  * @param {object} [props.editorState] 上次保存的编辑草稿（data.editorState）
  * @param {(urls: string[]) => void} props.onSave 舞台截图导出完成回调
- * @param {(snapshot: object) => void} props.onPersistState 关闭时草稿回写回调
+ * @param {(snapshot: object) => void} props.onPersistState 应用网格或关窗时草稿回写回调
  * @param {() => void} props.onClose
  */
 
@@ -118,6 +118,15 @@ function buildPackActions() {
 const PACK_ACTIONS = buildPackActions();
 
 const PACK_GRID = { cols: PACK_COLS, rows: PACK_ROWS };
+const FREE_PRESETS = PACK_FILES.map((file, i) => ({
+  key: `preset:${i}`, file, label: `角色 ${file.slice(0, 3)}`, dir: PACK_DIR,
+}));
+
+function srcAssetUrl(path) {
+  return window.AgentSpaces?.srcFileUrl?.(path) ?? path;
+}
+
+const presetUrl = ({ dir, file }) => srcAssetUrl(`${dir}/${file}`);
 
 const UUID_SUFFIX_RE = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[^./\\]+)?$/i;
 
@@ -159,6 +168,7 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
   const editorBgRef = useRef(null);        // 编辑器内导入的背景（dataUrl 或已落地 url）
   const exportingRef = useRef(false);
   const closingRef = useRef(false);
+  const gridSaveRef = useRef(null);
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
   const onPersistStateRef = useRef(onPersistState);
@@ -201,11 +211,6 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
       return false;
     }
   }, []);
-
-  const packUrlOf = (file) => {
-    const AS = window.AgentSpaces;
-    return AS?.srcFileUrl ? AS.srcFileUrl(`${PACK_DIR}/${file}`) : `${PACK_DIR}/${file}`;
-  };
 
   // 把一张图 URL 转成 dataUrl（fetch 同源 / proxyImageUrl），附带像素尺寸
   const urlToImageDataUrl = useCallback(async (url) => {
@@ -281,40 +286,40 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
         };
         key = 'editor';
         statusName = fileName;
+        const saved = savedSheetState(es.sheet.url, 'editor');
+        if (saved) payload.state = saved;
       } else if (inputList.length) {
-        const url = inputList[0];
-        const fileName = extractReadableFileName(url) || `sprite-stage-input-1.png`;
-        const { dataUrl, width, height } = await urlToImageDataUrl(url);
+        const savedIndex = es.sheet?.origin === 'input' && es.sheet.url
+          ? inputList.findIndex((url) => toAbsoluteUrl(url) === toAbsoluteUrl(es.sheet.url))
+          : -1;
+        const index = Math.max(0, savedIndex);
+        const url = inputList[index];
+        const fileName = extractReadableFileName(url) || `sprite-stage-input-${index + 1}.png`;
+        const { dataUrl } = await urlToImageDataUrl(url);
         payload.sheet = { dataUrl, fileName, url, origin: 'input' };
-        key = 'input:0';
+        key = `input:${index}`;
         statusName = fileName;
         const saved = savedSheetState(url, 'input');
         if (saved) payload.state = { ...saved };
-        else if (height > 0 && width > 0 && height / width >= 1.5) {
-          // 竖长表（≈6×13 剑与魔法包规格）按旧舞台切帧习惯载入 6×13 动作
-          payload.state = { grid: PACK_GRID, actions: PACK_ACTIONS };
-        }
       } else if (es.sheet?.origin === 'preset' && es.sheet.url) {
         const url = es.sheet.url;
         const fileName = es.sheet.fileName || 'preset.png';
-        const { dataUrl } = await urlToImageDataUrl(url);
-        payload.sheet = { dataUrl, fileName, url, origin: 'preset' };
-        const idx = PACK_FILES.findIndex((f) => toAbsoluteUrl(packUrlOf(f)) === toAbsoluteUrl(url));
-        key = idx >= 0 ? `preset:${idx}` : '';
-        statusName = fileName;
+        const image = await urlToImageDataUrl(url);
+        payload.sheet = { dataUrl: image.dataUrl, fileName, url, origin: 'preset' };
+        const preset = FREE_PRESETS.find((entry) => toAbsoluteUrl(presetUrl(entry)) === toAbsoluteUrl(url));
+        key = preset?.key ?? '';
+        statusName = preset?.label ?? fileName;
         const saved = savedSheetState(url, 'preset');
-        if (saved) payload.state = { ...saved };
-        else payload.state = { grid: PACK_GRID, actions: PACK_ACTIONS };
-      }
-
-      if (!payload.state && (es.grid || es.actions)) {
+        if (saved) payload.state = saved;
+        else if (preset) payload.state = { grid: PACK_GRID, actions: PACK_ACTIONS };
+      } else if (es.sheet?.origin === 'default' && es.grid) {
         payload.state = { grid: es.grid, actions: es.actions };
       }
 
-      // 舞台外观配置（全局，与素材身份无关）
-      if (es.config) {
-        const config = { ...es.config };
-        payload.state = { ...payload.state, config };
+      if (!payload.state && es.config) {
+        payload.state = { config: es.config };
+      } else if (payload.state && es.config) {
+        payload.state = { ...payload.state, config: { ...payload.state.config, ...es.config } };
       }
 
       // 上次保存的舞台背景
@@ -344,7 +349,7 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
     }
   }, [inputList, urlToImageDataUrl, postToIframe]);
 
-  // 切换素材（select）：输入图 / 免费合集预设 / 编辑器素材
+  // 切换素材（select）：输入图 / 预设 / 编辑器素材
   const handlePick = useCallback(async (value) => {
     if (!value || !readyRef.current) return;
     setSending(true);
@@ -357,30 +362,27 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
         const { dataUrl } = await urlToImageDataUrl(es.sheet.url);
         payload = {
           sheet: { dataUrl, fileName, url: es.sheet.url, origin: 'editor', atlasFrames: es.sheet.atlasFrames, sourceFormat: es.sheet.sourceFormat },
+          state: savedSheetState(es.sheet.url, 'editor') ?? undefined,
         };
       } else if (value.startsWith('input:')) {
         const idx = Number(value.slice(6)) || 0;
         const url = inputList[idx];
         if (!url) return;
         const fileName = extractReadableFileName(url) || `sprite-stage-input-${idx + 1}.png`;
-        const { dataUrl, width, height } = await urlToImageDataUrl(url);
+        const { dataUrl } = await urlToImageDataUrl(url);
         payload = { sheet: { dataUrl, fileName, url, origin: 'input' } };
         const saved = savedSheetState(url, 'input');
         if (saved) payload.state = saved;
-        else if (height > 0 && width > 0 && height / width >= 1.5) {
-          payload.state = { grid: PACK_GRID, actions: PACK_ACTIONS };
-        }
-      } else if (value.startsWith('preset:')) {
-        const idx = Number(value.slice(7)) || 0;
-        const file = PACK_FILES[idx];
-        if (!file) return;
-        const url = packUrlOf(file);
-        const fileName = file;
-        const { dataUrl } = await urlToImageDataUrl(url);
-        payload = { sheet: { dataUrl, fileName, url, origin: 'preset' } };
+      } else {
+        const preset = FREE_PRESETS.find((entry) => entry.key === value);
+        if (!preset) return;
+        const url = presetUrl(preset);
+        const image = await urlToImageDataUrl(url);
         const saved = savedSheetState(url, 'preset');
-        if (saved) payload.state = saved;
-        else payload.state = { grid: PACK_GRID, actions: PACK_ACTIONS };
+        payload = {
+          sheet: { dataUrl: image.dataUrl, fileName: preset.file, url, origin: 'preset' },
+          state: saved ? { ...saved, config: editorStateRef.current?.config } : { grid: PACK_GRID, actions: PACK_ACTIONS },
+        };
       }
       if (!payload) return;
       const ok = postToIframe('spritestage:load-media', payload);
@@ -404,78 +406,62 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
     postToIframe('spritestage:export', {});
   }, [postToIframe]);
 
-  // 关闭：编辑器内导入素材上传落地 → 草稿回写 → onClose
+  // 应用网格和关闭共用同一保存路径，先把编辑器本地素材落地。
+  const persistSnapshot = useCallback(async (snapshot, localSheet, localBg) => {
+    if (!snapshot || snapshot.gridSetupPending) return;
+    let sheet = snapshot.sheet;
+    if (sheet?.origin === 'editor' && !sheet.url) {
+      if (!localSheet?.url && !localSheet?.dataUrl) return;
+      if (!localSheet.url) {
+        localSheet.url = await uploadDataUrl(localSheet.dataUrl, localSheet.fileName);
+      }
+      sheet = {
+        origin: 'editor',
+        url: localSheet.url,
+        fileName: localSheet.fileName,
+        atlasFrames: localSheet.atlasFrames,
+        sourceFormat: localSheet.sourceFormat,
+      };
+    }
+
+    let background;
+    if (snapshot.background?.present) {
+      if (!snapshot.background.url && localBg?.dataUrl && !localBg.url) {
+        try {
+          localBg.url = await uploadDataUrl(localBg.dataUrl, localBg.fileName);
+        } catch (err) {
+          console.error('[sprite-stage-parent] upload background failed:', err);
+          background = editorStateRef.current?.background;
+        }
+      }
+      const url = snapshot.background.url || localBg?.url;
+      if (url) background = { url, fileName: snapshot.background.fileName || localBg?.fileName };
+    }
+
+    const config = snapshot.config?.background === 'image' && !background
+      ? { ...snapshot.config, background: 'grid' }
+      : snapshot.config;
+    onPersistStateRef.current?.({ grid: snapshot.grid, actions: snapshot.actions, config, sheet, background });
+  }, [uploadDataUrl]);
+
+  const reportSaveError = useCallback((err) => {
+    console.error('[sprite-stage-parent] save state failed:', err);
+    setLoadError(`舞台草稿保存失败：${err?.message || String(err)}`);
+  }, []);
+
   const handleClose = useCallback(async () => {
     if (closingRef.current) return;
     closingRef.current = true;
     try {
-      const snapshot = stateRef.current;
-      if (snapshot) {
-        setStatusMsg('正在保存舞台草稿…');
-        const prev = editorStateRef.current || {};
-        let sheetInfo = snapshot.sheet ? { ...snapshot.sheet } : undefined;
-
-        // 编辑器内导入的精灵表：dataUrl 上传落 URL；失败回退上次保存
-        if (sheetInfo?.origin === 'editor') {
-          const local = editorSheetRef.current;
-          if (local?.dataUrl) {
-            try {
-              const url = await uploadDataUrl(local.dataUrl, local.fileName);
-              sheetInfo = {
-                origin: 'editor',
-                url,
-                fileName: local.fileName,
-                sourceFormat: local.sourceFormat,
-                atlasFrames: local.atlasFrames,
-              };
-            } catch (err) {
-              console.error('[sprite-stage-parent] upload editor sheet failed:', err);
-              sheetInfo = prev.sheet?.origin === 'editor' ? prev.sheet : undefined;
-              setStatusMsg(`编辑器素材上传失败：${err?.message || String(err)}`);
-            }
-          } else if (local?.url) {
-            sheetInfo = { origin: 'editor', url: local.url, fileName: local.fileName };
-          } else if (!local) {
-            sheetInfo = prev.sheet?.origin === 'editor' ? prev.sheet : undefined;
-          }
-        }
-
-        // 背景图：编辑器内导入 → 上传；已有 URL → 沿用
-        let backgroundInfo;
-        const localBg = editorBgRef.current;
-        if (localBg?.dataUrl) {
-          try {
-            const url = await uploadDataUrl(localBg.dataUrl, localBg.fileName);
-            backgroundInfo = { url, fileName: localBg.fileName };
-          } catch (err) {
-            console.error('[sprite-stage-parent] upload background failed:', err);
-            backgroundInfo = prev.background;
-          }
-        } else if (localBg?.url) {
-          backgroundInfo = { url: localBg.url, fileName: localBg.fileName };
-        } else if (snapshot.background?.present && snapshot.background.url) {
-          backgroundInfo = { url: snapshot.background.url, fileName: snapshot.background.fileName };
-        }
-
-        // config 归一：图片背景已丢失 → 网格
-        let config = snapshot.config;
-        if (config?.background === 'image' && !backgroundInfo?.url) {
-          config = { ...config, background: 'grid' };
-        }
-
-        onPersistStateRef.current?.({
-          grid: snapshot.grid,
-          actions: snapshot.actions,
-          config,
-          sheet: sheetInfo,
-          background: backgroundInfo,
-        });
-      }
+      if (gridSaveRef.current) await gridSaveRef.current;
+      await persistSnapshot(stateRef.current, editorSheetRef.current, editorBgRef.current);
+      onCloseRef.current?.();
+    } catch (err) {
+      reportSaveError(err);
     } finally {
       closingRef.current = false;
-      onCloseRef.current?.();
     }
-  }, [uploadDataUrl]);
+  }, [persistSnapshot, reportSaveError]);
 
   // 全局 message 监听
   useEffect(() => {
@@ -503,7 +489,9 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
               atlasFrames: sheetInfo.atlasFrames,
               sourceFormat: sheetInfo.sourceFormat,
             };
-            setStatusMsg('编辑器内导入了新的精灵表，关闭时将保存到画布');
+            setStatusMsg('编辑器内导入了新的精灵表');
+          } else if (sheetInfo.url) {
+            editorSheetRef.current = null;
           }
         } else {
           // 切回注入/默认素材 → 清编辑器素材
@@ -516,6 +504,17 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
           editorBgRef.current = { url: bgInfo.url, fileName: bgInfo.fileName || 'stage-background.png' };
         } else if (!bgInfo?.present) {
           editorBgRef.current = null;
+        }
+        if (snapshot.gridApplied) {
+          const localSheet = editorSheetRef.current;
+          const localBg = editorBgRef.current;
+          const save = () => persistSnapshot(snapshot, localSheet, localBg);
+          const previous = gridSaveRef.current;
+          const pending = (previous ? previous.then(save) : save()).catch(reportSaveError);
+          gridSaveRef.current = pending;
+          void pending.then(() => {
+            if (gridSaveRef.current === pending) gridSaveRef.current = null;
+          });
         }
       } else if (msg.type === 'spritestage:exported') {
         const payload = msg.payload || {};
@@ -562,7 +561,7 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [open, injectInitialMedia]);
+  }, [open, injectInitialMedia, persistSnapshot, reportSaveError]);
 
   // 打开时重置状态
   useEffect(() => {
@@ -614,11 +613,7 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
                   </optgroup>
                 )}
                 <optgroup label="免费合集（6×13）">
-                  {PACK_FILES.map((f, i) => (
-                    <option key={`preset:${i}:${f}`} value={`preset:${i}`}>
-                      {`角色 ${f.slice(0, 3)}`}
-                    </option>
-                  ))}
+                  {FREE_PRESETS.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
                 </optgroup>
                 {editorOption && (
                   <optgroup label="编辑器">
@@ -657,7 +652,7 @@ export default function SpriteStageDialog({ open, inputs, editorState, onSave, o
         </div>
 
         <div className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-          WASD / 方向键移动 · 空格跳跃 · 技能热键（见动作列表，J K L U I O P N）触发动作 · 右侧检查器调网格/动作/舞台 ·
+          WASD / 方向键移动 · 空格跳跃 · 技能热键（见动作列表）触发动作 · 右侧检查器调网格/动作/舞台 ·
           「导出舞台截图」回传节点产出可连线下游
         </div>
       </DialogContent>

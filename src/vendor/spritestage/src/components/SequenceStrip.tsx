@@ -1,16 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import type {
-  AtlasFrame,
   GridConfig,
   SpriteAction,
   SpriteSheetSource,
 } from '../types/sprite';
 import {
-  getFrameRect,
   getNormalizedRange,
   getTotalFrameCount,
 } from '../utils/animationEngine';
+import { ActionThumbnail } from './ActionThumbnail';
+import { FrameThumbnail } from './FrameThumbnail';
 
 interface SequenceStripProps {
   sheet: SpriteSheetSource;
@@ -21,6 +21,8 @@ interface SequenceStripProps {
   currentFrame: number;
   manualPreviewFrame: number | null;
   selectedAction: SpriteAction | null;
+  defaultFps: number;
+  blankFrames: ReadonlySet<number>;
   onTogglePlay: () => void;
   onStepFrame: (delta: number) => void;
   onSelectFrame: (index: number) => void;
@@ -38,6 +40,8 @@ export const SequenceStrip: React.FC<SequenceStripProps> = ({
   currentFrame,
   manualPreviewFrame,
   selectedAction,
+  defaultFps,
+  blankFrames,
   onTogglePlay,
   onStepFrame,
   onSelectFrame,
@@ -215,123 +219,90 @@ export const SequenceStrip: React.FC<SequenceStripProps> = ({
         </div>
       </div>
 
-      {/* Horizontal frame sequence */}
-      <div
-        ref={stripRef}
-        data-testid="sequence-strip"
-        className="flex-1 overflow-x-auto thin-scrollbar flex items-center gap-1.5 px-3 py-2"
-      >
-        {Array.from({ length: totalFrames }, (_, idx) => {
-          const isCurrent = idx === activeFrame;
-          const inSelectedRange =
-            selectedRange !== null &&
-            idx >= selectedRange.start &&
-            idx <= selectedRange.end;
+      <div className="flex flex-1 min-h-0 min-w-0">
+        <div
+          ref={stripRef}
+          data-testid="sequence-strip"
+          className="relative min-w-0 flex-1 overflow-x-auto thin-scrollbar flex items-center gap-1.5 px-3 py-2"
+        >
+          {Array.from({ length: totalFrames }, (_, idx) => {
+            const isCurrent = idx === activeFrame;
+            const inSelectedRange =
+              selectedRange !== null &&
+              idx >= selectedRange.start &&
+              idx <= selectedRange.end;
 
-          return (
-            <button
-              key={idx}
-              type="button"
-              data-frame-index={idx}
-              aria-label={`帧 ${idx}`}
-              onPointerDown={(e) => handleFramePointerDown(idx, e)}
-              onPointerEnter={() => handleFramePointerEnter(idx)}
-              onClick={() => handleFrameClick(idx)}
-              className={`relative w-[76px] h-[94px] shrink-0 rounded-lg border flex flex-col items-center justify-between p-1.5 transition-colors cursor-pointer ${
-                isCurrent
-                  ? 'border-blue-600 dark:border-blue-400 ring-2 ring-blue-600/30 dark:ring-blue-400/35 bg-blue-50/90 dark:bg-blue-950/60'
-                  : inSelectedRange
-                    ? 'border-blue-300 dark:border-blue-700 bg-blue-50/55 dark:bg-blue-950/30 hover:border-blue-400'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
-            >
-              {/* Selected range top indicator bar */}
-              {inSelectedRange && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 left-1.5 right-1.5 h-[2px] rounded-full bg-blue-600 dark:bg-blue-400"
-                />
-              )}
-
-              <FrameThumbnail
-                index={idx}
-                imageElement={imageElement}
-                grid={grid}
-                atlasFrames={sheet.atlasFrames}
-                pixelated={pixelated}
-              />
-
-              <span
-                className={`text-[10px] font-mono tabular-nums leading-none ${
+            return (
+              <button
+                key={idx}
+                type="button"
+                data-frame-index={idx}
+                aria-label={`帧 ${idx}`}
+                onPointerDown={(e) => handleFramePointerDown(idx, e)}
+                onPointerEnter={() => handleFramePointerEnter(idx)}
+                onClick={() => handleFrameClick(idx)}
+                className={`relative w-[76px] h-[94px] shrink-0 rounded-lg border flex flex-col items-center justify-between p-1.5 transition-colors cursor-pointer ${
                   isCurrent
-                    ? 'text-blue-700 dark:text-blue-300 font-semibold'
+                    ? 'border-blue-600 dark:border-blue-400 ring-2 ring-blue-600/30 dark:ring-blue-400/35 bg-blue-50/90 dark:bg-blue-950/60'
                     : inSelectedRange
-                      ? 'text-blue-600 dark:text-blue-400'
-                      : 'text-slate-400 dark:text-slate-500'
+                      ? 'border-blue-300 dark:border-blue-700 bg-blue-50/55 dark:bg-blue-950/30 hover:border-blue-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                {idx}
-              </span>
-            </button>
-          );
-        })}
+                {/* Selected range top indicator bar */}
+                {inSelectedRange && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1.5 right-1.5 h-[2px] rounded-full bg-blue-600 dark:bg-blue-400"
+                  />
+                )}
+
+                <FrameThumbnail
+                  index={idx}
+                  imageElement={imageElement}
+                  grid={grid}
+                  atlasFrames={sheet.atlasFrames}
+                  pixelated={pixelated}
+                />
+
+                <span
+                  className={`text-[10px] font-mono tabular-nums leading-none ${
+                    isCurrent
+                      ? 'text-blue-700 dark:text-blue-300 font-semibold'
+                      : inSelectedRange
+                        ? 'text-blue-600 dark:text-blue-400'
+                        : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  {idx}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {selectedAction && imageElement && (
+          <div
+            role="group"
+            aria-label={`循环预览 ${selectedAction.name}`}
+            className="flex w-28 shrink-0 flex-col items-center justify-center gap-1.5 border-l border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60"
+          >
+            <ActionThumbnail
+              key={selectedAction.id}
+              action={selectedAction}
+              active
+              totalFrames={totalFrames}
+              defaultFps={defaultFps}
+              blankFrames={blankFrames}
+              imageElement={imageElement}
+              grid={grid}
+              atlasFrames={sheet.atlasFrames}
+              pixelated={pixelated}
+              size={84}
+            />
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">循环预览</span>
+          </div>
+        )}
       </div>
     </section>
   );
 };
-
-interface FrameThumbnailProps {
-  index: number;
-  imageElement: HTMLImageElement | null;
-  grid: GridConfig;
-  atlasFrames?: AtlasFrame[];
-  pixelated: boolean;
-}
-
-const FrameThumbnail: React.FC<FrameThumbnailProps> = React.memo(
-  ({ index, imageElement, grid, atlasFrames, pixelated }) => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-
-    useEffect(() => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const size = 60;
-      ctx.clearRect(0, 0, size, size);
-
-      if (!imageElement || !imageElement.complete || imageElement.naturalWidth === 0) {
-        return;
-      }
-
-      const rect = getFrameRect(
-        index,
-        imageElement.naturalWidth,
-        imageElement.naturalHeight,
-        grid,
-        atlasFrames
-      );
-
-      if (rect.sw <= 0 || rect.sh <= 0) return;
-
-      const scale = Math.min((size - 4) / rect.sw, (size - 4) / rect.sh);
-      const dw = rect.sw * scale;
-      const dh = rect.sh * scale;
-      const dx = (size - dw) / 2;
-      const dy = (size - dh) / 2;
-
-      ctx.imageSmoothingEnabled = !pixelated;
-      ctx.drawImage(imageElement, rect.sx, rect.sy, rect.sw, rect.sh, dx, dy, dw, dh);
-    }, [index, imageElement, grid.cols, grid.rows, atlasFrames, pixelated]);
-
-    return (
-      <canvas
-        ref={canvasRef}
-        width={60}
-        height={60}
-        className="w-[60px] h-[60px] pointer-events-none"
-      />
-    );
-  }
-);

@@ -13,7 +13,8 @@ export interface StorageLike {
 }
 
 export const WORKSPACE_STORAGE_KEY = 'spritestage:workspace:v1';
-export const PRESETS_STORAGE_KEY = 'spritestage:presets:v1';
+const LEGACY_PRESETS_STORAGE_KEY = 'spritestage:presets:v1';
+export const PRESETS_STORAGE_KEY = 'spritestage:presets:v2';
 
 function getDefaultStorage(): StorageLike | null {
   try {
@@ -127,15 +128,18 @@ export function saveWorkspaceState(
 
 export function loadPresets(
   defaultPresets: StagePreset[],
-  storage: StorageLike | null = getDefaultStorage()
+  storage: StorageLike | null = getDefaultStorage(),
+  addedPresets: StagePreset[] = []
 ): StagePreset[] {
-  if (!storage) return defaultPresets;
+  const defaults = [...defaultPresets, ...addedPresets];
+  if (!storage) return defaults;
   try {
-    const raw = storage.getItem(PRESETS_STORAGE_KEY);
-    if (!raw) return defaultPresets;
+    const current = storage.getItem(PRESETS_STORAGE_KEY);
+    const raw = current ?? storage.getItem(LEGACY_PRESETS_STORAGE_KEY);
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return defaultPresets;
-    return parsed
+    if (!Array.isArray(parsed)) return defaults;
+    const presets = parsed
       .filter(
         (p): p is StagePreset =>
           Boolean(p) &&
@@ -151,8 +155,10 @@ export function loadPresets(
         ...p,
         actions: p.actions.map(sanitizeAction).filter((a): a is SpriteAction => a !== null),
       }));
+    if (current !== null) return presets;
+    return [...presets, ...addedPresets.filter((preset) => !presets.some(({ id }) => id === preset.id))];
   } catch {
-    return defaultPresets;
+    return defaults;
   }
 }
 

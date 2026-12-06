@@ -1,12 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { GridConfig, SpriteAction, SpriteSheetSource } from '../types/sprite';
 import { computePickedRange, getNormalizedRange } from '../utils/animationEngine';
+import { SpriteSheetGridViewport } from './SpriteSheetGridViewport';
+import { getActionRangeColor, getOtherActionRanges } from '../utils/actionRangeColor';
 
 interface SpriteGridEditorProps {
   sheet: SpriteSheetSource;
   grid: GridConfig;
   action: SpriteAction;
+  actions: SpriteAction[];
+  showOtherActionRanges: boolean;
+  onToggleOtherActionRanges: () => void;
   pixelated: boolean;
   onGridChange: (grid: GridConfig) => void;
   onRangeChange: (startFrame: number, endFrame: number) => void;
@@ -17,49 +22,29 @@ export const SpriteGridEditor: React.FC<SpriteGridEditorProps> = ({
   sheet,
   grid,
   action,
+  actions,
+  showOtherActionRanges,
+  onToggleOtherActionRanges,
   pixelated,
   onGridChange,
   onRangeChange,
   onFinish,
 }) => {
   const [pickStep, setPickStep] = useState<'start' | 'end'>('start');
-  const stageAreaRef = useRef<HTMLDivElement>(null);
-  const [boxSize, setBoxSize] = useState<{ w: number; h: number }>({ w: 512, h: 384 });
 
   // Reset pick step when switching edited action
   useEffect(() => {
     setPickStep('start');
   }, [action.id]);
 
-  // Fit sprite sheet neatly inside available viewport while preserving exact aspect ratio
-  useEffect(() => {
-    const el = stageAreaRef.current;
-    if (!el) return;
-
-    const updateSize = () => {
-      const rect = el.getBoundingClientRect();
-      const availW = Math.max(160, rect.width - 40);
-      const availH = Math.max(160, rect.height - 40);
-      const imgW = sheet.width > 0 ? sheet.width : 512;
-      const imgH = sheet.height > 0 ? sheet.height : 384;
-
-      const scale = Math.min(availW / imgW, availH / imgH);
-      setBoxSize({
-        w: Math.max(120, Math.floor(imgW * scale)),
-        h: Math.max(120, Math.floor(imgH * scale)),
-      });
-    };
-
-    updateSize();
-    const ro = new ResizeObserver(updateSize);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [sheet.width, sheet.height]);
-
   const cols = Math.max(1, Math.min(64, Math.floor(grid.cols)));
   const rows = Math.max(1, Math.min(64, Math.floor(grid.rows)));
   const totalFrames = cols * rows;
   const range = getNormalizedRange(action, totalFrames);
+  const otherRanges = useMemo(
+    () => showOtherActionRanges ? getOtherActionRanges(actions, action.id, totalFrames) : [],
+    [showOtherActionRanges, actions, action.id, totalFrames]
+  );
 
   const handleCellClick = (index: number) => {
     const result = computePickedRange(index, pickStep, range.start, totalFrames);
@@ -149,6 +134,19 @@ export const SpriteGridEditor: React.FC<SpriteGridEditorProps> = ({
 
           <button
             type="button"
+            onClick={onToggleOtherActionRanges}
+            aria-pressed={showOtherActionRanges}
+            className={`h-7 px-2 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
+              showOtherActionRanges
+                ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            其他动作范围
+          </button>
+
+          <button
+            type="button"
             onClick={onFinish}
             className="inline-flex items-center gap-1.5 h-7 px-3 rounded-md text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors whitespace-nowrap cursor-pointer"
           >
@@ -158,80 +156,79 @@ export const SpriteGridEditor: React.FC<SpriteGridEditorProps> = ({
         </div>
       </div>
 
-      {/* Interactive Sprite Sheet Grid Viewport */}
-      <div
-        ref={stageAreaRef}
-        className="flex-1 min-h-0 overflow-hidden flex items-center justify-center p-5"
+      <SpriteSheetGridViewport
+        src={sheet.src}
+        alt={sheet.name}
+        imageWidth={sheet.width}
+        imageHeight={sheet.height}
+        className="flex-1 min-h-0 p-5"
+        imageClassName={pixelated ? 'pixelated' : ''}
       >
+        {/* Clickable Grid Cells Overlay */}
         <div
           style={{
-            width: `${boxSize.w}px`,
-            height: `${boxSize.h}px`,
-            backgroundImage:
-              'linear-gradient(45deg, rgba(148,163,184,0.14) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.14) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.14) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.14) 75%)',
-            backgroundSize: '16px 16px',
-            backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
           }}
-          className="relative rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm overflow-hidden"
+          className="absolute inset-0 grid"
         >
-          <img
-            src={sheet.src}
-            alt={sheet.name}
-            draggable={false}
-            className={`w-full h-full block pointer-events-none select-none ${
-              pixelated ? 'pixelated' : ''
-            }`}
-          />
+          {Array.from({ length: totalFrames }, (_, idx) => {
+            const isStart = idx === range.start;
+            const isEnd = idx === range.end;
+            const inRange = idx >= range.start && idx <= range.end;
+            const occupants = otherRanges[idx];
+            const occupantNames = occupants?.map(({ name }) => name).join('、');
 
-          {/* Clickable Grid Cells Overlay */}
-          <div
-            style={{
-              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-            }}
-            className="absolute inset-0 grid"
-          >
-            {Array.from({ length: totalFrames }, (_, idx) => {
-              const isStart = idx === range.start;
-              const isEnd = idx === range.end;
-              const inRange = idx >= range.start && idx <= range.end;
+            return (
+              <button
+                key={idx}
+                type="button"
+                data-grid-cell={idx}
+                aria-label={occupantNames ? `选择帧 ${idx}，已用于 ${occupantNames}` : `选择帧 ${idx}`}
+                title={occupantNames ? `已用于：${occupantNames}` : undefined}
+                onClick={() => handleCellClick(idx)}
+                className={`relative border border-blue-500/30 dark:border-blue-400/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
+                  isStart || isEnd
+                    ? 'bg-blue-600/30 ring-2 ring-inset ring-blue-600 dark:ring-blue-400'
+                    : inRange
+                      ? 'bg-blue-500/20 hover:bg-blue-500/30'
+                      : 'hover:bg-blue-500/15'
+                }`}
+              >
+                {occupants && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 flex ${inRange ? 'h-[18%]' : 'h-full'}`}
+                  >
+                    {occupants.map(({ index }) => (
+                      <span
+                        key={index}
+                        className="flex-1"
+                        style={{ backgroundColor: getActionRangeColor(index, inRange ? 0.85 : 0.3) }}
+                      />
+                    ))}
+                  </span>
+                )}
+                {(isStart || isEnd) && (
+                  <span className="absolute top-0 left-0 px-1 py-0.5 text-[10px] leading-none font-semibold bg-blue-600 text-white rounded-br">
+                    {isStart && isEnd ? '起·止' : isStart ? '起' : '止'}
+                  </span>
+                )}
 
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  data-grid-cell={idx}
-                  aria-label={`选择帧 ${idx}`}
-                  onClick={() => handleCellClick(idx)}
-                  className={`relative border border-blue-500/30 dark:border-blue-400/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
-                    isStart || isEnd
-                      ? 'bg-blue-600/30 ring-2 ring-inset ring-blue-600 dark:ring-blue-400'
-                      : inRange
-                        ? 'bg-blue-500/20 hover:bg-blue-500/30'
-                        : 'hover:bg-blue-500/15'
+                <span
+                  className={`absolute bottom-0.5 right-1 text-[10px] font-mono tabular-nums leading-none px-1 rounded ${
+                    inRange
+                      ? 'bg-blue-600/90 text-white font-semibold'
+                      : 'bg-white/75 dark:bg-slate-900/75 text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  {(isStart || isEnd) && (
-                    <span className="absolute top-0 left-0 px-1 py-0.5 text-[10px] leading-none font-semibold bg-blue-600 text-white rounded-br">
-                      {isStart && isEnd ? '起·止' : isStart ? '起' : '止'}
-                    </span>
-                  )}
-
-                  <span
-                    className={`absolute bottom-0.5 right-1 text-[10px] font-mono tabular-nums leading-none px-1 rounded ${
-                      inRange
-                        ? 'bg-blue-600/90 text-white font-semibold'
-                        : 'bg-white/75 dark:bg-slate-900/75 text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {idx}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {idx}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </SpriteSheetGridViewport>
     </div>
   );
 };

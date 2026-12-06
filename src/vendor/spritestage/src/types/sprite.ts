@@ -72,6 +72,7 @@ export interface SpriteSheetSource {
   src: string;
   width: number;
   height: number;
+  presetUrl?: string;
   /** Optional explicit frame rectangles from Godot .tres / Unity .meta / Atlas JSON */
   atlasFrames?: AtlasFrame[];
   sourceFormat?: 'image' | 'godot' | 'unity' | 'atlas' | 'builtin';

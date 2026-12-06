@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, LayoutGrid, X } from 'lucide-react';
 import type { GridConfig } from '../types/sprite';
+import { SpriteSheetGridViewport } from './SpriteSheetGridViewport';
 
 const MIN_SIDE = 1;
 const MAX_SIDE = 64;
@@ -99,8 +100,6 @@ export const GridSetupModal: React.FC<GridSetupModalProps> = ({
     { label: '竖表 6×13', grid: { cols: 6, rows: 13 } },
   ];
 
-  const aspect = sheetWidth > 0 && sheetHeight > 0 ? `${sheetWidth} / ${sheetHeight}` : '4 / 3';
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4"
@@ -110,40 +109,41 @@ export const GridSetupModal: React.FC<GridSetupModalProps> = ({
       aria-label="设置精灵表网格"
     >
       <div
-        className="w-full max-w-lg rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden"
+        className="flex h-[80vh] w-[80vw] max-w-none flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <LayoutGrid className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             设置精灵表网格
           </h2>
           <button
             type="button"
             onClick={onSkip}
             aria-label="跳过网格设置"
-            className="w-7 h-7 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {initialGrid
-              ? `调整「${sheetName}」的切分行列，应用后舞台将按新网格切帧。`
-              : `「${sheetName}」尚未设置网格。请选择按几列 × 几行切分，舞台将按此网格切帧。`}
-          </p>
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_100px] gap-4 p-4">
+          <section className="flex min-h-0 flex-col gap-3">
+            <p className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+              {initialGrid
+                ? `调整「${sheetName}」的切分行列，应用后舞台将按新网格切帧。`
+                : `「${sheetName}」尚未设置网格。请选择按几列 × 几行切分，舞台将按此网格切帧。`}
+            </p>
 
-          {/* 图片预览 + 实时网格叠加 */}
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-2">
-            <div className="relative mx-auto max-h-56 w-fit overflow-hidden rounded">
-              <img
-                src={sheetSrc}
-                alt="精灵表预览"
-                className="block max-h-56 w-auto object-contain [image-rendering:pixelated]"
-                style={{ aspectRatio: aspect }}
-              />
+            {/* 图片预览 + 实时网格叠加 */}
+            <SpriteSheetGridViewport
+              src={sheetSrc}
+              alt="精灵表预览"
+              imageWidth={sheetWidth}
+              imageHeight={sheetHeight}
+              className="flex-1 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-950/60"
+              imageClassName="[image-rendering:pixelated]"
+            >
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0"
@@ -153,15 +153,12 @@ export const GridSetupModal: React.FC<GridSetupModalProps> = ({
                   backgroundSize: `${100 / cols}% ${100 / rows}%`,
                 }}
               />
-            </div>
-          </div>
+            </SpriteSheetGridViewport>
+          </section>
 
-          {/* 行列输入 */}
-          <div className="grid grid-cols-2 gap-3">
+          <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto">
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                列数（每行帧数）
-              </span>
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">列数</span>
               <input
                 type="number"
                 min={MIN_SIDE}
@@ -171,13 +168,11 @@ export const GridSetupModal: React.FC<GridSetupModalProps> = ({
                   touchedRef.current = true;
                   setCols(clampSide(e.target.value, cols));
                 }}
-                className="h-9 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                行数
-              </span>
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">行数</span>
               <input
                 type="number"
                 min={MIN_SIDE}
@@ -187,49 +182,48 @@ export const GridSetupModal: React.FC<GridSetupModalProps> = ({
                   touchedRef.current = true;
                   setRows(clampSide(e.target.value, rows));
                 }}
-                className="h-9 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </label>
-          </div>
 
-          {/* 常用规格快捷 */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-500 dark:text-slate-400">常用：</span>
-            {quickPresets.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => applyManual(p.grid)}
-                className={`h-7 px-2.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                  cols === p.grid.cols && rows === p.grid.rows
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400">常用规格</span>
+              {quickPresets.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => applyManual(p.grid)}
+                  className={`min-h-7 cursor-pointer rounded-md border px-1 text-[10px] font-medium transition-colors ${
+                    cols === p.grid.cols && rows === p.grid.rows
+                      ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
+                      : 'border-slate-200 text-slate-700 hover:border-blue-500 dark:border-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
 
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">
-            共 {cols} × {rows} = {cols * rows} 帧 · 舞台与动作编辑将按此网格切分
-          </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              {cols} × {rows} = {cols * rows} 帧
+            </div>
+          </aside>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 px-4 py-3 dark:border-slate-800">
           <button
             type="button"
             onClick={onSkip}
-            className="h-8 px-3 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="h-8 cursor-pointer rounded-md px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             跳过，保持当前网格
           </button>
           <button
             type="button"
             onClick={() => onApply({ cols, rows })}
-            className="h-8 px-4 rounded-md text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Check className="h-3.5 w-3.5" />
             应用网格
           </button>
         </div>

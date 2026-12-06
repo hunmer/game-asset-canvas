@@ -138,7 +138,7 @@ test('getFrameRect slices uniform grid and explicit atlas rects accurately', () 
 
 test('getNormalizedRange clamps reversed and out-of-bounds indices', () => {
   const range = getNormalizedRange(
-    { id: 'x', name: 'x', binding: 'idle', startFrame: 50, endFrame: 5, loop: true, flipX: false },
+    { startFrame: 50, endFrame: 5 },
     16
   );
   assert.deepEqual(range, { start: 5, end: 15, count: 11 });

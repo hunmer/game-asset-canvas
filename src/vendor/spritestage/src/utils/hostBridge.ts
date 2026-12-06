@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { AtlasFrame, GridConfig, SpriteAction, StageConfig } from '../types/sprite';
 
 /**
@@ -18,14 +18,14 @@ import type { AtlasFrame, GridConfig, SpriteAction, StageConfig } from '../types
  *       }
  *   - 宿主→iframe `spritestage:export`    请求舞台截图（当前渲染画面）
  *   - iframe→宿主 `spritestage:exported`  payload = { images: [{ dataUrl, fileName }] } / { error }
- *   - iframe→宿主 `spritestage:state`（防抖 300ms）
+ *   - iframe→宿主 `spritestage:state`（防抖 300ms，应用网格时立即发送）
  *       payload = {
- *         grid, actions, config,
+ *         grid, actions, config, gridSetupPending, gridApplied?,
  *         sheet:      { origin: 'default'|'input'|'preset'|'editor', url?, fileName?,
  *                       dataUrl?, atlasFrames?, sourceFormat? },   // dataUrl 仅在表变化时随消息携带
  *         background: { present, url?, fileName?, dataUrl? },     // dataUrl 同上
  *       }
- *       宿主存 ref，关闭对话框时上传编辑器内导入的素材并回写节点 data.editorState。
+ *       宿主在应用网格或关闭对话框时落地素材，并回写节点 data.editorState。
  */
 
 export const SPRITESTAGE_MSG = {
@@ -63,11 +63,13 @@ export interface HostLoadMediaPayload {
 /** 供防抖快照读取的当前编辑器状态（App 侧 useMemo 构建） */
 export interface HostBridgeSnapshotSource {
   grid: GridConfig;
+  gridSetupPending: boolean;
   actions: SpriteAction[];
   config: StageConfig;
   sheet: {
     name: string;
     src: string;
+    presetUrl?: string;
     atlasFrames?: AtlasFrame[];
     sourceFormat?: string;
   };
@@ -133,14 +135,13 @@ export function useHostBridge(options: {
   defaultSheetSrc: string;
   snapshot: HostBridgeSnapshotSource;
   onLoadMedia: (payload: HostLoadMediaPayload) => void;
-}): void {
+}): (snapshot: HostBridgeSnapshotSource, gridApplied?: boolean) => void {
   const { defaultSheetSrc, snapshot, onLoadMedia } = options;
 
   const injectedSheetRef = useRef<InjectedSheetIdentity | null>(null);
   const injectedBackgroundRef = useRef<InjectedBackgroundIdentity | null>(null);
   const lastSentSheetKeyRef = useRef<string>('');
   const lastSentBackgroundSrcRef = useRef<string>('');
-  const debounceRef = useRef<number | null>(null);
   const onLoadMediaRef = useRef(onLoadMedia);
   onLoadMediaRef.current = onLoadMedia;
 
@@ -164,7 +165,7 @@ export function useHostBridge(options: {
             key: sheetKeyOf({
               src: sheet.dataUrl,
               atlasFrames: sheet.atlasFrames,
-              sourceFormat: sheet.sourceFormat,
+              sourceFormat: sheet.sourceFormat ?? 'image',
             }),
             origin: sheet.origin ?? 'editor',
             url: sheet.url,
@@ -202,85 +203,88 @@ export function useHostBridge(options: {
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('message', onMessage);
-      if (debounceRef.current != null) {
-        window.clearTimeout(debounceRef.current);
-        debounceRef.current = null;
-      }
     };
   }, []);
 
-  // 编辑器状态防抖快照（引用变化 → 300ms 后推送）
+  const sendSnapshot = useCallback((snapshot: HostBridgeSnapshotSource, gridApplied = false) => {
+    if (!isEmbedded()) return;
+    const sheetKey = sheetKeyOf(snapshot.sheet);
+    const injected = injectedSheetRef.current;
+    let sheetInfo: {
+      origin: SpriteStageSheetOrigin;
+      url?: string;
+      fileName?: string;
+      dataUrl?: string;
+      atlasFrames?: AtlasFrame[];
+      sourceFormat?: string;
+    };
+    if (injected && sheetKey === injected.key) {
+      sheetInfo = {
+        origin: injected.origin,
+        url: injected.url,
+        fileName: snapshot.sheet.name,
+        atlasFrames: injected.atlasFrames,
+        sourceFormat: injected.sourceFormat,
+      };
+    } else if (snapshot.sheet.presetUrl) {
+      sheetInfo = { origin: 'preset', url: snapshot.sheet.presetUrl, fileName: snapshot.sheet.name };
+    } else if (snapshot.sheet.src === defaultSheetSrc) {
+      sheetInfo = { origin: 'default' };
+    } else {
+      sheetInfo = { origin: 'editor', fileName: snapshot.sheet.name };
+      // 大字段（dataUrl/帧矩形）仅在身份变化的那一次消息携带，避免每次快照重发 1MB+
+      if (sheetKey !== lastSentSheetKeyRef.current) {
+        sheetInfo.dataUrl = snapshot.sheet.src;
+        if (snapshot.sheet.atlasFrames?.length) {
+          sheetInfo.atlasFrames = snapshot.sheet.atlasFrames;
+        }
+        if (snapshot.sheet.sourceFormat) {
+          sheetInfo.sourceFormat = snapshot.sheet.sourceFormat;
+        }
+      }
+    }
+    lastSentSheetKeyRef.current = sheetKey;
+
+    const bg = snapshot.customBackground;
+    const injectedBg = injectedBackgroundRef.current;
+    let backgroundInfo: {
+      present: boolean;
+      url?: string;
+      fileName?: string;
+      dataUrl?: string;
+    };
+    if (!bg) {
+      backgroundInfo = { present: false };
+    } else {
+      backgroundInfo = {
+        present: true,
+        fileName: bg.name,
+        url:
+          injectedBg && injectedBg.src === bg.src ? injectedBg.url : undefined,
+      };
+      if (bg.src !== lastSentBackgroundSrcRef.current) {
+        backgroundInfo.dataUrl = bg.src;
+      }
+    }
+    lastSentBackgroundSrcRef.current = bg?.src ?? '';
+
+    postToParent(SPRITESTAGE_MSG.state, {
+      grid: snapshot.grid,
+      gridSetupPending: snapshot.gridSetupPending,
+      gridApplied,
+      actions: snapshot.actions,
+      config: snapshot.config,
+      sheet: sheetInfo,
+      background: backgroundInfo,
+    });
+  }, [defaultSheetSrc]);
+
+  // 普通编辑防抖，显式应用网格由 App 直接发送。
   useEffect(() => {
     if (!isEmbedded()) return;
-    if (debounceRef.current != null) {
-      window.clearTimeout(debounceRef.current);
-    }
-    debounceRef.current = window.setTimeout(() => {
-      debounceRef.current = null;
+    const timer = window.setTimeout(() => sendSnapshot(snapshot), 300);
+    return () => window.clearTimeout(timer);
+  }, [snapshot, sendSnapshot]);
 
-      const sheetKey = sheetKeyOf(snapshot.sheet);
-      const injected = injectedSheetRef.current;
-      let sheetInfo: {
-        origin: SpriteStageSheetOrigin;
-        url?: string;
-        fileName?: string;
-        dataUrl?: string;
-        atlasFrames?: AtlasFrame[];
-        sourceFormat?: string;
-      };
-      if (snapshot.sheet.src === defaultSheetSrc) {
-        sheetInfo = { origin: 'default' };
-      } else if (injected && sheetKey === injected.key) {
-        sheetInfo = {
-          origin: injected.origin,
-          url: injected.url,
-          fileName: snapshot.sheet.name,
-        };
-      } else {
-        sheetInfo = { origin: 'editor', fileName: snapshot.sheet.name };
-        // 大字段（dataUrl/帧矩形）仅在身份变化的那一次消息携带，避免每次快照重发 1MB+
-        if (sheetKey !== lastSentSheetKeyRef.current) {
-          sheetInfo.dataUrl = snapshot.sheet.src;
-          if (snapshot.sheet.atlasFrames?.length) {
-            sheetInfo.atlasFrames = snapshot.sheet.atlasFrames;
-          }
-          if (snapshot.sheet.sourceFormat) {
-            sheetInfo.sourceFormat = snapshot.sheet.sourceFormat;
-          }
-        }
-      }
-      lastSentSheetKeyRef.current = sheetKey;
-
-      const bg = snapshot.customBackground;
-      const injectedBg = injectedBackgroundRef.current;
-      let backgroundInfo: {
-        present: boolean;
-        url?: string;
-        fileName?: string;
-        dataUrl?: string;
-      };
-      if (!bg) {
-        backgroundInfo = { present: false };
-      } else {
-        backgroundInfo = {
-          present: true,
-          fileName: bg.name,
-          url:
-            injectedBg && injectedBg.src === bg.src ? injectedBg.url : undefined,
-        };
-        if (bg.src !== lastSentBackgroundSrcRef.current) {
-          backgroundInfo.dataUrl = bg.src;
-        }
-      }
-      lastSentBackgroundSrcRef.current = bg?.src ?? '';
-
-      postToParent(SPRITESTAGE_MSG.state, {
-        grid: snapshot.grid,
-        actions: snapshot.actions,
-        config: snapshot.config,
-        sheet: sheetInfo,
-        background: backgroundInfo,
-      });
-    }, 300);
-  }, [snapshot, defaultSheetSrc]);
+  return sendSnapshot;
 }

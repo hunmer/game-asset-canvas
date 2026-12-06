@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "1fa040886d7e9659b58e1c6af92c7052",
+  "md5": "43f659753d7cf844806d5d2a023f320e",
   "files": [
     {
       "path": "manifest.json",
@@ -167,6 +167,18 @@
     {
       "path": "src/assets/character-presets/free-character-pack/免费包说明.txt",
       "md5": "69e59c037d2dd81c313b8ce64efe590b"
+    },
+    {
+      "path": "src/assets/character-presets/story_cast/best_friend.png",
+      "md5": "41079e56a0e2abc25f992ae22a161dcf"
+    },
+    {
+      "path": "src/assets/character-presets/story_cast/elf_companion.png",
+      "md5": "526c1d7933803ee6ccbb32ff07c4c63b"
+    },
+    {
+      "path": "src/assets/character-presets/story_cast/hero.png",
+      "md5": "d7821aebab87ca6962f5b330688caebb"
     },
     {
       "path": "src/assets/references/char-ancient-watercolor-portrait/ref1.png",
@@ -658,7 +670,7 @@
     },
     {
       "path": "src/components/SpriteStageDialog.jsx",
-      "md5": "28e854c89586ebcf3562db5f5486afee"
+      "md5": "94fb07236096ee1942d47ebd9a65995e"
     },
     {
       "path": "src/components/SpriteTurntableDialog.jsx",
@@ -782,7 +794,7 @@
     },
     {
       "path": "src/components/nodes/CharacterStageNode.jsx",
-      "md5": "31c1657061aaa516d9e5f2ad391a08fa"
+      "md5": "94be7fa52a6de18f689cb202e03e9b1a"
     },
     {
       "path": "src/components/nodes/CountAndConcurrency.jsx",
@@ -5533,16 +5545,28 @@
       "md5": "b7d28c2ed1055bfe60d2b756d9a4e85f"
     },
     {
-      "path": "src/vendor/spritestage/dist/assets/index-KmsH5fYi.js",
-      "md5": "9866c890cd843cfee67e981af71374fc"
+      "path": "src/vendor/spritestage/dist/assets/best_friend-Bmj2D9hS.png",
+      "md5": "41079e56a0e2abc25f992ae22a161dcf"
     },
     {
-      "path": "src/vendor/spritestage/dist/assets/index-vnqKQDcD.css",
-      "md5": "c6548a6f9ea057299b4d57d52e9efd76"
+      "path": "src/vendor/spritestage/dist/assets/elf_companion-B7QQokpo.png",
+      "md5": "526c1d7933803ee6ccbb32ff07c4c63b"
+    },
+    {
+      "path": "src/vendor/spritestage/dist/assets/hero-DGiRF3a4.png",
+      "md5": "d7821aebab87ca6962f5b330688caebb"
+    },
+    {
+      "path": "src/vendor/spritestage/dist/assets/index-BSWiXtbr.js",
+      "md5": "c6629ff44b2e04d078a472e93457bc19"
+    },
+    {
+      "path": "src/vendor/spritestage/dist/assets/index-D2EIFNUA.css",
+      "md5": "5fa5f012a4b82b98c15c078e8f594c81"
     },
     {
       "path": "src/vendor/spritestage/dist/index.html",
-      "md5": "dc45e25ea0881f06dfb918ae2ccdd587"
+      "md5": "50f0893fd7ffe56c2a688bb7634354dc"
     },
     {
       "path": "src/vendor/tachisnap-studio/dist/assets/index-Cjoe0cWL.css",
@@ -7124,11 +7148,19 @@
     },
     {
       "path": "src/vendor/spritestage/src/App.tsx",
-      "md5": "891406369ac4a0efa558594fd2dff3ad"
+      "md5": "8e20a739606ff8d6f4006ffc85e9e60a"
+    },
+    {
+      "path": "src/vendor/spritestage/src/components/ActionThumbnail.tsx",
+      "md5": "937b3c3d401f3e68038fea18c9005c40"
+    },
+    {
+      "path": "src/vendor/spritestage/src/components/FrameThumbnail.tsx",
+      "md5": "68d49224fd3f64072b485d9b269b791d"
     },
     {
       "path": "src/vendor/spritestage/src/components/GridSetupModal.tsx",
-      "md5": "ca52a6b4afc93a59cb76368be0771862"
+      "md5": "b4306bfbe85178d309abad89a6db7661"
     },
     {
       "path": "src/vendor/spritestage/src/components/ImportModal.tsx",
@@ -7136,7 +7168,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/components/InspectorPanel.tsx",
-      "md5": "6a0185f5e502ca96bf87bb98e63486b3"
+      "md5": "64b9c5a04aa7a7f2cd2d44a9878b1b40"
     },
     {
       "path": "src/vendor/spritestage/src/components/RowsPerActionDialog.tsx",
@@ -7144,11 +7176,15 @@
     },
     {
       "path": "src/vendor/spritestage/src/components/SequenceStrip.tsx",
-      "md5": "a267411435018f5e2a97479b4fbafe03"
+      "md5": "1e5bd47b5d475b3d5370c3871bee4645"
     },
     {
       "path": "src/vendor/spritestage/src/components/SpriteGridEditor.tsx",
-      "md5": "274dcf1dfe9f92a0955d80607a9bbfd3"
+      "md5": "95c4cef5feecaef73ab5ee95c1eeb44c"
+    },
+    {
+      "path": "src/vendor/spritestage/src/components/SpriteSheetGridViewport.tsx",
+      "md5": "92960de4939f6e0926b9d6da4e2caf35"
     },
     {
       "path": "src/vendor/spritestage/src/components/StageCanvas.tsx",
@@ -7168,15 +7204,19 @@
     },
     {
       "path": "src/vendor/spritestage/src/types/sprite.ts",
-      "md5": "b8c59b863dfd1e23f20eec08ba72d3b4"
+      "md5": "67992fcb8c66c9a93660b59c2b6c96d4"
+    },
+    {
+      "path": "src/vendor/spritestage/src/utils/actionRangeColor.ts",
+      "md5": "fdd83f976704e70ea1c780ffb1b9da28"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.test.ts",
-      "md5": "a1b36cedca20d6df604f7179b69fb522"
+      "md5": "bb301e80dbe4f4fbb0179c78d32ff0d5"
     },
     {
       "path": "src/vendor/spritestage/src/utils/animationEngine.ts",
-      "md5": "12f3c7bd1a8f111d60767e9ef24bed98"
+      "md5": "82967090e724e15f350af73611a8f146"
     },
     {
       "path": "src/vendor/spritestage/src/utils/assetImporters.test.ts",
@@ -7196,7 +7236,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/utils/hostBridge.ts",
-      "md5": "f77244be550a082294601bc05eaef3d4"
+      "md5": "51307a4a7c8f13cf0af26be31653688d"
     },
     {
       "path": "src/vendor/spritestage/src/utils/storage.test.ts",
@@ -7204,7 +7244,7 @@
     },
     {
       "path": "src/vendor/spritestage/src/utils/storage.ts",
-      "md5": "75866d0f4005f9ce02842e642fe9b5c8"
+      "md5": "511ad87bdad913ff43c15e39897c62c6"
     },
     {
       "path": "src/vendor/spritestage/tsconfig.json",
