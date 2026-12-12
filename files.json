@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "2c5901ed729e31f5ec28fd9fa5a72305",
+  "md5": "83893978c59cb5ccb19f2e4ff6ced995",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "4c294a7492b8793851670e5bd52632ba"
+      "md5": "a79b98c56d80244e2480c2892eeb3c9b"
     },
     {
       "path": "src/CLAUDE.md",
@@ -345,10 +345,6 @@
       "md5": "57c0041c194d7c4a96024fc0f34b4ee6"
     },
     {
-      "path": "src/catalogs/gallery-catalog.js",
-      "md5": "4401a6a4ae490c1360b68a93edb85595"
-    },
-    {
       "path": "src/claude/changelog.md",
       "md5": "d36c3c7386fdb81abbe735aeb65eded9"
     },
@@ -426,7 +422,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "96e1d95511632344abfbd7d61d69b05f"
+      "md5": "dd4564b5197e82ef8fcc73d4f9061838"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -514,7 +510,7 @@
     },
     {
       "path": "src/components/FrameSequencePlayer.jsx",
-      "md5": "f89315d6967ab974a199377a6d381a4a"
+      "md5": "9f3d525cf52b68f724a89c0a536a5ed7"
     },
     {
       "path": "src/components/FrameSequencePlayer.test.js",
@@ -690,7 +686,7 @@
     },
     {
       "path": "src/components/TextNodeOutput.test.js",
-      "md5": "59d8cc7d2c8df4c5d184cde05006f489"
+      "md5": "669989f6f432466ae3fdad5789f09db1"
     },
     {
       "path": "src/components/Toolbar.jsx",
@@ -722,7 +718,7 @@
     },
     {
       "path": "src/components/canvas/CanvasOverlayDialogs.jsx",
-      "md5": "ac839f193579373bbb6699a9849dc92a"
+      "md5": "046d639207f31831f2cc67c433a938a8"
     },
     {
       "path": "src/components/canvas/CanvasPagesSidebar.jsx",
@@ -730,7 +726,7 @@
     },
     {
       "path": "src/components/canvas/CanvasWorkspace.jsx",
-      "md5": "13ece85296bf8ae5b950a205dbcb5123"
+      "md5": "5d03abf32e8989242eea95a1fffba563"
     },
     {
       "path": "src/components/canvas/ConversationView.jsx",
@@ -750,7 +746,7 @@
     },
     {
       "path": "src/components/canvas/GroupMiniMap.jsx",
-      "md5": "9d814ac5180414a5bab7d8882445f802"
+      "md5": "d507248a9262e037dee1ccf2ad9c8d47"
     },
     {
       "path": "src/components/canvas/GroupOutputBindingDialog.jsx",
@@ -802,7 +798,7 @@
     },
     {
       "path": "src/components/nodes/CropNode.jsx",
-      "md5": "e0fb831d766144746ee0bf2888ef2a44"
+      "md5": "e36456aff3fea5c22abba6fb0ee51469"
     },
     {
       "path": "src/components/nodes/DepthEngineNode.jsx",
@@ -834,7 +830,7 @@
     },
     {
       "path": "src/components/nodes/GalleryLibraryNode.jsx",
-      "md5": "bb911fab8c144234411a3671c5535aa0"
+      "md5": "85b7373ea8b8b40727839d363288c90a"
     },
     {
       "path": "src/components/nodes/GridCutStudioNode.jsx",
@@ -866,11 +862,11 @@
     },
     {
       "path": "src/components/nodes/ImageDisplayNode.jsx",
-      "md5": "30308c64b9d2d7b30f429400b6c46899"
+      "md5": "9061970319c82a566925939afc04fd26"
     },
     {
       "path": "src/components/nodes/ImageProcessNode.jsx",
-      "md5": "6449805b9f0e278f0f8864621d358df9"
+      "md5": "2856e52e4613f0a6c59756fcf677d16f"
     },
     {
       "path": "src/components/nodes/ImageProcessNode.test.mjs",
@@ -878,7 +874,7 @@
     },
     {
       "path": "src/components/nodes/ImageResult.jsx",
-      "md5": "6ef75490e81ace5d5ab87b1a3f7ae0aa"
+      "md5": "d8e05e129694dd70deadbea935b84f13"
     },
     {
       "path": "src/components/nodes/ImageResultActions.test.js",
@@ -914,11 +910,11 @@
     },
     {
       "path": "src/components/nodes/NodeHoverMenu.jsx",
-      "md5": "64d8c6ac471e07b45c0da59d1c3a6f85"
+      "md5": "f15339501bdcd8922dc8fd0898aa1a89"
     },
     {
       "path": "src/components/nodes/NodeOutput.jsx",
-      "md5": "7fe9acada3d472efee06b2c0b26f935f"
+      "md5": "dfb6471beb8e4642e454186e29b5ae2e"
     },
     {
       "path": "src/components/nodes/NodePresentationContext.jsx",
@@ -926,7 +922,7 @@
     },
     {
       "path": "src/components/nodes/NodeShell.jsx",
-      "md5": "daaee8bb55f4a7be6599305498465fb5"
+      "md5": "2c8d00d93f26fecdbd3358bc4d38ae98"
     },
     {
       "path": "src/components/nodes/NodeShellToolbar.test.js",
@@ -966,7 +962,7 @@
     },
     {
       "path": "src/components/nodes/PixelFxNode.jsx",
-      "md5": "d3bea632d989030151e6c7d16b21913c"
+      "md5": "151f748e420f1144302442abc0b122a9"
     },
     {
       "path": "src/components/nodes/PixelLighterNode.jsx",
@@ -1018,7 +1014,7 @@
     },
     {
       "path": "src/components/nodes/TextNode.jsx",
-      "md5": "e2735c4713b5200cbf7945d4457f96d1"
+      "md5": "f20327e9dc0334440d67581445cbfbfb"
     },
     {
       "path": "src/components/nodes/TextResult.jsx",
@@ -1058,7 +1054,7 @@
     },
     {
       "path": "src/components/nodes/VideoDisplayNode.jsx",
-      "md5": "049b15b56a0abc9748d5754f9994c7e7"
+      "md5": "628022381330d0ed26fe44776c70fc17"
     },
     {
       "path": "src/components/nodes/VideoGeneratorNode.jsx",
@@ -1066,7 +1062,7 @@
     },
     {
       "path": "src/components/nodes/VideoResult.jsx",
-      "md5": "06665a6e6eac701faac01cd8f4a5f1a5"
+      "md5": "3e5cc7d0f08ca5f55cf14ca1d5b9ecfb"
     },
     {
       "path": "src/components/nodes/WorkflowExecutionButton.jsx",
@@ -1182,7 +1178,7 @@
     },
     {
       "path": "src/hooks/useCanvasPreviewExport.js",
-      "md5": "3bd43cf801a47892e24f2371505875f5"
+      "md5": "0de9a5d743dc67ff87600dad9d1f9342"
     },
     {
       "path": "src/hooks/useCanvasState.js",
@@ -1250,7 +1246,7 @@
     },
     {
       "path": "src/hooks/useNodeCrud.js",
-      "md5": "ced0f8ee20db1e1beabee0e1bc9fa9ef"
+      "md5": "f8a4c9c84aa6713dcf2da3d292e3ba60"
     },
     {
       "path": "src/hooks/useNodeExecutions.js",
@@ -1282,7 +1278,7 @@
     },
     {
       "path": "src/hooks/useViewportActivation.js",
-      "md5": "18827124890d4dccb282ffa526124702"
+      "md5": "274f9320e4f50256e3ddf86d4bf5a9d3"
     },
     {
       "path": "src/hooks/useWorkflow.js",
@@ -1586,11 +1582,11 @@
     },
     {
       "path": "src/utils/gallery-libraries.js",
-      "md5": "9d56a2ed09ae5d0a80349d283fcd7a9f"
+      "md5": "183a0d3f6b2f8f121a4735734a6ea4bc"
     },
     {
       "path": "src/utils/gallery-libraries.test.mjs",
-      "md5": "5e081d7aa2c407b3c84dc59e9910b1b8"
+      "md5": "6ac53d1d35bd935da56c6e8f7bcb0b2f"
     },
     {
       "path": "src/utils/grid-stitch.js",
@@ -1827,6 +1823,14 @@
     {
       "path": "src/utils/text-variable-bindings.test.js",
       "md5": "060f3ac4d21a6d7f9c73bf6d3facbccd"
+    },
+    {
+      "path": "src/utils/thumbnail-cache.js",
+      "md5": "bedd0e2beb3e8d02b17f0bcfa832a65c"
+    },
+    {
+      "path": "src/utils/thumbnail-cache.test.js",
+      "md5": "e7007df0cd9c5f24dd7119c23356b53f"
     },
     {
       "path": "src/utils/video-trim.js",
@@ -2227,6 +2231,10 @@
     {
       "path": "src/vendor/framepacker/dist/index.html",
       "md5": "09b7324bcb5a2f7c4af944d4e4ebd229"
+    },
+    {
+      "path": "src/vendor/gallery/catalog.json",
+      "md5": "b92b4d3f9b02463499af91635dc5fb6a"
     },
     {
       "path": "src/vendor/gifenc.js",

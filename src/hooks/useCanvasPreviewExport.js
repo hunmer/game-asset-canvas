@@ -89,6 +89,12 @@ export default function useCanvasPreviewExport(canvasRef, canvasName) {
     const originalViewport = getViewport();
     let restoreSvgStyles;
     try {
+      // 导出模式会挂载视口外的媒体。等图片完成布局再测量画布边界。
+      await nextFrame();
+      await nextFrame();
+      await Promise.all(Array.from(viewportEl.querySelectorAll('img')).map((image) => (
+        typeof image.decode === 'function' ? image.decode().catch(() => undefined) : Promise.resolve()
+      )));
       let previousSizes = '';
       let stableFrames = 0;
       for (let frame = 0; frame < 12; frame++) {
@@ -118,9 +124,6 @@ export default function useCanvasPreviewExport(canvasRef, canvasName) {
 
       await setViewport(viewport, { duration: 0 });
       await nextFrame();
-      await Promise.all(Array.from(viewportEl.querySelectorAll('img')).map((image) => (
-        typeof image.decode === 'function' ? image.decode().catch(() => undefined) : Promise.resolve()
-      )));
       restoreSvgStyles = inlineSvgComputedStyles(viewportEl);
       const dataUrl = await toPng(viewportEl, {
         pixelRatio: 2,

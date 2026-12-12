@@ -333,7 +333,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
         />
       )}
 
-      <ProcessEditorDialog
+      {editorOpen && <ProcessEditorDialog
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
         processor={processor}
@@ -345,7 +345,7 @@ export default function ImageProcessNode({ id, type, data, selected }) {
         runDisabled={uploading || !inputImages.length || (multipleIn && inputImages.length < minInputs)}
         running={running}
         statusMsg={data?.statusMsg}
-      />
+      />}
 
     </NodeShell>
   );

@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useContext, useRef, useState, useEffect } from 'react';
 import { NodeResizer } from '@xyflow/react';
 import { ChevronLeft, ChevronRight, Crop, Download, Expand, FileUpload, Pencil, Popover, PopoverContent, PopoverTrigger, RefreshCw, RotateCw, Scissors, Upload, X, toast } from '@flow-spaces/ui';
-import useViewportActivation from '../../hooks/useViewportActivation';
+import useViewportActivation, { ExportContext, ImageDetailContext } from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
 import NodeTopBadge from './NodeTopBadge';
@@ -32,7 +32,7 @@ export default function ImageDisplayNode({ id, data, selected }) {
   const onAutoSize = data?.onAutoSize;
   const autoSizeEnabled = data?.autoSize !== false;
   const rootRef = useRef(null);
-  const viewportActivated = useViewportActivation(rootRef);
+  const viewportActivated = useViewportActivation(rootRef, true);
   const [uploading, setUploading] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,6 +48,9 @@ export default function ImageDisplayNode({ id, data, selected }) {
   const isMulti = images.length > 1;
   const current = images[Math.min(imgIndex, images.length - 1)] || images[0];
   const currentThumb = resources.find((item) => item?.url === current)?.thumb || current;
+  const detail = useContext(ImageDetailContext);
+  const [failedOriginal, setFailedOriginal] = useState(null);
+  const highRes = detail === 'high' && selected && selectionCount <= 1 && current !== currentThumb && failedOriginal !== current;
   const rotation = normalizeImageRotation(data?.rotation);
 
   // 工具栏按钮可见性（与原 NodeShell 逻辑一致：有产出图且有回调）
@@ -62,12 +65,19 @@ export default function ImageDisplayNode({ id, data, selected }) {
   const showToolbar = showDownloadButton || images.length > 0 && onExportImages || showProcessButtons || showEditButton || showCropButton;
 
   // 图片加载完成：按自然尺寸回调 Canvas 自动调整节点尺寸
+  const exporting = useContext(ExportContext);
+  const lastSize = useRef(null);
   const handleImgLoad = useCallback((e) => {
     const img = e.currentTarget;
     const nw = img?.naturalWidth;
     const nh = img?.naturalHeight;
-    if (nw && nh && onAutoSize && autoSizeEnabled) onAutoSize(id, nw, nh, rotation);
-  }, [autoSizeEnabled, id, onAutoSize, rotation]);
+    if (!nw || !nh || !onAutoSize || !autoSizeEnabled || exporting) return;
+    // 离屏回收后重入不重复写画布，也不覆盖用户手动调整的尺寸。
+    const previous = lastSize.current;
+    if (previous?.url === currentThumb && previous.width === nw && previous.height === nh) return;
+    lastSize.current = { url: currentThumb, width: nw, height: nh };
+    onAutoSize(id, nw, nh, rotation);
+  }, [autoSizeEnabled, currentThumb, exporting, id, onAutoSize, rotation]);
 
   const handleRotate = useCallback((event) => {
     event.stopPropagation();
@@ -231,15 +241,17 @@ export default function ImageDisplayNode({ id, data, selected }) {
           </div>
         ) : images.length > 0 ? (
           <div className="group/image relative flex max-h-full max-w-full items-center justify-center">
-            {current && viewportActivated && (
+            {current && showFullNode && viewportActivated && (
               <img
                 key={currentThumb}
-                src={currentThumb}
+                src={highRes ? current : currentThumb}
+                onError={highRes ? () => setFailedOriginal(current) : undefined}
+                decoding="async"
                 alt=""
                 draggable={false}
                 className="max-h-full max-w-full select-none rounded-lg object-contain"
                 style={{ width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', transform: `rotate(${rotation}deg)` }}
-                onLoad={handleImgLoad}
+                onLoad={highRes ? undefined : handleImgLoad}
               />
             )}
             <button

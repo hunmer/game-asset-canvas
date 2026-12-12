@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize, Pause, Play, Tooltip, TooltipContent, TooltipTrigger, Volume2, VolumeX } from '@flow-spaces/ui';
 
+import { useCanvasVideo } from '../../hooks/useViewportActivation';
+
 function formatTime(value) {
   if (!Number.isFinite(value) || value <= 0) return '0:00';
   const m = Math.floor(value / 60);
@@ -38,6 +40,7 @@ export default function VideoResult({ videos = [], compact = false, videoRef, on
   const fallbackRef = useRef(null);
   const ref = videoRef || fallbackRef;
   const current = videos[index] || videos[0];
+  useCanvasVideo(ref, current);
   const displayName = fileName || fileNameFromUrl(current);
   useEffect(() => { setIndex((value) => Math.min(value, Math.max(0, videos.length - 1))); }, [videos.length]);
   useEffect(() => { setPlaying(false); setProgress(0); setDuration(0); }, [current]);

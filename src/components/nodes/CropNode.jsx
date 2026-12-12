@@ -197,12 +197,12 @@ export default function CropNode({ id, type, data, selected }) {
         )}
       </div>
 
-      <CropDialog
+      {dialogOpen && <CropDialog
         open={dialogOpen}
         images={inputImages}
         onClose={() => setDialogOpen(false)}
         onRun={handleDialogRun}
-      />
+      />}
     </NodeShell>
   );
 }

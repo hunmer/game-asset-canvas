@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Check, Loader2, X } from '@flow-spaces/ui';
+import useViewportActivation, { ImageDetailContext } from '../../hooks/useViewportActivation';
 import ImageResult from './ImageResult';
 import TextResult from './TextResult';
 import VideoResult from './VideoResult';
@@ -109,7 +110,7 @@ export default function NodeOutput({
       </button>}
 
       {expanded && (
-        <div className={`nodrag nopan border-border bg-card ${hideToggle ? 'rounded-md border-0 p-0' : 'rounded-b-md border border-t-0 p-2'}`}>
+        <OutputBody className={`nodrag nopan border-border bg-card ${hideToggle ? 'rounded-md border-0 p-0' : 'rounded-b-md border border-t-0 p-2'}`}>
           {isRunning && !hasImages && !hasVideos ? (
             <div className="flex min-h-[80px] w-full flex-col items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -138,8 +139,20 @@ export default function NodeOutput({
           ) : (
             <VideoResult videos={videos} fileName={fileName} />
           )}
-        </div>
+        </OutputBody>
       )}
+    </div>
+  );
+}
+
+// 保留外框和连线锚点，尚未进入视口的节点不创建整套结果控件。
+function OutputBody({ className, children }) {
+  const root = useRef(null);
+  const compact = useContext(ImageDetailContext) === 'compact';
+  const ready = useViewportActivation(root, false, !compact);
+  return (
+    <div ref={root} className={className} data-output-body>
+      {ready ? children : <div style={{ height: 96 }} />}
     </div>
   );
 }

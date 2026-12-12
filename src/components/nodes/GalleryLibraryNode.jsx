@@ -1,13 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { X } from '@flow-spaces/ui';
 import NodeShell from './NodeShell';
 import GalleryLibraryDialog from '../GalleryLibraryDialog';
-import {
-  GALLERY_LIBRARIES,
-  GALLERY_LIBRARY_ORDER,
-  GALLERY_LIBRARY_TOTAL,
-  collectGallerySelection,
-} from '../../utils/gallery-libraries';
+import { loadGalleryLibraries } from '../../utils/gallery-libraries';
 
 /**
  * 素材图库节点（六库合一）：服装/动画服装/脸型/姿势/深度/二次元共用一个合并节点。
@@ -20,7 +15,35 @@ import {
  */
 const MAX_THUMBS = 6;
 
-export default function GalleryLibraryNode({ id, type, data, selected }) {
+export default function GalleryLibraryNode(props) {
+  const [registry, setRegistry] = useState(null);
+  if (registry) return <GalleryContent {...props} registry={registry} />;
+  return (
+    <NodeShell {...props} nodeType={props.type} sourceHandle>
+      <GalleryLoader onReady={setRegistry} />
+    </NodeShell>
+  );
+}
+
+// 由 NodeShell 在表单首次可见时挂载，离屏图库节点不触发下载。
+function GalleryLoader({ onReady }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (failed) return;
+    let active = true;
+    loadGalleryLibraries().then(
+      (value) => { if (active) onReady(value); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, [failed, onReady]);
+  return failed
+    ? <button className="nodrag" onClick={() => setFailed(false)}>图库加载失败，点击重试</button>
+    : '正在加载图库…';
+}
+
+function GalleryContent({ id, type, data, selected, registry }) {
+  const { GALLERY_LIBRARIES, GALLERY_LIBRARY_ORDER, GALLERY_LIBRARY_TOTAL, collectGallerySelection } = registry;
   const onUpdate = data?.onUpdate;
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -133,7 +156,7 @@ export default function GalleryLibraryNode({ id, type, data, selected }) {
         打开素材图库
       </button>
 
-      <GalleryLibraryDialog
+      {dialogOpen && <GalleryLibraryDialog
         open={dialogOpen}
         libraries={libraries}
         initialLibraryKey={initialLibraryKey}
@@ -141,7 +164,7 @@ export default function GalleryLibraryNode({ id, type, data, selected }) {
         onApply={handleDialogApply}
         onClose={() => setDialogOpen(false)}
         onExportImages={(urls) => data?.onExportImages?.(urls)}
-      />
+      />}
     </NodeShell>
   );
 }

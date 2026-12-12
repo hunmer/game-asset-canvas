@@ -160,7 +160,7 @@ export default function CanvasOverlayDialogs({
         </AlertDialogContent>
       </AlertDialog>
 
-      <SettingsDialog {...settingsDialog} />
+      {settingsDialog.open && <SettingsDialog {...settingsDialog} />}
       <BatchRunConfirmDialog {...batchRunDialog} />
 
       <AlertDialog
@@ -193,12 +193,12 @@ export default function CanvasOverlayDialogs({
         </AlertDialogContent>
       </AlertDialog>
 
-      <PromptPickerDialog {...promptManagerDialog} pickerMode={false} />
-      <AssetLibraryPickerDialog {...assetPickerDialog} mode="group" multi />
-      <NodeFormDialog {...nodeFormDialog} />
-      <NodeExecuteDialog {...nodeExecuteDialog} />
-      <CropDialog {...cropDialog} />
-      <ExportImagesDialog {...exportImagesDialog} />
+      {promptManagerDialog.open && <PromptPickerDialog {...promptManagerDialog} pickerMode={false} />}
+      {assetPickerDialog.open && <AssetLibraryPickerDialog {...assetPickerDialog} mode="group" multi />}
+      {nodeFormDialog.open && <NodeFormDialog {...nodeFormDialog} />}
+      {nodeExecuteDialog.open && <NodeExecuteDialog {...nodeExecuteDialog} />}
+      {cropDialog.open && <CropDialog {...cropDialog} />}
+      {exportImagesDialog.open && <ExportImagesDialog {...exportImagesDialog} />}
       <GroupConfirmDialog
         open={!!groupState}
         count={groupState?.urls?.length}
@@ -239,7 +239,7 @@ export default function CanvasOverlayDialogs({
       <PastePropertiesDialog {...selectionPropertyPaste} />
       <PastePropertiesDialog {...groupPropertyPaste} />
       <SavePresetDialog {...savePresetDialog} />
-      <GroupAssetLibraryDialog {...groupAssetLibraryDialog} />
+      {groupAssetLibraryDialog.open && <GroupAssetLibraryDialog {...groupAssetLibraryDialog} />}
     </>
   );
 }

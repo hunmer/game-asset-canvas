@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Pause, Play, Repeat2 } from '@flow-spaces/ui';
+
+import useViewportActivation, { PlaybackPausedContext } from '../hooks/useViewportActivation';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -14,6 +16,9 @@ export default function FrameSequencePlayer({
   active = true,
   className = '',
 }) {
+  const root = useRef(null);
+  const visible = useViewportActivation(root, true);
+  const paused = useContext(PlaybackPausedContext);
   const [playing, setPlaying] = useState(autoPlay);
   const [loop, setLoop] = useState(true);
   const [ready, setReady] = useState(false);
@@ -50,7 +55,7 @@ export default function FrameSequencePlayer({
   }, [end, frames.length, invalid, start]);
 
   useEffect(() => {
-    if (!active || !playing || !ready || invalid || selectedFrames.length < 2) return undefined;
+    if (paused || !visible || !active || !playing || !ready || invalid || selectedFrames.length < 2) return undefined;
     const interval = Math.max(8, Math.round(1000 / Math.max(1, Number(fps) || 10)));
     const timer = setInterval(() => {
       const current = clamp(currentFrameRef.current, start, end);
@@ -63,7 +68,7 @@ export default function FrameSequencePlayer({
       setCurrentFrame(next);
     }, interval);
     return () => clearInterval(timer);
-  }, [active, end, fps, invalid, loop, playing, ready, selectedFrames.length, start]);
+  }, [paused, visible, active, end, fps, invalid, loop, playing, ready, selectedFrames.length, start]);
 
   const handleSeek = useCallback((event) => {
     const absoluteIndex = Number(event.target.value);
@@ -75,7 +80,7 @@ export default function FrameSequencePlayer({
   const currentUrl = frames[clamp(currentFrame, start, Math.max(start, end))] || selectedFrames[0] || '';
 
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
+    <div ref={root} className={`flex min-w-0 flex-col gap-2 ${className}`}>
       <div className="relative w-full overflow-hidden rounded-md border border-border bg-black" style={{ aspectRatio: '16 / 9' }}>
         {currentUrl && !invalid && (
           <img

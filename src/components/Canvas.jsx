@@ -200,10 +200,14 @@ export default function Canvas({ hostConfig }) {
   const [groupAssetLibraryState, setGroupAssetLibraryState] = useState(null);
 
   const reactFlow = useReactFlow();
-  const [compactNodes, setCompactNodes] = useState(false);
+  const wrappingRef = useRef(null);
+  const canvasPreviewExport = useCanvasPreviewExport(wrappingRef, activeWorkspace?.name);
+  const [compactZoom, setCompactNodes] = useState(false);
+  const compactNodes = compactZoom && !canvasPreviewExport.isExporting;
   const compactNodesRef = useRef(false);
   const updateCompactNodes = useCallback(({ zoom }) => {
-    const compact = zoom < COMPACT_NODE_ZOOM_THRESHOLD;
+    // 临界点留出回差，避免触控板轻微抖动导致整图反复切换。
+    const compact = zoom < COMPACT_NODE_ZOOM_THRESHOLD + (compactNodesRef.current ? 0.04 : 0);
     if (compact === compactNodesRef.current) return;
     compactNodesRef.current = compact;
     setCompactNodes(compact);
@@ -213,8 +217,6 @@ export default function Canvas({ hostConfig }) {
     updateCompactNodes(next);
   }, [onViewportChange, updateCompactNodes]);
   const handleFlowInit = useCallback((flow) => updateCompactNodes(flow.getViewport()), [updateCompactNodes]);
-  const wrappingRef = useRef(null);
-  const canvasPreviewExport = useCanvasPreviewExport(wrappingRef, activeWorkspace?.name);
 
   // nodes/edges 的 ref 镜像：让「只需读最新值、不需响应式重建」的 callback（onConnect/handleCopy 等）
   // 去掉对 nodes/edges 的依赖，成为稳定 callback，避免触发 nodeCallbacks/decoratedNodes 频繁重算。
@@ -2477,6 +2479,7 @@ export default function Canvas({ hostConfig }) {
               onAddToAssets: () => setGroupAssetLibraryState({ group: activeGroup, assets: activeGroupAssets }),
             } : null,
           }}
+          compact={compactNodes}
           reactFlowProps={{
             colorMode: hostConfig?.colorMode || 'light',
             nodes: renderedNodes,

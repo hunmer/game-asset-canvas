@@ -4,6 +4,8 @@ import { IMAGE_REORDER_MIME } from '../../utils/canvas-constants';
 import { ImageSelectionContext } from '../../context/ImageSelectionContext';
 import { useCanvasGallery } from '../../utils/canvas-gallery';
 import { createOutputAssetItems, groupOutputAssetItems, removeOutputAssetItems } from '../../utils/output-resources';
+import useViewportActivation, { ImageDetailContext } from '../../hooks/useViewportActivation';
+import { createThumbnailCache } from '../../utils/thumbnail-cache';
 import ImageHoverCard from '../ImageHoverCard';
 
 // 图片加载失败占位：onError 时切换为该块，显示破损图标 + url
@@ -449,9 +451,13 @@ function PreviewImage({ url, thumb, label, onOpen, onImageLoad, onDragStart }) {
   const [loaded, setLoaded] = useState(false);
   // url 变化（版本切换）时重置状态：重新进入 loading，允许重新加载新图
   const displayUrl = thumb || url;
-  useEffect(() => { setFailed(false); setLoaded(false); }, [displayUrl]);
+  const root = useRef(null);
+  const visible = useViewportActivation(root, true);
+  const compact = useContext(ImageDetailContext) === 'compact';
+  const [ratio, setRatio] = useState(null);
+  useEffect(() => { setFailed(false); setLoaded(false); setRatio(null); }, [displayUrl]);
   return (
-    <div className="game-asset-output-thumb relative w-full">
+    <div ref={root} className="game-asset-output-thumb relative w-full">
     <ImageHoverCard disabled url={url} side="top" triggerShape="fixed" className="w-full border-0">
       <button
         type="button"
@@ -461,16 +467,24 @@ function PreviewImage({ url, thumb, label, onOpen, onImageLoad, onDragStart }) {
         onDoubleClick={(e) => { e.stopPropagation(); onOpen(); }}
         className="block w-full overflow-hidden"
       >
-        {failed ? (
+        {!visible || compact ? (
+          <div style={{ aspectRatio: ratio || '16 / 9' }} />
+        ) : failed ? (
           <BrokenImagePlaceholder url={url} />
         ) : (
           <>
             {!loaded && <ImageLoadingPlaceholder />}
             <img
               src={displayUrl}
+              decoding="async"
               alt=""
               className={`block h-auto w-full object-contain transition-opacity duration-200 ${loaded ? 'opacity-100' : 'absolute opacity-0'}`}
-              onLoad={(e) => { setLoaded(true); onImageLoad?.(e); }}
+              onLoad={(e) => {
+                const image = e.currentTarget;
+                if (image.naturalHeight) setRatio(image.naturalWidth / image.naturalHeight);
+                setLoaded(true);
+                onImageLoad?.(e);
+              }}
               onError={() => setFailed(true)}
             />
           </>
@@ -598,28 +612,36 @@ function OutputStyles() {
 }
 
 /**
- * 网格态单图：加载中显示 spinner 占位，加载完毕才展示；失败切换占位块（点击仍可尝试打开 gallery）。
+ * 网格图片离屏后回收，固定容器尺寸，重入时优先复用已加载的缩略图。
  */
+const thumbnails = createThumbnailCache();
+
 function GridImage({ url }) {
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setFailed(false); setLoaded(false); }, [url]);
-  if (failed) return <BrokenImagePlaceholder url={url} />;
+  const host = useRef(null);
+  const visible = useViewportActivation(host, true);
+  const compact = useContext(ImageDetailContext) === 'compact';
+  const [failed, setFailed] = useState(null);
+  useEffect(() => {
+    if (!visible || compact || !url) return;
+    setFailed(null);
+    const image = thumbnails.take(url) || new Image();
+    image.className = 'h-full w-full object-cover';
+    image.alt = '';
+    image.draggable = false;
+    image.decoding = 'async';
+    image.onerror = () => { image.remove(); setFailed(url); };
+    if (!image.src) image.src = url;
+    host.current.appendChild(image);
+    return () => {
+      image.onerror = null;
+      image.remove();
+      thumbnails.release(url, image);
+    };
+  }, [visible, compact, url]);
   return (
     <div className="relative h-full w-full">
-      {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-muted/20">
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        </div>
-      )}
-      <img
-        src={url}
-        alt=""
-        draggable={false}
-        className={`h-full w-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
-      />
+      <div ref={host} className="h-full w-full" />
+      {failed === url && <div className="absolute inset-0"><BrokenImagePlaceholder url={url} /></div>}
     </div>
   );
 }

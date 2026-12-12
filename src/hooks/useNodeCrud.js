@@ -654,10 +654,14 @@ export default function useNodeCrud({
   // 首次内容高度自适应（NodeShell ResizeObserver 上报，仅首次触发）
   const handleAutoSizeToContent = useCallback((nodeId, height) => {
     const h = Math.max(120, Math.min(800, Math.round(height)));
-    setNodes((prev) => prev.map((nd) => {
-      if (nd.id !== nodeId) return nd;
-      return { ...nd, height: h, style: { ...nd.style, height: h } };
-    }));
+    setNodes((prev) => {
+      const index = prev.findIndex((nd) => nd.id === nodeId);
+      const node = prev[index];
+      if (!node || (node.height === h && node.style?.height === h)) return prev;
+      const next = prev.slice();
+      next[index] = { ...node, height: h, style: { ...node.style, height: h } };
+      return next;
+    });
   }, [setNodes]);
 
   // 重置节点参数：表单回 initialData(type).params 默认值 + 持久化记忆覆盖为默认（下次新建同类型不再预填旧值）。

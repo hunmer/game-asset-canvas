@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Background, Controls, ControlButton, MarkerType, ReactFlow, useReactFlow,
 } from '@xyflow/react';
@@ -6,6 +6,7 @@ import {
   ResizablePanelGroup, ResizablePanel, ResizableHandle, Images, MapPinned,
 } from '@flow-spaces/ui';
 
+import { ExportContext, ImageDetailContext, PlaybackPausedContext } from '../../hooks/useViewportActivation';
 import Toolbar from '../Toolbar';
 import ConversationView from './ConversationView';
 import CanvasPagesSidebar from './CanvasPagesSidebar';
@@ -48,6 +49,35 @@ function RestoreViewport({ viewport }) {
   return null;
 }
 
+// 将移动状态限制在播放器订阅范围，避免工具栏、侧栏和所有节点跟着刷新。
+function FlowSurface({ exporting, compact, children, ...props }) {
+  const [moving, setMoving] = useState(false);
+  const inMotion = useRef(false);
+  const start = useCallback(() => {
+    if (inMotion.current) return;
+    inMotion.current = true;
+    setMoving(true);
+  }, []);
+  const [detail, setDetail] = useState(() => props.defaultViewport?.zoom >= 1.25);
+  const end = useCallback((_event, viewport) => {
+    inMotion.current = false;
+    setMoving(false);
+    setDetail((high) => viewport.zoom >= (high ? 1.1 : 1.25));
+  }, []);
+  return (
+    <ExportContext.Provider value={exporting}>
+      <ImageDetailContext.Provider value={compact ? 'compact' : detail && !exporting ? 'high' : 'normal'}>
+        <PlaybackPausedContext.Provider value={moving || compact}>
+          <ReactFlow {...props} onMove={start} onMoveEnd={end}
+            data-exporting={exporting || undefined} data-moving={moving || undefined}>
+            {children}
+          </ReactFlow>
+        </PlaybackPausedContext.Provider>
+      </ImageDetailContext.Provider>
+    </ExportContext.Provider>
+  );
+}
+
 export default function CanvasWorkspace({
   activeId,
   pageSidebarProps,
@@ -59,6 +89,7 @@ export default function CanvasWorkspace({
   queueProps,
   canvasContainerProps,
   canvasContextMenuProps,
+  compact,
   reactFlowProps,
   backgroundVariant,
   alignmentProps,
@@ -73,11 +104,13 @@ export default function CanvasWorkspace({
   conversationProps,
   children,
 }) {
+  const minimapListener = useRef(null);
   const guideViewportListener = useRef(null);
   const onViewportChange = reactFlowProps.onViewportChange;
   const handleViewportChange = useCallback((viewport) => {
     onViewportChange(viewport);
     guideViewportListener.current?.(viewport);
+    minimapListener.current?.();
   }, [onViewportChange]);
   return (
     <>
@@ -89,7 +122,18 @@ export default function CanvasWorkspace({
 .game-asset-canvas-flow .react-flow__nodesselection {
   z-index: 1;
 }
-/* 平移时省去每个半透明控件的背景采样，保留节点尺寸和交互。 */
+/* 可滚动表单保留状态与尺寸，离屏跳过布局和绘制，导出时恢复全部内容。 */
+.game-asset-canvas-flow:not([data-exporting]) [data-output-body],
+.game-asset-canvas-flow:not([data-exporting]) [data-node-content] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+.game-asset-canvas-flow[data-moving] .react-flow__node *,
+.game-asset-canvas-flow[data-moving] .react-flow__edge * {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+}
+.game-asset-canvas-flow[data-moving] .react-flow__node .backdrop-blur-sm,
 .game-asset-canvas-flow .react-flow__pane.dragging .react-flow__node .backdrop-blur-sm {
   backdrop-filter: none;
 }
@@ -127,7 +171,9 @@ export default function CanvasWorkspace({
             triggerElement={<div className="relative min-h-0 flex-1 p-3" {...canvasContainerProps} />}
             {...canvasContextMenuProps}
           >
-            <ReactFlow
+            <FlowSurface
+              exporting={toolbarProps.isExportingPreview}
+              compact={compact}
               key={activeId}
               {...reactFlowProps}
               onViewportChange={handleViewportChange}
@@ -166,13 +212,14 @@ export default function CanvasWorkspace({
               {minimapControl.visible && (
                 <GroupMiniMap
                   {...minimapProps}
+                  viewportListener={minimapListener}
                   pannable
                   zoomable
                   nodeColor={minimapNodeColor}
                 />
               )}
               <GroupOverlays {...groupOverlayProps} />
-            </ReactFlow>
+            </FlowSurface>
 
             <MultiSelectToolbar {...multiSelectProps} />
             <ImageSelectionToolbar {...imageSelectionMenuProps} />

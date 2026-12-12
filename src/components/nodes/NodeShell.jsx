@@ -315,17 +315,16 @@ function CanvasNodeShell({
   // 内层测量 div（contentInnerRef）自然撑开，offsetHeight 恒等于内容真实高度（不受 overflow/flex 影响），
   // 故 observe 它能捕获 textarea 等子元素的高度变化；observe root 无效（root 高度恒 = node.height）。
   // 用户手动 NodeResizer 拖拽后置 userResizedRef=true，停止自动跟随，尊重手动尺寸（原 disconnect 约定的等价实现）。
-  const viewportActivated = useViewportActivation(rootRef);
+  const viewportActivated = useViewportActivation(rootRef, false, showFullNode);
   const contentInnerRef = useRef(null);
   const previewFormInnerRef = useRef(null);
   const userResizedRef = useRef(false);
   useLayoutEffect(() => {
-    userResizedRef.current = false; // 重置：节点重挂载时恢复自动跟随
     const onAutoSizeToContent = data?.onAutoSizeToContent;
     const root = rootRef.current;
     const inner = contentInnerRef.current;
     // 运行占位使用固定的加载内容高度，不能用它覆盖节点已持久化的手动尺寸。
-    if (status === 'running' || !viewportActivated || !onAutoSizeToContent || !root || !id || !inner) return;
+    if (!showFullNode || status === 'running' || !viewportActivated || !onAutoSizeToContent || !root || !id || !inner) return;
 
     const measure = () => {
       if (userResizedRef.current) return;
@@ -472,7 +471,7 @@ function CanvasNodeShell({
         ref={rootRef}
         data-output-preview
         className={`relative min-h-0 w-full overflow-visible ${isRunning ? 'h-full' : 'h-fit'}`}
-        style={{ height: isRunning ? '100%' : 'fit-content' }}
+        style={{ height: isRunning || !viewportActivated || !showFullNode ? '100%' : 'fit-content' }}
         onMouseEnter={showToolbar}
         onMouseLeave={hideToolbar}
         onClickCapture={() => setPreviewFormExpanded(true)}

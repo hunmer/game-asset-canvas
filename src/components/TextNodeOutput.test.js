@@ -8,9 +8,10 @@ const nodeShell = fs.readFileSync(new URL('./nodes/NodeShell.jsx', import.meta.u
 const nodeOutput = fs.readFileSync(new URL('./nodes/NodeOutput.jsx', import.meta.url), 'utf8');
 
 test('text node edits Markdown directly into its text product', () => {
-  assert.match(textNode, /MarkdownEditor contentMarkdown=\{text\} onChange=\{handleChange\}/);
+  assert.match(textNode, /MarkdownEditor\s+contentMarkdown=\{text\}\s+onChange=\{handleChange\}/);
   assert.match(textNode, /output: \{ \.\.\.\(data\?\.output \|\| \{\}\), text: nextText \}/);
-  assert.match(textNode, /sourceHandle/);
+  assert.match(textNode, /<NodeHandles\s+sourceRight\s+sourceBottom/);
+  assert.match(textNode, /ready && \(\s*<MarkdownEditor/);
 });
 
 test('reverse-prompt text renders through the external node output', () => {

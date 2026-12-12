@@ -119,12 +119,12 @@ export default function PixelFxNode({ id, nodeType, data, selected }) {
         <FramePlayer frames={outputImages} fps={playFps} className="mt-1" />
       )}
 
-      <PixelFxDialog
+      {open && <PixelFxDialog
         open={open}
         effectId={params.effectId}
         onSave={handleSave}
         onClose={() => setOpen(false)}
-      />
+      />}
     </NodeShell>
   );
 }

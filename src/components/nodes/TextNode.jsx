@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { NodeResizer } from '@xyflow/react';
 import { ClipboardCopy, MarkdownEditor, toast } from '@flow-spaces/ui';
+import useViewportActivation from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
 import NodeTopBadge from './NodeTopBadge';
@@ -15,6 +16,9 @@ import { NODE_TYPES } from '../../utils/constants';
  */
 export default function TextNode({ id, data, selected }) {
   const text = typeof data?.output?.text === 'string' ? data.output.text : '';
+  const root = useRef(null);
+  // 编辑器包含选区及撤销栈，首次可见后保留实例。
+  const ready = useViewportActivation(root, false, !data?.compactView);
   const onUpdate = data?.onUpdate;
   const [menuOpen, setMenuOpen] = useState(false);
   const [nodeHovered, setNodeHovered] = useState(false);
@@ -35,6 +39,7 @@ export default function TextNode({ id, data, selected }) {
 
   return (
     <div
+      ref={root}
       className="group relative h-full w-full overflow-visible"
       onMouseEnter={() => setNodeHovered(true)}
       onMouseLeave={() => setNodeHovered(false)}
@@ -80,13 +85,20 @@ export default function TextNode({ id, data, selected }) {
       {/* 编辑主体：铺满节点。宿主 MarkdownEditor 自带卡片外壳（bg-background + border + rounded-xl），
           用 className 中和为无边框透明（border-0/rounded-none/bg-transparent 均已存在于宿主 Tailwind 编译产物），
           只保留这一层 bg-card 平面，避免双层卡片观感。 */}
-      <div className="text-drag-handle absolute inset-0 overflow-hidden rounded-lg bg-card">
-        <MarkdownEditor
-          contentMarkdown={text}
-          onChange={handleChange}
-          height="100%"
-          className="nodrag nopan nowheel h-full border-0 rounded-none bg-transparent"
-        />
+      <div data-node-content className="text-drag-handle absolute inset-0 overflow-hidden rounded-lg bg-card">
+        {ready && (
+          <MarkdownEditor
+            contentMarkdown={text}
+            onChange={handleChange}
+            height="100%"
+            className="nodrag nopan nowheel h-full border-0 rounded-none bg-transparent"
+          />
+        )}
+        {data?.compactView && (
+          <div className="absolute inset-0 flex items-center justify-center bg-card p-3 text-xl font-semibold">
+            <span className="truncate">{data.title || data.label || '文字'}</span>
+          </div>
+        )}
       </div>
 
       {data?.error && (

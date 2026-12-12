@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import {
+import { createGalleryLibraries, loadGalleryLibraries } from './gallery-libraries.js';
+const catalog = JSON.parse(fs.readFileSync(new URL('../vendor/gallery/catalog.json', import.meta.url), 'utf8'));
+const {
   GALLERY_LIBRARIES,
   GALLERY_LIBRARY_ORDER,
   GALLERY_LIBRARY_TOTAL,
   collectGallerySelection,
-} from './gallery-libraries.js';
+} = createGalleryLibraries(catalog);
 
 test('all six galleries bundle searchable entries and resolvable image URLs', () => {
   assert.equal(Object.keys(GALLERY_LIBRARIES).length, 6);
@@ -69,3 +71,19 @@ test('collectGallerySelection merges per-library selections in library order', (
   assert.deepEqual(collectGallerySelection({ depthGallery: {} }), []);
 });
 
+
+test('图库并发请求合并，加载失败后可重试', async (t) => {
+  const previous = globalThis.window;
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+  globalThis.window = { AgentSpaces: { srcFileUrl: (path) => path } };
+  let requests = 0;
+  t.mock.method(globalThis, 'fetch', async (path) => {
+    assert.equal(path, 'vendor/gallery/catalog.json');
+    return { ok: ++requests > 1, status: 503, json: async () => catalog };
+  });
+  const first = loadGalleryLibraries();
+  assert.equal(first, loadGalleryLibraries());
+  await assert.rejects(first, /503/);
+  assert.equal((await loadGalleryLibraries()).GALLERY_LIBRARY_TOTAL, GALLERY_LIBRARY_TOTAL);
+  assert.equal(requests, 2);
+});

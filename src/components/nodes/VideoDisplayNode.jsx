@@ -4,7 +4,7 @@ import {
   AudioLines, Camera, ChevronLeft, ChevronRight, Crop, Maximize, Pause, Play,
   Upload, Volume2, VolumeX, RefreshCw, toast,
 } from '@flow-spaces/ui';
-import useViewportActivation from '../../hooks/useViewportActivation';
+import useViewportActivation, { useCanvasVideo } from '../../hooks/useViewportActivation';
 import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
 import NodeTopBadge from './NodeTopBadge';
@@ -72,6 +72,7 @@ export default function VideoDisplayNode({ id, data, selected }) {
   const isMulti = videos.length > 1;
   const current = videos[Math.min(vidIndex, videos.length - 1)] || videos[0];
 
+  useCanvasVideo(videoRef, current, viewportActivated);
   const onExportVideos = data?.onExportVideos;
   const onExportImages = data?.onExportImages;
   const onExportAudios = data?.onExportAudios;
@@ -367,6 +368,7 @@ export default function VideoDisplayNode({ id, data, selected }) {
                   key={current}
                   ref={videoRef}
                   src={current}
+                  preload="metadata"
                   title="双击全屏"
                   className="h-full w-full object-contain"
                   onPlay={() => setPlaying(true)}

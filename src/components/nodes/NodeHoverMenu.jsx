@@ -30,6 +30,8 @@ export default function NodeHoverMenu({ actions = [], visible, open, onOpenChang
     }
   }, [downloading, downloadList, downloadName]);
 
+  // 隐藏时不为每个节点挂载按钮、图标和下拉菜单；保留正在下载的状态。
+  if (!visible && !open) return null;
   if (availableActions.length === 0 && !onRun && !onDelete && !hasDownload) return null;
   const buttonClass = 'flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-primary disabled:cursor-not-allowed disabled:opacity-50';
   const downloadTitle = downloading
