@@ -5,7 +5,7 @@ import {
   CONNECTION_INPUT_TYPES, DEFAULT_FILE_UPLOAD_TARGET, getConnectionTargets,
   getConnectionTargetsByInputType, getConnectionTargetsForInputType,
   extractTemplateVariables, getFileUploadTargets, getTextInputTargets,
-  hasNodeOutputCandidate, getNodeOutputCandidates, resolveFileUploadTarget, withTextTargetVariables,
+  sampleOutputSources, hasNodeOutputCandidate, getNodeOutputCandidates, resolveFileUploadTarget, withTextTargetVariables,
 } from './connection-targets.js';
 
 test('edit image exposes both regular image and mask connection targets', () => {
@@ -228,4 +228,19 @@ test('关闭选择器时跳过自身，找到可连节点后停止扫描且不�
     data: { get output() { throw new Error('不应生成摘要'); } } };
   const tail = { get id() { throw new Error('不应继续扫描'); } };
   assert.equal(hasNodeOutputCandidate([self, source, tail], self.id, self.type), true);
+});
+
+test('大图的来源样本与完整候选入口一致，排除自身且保留动态视频类型', () => {
+  const nodes = Array.from({ length: 500 }, (_, i) => ({ id: String(i), type: NODE_TYPES.imageDisplay }));
+  const clip = { id: 'clip', type: NODE_TYPES.gridCutStudio, data: { output: { videos: ['v.mp4'] } } };
+  nodes.push(clip, { id: 'text', type: NODE_TYPES.text }, { id: 'audio', type: NODE_TYPES.audioDisplay });
+  const sample = sampleOutputSources(nodes);
+  assert.equal(sample.length, 5);
+  for (const id of ['0', '1', '499', 'audio', 'clip', 'text', 'draft']) {
+    for (const type of [NODE_TYPES.audioDisplay, NODE_TYPES.frameEditor, NODE_TYPES.editImage, NODE_TYPES.textToImage]) {
+      const schema = [{ key: 'prompt', label: '提示词', type: 'text' }];
+      assert.equal(hasNodeOutputCandidate(sample, id, type, schema),
+        getNodeOutputCandidates(nodes, id, type, schema).length > 0);
+    }
+  }
 });

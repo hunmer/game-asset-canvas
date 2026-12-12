@@ -206,3 +206,24 @@ test('另一端恢复曾由本端保存的页面仍可同步，后台沿用请�
   view.emit('a', background);
   assert.equal(view.state.nodes[0].data.title, '本地下载完成');
 });
+
+test('表单连续编辑合并，移动与执行状态不入历史，撤销重做保留位置并截断旧分支', () => {
+  const view = mount({ a: { nodes: [node('x')], edges: [], groups: [] } });
+  const patch = (data, props = {}) => {
+    view.state.setNodes(([current]) => [{ ...current, ...props, data: { ...current.data, ...data } }]);
+    view.render();
+  };
+  patch({ title: 'A' });
+  patch({ title: 'AB' });
+  patch({ status: 'done', output: { images: ['one'] } }, { position: { x: 7, y: 9 } });
+  assert.equal(view.state.operationHistory.length, 1);
+  view.state.undo(); view.render();
+  assert.equal(view.state.nodes[0].data.title, 'x');
+  assert.deepEqual(view.state.nodes[0].position, { x: 7, y: 9 });
+  view.state.redo(); view.render();
+  assert.equal(view.state.nodes[0].data.title, 'AB');
+  view.state.undo(); view.render();
+  patch({ title: '另一个分支' });
+  assert.equal(view.state.canRedo, false);
+  assert.equal(view.state.operationHistory.length, 1);
+});

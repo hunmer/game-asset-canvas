@@ -1,4 +1,5 @@
-import { useNodes, useReactFlow } from '@xyflow/react';
+import { useMemo } from 'react';
+import { useReactFlow } from '@xyflow/react';
 import { getAutoEdgePath } from './canvas/FloatingEdge';
 
 /**
@@ -16,14 +17,13 @@ import { getAutoEdgePath } from './canvas/FloatingEdge';
 export default function ConnectionLine({
   fromX, fromY, toX, toY, fromPosition, toPosition, fromNode, connectionLineStyle,
 }) {
-  const { getInternalNode } = useReactFlow();
-  const nodes = useNodes();
-
-  // fromNode 是否处于多选集合中：是则把所有选中节点都连过去
-  const fromSelected = !!fromNode && nodes.some((n) => n.id === fromNode.id && n.selected);
-  const extraIds = fromSelected
-    ? nodes.filter((n) => n.selected && n.id !== fromNode?.id).map((n) => n.id)
-    : [];
+  const { getInternalNode, getNodes } = useReactFlow();
+  const sourceId = fromNode?.id;
+  // 手势期间只读取额外选中节点的实时端口位置，不随每个鼠标事件扫描全图。
+  const extraIds = useMemo(() => {
+    if (!sourceId || !getInternalNode(sourceId)?.selected) return [];
+    return getNodes().filter((n) => n.selected && n.id !== sourceId).map((n) => n.id);
+  }, [sourceId, getInternalNode, getNodes]);
 
   // 主线（fromNode）一定渲染，单选/多选都靠它保证拖拽时看得到线
   const segments = [{

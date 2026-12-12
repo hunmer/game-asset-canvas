@@ -1,6 +1,29 @@
+import { useRef } from 'react';
+import useViewportActivation from '../../hooks/useViewportActivation';
 import { EdgeLabelRenderer, getBezierPath, getSmoothStepPath } from '@xyflow/react';
 import { Image, Images, Plus, Power, PowerOff, Trash2 } from '@flow-spaces/ui';
 import { isEdgeEnabled } from '../../utils/canvas-edges.js';
+
+// 保留 React Flow 中完整的边和端口。观察端点包围盒而非端点本身，
+// 两端都在屏幕外、但穿过视口的边仍会渲染。导出由 useViewportActivation 强制激活。
+export function ViewportEdge(props) {
+  const probe = useRef(null);
+  const visible = useViewportActivation(probe, true);
+  const { data, sourceX, sourceY, targetX, targetY, selected, label } = props;
+  const x = data?.groupSourcePosition?.x ?? sourceX;
+  const y = data?.groupSourcePosition?.y ?? sourceY;
+  const dx = Math.abs(targetX - x);
+  const dy = Math.abs(targetY - y);
+  // 反向贝塞尔控制点可能超出端点范围，另给平移和折线预留缓冲区。
+  const pad = 160 + 6.25 * Math.sqrt(Math.max(dx, dy));
+  return (
+    <>
+      <rect ref={probe} x={Math.min(x, targetX) - pad} y={Math.min(y, targetY) - pad}
+        width={dx + pad * 2} height={dy + pad * 2} fill="none" stroke="none" pointerEvents="none" />
+      {(visible || selected || data?.selected || label) && <FloatingEdge {...props} />}
+    </>
+  );
+}
 
 export default function FloatingEdge({
   id,

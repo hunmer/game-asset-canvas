@@ -32,3 +32,6 @@ export function NodeFormCard({ nodeType, data, children, onRun }) {
     </section>
   );
 }
+
+// 只向上传控件传递可连接性样本，位置、尺寸、悬停和播放状态不需要全图订阅。
+export const OutputSourcesContext = createContext([]);

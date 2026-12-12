@@ -4,7 +4,7 @@ import {
 } from '../utils/storage';
 import { SAVE_DEBOUNCE } from '../utils/constants';
 import {
-  canvasHistorySignature, canvasStateSyncSignature, createCanvasSnapshot, describeCanvasChange,
+  canvasStateSyncSignature, createCanvasSnapshot, describeCanvasChange,
   restoreHistoryNodes,
 } from '../utils/canvas-history';
 import { ensureEdgeIds } from '../utils/canvas-edges';
@@ -62,7 +62,8 @@ export default function useCanvasState(workspaceId) {
   const persistCanvas = useCallback((state) => {
     const clientMutationId = `${saveOriginRef.current}-${++saveSequenceRef.current}`;
     const localSaves = localSavesRef.current;
-    localSaves.set(clientMutationId, canvasStateSyncSignature(state));
+    // 保留共享节点引用，避免每次保存都额外序列化并驻留一份完整的多页 JSON。
+    localSaves.set(clientMutationId, state);
     if (localSaves.size > 50) localSaves.delete(localSaves.keys().next().value);
     return saveCanvas(workspaceId, { ...state, clientMutationId });
   }, [workspaceId]);
@@ -117,14 +118,14 @@ export default function useCanvasState(workspaceId) {
   // 订阅远端变化（多端同步）—— 仅在本地没有未保存改动时套用
   useEffect(() => {
     const unsub = onCanvasChanged(workspaceId, (value) => {
-      if (!value || !Array.isArray(value.nodes)) return;
+      if (dirtyRef.current || !value || !Array.isArray(value.nodes)) return;
       const document = normalizeCanvasPages(value);
       const normalized = normalizeCanvasEdgeIds(document);
       const normalizedValue = captureCanvasPage(document, normalized);
       const sig = canvasStateSyncSignature(normalizedValue);
       if (lastSavedRef.current && canvasStateSyncSignature(lastSavedRef.current) === sig) return;
-      if (dirtyRef.current) return;
-      if (value.clientMutationId && localSavesRef.current.get(value.clientMutationId) === sig) return;
+      const local = localSavesRef.current.get(value.clientMutationId);
+      if (local && local !== lastSavedRef.current && canvasStateSyncSignature(local) === sig) return;
       if (!value.pages?.length || normalized !== document) {
         persistCanvas(normalizedValue).catch((err) => console.warn('edge ID migration failed:', err));
       }
@@ -236,8 +237,7 @@ export default function useCanvasState(workspaceId) {
     if (resetOperationHistoryRef.current || current.index < 0) {
       resetOperationHistoryRef.current = false;
       const snapshot = createCanvasSnapshot(nodes, edges, groups);
-      const signature = canvasHistorySignature(snapshot);
-      const next = { entries: [{ id: 'initial', snapshot, signature, at: Date.now() }], index: 0 };
+      const next = { entries: [{ id: 'initial', snapshot, at: Date.now() }], index: 0 };
       operationHistoryRef.current = next;
       setOperationHistory(next);
       return;
@@ -247,24 +247,17 @@ export default function useCanvasState(workspaceId) {
       return;
     }
 
-    if (previousInputs?.edges === edges && previousInputs.nodes.length === nodes.length && nodes.every((node, index) => {
-      const before = previousInputs.nodes[index];
-      return node.id === before.id && node.type === before.type && node.data === before.data;
-    })) return;
-
-    const previousEntry = current.entries[current.index];
+    // 比较相邻提交，避免对前面已忽略的运行状态、输出和位置变化反复计算。
+    const change = describeCanvasChange(previousInputs, { nodes, edges });
+    if (!change) return;
     const snapshot = createCanvasSnapshot(nodes, edges, groups);
-    const signature = canvasHistorySignature(snapshot);
-    if (previousEntry.signature === signature) return;
-
-    const change = describeCanvasChange(previousEntry.snapshot, snapshot);
     const now = Date.now();
     const entries = current.entries.slice(0, current.index + 1);
     const last = entries[entries.length - 1];
     if (change.key.startsWith('update-node:') && last?.key === change.key && now - last.at < FORM_CHANGE_MERGE_MS) {
-      entries[entries.length - 1] = { ...last, snapshot, signature, at: now };
+      entries[entries.length - 1] = { ...last, snapshot, at: now };
     } else {
-      entries.push({ id: `op-${now}-${entries.length}`, ...change, snapshot, signature, at: now });
+      entries.push({ id: `op-${now}-${entries.length}`, ...change, snapshot, at: now });
     }
     const limited = entries.slice(-(MAX_OPERATION_HISTORY + 1));
     const next = { entries: limited, index: limited.length - 1 };

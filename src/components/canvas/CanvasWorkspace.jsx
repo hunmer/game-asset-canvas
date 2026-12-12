@@ -21,13 +21,14 @@ import MultiSelectToolbar from './MultiSelectToolbar';
 import ImageSelectionToolbar from './ImageSelectionToolbar';
 import GroupOverlays from './GroupOverlays';
 import GroupMiniMap from './GroupMiniMap';
-import FloatingEdge from './FloatingEdge';
+import FloatingEdge, { ViewportEdge } from './FloatingEdge';
 import AlignmentGuides from './AlignmentGuides';
 import { NODE_META } from '../../utils/constants';
 import { PANEL_ID_MAIN, PANEL_ID_RIGHT } from '../../utils/canvas-constants';
 import { FLOATING_RADIUS, FLOATING_SHADOW } from '../floatingStyles';
 
 const EDGE_TYPES = { floating: FloatingEdge };
+const LARGE_EDGE_TYPES = { floating: ViewportEdge };
 const DEFAULT_EDGE_OPTIONS = {
   type: 'floating',
   markerEnd: { type: MarkerType.ArrowClosed },
@@ -182,7 +183,7 @@ export default function CanvasWorkspace({
               connectionLineComponent={ConnectionLine}
               connectionRadius={160}
               nodeTypes={reactFlowProps.nodeTypes}
-              edgeTypes={EDGE_TYPES}
+              edgeTypes={reactFlowProps.edges.length >= 150 ? LARGE_EDGE_TYPES : EDGE_TYPES}
               defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
               snapGrid={SNAP_GRID}
               minZoom={0.01}

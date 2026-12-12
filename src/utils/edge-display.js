@@ -41,11 +41,12 @@ export function createEdgeDisplay(edges, nodes, lineStyle, nodeParamsSchema = {}
   }
 
   const base = edges.map((edge, edgeIndex) => {
-    const relatedEdgeIds = Array.from(new Set([
+    // 只有选中边的编辑菜单需要互斥开关，扇出较多时避免为每条边复制整个邻接表。
+    const relatedEdgeIds = edge.selected ? Array.from(new Set([
       ...(inputEdges.get(edge.target) || []),
       ...(outputEdges.get(edge.source) || []),
-    ]));
-    const relatedEdgeEnabled = Object.fromEntries(
+    ])) : undefined;
+    const relatedEdgeEnabled = relatedEdgeIds && Object.fromEntries(
       relatedEdgeIds.map((id) => [id, enabled.get(id)]),
     );
 

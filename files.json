@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "83893978c59cb5ccb19f2e4ff6ced995",
+  "md5": "439132bacc072c3449976a6e8be4aa34",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "a79b98c56d80244e2480c2892eeb3c9b"
+      "md5": "fc78bc3743b97155396b6fe1e0e8ec16"
     },
     {
       "path": "src/CLAUDE.md",
@@ -422,7 +422,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "dd4564b5197e82ef8fcc73d4f9061838"
+      "md5": "720618dc42a9f77f031e449d77b50c72"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -442,7 +442,7 @@
     },
     {
       "path": "src/components/ConnectionLine.jsx",
-      "md5": "11553892473efa5ba89ddd6800949f7f"
+      "md5": "f13d0baf13eafeb89fd2988187af55a5"
     },
     {
       "path": "src/components/ConnectionTargetDialog.jsx",
@@ -726,7 +726,7 @@
     },
     {
       "path": "src/components/canvas/CanvasWorkspace.jsx",
-      "md5": "5d03abf32e8989242eea95a1fffba563"
+      "md5": "baf9ed88e6765f90d79cde2424fd68df"
     },
     {
       "path": "src/components/canvas/ConversationView.jsx",
@@ -738,7 +738,7 @@
     },
     {
       "path": "src/components/canvas/FloatingEdge.jsx",
-      "md5": "5429160fecca815c3bcd97ed54e25290"
+      "md5": "c95c7cbdc7a0903abb2dd8fd30a8fe6a"
     },
     {
       "path": "src/components/canvas/GroupExecutionToolbar.jsx",
@@ -918,7 +918,7 @@
     },
     {
       "path": "src/components/nodes/NodePresentationContext.jsx",
-      "md5": "2d17bbe1b375b0f5482810d0ef6f6169"
+      "md5": "eaf2ad16d7a2f5dc78fb43bed91911ef"
     },
     {
       "path": "src/components/nodes/NodeShell.jsx",
@@ -1042,7 +1042,7 @@
     },
     {
       "path": "src/components/nodes/UploadSection.jsx",
-      "md5": "f69b7ec45d3c74f6048adfee8f03aaa5"
+      "md5": "5c0c1bbb7cd392f3acaabb6f626ec5c8"
     },
     {
       "path": "src/components/nodes/UpstreamImageList.jsx",
@@ -1182,11 +1182,11 @@
     },
     {
       "path": "src/hooks/useCanvasState.js",
-      "md5": "7b105fe6958ac52e90ed745700b96484"
+      "md5": "ac35f585fa64befd0f532a37f58ec7a2"
     },
     {
       "path": "src/hooks/useCanvasState.test.mjs",
-      "md5": "aba132ff057a41225ec50d444fe45078"
+      "md5": "73c77743113977282fd7d0707759c0bc"
     },
     {
       "path": "src/hooks/useCharacterLibrary.js",
@@ -1418,11 +1418,11 @@
     },
     {
       "path": "src/utils/canvas-history.js",
-      "md5": "9c6e5de7ab561d3bcb3b4f589020afaf"
+      "md5": "79b9546d36047e79e28716ff131954aa"
     },
     {
       "path": "src/utils/canvas-history.test.js",
-      "md5": "6b9eaf5bd2b1c13c0308f5c47af2eab4"
+      "md5": "04ba773e809636b2199bd9499d2e0b98"
     },
     {
       "path": "src/utils/canvas-id.js",
@@ -1506,11 +1506,11 @@
     },
     {
       "path": "src/utils/connection-targets.js",
-      "md5": "9289fd922d2ab7faa176728b66a174c6"
+      "md5": "cbb8ad888f4f0e5d729eb8e2c95579dd"
     },
     {
       "path": "src/utils/connection-targets.test.js",
-      "md5": "3478f894e34cb4646971b31e7f8ae75d"
+      "md5": "508e303c1d2f713da8e4045083d34d35"
     },
     {
       "path": "src/utils/constants.js",
@@ -1546,11 +1546,11 @@
     },
     {
       "path": "src/utils/edge-display.js",
-      "md5": "d6f1febaba9b0d1ea3ba94d12832163d"
+      "md5": "bdee4c01b41c8c3da21d96bd6273afae"
     },
     {
       "path": "src/utils/edge-display.test.js",
-      "md5": "b77e06b789671f04b3005c684472f9ef"
+      "md5": "9460f3904c6415a5d46847df21f458ed"
     },
     {
       "path": "src/utils/editor-media.js",

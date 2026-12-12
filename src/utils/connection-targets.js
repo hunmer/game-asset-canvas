@@ -237,3 +237,17 @@ export function hasNodeOutputCandidate(nodes, selfId, selfType, paramsSchema = [
   return Boolean(selfType && Array.isArray(nodes) && nodes.some((node) =>
     node && node.id !== selfId && compatibleOutputType(node, selfType, paramsSchema)));
 }
+
+// 入口只排除当前节点，每种产出保留两个不同来源就足够。
+export function sampleOutputSources(nodes) {
+  const counts = new Map();
+  const sources = [];
+  for (const node of nodes) {
+    const type = getNodeEffectiveOutputType(node);
+    const count = counts.get(type) || 0;
+    if (!type || count >= 2) continue;
+    counts.set(type, count + 1);
+    sources.push(node);
+  }
+  return sources;
+}

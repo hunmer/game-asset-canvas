@@ -17,47 +17,66 @@ export function canvasStateSyncSignature(state) {
   });
 }
 
+const historyReplacer = (key, value) => TRANSIENT_DATA_KEYS.has(key) ? undefined : value;
+const historyNode = ({ id, type, data }) => ({ id, type, data });
+const historyEdge = ({ id, source, target, sourceHandle, targetHandle, type, data }) =>
+  ({ id, source, target, sourceHandle, targetHandle, type, data });
+
 export function canvasHistorySignature(snapshot) {
   return JSON.stringify({
-    nodes: snapshot.nodes.map((node) => ({ id: node.id, type: node.type, data: node.data })),
-    edges: snapshot.edges.map((edge) => ({
-      id: edge.id,
-      source: edge.source,
-      target: edge.target,
-      sourceHandle: edge.sourceHandle,
-      targetHandle: edge.targetHandle,
-      type: edge.type,
-      data: edge.data,
-    })),
-  }, (key, value) => (TRANSIENT_DATA_KEYS.has(key) ? undefined : value));
+    nodes: snapshot.nodes.map(historyNode),
+    edges: snapshot.edges.map(historyEdge),
+  }, historyReplacer);
+}
+
+// 数组顺序未变时按下标比较，仅增删或重排才建索引。
+function compareIds(before, after) {
+  if (before === after || (before.length === after.length && after.every((item, i) => item.id === before[i].id))) {
+    return null;
+  }
+  const byId = new Map(before.map((item) => [item.id, item]));
+  let added = 0;
+  for (const item of after) if (!byId.has(item.id)) added++;
+  return { byId, added, removed: before.length + added - after.length };
+}
+
+function sameData(a, b) {
+  return a === b || JSON.stringify(a, historyReplacer) === JSON.stringify(b, historyReplacer);
 }
 
 export function describeCanvasChange(before, after) {
-  const addedNodes = after.nodes.filter((node) => !before.nodes.some((item) => item.id === node.id));
-  const removedNodes = before.nodes.filter((node) => !after.nodes.some((item) => item.id === node.id));
-  const addedEdges = after.edges.filter((edge) => !before.edges.some((item) => item.id === edge.id));
-  const removedEdges = before.edges.filter((edge) => !after.edges.some((item) => item.id === edge.id));
+  const nodes = compareIds(before.nodes, after.nodes);
+  if (nodes?.added) return operation(`新增${countText(nodes.added)}节点`, 'add-node');
+  if (nodes?.removed) return operation(`删除${countText(nodes.removed)}节点`, 'delete-node');
+  const edges = compareIds(before.edges, after.edges);
+  if (edges?.added) return operation(`新增${countText(edges.added)}连线`, 'add-edge');
+  if (edges?.removed) return operation(`删除${countText(edges.removed)}连线`, 'delete-edge');
 
-  if (addedNodes.length) return operation(`新增${countText(addedNodes.length)}节点`, 'add-node');
-  if (removedNodes.length) return operation(`删除${countText(removedNodes.length)}节点`, 'delete-node');
-  if (addedEdges.length) return operation(`新增${countText(addedEdges.length)}连线`, 'add-edge');
-  if (removedEdges.length) return operation(`删除${countText(removedEdges.length)}连线`, 'delete-edge');
+  const changedIds = [];
+  if (before.nodes !== after.nodes) {
+    after.nodes.forEach((node, i) => {
+      const previous = nodes ? nodes.byId.get(node.id) : before.nodes[i];
+      if (node.type !== previous.type || !sameData(node.data, previous.data)) changedIds.push(node.id);
+    });
+  }
+  if (!changedIds.length && !nodes && !edges) {
+    const changedEdge = before.edges !== after.edges && after.edges.some((edge, i) => {
+      const prev = before.edges[i];
+      return edge !== prev && !sameData(historyEdge(edge), historyEdge(prev));
+    });
+    if (!changedEdge) return null;
+  }
 
-  const changedIds = after.nodes
-    .filter((node) => {
-      const previous = before.nodes.find((item) => item.id === node.id);
-      return previous && canvasHistorySignature({ nodes: [previous], edges: [] })
-        !== canvasHistorySignature({ nodes: [node], edges: [] });
-    })
-    .map((node) => node.id)
-    .sort();
-  return operation('修改节点表单', `update-node:${changedIds.join(',')}`);
+  return operation('修改节点表单', `update-node:${changedIds.sort().join(',')}`);
 }
 
 export function restoreHistoryNodes(currentNodes, savedNodes) {
+  const byId = new Map(currentNodes.map((node) => [node.id, node]));
   return savedNodes.map((saved) => {
-    const current = currentNodes.find((node) => node.id === saved.id);
-    return current ? { ...current, type: saved.type, data: saved.data } : saved;
+    const current = byId.get(saved.id);
+    if (!current) return saved;
+    if (current.type === saved.type && current.data === saved.data) return current;
+    return { ...current, type: saved.type, data: saved.data };
   });
 }
 

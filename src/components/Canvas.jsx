@@ -6,6 +6,7 @@ import {
   toast, CopyPlus, FolderPlus, openMediaGallery,
 } from '@flow-spaces/ui';
 
+import { OutputSourcesContext } from './nodes/NodePresentationContext';
 import CanvasWorkspace from './canvas/CanvasWorkspace';
 import CanvasOverlayDialogs from './canvas/CanvasOverlayDialogs';
 import CanvasVersionPanel from './CanvasVersionPanel';
@@ -14,7 +15,7 @@ import useImageSelection from '../hooks/useImageSelection';
 import useAssetLibrary from '../hooks/useAssetLibrary';
 import {
   CONNECTION_INPUT_TYPES, getConnectionTargets, getConnectionTargetsByInputType, getNodeOutputType, getNodeEffectiveOutputType,
-  withTextTargetVariables,
+  withTextTargetVariables, sampleOutputSources,
 } from '../utils/connection-targets';
 import { resolveStoryboardHandleAssets } from '../utils/storyboard-assets.js';
 import { isVariableNode, variableInputType, VARIABLE_TYPES } from '../utils/canvas-variables';
@@ -122,6 +123,7 @@ export default function Canvas({ hostConfig }) {
       || node.data !== previous.data || node.selected !== previous.selected;
   })) graphNodesRef.current = nodes;
   const graphNodes = graphNodesRef.current;
+  const outputSources = useMemo(() => sampleOutputSources(graphNodes), [graphNodes]);
   // 落地策略由 directory 驱动：设了则产图落到工作区目录，否则落 data（详见 useWorkflow/generateImages）
   const runWorkflow = useWorkflow(activeWorkspace?.directory);
   const { history, addHistory: persistHistory, removeHistory, clearHistory } = useGenerationHistory(activeId);
@@ -2385,6 +2387,7 @@ export default function Canvas({ hostConfig }) {
 
   return (
     <CanvasGalleryContextProvider value={openCanvasGallery}>
+      <OutputSourcesContext.Provider value={outputSources}>
       <ImageSelectionContext.Provider value={imageSelection}>
         <CanvasWorkspace
           activeId={`${activeId}:${activePageId}`}
@@ -2755,6 +2758,7 @@ export default function Canvas({ hostConfig }) {
           />
         </CanvasWorkspace>
       </ImageSelectionContext.Provider>
+      </OutputSourcesContext.Provider>
       <CanvasVersionPanel
         open={versionsOpen}
         workspaceId={activeId}

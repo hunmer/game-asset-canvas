@@ -11,9 +11,9 @@
  * （对话视图草稿表单不在画布 useNodes() 里），edges 在打开对话框时经
  * useReactFlow().getEdges() 取快照（模态对话框足够）。
  */
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { useNodes, useReactFlow } from '@xyflow/react';
-import { useCanvasNodeSelf } from './NodePresentationContext.jsx';
+import { OutputSourcesContext, useCanvasNodeSelf } from './NodePresentationContext.jsx';
 import NodeOutputPickerDialog from '../NodeOutputPickerDialog.jsx';
 import { NODE_PARAMS_SCHEMA } from '../../utils/canvas-constants';
 import { getNodeOutputCandidates, hasNodeOutputCandidate } from '../../utils/connection-targets';
@@ -30,7 +30,7 @@ export default function UploadSection({ children }) {
 
 // 「从画布节点选择输入」入口 + 对话框（挂在 UploadSection 内，全部裸用节点自动获得）
 // 两层组件：外层先读 CanvasNodeSelfContext（NodeShell 注入；无 id 时安全返回 null，
-// 如不经 NodeShell 的对话框上下文），再渲染内层订阅 ReactFlow store。
+// 如不经 NodeShell 的对话框上下文），再渲染内层入口。
 function NodeOutputSourceEntry() {
   const self = useCanvasNodeSelf();
   if (!self?.id) return null;
@@ -38,7 +38,7 @@ function NodeOutputSourceEntry() {
 }
 
 function NodeOutputSourcePicker({ self }) {
-  const nodes = useNodes();
+  const sources = useContext(OutputSourcesContext);
   const reactFlow = useReactFlow();
   const [open, setOpen] = useState(false);
   // 打开对话框那一刻的已连线来源快照（「已连接」徽章；模态期间不需要跟随）
@@ -48,23 +48,13 @@ function NodeOutputSourcePicker({ self }) {
   const selfType = self.type;
   const hasCallback = !!self.data?.onConnectFromNodeOutput;
 
-  const schema = NODE_PARAMS_SCHEMA[selfType];
-  const available = useMemo(
-    () => hasCallback && hasNodeOutputCandidate(nodes, selfId, selfType, schema),
-    [hasCallback, nodes, selfId, selfType, schema],
-  );
-  const candidates = useMemo(
-    () => open && available ? getNodeOutputCandidates(nodes, selfId, selfType, schema) : [],
-    [open, available, nodes, selfId, selfType, schema],
-  );
-
-  if (!available) return null;
+  if (!hasCallback || !hasNodeOutputCandidate(sources, selfId, selfType, NODE_PARAMS_SCHEMA[selfType])) return null;
 
   const openPicker = () => {
-    const sources = reactFlow.getEdges()
+    const connected = reactFlow.getEdges()
       .filter((edge) => edge.target === selfId && isEdgeEnabled(edge))
       .map((edge) => edge.source);
-    setConnectedIds([...new Set(sources)]);
+    setConnectedIds([...new Set(connected)]);
     setOpen(true);
   };
 
@@ -81,15 +71,25 @@ function NodeOutputSourcePicker({ self }) {
       >
         从画布节点选择输入…
       </button>
-      {open && <NodeOutputPickerDialog
-        open={open}
-        candidates={candidates}
+      {open && <LiveOutputPicker
+        selfId={selfId}
+        selfType={selfType}
         connectedIds={connectedIds}
         onConnect={handleConnect}
         onClose={() => setOpen(false)}
       />}
     </>
   );
+}
+
+// 仅打开的选择器订阅完整节点，确保弹窗内的产出摘要仍实时更新。
+function LiveOutputPicker({ selfId, selfType, ...props }) {
+  const nodes = useNodes();
+  const candidates = useMemo(
+    () => getNodeOutputCandidates(nodes, selfId, selfType, NODE_PARAMS_SCHEMA[selfType]),
+    [nodes, selfId, selfType],
+  );
+  return <NodeOutputPickerDialog open candidates={candidates} {...props} />;
 }
 
 // 递归注入节点上传控件参数（处理 Fragment/数组等情况）
