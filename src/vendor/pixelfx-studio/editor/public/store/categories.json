@@ -97,6 +97,13 @@
       "author": "PixelFX Lab"
     },
     {
+      "id": "arcane/astral-barrage",
+      "cat": "arcane",
+      "name": "星轨奥术连射",
+      "url": "./arcane/astral-barrage.js",
+      "author": "PixelFX Lab"
+    },
+    {
       "id": "arcane/aura-burst",
       "cat": "arcane",
       "name": "Aura burst",
