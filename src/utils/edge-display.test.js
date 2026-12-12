@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decorateEdgesForSelection, getEdgeColor } from './edge-display.js';
+import { createEdgeDisplay, decorateEdgesForSelection, getEdgeColor } from './edge-display.js';
 import { NODE_TYPES } from './constants.js';
 
 const schemas = {
@@ -85,4 +85,19 @@ test('仅选中节点但未悬浮时不显示边标签', () => {
 
   const [edge] = decorateEdgesForSelection(edges, nodes, 'solid', schemas);
   assert.equal(edge.label, null);
+});
+
+test('悬停复用无关边，保留关联边开关和输入输出序号', () => {
+  const edges = [
+    { id: 'a', source: 's', target: 'x', data: { enabled: false } },
+    { id: 'b', source: 's', target: 'y' },
+    { id: 'c', source: 't', target: 'y' },
+  ];
+  const display = createEdgeDisplay(edges, [], 'solid');
+  const base = display(null);
+  assert.equal(display('s')[2], base[2]);
+  assert.equal(display('s')[1].label, '输出2');
+  assert.equal(display('y')[2].label, '输入2');
+  assert.deepEqual(base[1].data.relatedEdgeEnabled, { a: false, b: true, c: true });
+  assert.equal(display(null)[1].label, null);
 });

@@ -16,13 +16,21 @@ const FALLBACK = {
  *
  * 切换工作区由调用方（Canvas）通过 activeId 变化触发 useCanvasState/useGenerationHistory 重载。
  */
+function validManifest(value) {
+  return Array.isArray(value?.workspaces) && value.workspaces.length > 0;
+}
+
 export default function useWorkspaces() {
-  const [manifest, setManifest] = useState(FALLBACK);
+  // 宿主已有快照时直接挂载目标工作区，避免先加载默认画布和历史。
+  const [manifest, setManifest] = useState(() => {
+    const snapshot = window.AgentSpaces?.getConfig?.(WORKSPACES_CONFIG);
+    return validManifest(snapshot) ? snapshot : FALLBACK;
+  });
 
   useEffect(() => {
     const as = window.AgentSpaces;
     const apply = (value) => {
-      if (value && Array.isArray(value.workspaces) && value.workspaces.length) {
+      if (validManifest(value)) {
         setManifest(value);
       }
     };

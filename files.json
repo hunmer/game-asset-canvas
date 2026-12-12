@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "43f659753d7cf844806d5d2a023f320e",
+  "md5": "2c5901ed729e31f5ec28fd9fa5a72305",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "8c5288fc39949a84f2a68c797a9cb87b"
+      "md5": "4c294a7492b8793851670e5bd52632ba"
     },
     {
       "path": "src/CLAUDE.md",
@@ -426,7 +426,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "2d698e45b6dc274536fcc6edf5c51f13"
+      "md5": "96e1d95511632344abfbd7d61d69b05f"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -730,7 +730,7 @@
     },
     {
       "path": "src/components/canvas/CanvasWorkspace.jsx",
-      "md5": "352492bec09e52ef19e43b8188944559"
+      "md5": "13ece85296bf8ae5b950a205dbcb5123"
     },
     {
       "path": "src/components/canvas/ConversationView.jsx",
@@ -1046,7 +1046,7 @@
     },
     {
       "path": "src/components/nodes/UploadSection.jsx",
-      "md5": "c2442cb19d4bef19205e1233b0b04452"
+      "md5": "f69b7ec45d3c74f6048adfee8f03aaa5"
     },
     {
       "path": "src/components/nodes/UpstreamImageList.jsx",
@@ -1294,7 +1294,7 @@
     },
     {
       "path": "src/hooks/useWorkspaces.js",
-      "md5": "9240a23b1d7b7cc81499cf69e6c59113"
+      "md5": "64e50fc5ea54d057fefba00e0ab29c6e"
     },
     {
       "path": "src/index.jsx",
@@ -1510,11 +1510,11 @@
     },
     {
       "path": "src/utils/connection-targets.js",
-      "md5": "2da3ca395b6a513b3e178717cdb583c1"
+      "md5": "9289fd922d2ab7faa176728b66a174c6"
     },
     {
       "path": "src/utils/connection-targets.test.js",
-      "md5": "2935aab3e6150f1ac4fa70bee46c9d4a"
+      "md5": "3478f894e34cb4646971b31e7f8ae75d"
     },
     {
       "path": "src/utils/constants.js",
@@ -1550,11 +1550,11 @@
     },
     {
       "path": "src/utils/edge-display.js",
-      "md5": "cfc08aa31c17b283c056a4169252098d"
+      "md5": "d6f1febaba9b0d1ea3ba94d12832163d"
     },
     {
       "path": "src/utils/edge-display.test.js",
-      "md5": "8532aec15e0750f2c4202920b4bf39a0"
+      "md5": "b77e06b789671f04b3005c684472f9ef"
     },
     {
       "path": "src/utils/editor-media.js",

@@ -89,6 +89,10 @@ export default function CanvasWorkspace({
 .game-asset-canvas-flow .react-flow__nodesselection {
   z-index: 1;
 }
+/* 平移时省去每个半透明控件的背景采样，保留节点尺寸和交互。 */
+.game-asset-canvas-flow .react-flow__pane.dragging .react-flow__node .backdrop-blur-sm {
+  backdrop-filter: none;
+}
 .game-asset-canvas-resize-handle:hover,
 .game-asset-canvas-resize-handle:focus-visible {
   opacity: 1;

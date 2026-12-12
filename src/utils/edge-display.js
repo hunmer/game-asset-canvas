@@ -20,52 +20,44 @@ export function getEdgeColor(edge, index = 0) {
 export function decorateEdgesForSelection(
   edges, nodes, lineStyle, nodeParamsSchema = {}, hoveredNodeId = null,
 ) {
+  return createEdgeDisplay(edges, nodes, lineStyle, nodeParamsSchema)(hoveredNodeId);
+}
+
+// 悬停只替换相邻边的标签，复用其余边和关联状态。
+export function createEdgeDisplay(edges, nodes, lineStyle, nodeParamsSchema = {}) {
   const selectedIds = new Set(nodes.filter((node) => node.selected).map((node) => node.id));
   const nodeMap = new Map(nodes.map((node) => [node.id, node]));
-  const inputCounts = new Map();
-  const outputCounts = new Map();
+  const indices = [];
   const inputEdges = new Map();
   const outputEdges = new Map();
+  const enabled = new Map();
   for (const edge of edges) {
+    enabled.set(edge.id, edge.data?.enabled !== false);
     if (!inputEdges.has(edge.target)) inputEdges.set(edge.target, []);
     if (!outputEdges.has(edge.source)) outputEdges.set(edge.source, []);
     inputEdges.get(edge.target).push(edge.id);
     outputEdges.get(edge.source).push(edge.id);
+    indices.push({ input: inputEdges.get(edge.target).length, output: outputEdges.get(edge.source).length });
   }
 
-  return edges.map((edge, edgeIndex) => {
-    const inputIndex = (inputCounts.get(edge.target) || 0) + 1;
-    const outputIndex = (outputCounts.get(edge.source) || 0) + 1;
-    inputCounts.set(edge.target, inputIndex);
-    outputCounts.set(edge.source, outputIndex);
+  const base = edges.map((edge, edgeIndex) => {
     const relatedEdgeIds = Array.from(new Set([
       ...(inputEdges.get(edge.target) || []),
       ...(outputEdges.get(edge.source) || []),
     ]));
     const relatedEdgeEnabled = Object.fromEntries(
-      relatedEdgeIds.map((relatedEdgeId) => {
-        const relatedEdge = edges.find((candidate) => candidate.id === relatedEdgeId);
-        return [relatedEdgeId, relatedEdge?.data?.enabled !== false];
-      }),
+      relatedEdgeIds.map((id) => [id, enabled.get(id)]),
     );
 
     const isInput = selectedIds.has(edge.target);
     const isOutput = !isInput && selectedIds.has(edge.source);
-    // 选中态只控制边强调；标签跟随节点 hover，避免点击后常驻遮挡画布。
-    const isHoveredInput = hoveredNodeId === edge.target;
-    const isHoveredOutput = !isHoveredInput && hoveredNodeId === edge.source;
     const highlightColor = getEdgeColor(edge, edgeIndex);
-    const targetLabel = isHoveredInput || isHoveredOutput
-      ? getEdgeTargetLabel(edge, nodeMap, nodeParamsSchema)
-      : null;
 
     return {
       ...edge,
       type: 'floating',
       animated: false,
-      label: isHoveredInput
-        ? (targetLabel || `输入${inputIndex}`)
-        : (isHoveredOutput ? (targetLabel || `输出${outputIndex}`) : null),
+      label: null,
       data: {
         ...(edge.data || {}), lineStyle, highlightColor,
         selected: edge.selected === true,
@@ -80,6 +72,15 @@ export function decorateEdgesForSelection(
       },
     };
   });
+  return (id) => {
+    if (!inputEdges.has(id) && !outputEdges.has(id)) return base;
+    return base.map((edge, index) => {
+      if (edge.target !== id && edge.source !== id) return edge;
+      const label = getEdgeTargetLabel(edge, nodeMap, nodeParamsSchema)
+        || (edge.target === id ? `输入${indices[index].input}` : `输出${indices[index].output}`);
+      return { ...edge, label };
+    });
+  };
 }
 
 function getEdgeTargetLabel(edge, nodeMap, nodeParamsSchema) {

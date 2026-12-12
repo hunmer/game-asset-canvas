@@ -63,7 +63,7 @@ import {
 } from '../utils/character-design-presets';
 import { exportAssetLibraryZip, extractFileNameFromUrl, pickAssetLibraryZipFile, importAssetLibraryZip, exportWorkspaceZip, pickWorkspaceZipFile, importWorkspaceZip } from '../utils/export';
 import { canvasConfigPath, historyConfigPath, assetLibraryConfigPath, saveCanvas } from '../utils/storage';
-import { decorateEdgesForSelection } from '../utils/edge-display';
+import { createEdgeDisplay } from '../utils/edge-display';
 import { decorateGroupOutputEdges } from '../utils/group-output-edges';
 import { isEdgeEnabled, toggleEdgeEnabled, toggleEdgeOutputAll } from '../utils/canvas-edges';
 import { countNodesWithOutput, hasNodeOutput, orderBatchRunNodes } from '../utils/batch-run';
@@ -806,10 +806,11 @@ export default function Canvas({ hostConfig }) {
 
   const deleteKeyCode = useMemo(() => (['Backspace', 'Delete']), []);
   const nodeTypes = useMemo(() => NODE_COMPONENTS, []);
-  const decoratedEdges = useMemo(
-    () => decorateEdgesForSelection(edges, graphNodes, edgeLineStyle, NODE_PARAMS_SCHEMA, hoveredNodeId),
-    [edgeLineStyle, edges, hoveredNodeId, graphNodes],
+  const displayEdges = useMemo(
+    () => createEdgeDisplay(edges, graphNodes, edgeLineStyle, NODE_PARAMS_SCHEMA),
+    [edgeLineStyle, edges, graphNodes],
   );
+  const decoratedEdges = useMemo(() => displayEdges(hoveredNodeId), [displayEdges, hoveredNodeId]);
   const floatingEdges = useMemo(
     () => decorateGroupOutputEdges(decoratedEdges, groupOps.groupOverlayItems),
     [decoratedEdges, groupOps.groupOverlayItems],
@@ -2252,10 +2253,12 @@ export default function Canvas({ hostConfig }) {
       .forEach((job) => cancel(job.id));
     standaloneRunningNodes.forEach((node) => handleScopedCancelProcess(node.id));
   }, [cancel, handleScopedCancelProcess, jobs, standaloneRunningNodes]);
-  const renderNodeCache = useMemo(() => ({ nodes: new WeakMap(), data: new WeakMap() }),
-    [compactNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses]);
+  const renderNodeCache = useMemo(() => ({ nodes: new WeakMap(), hovered: new WeakMap(), data: new WeakMap() }),
+    [compactNodes, isConnecting, queuePositions, queueStatuses]);
   const renderedNodes = useMemo(() => decoratedNodes.map((node) => {
-    const cached = renderNodeCache.nodes.get(node);
+    const hovered = node.id === hoveredNodeId;
+    const cache = hovered ? renderNodeCache.hovered : renderNodeCache.nodes;
+    const cached = cache.get(node);
     if (cached) return cached;
     let data = renderNodeCache.data.get(node.data);
     if (!data) {
@@ -2267,7 +2270,6 @@ export default function Canvas({ hostConfig }) {
       };
       renderNodeCache.data.set(node.data, data);
     }
-    const hovered = node.id === hoveredNodeId;
     const showHandles = isConnecting || node.selected || hovered;
     const rendered = {
       ...node,
@@ -2282,7 +2284,7 @@ export default function Canvas({ hostConfig }) {
         '--floating-handle-pointer-events': showHandles ? 'auto' : 'none',
       },
     };
-    renderNodeCache.nodes.set(node, rendered);
+    cache.set(node, rendered);
     return rendered;
   }), [compactNodes, decoratedNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses, renderNodeCache]);
 

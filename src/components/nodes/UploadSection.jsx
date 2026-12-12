@@ -16,7 +16,7 @@ import { useNodes, useReactFlow } from '@xyflow/react';
 import { useCanvasNodeSelf } from './NodePresentationContext.jsx';
 import NodeOutputPickerDialog from '../NodeOutputPickerDialog.jsx';
 import { NODE_PARAMS_SCHEMA } from '../../utils/canvas-constants';
-import { getNodeOutputCandidates } from '../../utils/connection-targets';
+import { getNodeOutputCandidates, hasNodeOutputCandidate } from '../../utils/connection-targets';
 import { isEdgeEnabled } from '../../utils/canvas-edges';
 
 export default function UploadSection({ children }) {
@@ -48,12 +48,17 @@ function NodeOutputSourcePicker({ self }) {
   const selfType = self.type;
   const hasCallback = !!self.data?.onConnectFromNodeOutput;
 
+  const schema = NODE_PARAMS_SCHEMA[selfType];
+  const available = useMemo(
+    () => hasCallback && hasNodeOutputCandidate(nodes, selfId, selfType, schema),
+    [hasCallback, nodes, selfId, selfType, schema],
+  );
   const candidates = useMemo(
-    () => getNodeOutputCandidates(nodes, selfId, selfType, NODE_PARAMS_SCHEMA[selfType] || []),
-    [nodes, selfId, selfType],
+    () => open && available ? getNodeOutputCandidates(nodes, selfId, selfType, schema) : [],
+    [open, available, nodes, selfId, selfType, schema],
   );
 
-  if (!hasCallback || !candidates.length) return null;
+  if (!available) return null;
 
   const openPicker = () => {
     const sources = reactFlow.getEdges()
@@ -76,13 +81,13 @@ function NodeOutputSourcePicker({ self }) {
       >
         从画布节点选择输入…
       </button>
-      <NodeOutputPickerDialog
+      {open && <NodeOutputPickerDialog
         open={open}
         candidates={candidates}
         connectedIds={connectedIds}
         onConnect={handleConnect}
         onClose={() => setOpen(false)}
-      />
+      />}
     </>
   );
 }

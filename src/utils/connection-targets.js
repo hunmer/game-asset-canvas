@@ -213,9 +213,8 @@ export function getNodeOutputCandidates(nodes, selfId, selfType, paramsSchema = 
   const candidates = [];
   for (const node of nodes) {
     if (!node || node.id === selfId) continue;
-    const inputType = getNodeEffectiveOutputType(node);
-    const { targets } = getConnectionTargetsForInputType(inputType, selfType, paramsSchema);
-    if (!targets.length) continue;
+    const inputType = compatibleOutputType(node, selfType, paramsSchema);
+    if (!inputType) continue;
     const data = node.data || {};
     candidates.push({
       id: node.id,
@@ -226,4 +225,15 @@ export function getNodeOutputCandidates(nodes, selfId, selfType, paramsSchema = 
     });
   }
   return candidates;
+}
+
+function compatibleOutputType(node, selfType, paramsSchema) {
+  const inputType = getNodeEffectiveOutputType(node);
+  return getConnectionTargetsForInputType(inputType, selfType, paramsSchema).targets.length ? inputType : null;
+}
+
+// 关闭弹窗时只需判断入口是否可用，不生成每个来源的缩略图和文本摘要。
+export function hasNodeOutputCandidate(nodes, selfId, selfType, paramsSchema = []) {
+  return Boolean(selfType && Array.isArray(nodes) && nodes.some((node) =>
+    node && node.id !== selfId && compatibleOutputType(node, selfType, paramsSchema)));
 }

@@ -5,7 +5,7 @@ import {
   CONNECTION_INPUT_TYPES, DEFAULT_FILE_UPLOAD_TARGET, getConnectionTargets,
   getConnectionTargetsByInputType, getConnectionTargetsForInputType,
   extractTemplateVariables, getFileUploadTargets, getTextInputTargets,
-  getNodeOutputCandidates, resolveFileUploadTarget, withTextTargetVariables,
+  hasNodeOutputCandidate, getNodeOutputCandidates, resolveFileUploadTarget, withTextTargetVariables,
 } from './connection-targets.js';
 
 test('edit image exposes both regular image and mask connection targets', () => {
@@ -219,4 +219,13 @@ test('text and media candidates follow the same input-type matrix', () => {
   const audioCandidates = getNodeOutputCandidates(nodes, 'self', NODE_TYPES.audioDisplay);
   assert.deepEqual(audioCandidates.map((candidate) => candidate.id), ['voice']);
   assert.equal(audioCandidates[0].inputType, CONNECTION_INPUT_TYPES.audio);
+});
+
+test('关闭选择器时跳过自身，找到可连节点后停止扫描且不读取摘要', () => {
+  const self = { id: 'self', type: NODE_TYPES.editImage };
+  assert.equal(hasNodeOutputCandidate([self], self.id, self.type), false);
+  const source = { id: 'source', type: NODE_TYPES.imageDisplay,
+    data: { get output() { throw new Error('不应生成摘要'); } } };
+  const tail = { get id() { throw new Error('不应继续扫描'); } };
+  assert.equal(hasNodeOutputCandidate([self, source, tail], self.id, self.type), true);
 });
