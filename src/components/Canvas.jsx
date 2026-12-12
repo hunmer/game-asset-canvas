@@ -311,14 +311,14 @@ export default function Canvas({ hostConfig }) {
 
   // 画布中「运行中」的节点（data.status==='running'）：在执行队列 popover 一并展示，支持中断。
   const runningNodes = useMemo(
-    () => nodes
+    () => graphNodes
       .filter((n) => n.data?.status === 'running')
       .map((n) => ({
         id: n.id,
         nodeType: n.type,
         label: NODE_META[n.type]?.label || n.data?.label || n.type,
       })),
-    [nodes],
+    [graphNodes],
   );
 
   // —— 面板布局持久化 ——
@@ -972,7 +972,7 @@ export default function Canvas({ hostConfig }) {
   );
   const activeGroupAssets = useMemo(() => {
     if (!activeGroup) return [];
-    const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+    const nodeMap = new Map(graphNodes.map((node) => [node.id, node]));
     const seen = new Set();
     return collectGroupNodeIds(groups, activeGroup.id).flatMap((nodeId) => {
       const node = nodeMap.get(nodeId);
@@ -990,7 +990,7 @@ export default function Canvas({ hostConfig }) {
         return { url, thumb: resource?.thumb || url, name: resource?.name || extractFileNameFromUrl(url) };
       });
     });
-  }, [activeGroup, groups, nodes]);
+  }, [activeGroup, groups, graphNodes]);
 
   const handleGroupAssetsSubmit = useCallback(async (categoryName, assets) => {
     const latest = await window.AgentSpaces?.invokeService?.('list_assets', { workspaceId: activeId });
@@ -2257,8 +2257,9 @@ export default function Canvas({ hostConfig }) {
       .forEach((job) => cancel(job.id));
     standaloneRunningNodes.forEach((node) => handleScopedCancelProcess(node.id));
   }, [cancel, handleScopedCancelProcess, jobs, standaloneRunningNodes]);
+  const deferShell = nodes.length >= 100;
   const renderNodeCache = useMemo(() => ({ nodes: new WeakMap(), hovered: new WeakMap(), data: new WeakMap() }),
-    [compactNodes, isConnecting, queuePositions, queueStatuses]);
+    [compactNodes, deferShell, isConnecting, queuePositions, queueStatuses]);
   const renderedNodes = useMemo(() => decoratedNodes.map((node) => {
     const hovered = node.id === hoveredNodeId;
     const cache = hovered ? renderNodeCache.hovered : renderNodeCache.nodes;
@@ -2269,6 +2270,7 @@ export default function Canvas({ hostConfig }) {
       data = {
         ...node.data,
         compactView: compactNodes,
+        deferShell,
         queuePosition: queuePositions.get(node.id),
         queueStatus: queueStatuses.get(node.id),
       };
@@ -2290,7 +2292,7 @@ export default function Canvas({ hostConfig }) {
     };
     cache.set(node, rendered);
     return rendered;
-  }), [compactNodes, decoratedNodes, hoveredNodeId, isConnecting, queuePositions, queueStatuses, renderNodeCache]);
+  }), [compactNodes, decoratedNodes, deferShell, hoveredNodeId, isConnecting, queuePositions, queueStatuses, renderNodeCache]);
 
   const onNodeMouseEnter = useCallback((_event, node) => {
     clearTimeout(nodeHoverHideTimerRef.current);

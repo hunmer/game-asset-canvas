@@ -245,6 +245,14 @@ export default function VideoDisplayNode({ id, data, selected }) {
   const showControls = videos.length > 0 && !uploading
     && (nodeHovered || menuOpen || selected || !playing || buffering);
 
+  if (data?.deferShell && !viewportActivated && !selected) {
+    return (
+      <div ref={rootRef} className="image-drag-handle relative h-full w-full" data-deferred-shell>
+        <NodeHandles target source targetTopOffset={-40} />
+      </div>
+    );
+  }
+
   return (
     <div
       ref={rootRef}

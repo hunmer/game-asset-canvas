@@ -16,6 +16,31 @@ import NodeHandles from './NodeHandles';
 import NodeHoverMenu from './NodeHoverMenu';
 import { NodeFormCard, useNodePresentation, CanvasNodeSelfContext } from './NodePresentationContext';
 
+// 同一画布的产出区共用观察器。React Flow 支持批量更新端口，避免逐节点排队刷新。
+const outputObservers = new WeakMap();
+
+function observeOutput(element, id, updateNodeInternals) {
+  const flow = element.closest('.react-flow');
+  if (!flow) return;
+  let batch = outputObservers.get(flow);
+  if (!batch) {
+    const ids = new Map();
+    const observer = new ResizeObserver((entries) => {
+      const changed = entries.map(({ target }) => ids.get(target)).filter(Boolean);
+      if (changed.length) updateNodeInternals(changed);
+    });
+    batch = { observer, ids };
+    outputObservers.set(flow, batch);
+  }
+  batch.ids.set(element, id);
+  batch.observer.observe(element);
+  return () => {
+    batch.observer.unobserve(element);
+    batch.ids.delete(element);
+    if (!batch.ids.size) outputObservers.delete(flow);
+  };
+}
+
 const STATUS_TEXT = {
   idle: '',
   running: '生成中…',
@@ -122,10 +147,27 @@ export default function NodeShell(props) {
   // 对话视图草稿表单不在画布 useNodes() 里，自身 data 只能从 props 拿）。
   const shell = presentation === 'conversation'
     ? <NodeFormCard {...props} />
-    : <CanvasNodeShell {...props} />;
+    : <ShellGate {...props} />;
   if (props.id == null) return shell;
   const self = useMemo(() => ({ id: props.id, type: props.nodeType, data: props.data }), [props.id, props.nodeType, props.data]);
   return <CanvasNodeSelfContext.Provider value={self}>{shell}</CanvasNodeSelfContext.Provider>;
+}
+
+// 仅延迟首次挂载。带独立输出卡片、特殊端口和已进入过视口的表单保留原有结构。
+function ShellGate(props) {
+  const { data, selected, extraHandles, targetHandle, sourceHandle } = props;
+  const probe = useRef(null);
+  const output = data?.output;
+  const defer = data?.deferShell && !selected && !extraHandles
+    && !data.loading && data.status !== 'running' && !data.outputPreviewMode
+    && !output?.images?.length && !output?.videos?.length && !output?.text;
+  const ready = useViewportActivation(probe, false, true, !defer);
+  if (ready) return <CanvasNodeShell {...props} />;
+  return (
+    <div ref={probe} className="relative h-full w-full" data-deferred-shell>
+      <NodeHandles target={targetHandle} source={sourceHandle} />
+    </div>
+  );
 }
 
 function CanvasNodeShell({
@@ -284,11 +326,8 @@ function CanvasNodeShell({
   useLayoutEffect(() => {
     const output = outputRef.current;
     if (!output || !id || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => updateNodeInternals(id));
-    observer.observe(output);
-    updateNodeInternals(id);
-    return () => observer.disconnect();
-  }, [id, updateNodeInternals]);
+    return observeOutput(output, id, updateNodeInternals);
+  }, [id, updateNodeInternals, outputPreviewEnabled, previewVideos.length > 0]);
 
   const reportOutputPreviewHeight = useCallback(() => {
     if (!outputPreviewEnabled) return;

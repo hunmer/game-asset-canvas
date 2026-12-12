@@ -30,7 +30,7 @@ function urlDisplayName(url) {
  *
  * inputs 不传（如文字节点）时 Popover 只显示名称编辑，不渲染输入列表。
  */
-export default function NodeTopBadge({ title, fallback, inputs, source, tags, onRename }) {
+export default function NodeTopBadge({ title, fallback, inputs, source, tags, onRename, onOpenChange }) {
   const [open, setOpen] = useState(false);
   const name = (typeof title === 'string' && title.trim()) || fallback || '';
   const sourceLabel = SOURCE_LABELS[source] || '';
@@ -49,7 +49,7 @@ export default function NodeTopBadge({ title, fallback, inputs, source, tags, on
 
   return (
     <div className="nodrag nopan absolute -top-6 left-1/2 z-40 w-max max-w-[60%] -translate-x-1/2">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(next) => { setOpen(next); onOpenChange?.(next); }}>
         <PopoverTrigger
           render={(
             <button

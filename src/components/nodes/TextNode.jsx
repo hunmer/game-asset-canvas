@@ -37,6 +37,14 @@ export default function TextNode({ id, data, selected }) {
     }
   }, [data, id]);
 
+  if (data?.deferShell && !ready && !selected && !data.compactView) {
+    return (
+      <div ref={root} className="text-drag-handle relative h-full w-full" data-deferred-shell>
+        <NodeHandles sourceRight sourceBottom />
+      </div>
+    );
+  }
+
   return (
     <div
       ref={root}

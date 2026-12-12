@@ -22,7 +22,7 @@
   "icon": "🎮",
   "hasIntro": true,
   "hasDevelopment": true,
-  "md5": "439132bacc072c3449976a6e8be4aa34",
+  "md5": "eb9e20fcd239ee6274ad035b2d725d21",
   "files": [
     {
       "path": "manifest.json",
@@ -30,7 +30,7 @@
     },
     {
       "path": "dist/index.cjs",
-      "md5": "fc78bc3743b97155396b6fe1e0e8ec16"
+      "md5": "5dd7b28a5d892b8436df4edfe44389ea"
     },
     {
       "path": "src/CLAUDE.md",
@@ -422,7 +422,7 @@
     },
     {
       "path": "src/components/Canvas.jsx",
-      "md5": "720618dc42a9f77f031e449d77b50c72"
+      "md5": "3e6edd783f5904777a5ebb8c59b209e1"
     },
     {
       "path": "src/components/CanvasContextMenuImport.test.js",
@@ -746,7 +746,7 @@
     },
     {
       "path": "src/components/canvas/GroupMiniMap.jsx",
-      "md5": "d507248a9262e037dee1ccf2ad9c8d47"
+      "md5": "4da23afc7e010acabecca11e671459db"
     },
     {
       "path": "src/components/canvas/GroupOutputBindingDialog.jsx",
@@ -782,7 +782,7 @@
     },
     {
       "path": "src/components/nodes/AudioDisplayNode.jsx",
-      "md5": "3716b963ee38435298574354c2ca46c9"
+      "md5": "f3e02fe8a55ef0d84c3e3dd3eea276fc"
     },
     {
       "path": "src/components/nodes/CampBuilderNode.jsx",
@@ -862,7 +862,7 @@
     },
     {
       "path": "src/components/nodes/ImageDisplayNode.jsx",
-      "md5": "9061970319c82a566925939afc04fd26"
+      "md5": "2b9ee26dce6ab9b6539a48449ab5c495"
     },
     {
       "path": "src/components/nodes/ImageProcessNode.jsx",
@@ -922,7 +922,7 @@
     },
     {
       "path": "src/components/nodes/NodeShell.jsx",
-      "md5": "2c8d00d93f26fecdbd3358bc4d38ae98"
+      "md5": "0555a118522b19c7155a62b1b2cb20dc"
     },
     {
       "path": "src/components/nodes/NodeShellToolbar.test.js",
@@ -930,7 +930,7 @@
     },
     {
       "path": "src/components/nodes/NodeTopBadge.jsx",
-      "md5": "ddce63d6c6b82cb1826c0ca6e007826e"
+      "md5": "4154b0dd87acd4cb378ea1b03e0baa1a"
     },
     {
       "path": "src/components/nodes/NoteNode.jsx",
@@ -1014,7 +1014,7 @@
     },
     {
       "path": "src/components/nodes/TextNode.jsx",
-      "md5": "f20327e9dc0334440d67581445cbfbfb"
+      "md5": "55019c4275e5b99111d6f5c31df86985"
     },
     {
       "path": "src/components/nodes/TextResult.jsx",
@@ -1054,7 +1054,7 @@
     },
     {
       "path": "src/components/nodes/VideoDisplayNode.jsx",
-      "md5": "628022381330d0ed26fe44776c70fc17"
+      "md5": "7305affd50271db6971214be8d819f19"
     },
     {
       "path": "src/components/nodes/VideoGeneratorNode.jsx",
@@ -1162,7 +1162,7 @@
     },
     {
       "path": "src/hooks/useAlignmentGuides.js",
-      "md5": "325a2f012ffdb21c1c59d496ead64a5b"
+      "md5": "26af5a31b6acbb69f484d93edbda6ac5"
     },
     {
       "path": "src/hooks/useAssetLibrary.js",
@@ -1222,7 +1222,7 @@
     },
     {
       "path": "src/hooks/useGroupOperations.js",
-      "md5": "2b5eb34e07cf8b47f9b478144bc9db17"
+      "md5": "278defe909c32dd210adcefbfa7741ae"
     },
     {
       "path": "src/hooks/useImageOutputs.js",
@@ -1278,7 +1278,7 @@
     },
     {
       "path": "src/hooks/useViewportActivation.js",
-      "md5": "274f9320e4f50256e3ddf86d4bf5a9d3"
+      "md5": "f5b1d8b1ad92c4f912ff6fc8a863083e"
     },
     {
       "path": "src/hooks/useWorkflow.js",
@@ -1378,7 +1378,11 @@
     },
     {
       "path": "src/utils/alignment-guides.js",
-      "md5": "a2d8e7323b687a53e64d50298de72c79"
+      "md5": "c69fe0e30b1bd9b5325a1a5f89ef29b3"
+    },
+    {
+      "path": "src/utils/alignment-guides.test.js",
+      "md5": "c8e7e7b81016185ebfd73b33454587b3"
     },
     {
       "path": "src/utils/asset-library.js",

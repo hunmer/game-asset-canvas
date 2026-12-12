@@ -45,7 +45,7 @@ export default function useGroupOperations({
 
   // 分组 overlay 的子节点映射（WorkflowGroupOverlay 需要的 childNodes/isSelected）。
   // 这是派生展示数据，必须响应 groups/nodes 变化重算（不能 ref）。
-  const groupOverlayItems = useMemo(() => buildGroupOverlayItems(groups, frozenGroupNode
+  const groupOverlayItems = useMemo(() => !groups.length ? [] : buildGroupOverlayItems(groups, frozenGroupNode
     ? nodes.map((node) => node.id === frozenGroupNode.id ? frozenGroupNode : node)
     : nodes), [frozenGroupNode, groups, nodes]);
   const deleteGroupNodeCount = useMemo(
@@ -188,10 +188,11 @@ export default function useGroupOperations({
   // 节点分组关系由画布拖拽协调：overlay 只负责展示，不负责修改 childNodeIds。
   const handleNodeDragStart = useCallback((_event, node) => {
     clearNodeDragSession();
+    const curGroups = groupsRef.current;
+    if (!curGroups.length) return;
     const curNodes = nodesRef.current;
     if (curNodes.filter((item) => item.selected).length > 1) return;
 
-    const curGroups = groupsRef.current;
     const originGroup = curGroups.find((group) => group.childNodeIds.includes(node.id)) ?? null;
     const unlockedGroupIds = new Set(curGroups.filter((group) => !group.locked).map((group) => group.id));
     const groupRects = Array.from(
@@ -221,9 +222,11 @@ export default function useGroupOperations({
   const handleNodeDrag = useCallback((event, node) => {
     const session = nodeDragSessionRef.current;
     if (!session || session.nodeId !== node.id) return;
-    const nodeElement = Array.from(
-      canvasRef.current?.querySelectorAll?.('.react-flow__node') ?? [],
-    ).find((element) => element.dataset.id === node.id);
+    // 节点在整个拖动期间保持挂载，无需每帧枚举全图 DOM。
+    if (!session.element?.isConnected) {
+      session.element = canvasRef.current?.querySelector(`.react-flow__node[data-id="${CSS.escape(node.id)}"]`);
+    }
+    const nodeElement = session.element;
     if (!nodeElement) return;
 
     const rect = nodeElement.getBoundingClientRect();

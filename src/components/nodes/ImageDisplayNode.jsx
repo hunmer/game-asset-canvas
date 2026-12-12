@@ -35,6 +35,7 @@ export default function ImageDisplayNode({ id, data, selected }) {
   const viewportActivated = useViewportActivation(rootRef, true);
   const [uploading, setUploading] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [badgeOpen, setBadgeOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [nodeHovered, setNodeHovered] = useState(false);
   const loading = data?.loading;
@@ -134,6 +135,15 @@ export default function ImageDisplayNode({ id, data, selected }) {
     }
   }, [downloading, images]);
 
+  // 回收图片节点外壳时保留当前图片、上传和菜单状态，以及连线用的端口。
+  if (data?.deferShell && !viewportActivated && !selected && !nodeHovered && !menuOpen && !badgeOpen && !uploadOpen && !uploading && !downloading) {
+    return (
+      <div ref={rootRef} className="image-drag-handle relative h-full w-full" data-deferred-shell>
+        <NodeHandles target source targetTopOffset={-40} />
+      </div>
+    );
+  }
+
   const menuActions = [
     showEditButton ? { key: 'edit', label: '图生图', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => onEditImages(images) } : null,
     { key: 'rotate', label: '顺时针旋转 90°', icon: <RotateCw className="h-3.5 w-3.5" />, onClick: handleRotate },
@@ -165,6 +175,7 @@ export default function ImageDisplayNode({ id, data, selected }) {
       <UploadFillStyles />
       {showFullNode && (
         <NodeTopBadge
+          onOpenChange={setBadgeOpen}
           title={data?.title}
           fallback={data?.label || '图片展示'}
           inputs={images}

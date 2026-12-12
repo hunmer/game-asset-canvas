@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyNodeChanges } from '@xyflow/react';
-import { computeAlignmentGuides } from '../utils/alignment-guides';
+import { applyDragPosition, createAlignmentIndex } from '../utils/alignment-guides';
 
 const EMPTY_GUIDES = { vertical: null, horizontal: null };
 
@@ -9,11 +9,13 @@ function sameGuides(a, b) {
 }
 
 export default function useAlignmentGuides({ nodes, setNodes, enabled, getViewport }) {
+  const indexRef = useRef(null);
   const nodesRef = useRef(nodes);
   const [guides, setGuides] = useState(EMPTY_GUIDES);
   nodesRef.current = nodes;
 
   const clearGuides = useCallback(() => {
+    indexRef.current = null;
     setGuides((current) => (sameGuides(current, EMPTY_GUIDES) ? current : EMPTY_GUIDES));
   }, []);
 
@@ -29,12 +31,17 @@ export default function useAlignmentGuides({ nodes, setNodes, enabled, getViewpo
 
     if (enabled && dragging.length === 1) {
       const moving = dragging[0];
-      const aligned = computeAlignmentGuides(
-        nodesRef.current,
-        moving.id,
-        moving.position,
-        getViewport().zoom,
-      );
+      const current = nodesRef.current;
+      if (!indexRef.current?.matches(current, moving.id)) {
+        indexRef.current = createAlignmentIndex(current, moving.id);
+      }
+      const lookup = indexRef.current;
+      if (!lookup) {
+        clearGuides();
+        setNodes((prev) => applyNodeChanges(changes, prev));
+        return;
+      }
+      const aligned = lookup.align(current[lookup.index], moving.position, getViewport().zoom);
       nextChanges = changes.map((change) => (
         change === moving ? { ...change, position: aligned.position } : change
       ));
@@ -44,7 +51,13 @@ export default function useAlignmentGuides({ nodes, setNodes, enabled, getViewpo
       clearGuides();
     }
 
-    setNodes((current) => applyNodeChanges(nextChanges, current));
+    const first = nextChanges[0];
+    if (nextChanges.length === 1 && first.type === 'position' && first.position && typeof first.dragging === 'boolean') {
+      const index = indexRef.current?.index;
+      setNodes((current) => applyDragPosition(current, first, index));
+    } else {
+      setNodes((current) => applyNodeChanges(nextChanges, current));
+    }
   }, [clearGuides, enabled, getViewport, setNodes]);
 
   return { guides, onNodesChange, clearGuides };

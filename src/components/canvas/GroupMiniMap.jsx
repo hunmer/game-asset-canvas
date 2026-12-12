@@ -59,7 +59,7 @@ export default function GroupMiniMap({ items, nodes, viewportListener, ...props 
 }
 
 // 大图只在节点变化时计算边界。平移仅更新 SVG 视窗和遮罩，不订阅全量节点。
-function Overview({ nodes, groups, color, listener }) {
+const Overview = memo(function Overview({ nodes, groups, color, listener }) {
   const svg = useRef(null);
   const mask = useRef(null);
   const drag = useRef(null);
@@ -81,6 +81,13 @@ function Overview({ nodes, groups, color, listener }) {
     )) };
   }, [nodes, groups, color]);
 
+  // 节点测量会在 ResizeObserver 回调内触发渲染。只更新边界，避免重复观察祖先元素。
+  const boundsRef = useRef(geometry.bounds);
+  useLayoutEffect(() => {
+    boundsRef.current = geometry.bounds;
+    listener.current?.();
+  }, [geometry, listener]);
+
   useLayoutEffect(() => {
     const root = svg.current.closest('.react-flow');
     let timer;
@@ -89,7 +96,7 @@ function Overview({ nodes, groups, color, listener }) {
       const { x, y, zoom } = getViewport();
       const vx = -x / zoom, vy = -y / zoom;
       const w = root.clientWidth / zoom, h = root.clientHeight / zoom;
-      const b = geometry.bounds;
+      const b = boundsRef.current;
       const left = Math.min(vx, b.left), top = Math.min(vy, b.top);
       const right = Math.max(vx + w, b.right), bottom = Math.max(vy + h, b.bottom);
       const scale = Math.max((right - left) / 180, (bottom - top) / 130, 1);
@@ -103,7 +110,7 @@ function Overview({ nodes, groups, color, listener }) {
     resize.observe(root);
     draw();
     return () => { clearTimeout(timer); resize.disconnect(); listener.current = null; };
-  }, [geometry, getViewport, listener]);
+  }, [getViewport, listener]);
 
   return (
     <div className="react-flow__panel react-flow__minimap bottom right nopan nowheel">
@@ -132,4 +139,8 @@ function Overview({ nodes, groups, color, listener }) {
       </svg>
     </div>
   );
-}
+},
+// 位置拖动期间保留上一帧缩略图，松手时以最终坐标重绘。视口遮罩独立更新。
+(previous, next) => previous.listener === next.listener && previous.color === next.color
+  && (next.nodes.some((node) => node.dragging)
+    || (previous.nodes === next.nodes && previous.groups === next.groups)));

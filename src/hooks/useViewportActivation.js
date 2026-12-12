@@ -7,14 +7,15 @@ const listeners = new WeakMap();
 let observer;
 
 // 表单只激活一次，媒体允许离屏回收。共用观察器，延迟回收避免在边界来回挂载。
-export default function useViewportActivation(elementRef, recycle = false, enabled = true) {
+export default function useViewportActivation(elementRef, recycle = false, enabled = true, force = false) {
   const exporting = useContext(ExportContext);
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(force);
   const done = active && !recycle;
   useEffect(() => {
-    if (done || !enabled) return;
+    // 导出期间占位元素会被真实内容替换，结束后重新观察当前 DOM。
+    if (done || !enabled || exporting) return;
     const element = elementRef.current;
-    if (!element || typeof IntersectionObserver === 'undefined') {
+    if (force || !element || typeof IntersectionObserver === 'undefined') {
       setActive(true);
       return;
     }
@@ -22,7 +23,7 @@ export default function useViewportActivation(elementRef, recycle = false, enabl
       for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting);
     }, { rootMargin: '160px' });
     let timer;
-    let entered = false;
+    let entered = active;
     listeners.set(element, (visible) => {
       clearTimeout(timer);
       if (visible) {
@@ -38,8 +39,8 @@ export default function useViewportActivation(elementRef, recycle = false, enabl
       observer.unobserve(element);
       listeners.delete(element);
     };
-  }, [done, recycle, elementRef, enabled]);
-  return exporting || active;
+  }, [done, recycle, elementRef, enabled, force, exporting]);
+  return exporting || force || active;
 }
 
 // 只恢复由本次平移暂停、且仍指向同一资源的播放器。

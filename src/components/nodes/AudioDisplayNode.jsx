@@ -225,7 +225,7 @@ export default function AudioDisplayNode({ data, selected }) {
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [viewportActivated, current]);
 
   // 波形绘制：随 peaks / 进度 / 尺寸变化重绘
   useEffect(() => {
@@ -337,6 +337,14 @@ export default function AudioDisplayNode({ data, selected }) {
     : data?.source === 'storyboard' ? '来自分镜'
     : data?.source === 'upload' ? '已上传'
     : '';
+
+  if (data?.deferShell && !viewportActivated && !selected) {
+    return (
+      <div ref={rootRef} className="audio-drag-handle relative h-full w-full" data-deferred-shell>
+        <NodeHandles target source targetTopOffset={-40} />
+      </div>
+    );
+  }
 
   return (
     <div
