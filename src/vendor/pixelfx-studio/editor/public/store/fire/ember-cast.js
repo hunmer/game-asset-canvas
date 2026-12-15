@@ -4,7 +4,7 @@ export const meta = {
   name: "炽焰飞弹",
   desc: "掌心橙红火种迅速聚亮，短促枪焰喷出白热火球；火球直线飞行，拖出翻卷断焰，命中后炸成金白火团与放射火星，余焰转红并散成薄烟。",
   tags: ["store", "fire", "fireball", "projectile", "spell", "explosion", "one-shot"],
-  size: [400, 168],
+  size: [400, 176],
   origin: [64, 140],
   duration: 1.95,
   loop: false,
@@ -96,7 +96,7 @@ export function create(o) {
       x, y,
       vx: residualFire ? R.range(-8, 26) : R.range(-48, -12),
       vy: R.range(-25, 5),
-      r: R.range(1.6, 3.2) * POWER,
+      r: R.range(1.8, 3.7) * POWER,
       life, max: life,
       hot: R.chance(0.45),
       phase: R.range(0, TAU),
@@ -214,6 +214,11 @@ export function create(o) {
   function drawResidual(p) {
     const e = t - RELEASE - 0.035;
     if (e < 0 || e > 0.72) return;
+    const coreGrow = ease.outCubic(clamp(e / 0.12)), coreFade = 1 - smooth(0.28, 0.5, e);
+    if (coreFade > 0) {
+      const coreR = 12 * POWER * coreGrow * (1 - smooth(0.28, 0.55, e) * 0.5);
+      flameShape(p, HX + 8 + e * 4, HY - e * 5, coreR, e * 0.65, 1.3, coreFade, true, 0, 1.15);
+    }
     for (const q of residual) {
       const le = e - q.delay;
       if (le <= 0) continue;
@@ -262,6 +267,12 @@ export function create(o) {
   function drawBlast(p) {
     const e = t - HIT;
     if (e < 0) return;
+    if (e < 0.4) {
+      const grow = ease.outQuart(clamp(e / 0.12));
+      const fade = 1 - smooth(0.2, 0.4, e);
+      const r = (12 + 14 * grow) * POWER * grow * (1 - smooth(0.24, 0.4, e) * 0.5);
+      flameShape(p, TX, HY - grow * 2, r, e * 0.75, 0.7, fade, true, 0, 1.15);
+    }
     for (const q of blast) puff(p, q, true);
     if (e < 0.34) {
       for (const q of rays) {

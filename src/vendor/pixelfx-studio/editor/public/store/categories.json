@@ -44,6 +44,18 @@
       "name": "blossom",
       "label": "花瓣绽放",
       "blurb": "像素花瓣爆发与柔光闪耀"
+    },
+    {
+      "id": "lightning",
+      "name": "lightning",
+      "label": "雷电",
+      "blurb": "雷击、电弧、线圈与雷暴"
+    },
+    {
+      "id": "melee",
+      "name": "melee",
+      "label": "近战斩击",
+      "blurb": "斩击、刀光、劈砍与连招"
     }
   ],
   "effects": [
@@ -66,6 +78,13 @@
       "cat": "fire",
       "name": "血焰魔炮",
       "url": "./fire/crimson-cannon.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "fire/ember-cast",
+      "cat": "fire",
+      "name": "炽焰飞弹",
+      "url": "./fire/ember-cast.js",
       "author": "PixelFX Lab"
     },
     {
@@ -125,6 +144,13 @@
       "author": "PixelFX Lab"
     },
     {
+      "id": "wind/emerald-arrow-barrage",
+      "cat": "wind",
+      "name": "翠风灵羽连射",
+      "url": "./wind/emerald-arrow-barrage.js",
+      "author": "PixelFX Lab"
+    },
+    {
       "id": "wind/emerald-tempest",
       "cat": "wind",
       "name": "翡翠疾风炮",
@@ -171,6 +197,20 @@
       "cat": "blossom",
       "name": "樱花爆发",
       "url": "./blossom/sakura-burst.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "lightning/voltaic-prison",
+      "cat": "lightning",
+      "name": "苍雷禁锢",
+      "url": "./lightning/voltaic-prison.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "melee/crimson-spear",
+      "cat": "melee",
+      "name": "绯红螺旋枪",
+      "url": "./melee/crimson-spear.js",
       "author": "PixelFX Lab"
     }
   ]
