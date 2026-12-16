@@ -19,6 +19,7 @@ import ImageProcessNode from '../components/nodes/ImageProcessNode';
 import CropNode from '../components/nodes/CropNode';
 import PixelEditorNode from '../components/nodes/PixelEditorNode';
 import ImageSplitterNode from '../components/nodes/ImageSplitterNode';
+import SpriteStudioNode from '../components/nodes/SpriteStudioNode';
 import PromptReverseNode from '../components/nodes/PromptReverseNode';
 import TextToVoiceNode, { PARAMS_SCHEMA as TEXT_TO_VOICE_PARAMS } from '../components/nodes/TextToVoiceNode';
 import VideoGeneratorNode, { PARAMS_SCHEMA as VIDEO_GENERATOR_PARAMS } from '../components/nodes/VideoGeneratorNode';
@@ -80,6 +81,7 @@ export const NODE_COMPONENTS = {
   [NODE_TYPES.ipCrop]: CropNode,
   [NODE_TYPES.pixelEditor]: PixelEditorNode,
   [NODE_TYPES.imageSplitter]: ImageSplitterNode,
+  [NODE_TYPES.spriteStudio]: SpriteStudioNode,
   [NODE_TYPES.promptReverse]: PromptReverseNode,
   [NODE_TYPES.textToVoice]: TextToVoiceNode,
   [NODE_TYPES.videoGenerator]: VideoGeneratorNode,
@@ -171,6 +173,7 @@ export const ADD_NODE_ITEMS = [
   { type: NODE_TYPES.pixelFx, category: 'generate' },
   { type: NODE_TYPES.lpcCharacter, category: 'generate' },
   { type: NODE_TYPES.characterStage, category: 'util' },
+  { type: NODE_TYPES.spriteStudio, category: 'generate' },
   { type: NODE_TYPES.pixellabAnim, category: 'generate' },
   { type: NODE_TYPES.directorDesk, category: 'edit' },
   { type: NODE_TYPES.campBuilder, category: 'edit' },
@@ -198,6 +201,7 @@ export const DEFAULT_SIZE = {
   [NODE_TYPES.imageDisplay]: { w: 260, h: 240 },
   [NODE_TYPES.pixelEditor]: { w: 300, h: 260 },
   [NODE_TYPES.imageSplitter]: { w: 290, h: 240 },
+  [NODE_TYPES.spriteStudio]: { w: 300, h: 330 },
   [NODE_TYPES.promptReverse]: { w: 320, h: 280 },
   [NODE_TYPES.videoGenerator]: { w: 300, h: 320 },
   [NODE_TYPES.ipEnhance]: { w: 300, h: 460 },
@@ -331,6 +335,10 @@ export function initialData(type) {
     return { status: 'idle', output: { images: [] }, uploadedImages: [] };
   }
   if (type === NODE_TYPES.imageSplitter) {
+    return { status: 'idle', output: { images: [] }, uploadedImages: [] };
+  }
+  if (type === NODE_TYPES.spriteStudio) {
+    // 精灵工作台：编辑器草稿 editorState 随节点持久化，产出由编辑器「应用到画布」写入
     return { status: 'idle', output: { images: [] }, uploadedImages: [] };
   }
   if (type === NODE_TYPES.promptReverse) {
