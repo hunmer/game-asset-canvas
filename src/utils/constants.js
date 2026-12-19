@@ -57,6 +57,9 @@ export const NODE_TYPES = {
   // 角色舞台节点：iframe 加载 vendor/spritestage（WASD/技能热键实测精灵图序列帧，
   // 网格切分 + Godot/Unity/图集导入 + 免费合集预设 assets/character-presets）
   characterStage: 'characterStage',
+  // 精灵动作表工作台：iframe 加载 vendor/sprite-sheet-studio（骨架图→动作序列帧生成/
+  // 换装/拆部件，生成走【图生图】工作流，草稿随节点持久化）
+  spriteStudio: 'spriteStudio',
   // 动作模板预览节点：iframe 加载 vendor/pixellab-anim 构建产物（Pixellab Template Motion 复刻）
   pixellabAnim: 'pixellabAnim',
   actionTable: 'actionTable',
@@ -153,6 +156,7 @@ export const IMAGE_RECEIVER_NODE_TYPES = [
   NODE_TYPES.imageProcess,
   NODE_TYPES.pixelEditor,
   NODE_TYPES.imageSplitter,
+  NODE_TYPES.spriteStudio,
   NODE_TYPES.promptReverse,
   NODE_TYPES.videoGenerator,
   NODE_TYPES.actionTable,
@@ -439,6 +443,7 @@ export const NODE_META = {
   [NODE_TYPES.pixelFx]: { label: '像素特效', subtitle: '本地像素特效渲染（帧/图集/GIF）', icon: '✨', color: '#fb923c' },
   [NODE_TYPES.lpcCharacter]: { label: '角色素材生成', subtitle: 'LPC 通用角色精灵表', icon: '🧙', color: '#22c55e' },
   [NODE_TYPES.characterStage]: { label: '角色舞台', subtitle: 'SpriteStage 精灵图动作测试台', icon: '🎭', color: '#a855f7' },
+  [NODE_TYPES.spriteStudio]: { label: '精灵工作台', subtitle: '骨架图生成动作序列帧/换装/拆件', icon: '🤸', color: '#6366f1' },
   [NODE_TYPES.actionTable]: { label: '动作表', subtitle: '编辑动作、拼接并生成视频', icon: '▦', color: '#fb7185' },
   [NODE_TYPES.pixellabAnim]: { label: '动作模板预览', subtitle: 'Pixellab 骨骼动作模板', icon: '🏃', color: '#fb7185' },
   [NODE_TYPES.directorDesk]: { label: '3D导演台', subtitle: '编辑三维镜头', icon: '🎥', color: '#7c3aed' },
@@ -471,6 +476,7 @@ export const IMAGE_TAGS = {
   imageProcess: '图像处理',
   frameEditor: '帧编辑器',
   spriteTurntable: '立绘转台',
+  spriteStudio: '精灵工作台',
   pixelEditor: '像素',
   imageSplitter: '图片拆分',
   history: '记录',

@@ -1,0 +1,25 @@
+{
+  "name": "sprite-sheet-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "精灵动作表工作台 — game-asset-canvas 画布节点内嵌编辑器（iframe + postMessage 桥接宿主）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}
