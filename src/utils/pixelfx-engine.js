@@ -158,6 +158,7 @@ function isScreen(meta) {
  *   palette   换色 ramp（hex 数组，长度任意，pixelfx resolveOptions 会重采样）
  *   light     光晕强度倍率（默认 1）
  *   flip      水平翻转
+ *   direction 施法方向（度，从右顺时针，适用于支持该参数的特效）
  *   maxFrames 帧数上限（默认 60，防长循环特效帧数爆炸；0 = 不限制）
  *   onProgress (done, total) 进度回调
  *   signal    AbortSignal
@@ -180,13 +181,18 @@ export async function renderPixelFxFrames(effectId, opts = {}) {
   const [W, H] = meta.size;
   const [OX, OY] = meta.origin;
   const fps = Math.max(1, Math.round(meta.fps || 30));
-  let n = Math.max(1, Math.round(meta.duration * fps) + (meta.loop ? 0 : 1));
+  const wantActor = opts.actor === 'yes' || (opts.actor !== 'no' && !!meta.actor);
+  const move = effectId.startsWith('moves/') && mod.act?.poses?.length && !meta.loop;
+  const acted = move && wantActor;
+  const span = acted ? core.actSpan(mod) : null;
+  const stops = acted ? (mod.act.hits ?? []).reduce((sum, hit) => sum + Math.ceil((hit.stop ?? 0) * fps), 0) : 0;
+  const steps = Math.round((acted ? span.to - span.from : meta.duration) * fps) + stops;
+  let n = Math.max(1, steps + (meta.loop ? 0 : 1));
   const maxFrames = Number(opts.maxFrames) > 0 ? Number(opts.maxFrames) : 60;
   if (maxFrames > 0 && n > maxFrames) n = maxFrames; // 长循环特效截断（循环素材取前段即可）
 
   const bgKind = opts.bg && opts.bg !== 'meta' ? opts.bg : 'none';
   const bg = bgKind === 'none' ? null : backdrop(bgKind, W, H, OY);
-  const wantActor = opts.actor === 'yes' || (opts.actor !== 'no' && !!meta.actor);
   const fade = !isScreen(meta);
 
   const fxOptions = { x: OX, y: OY, ...(opts.seed !== undefined && opts.seed !== '' ? { seed: Number(opts.seed) } : {}) };
@@ -197,28 +203,43 @@ export async function renderPixelFxFrames(effectId, opts = {}) {
   }
   if (opts.light !== undefined && opts.light !== '') fxOptions.light = Number(opts.light);
   if (opts.flip) fxOptions.flip = true;
+  if (!wantActor && meta.options?.partner !== undefined) fxOptions.partner = 0;
+  if (meta.options?.direction !== undefined && opts.direction != null && opts.direction !== '' && Number.isFinite(Number(opts.direction))) {
+    fxOptions.direction = Number(opts.direction);
+  }
 
-  const inst = createFx({ ...mod, meta }, fxOptions);
-  const actor = wantActor ? (inst.options.actor ?? stockActor()) : null;
+  const inst = (acted ? core.createAct : createFx)({ ...mod, meta }, fxOptions);
+  const actor = wantActor && !acted ? (inst.options.actor ?? stockActor()) : null;
+  // 动作按原帧率推进命中停顿，再均匀取帧，避免帧数上限截掉收招。
+  const stride = move && n > 1 ? steps / (n - 1) : 1;
+  let tick = 0;
 
   const frame = createFrame(W, H);
   const frames = [];
   for (let i = 0; i < n; i++) {
     throwIfAborted();
-    if (i > 0) inst.update(1 / fps);
-    clearFrame(frame);
-    inst.draw(frame, 'back');
-    if (actor) {
-      const t = meta.loop ? inst.t % meta.duration : Math.min(inst.t, meta.duration);
-      drawActor(painterFor(frame).place(OX, OY, !!opts.flip), actor, actorAlphaOf({ ...mod, meta }, t, inst.options));
+    while (tick < Math.round(i * stride)) {
+      inst.update(1 / fps);
+      tick++;
     }
-    inst.draw(frame, 'front');
+    clearFrame(frame);
+    if (acted) {
+      inst.draw(frame, { target: false });
+    } else {
+      inst.draw(frame, 'back');
+      if (actor) {
+        const t = meta.loop ? inst.t % meta.duration : Math.min(inst.t, meta.duration);
+        drawActor(painterFor(frame).place(OX, OY, !!opts.flip), actor, actorAlphaOf({ ...mod, meta }, t, inst.options));
+      }
+      inst.draw(frame, 'front');
+    }
     if (fade && bgKind === 'none') edgeFade(frame); // 透明素材渐隐边缘光晕；带背景时背景本就铺满
     const rgba = composite(frame, new Uint8ClampedArray(W * H * 4), bg);
     frames.push(new ImageData(rgba, W, H));
     if (onProgress && (i % 5 === 0 || i === n - 1)) onProgress(i + 1, n);
   }
-  return { id: effectId, meta: { ...meta, fps }, w: W, h: H, fps, n, frames };
+  const outputFps = stride > 1 ? fps / stride : fps;
+  return { id: effectId, meta: { ...meta, fps: outputFps }, w: W, h: H, fps: outputFps, n, frames };
 }
 
 // —— 帧编码工具 ——
