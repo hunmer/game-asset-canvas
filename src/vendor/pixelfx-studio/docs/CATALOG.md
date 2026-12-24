@@ -1,6 +1,6 @@
 # Catalog
 
-279 effects in 21 categories. Every one is a file in
+374 effects in 21 categories. Every one is a file in
 `src/fx/<category>/<name>.js`; render any of them with `node tools/render.mjs <id> --gif`.
 
 ## moves
@@ -10,17 +10,97 @@ whole attacks, wind-up to recovery, chained from the effects below.
 | effect | id | | size | what it does |
 |---|---|---|---|---|
 | Arrow shot | `moves/arrow-shot` | one-shot 1.9s | 300×74 | He raises the bow, draws to his cheek, holds his breath and looses: the string snaps forward, the arrow crosses the floor and thuds home. |
+| 星轨织网 | `moves/astral-loom` | one-shot 3.1s | 330×228 | 双手交错牵引星丝，织出旋转星座牢笼，合掌收网绞碎星辰。 |
+| 绯烬寸连 | `moves/asura-arms` | one-shot 2.28s | 336×196 | 连续换肩打出三记短拳，红橙火屑层层向前推开，末拳爆出长焰。 |
+| 极光全垒打 | `moves/aurora-bat` | one-shot 2.4s | 368×184 | 抛起霓虹球，拧身蓄力，用光棒将球击穿三扇加速门，炸开彩色音障。 |
+| 竹海弹弓 | `moves/bamboo-spring` | one-shot 3.2s | 384×228 | 压弯翠竹，借竹梢回弹飞身横踢，落地卷起一阵竹叶。 |
+| 低音风暴 | `moves/bass-scratch` | one-shot 3.75s | 384×224 | 双手搓动黑胶唱盘，音箱脉冲逐拍推进，最后抬手让霓虹频谱沿地面齐升。 |
+| 霜刃滑步 | `moves/blade-skate` | one-shot 2.5s | 376×190 | 左右压刃滑出交错冰轨，旋身急停，碎冰如浪沿地面绽开。 |
+| 白骨噬界 | `moves/bone-jaws` | one-shot 3.2s | 360×250 | 跺地撕裂地面，召出白骨巨颚连续咬合，碎骨迸飞。 |
+| 犀角冲阵 | `moves/bull-charge` | one-shot 2.16s | 346×185 | 双角蓄起赤金热流，低身破阵后猛抬双角将敌人顶飞。 |
+| 风车定格 | `moves/capoeira` | one-shot 2.4s | 284×166 | 俯身撑地，双腿贴地轮扫，节拍光谱随定格骤然炸开。 |
+| 锚链飞渡 | `moves/chain-vault` | one-shot 2.3s | 352×222 | 抛锚钩住高处，借链摆荡后凌空踢出金色冲击。 |
+| 棋局围杀 | `moves/chess-siege` | one-shot 3.5s | 342×222 | 掌开九路棋盘，四子封气，提取白子，棋阵碎散。 |
+| 逆秒折返 | `moves/chrono-rewind` | one-shot 3.2s | 384×224 | 留下三道青色时影跃击敌人，拨动时针倒退回起点，时影按相反顺序引爆。 |
+| 霜瀑崩裂 | `moves/clock-cuckoo` | one-shot 3.8s | 400×258 | 冰雾随手势升空，碎冰从高处倾泻，触地弹开成冷蓝冰屑。 |
+| 机蛛伏猎 | `moves/clockwork-spider` | one-shot 3.6s | 384×228 | 投出机械核心，八足铰链依次组装，压低重心跃起钳击。 |
+| 星桌清台 | `moves/comet-billiards` | one-shot 3.25s | 384×224 | 俯身瞄准一杆开球，母球撞散三角星阵，彩球沿发光库边反弹后依次击中目标。 |
+| 彗星灌篮 | `moves/comet-dunk` | one-shot 2.5s | 330×222 | 两次运球后跃起，拖着彗尾将篮球砸穿浮空篮筐。 |
+| 虹落劈腿 | `moves/crystal-cocoon` | one-shot 2.29s | 324×222 | 彩屑沿脚尖向上扬起，空中伸腿劈落，溅出两股粉蓝碎芒。 |
 | Dash strike | `moves/dash-strike` | one-shot 2.3s | 372×156 | A crouch, then he's across the floor in a blur of after-images and already cutting: a critical hit, a beat, and he hops back to where he started. |
+| 命运掷骰 | `moves/dice-quake` | one-shot 2.9s | 356×208 | 托起翡翠魔骰，掷出后翻滚弹跳，第三次落地掷出六点，六枚金钉同时破土。 |
+| 螺钻突袭 | `moves/drill-dive` | one-shot 2.2s | 344×244 | 腾空蓄力，青紫螺纹在拳前凝成钻头，斜坠凿穿地面，抛起碎岩。 |
+| 焰雪交锋 | `moves/dusk-cross` | one-shot 3.1s | 408×232 | 冰蓝与赤金两道粒子尾迹交叉穿行，失速的碎光短暂停留，再沿原路倒卷引爆。 |
 | Earth stomp | `moves/earth-stomp` | one-shot 3.46s | 290×142 | A knee comes up, the boot slams down, the floor heaves under the target and a stone spike rams up through it. |
+| 残像摆拳 | `moves/echo-boxing` | one-shot 2.3s | 302×174 | 两次闪身避拳，青橙分身绕至两翼，同时摆拳夹击。 |
+| 燎金沸砂 | `moves/eclipse-desert` | one-shot 4.1s | 342×222 | 赤金流砂贴地翻腾，三次爆燃掀起高低不一的火泉，细屑带着余光落回地面。 |
+| 熔潮连喷 | `moves/ember-salamander` | one-shot 3.8s | 400×258 | 赤热火星沿地表窜动，五股熔流先后喷发，洒落成焦红余烬。 |
 | Fireball throw | `moves/fireball-throw` | one-shot 6.81s | 356×244 | He gathers fire in his hand, leans back and hurls it: the ball flies, the target takes it in a blast and comes out charred. |
+| 流金贯刺 | `moves/foil-knight` | one-shot 2.32s | 395×236 | 长枪回拉，低伏突进，金白火星沿枪路收束，破点后向前喷射。 |
+| 霜脉连冲 | `moves/frost-organ` | one-shot 3.85s | 342×222 | 指尖积起冰蓝冷雾，四次短促拍击推出层叠霜粒，碎冰沿地面迸散。 |
+| 幽冥列车 | `moves/ghost-train` | one-shot 4s | 428×194 | 提灯唤醒鬼门，冥火机车沿灵轨冲过敌人，驶进彼岸。 |
 | Ground pound | `moves/ground-pound` | one-shot 3.82s | 304×204 | He coils, leaps out of frame height, hangs, and comes down like a rock: the floor cracks, shock waves race out and throw the target about as they pass. |
+| 飞环过隙 | `moves/halo-vault` | one-shot 2.9s | 342×222 | 掷出翠金竖环，跃身穿环后凌空下压，锁环扣地。 |
 | Holy smite | `moves/holy-smite` | one-shot 2.8s | 252×182 | Both hands go up and a glint marks the target; he brings them down and a bolt of light drops like a hammer, leaving the target blanched. |
 | Ice lance throw | `moves/ice-lance-throw` | one-shot 4.34s | 310×136 | Frost gathers into a spear in his hand, he throws it like a javelin, and the target ices over in a burst of snowflakes and shivers. |
+| 狂草飞白 | `moves/ink-calligraphy` | one-shot 3.2s | 342×222 | 挥毫写下凌空剑气般的「天」字，飞白墨迹散开，朱印镇落。 |
+| 焰芯悠悠球 | `moves/jet-yoyo` | one-shot 2.8s | 368×184 | 甩出喷气飞轮穿过目标，绕背拉回，反向绕腕蓄速后再一次弹射收线。 |
+| 流星双棒 | `moves/juggle-clubs` | one-shot 3s | 342×222 | 红蓝双棒交替翻飞，接棒转腕，两记流星先后破空。 |
+| 绯流绞击 | `moves/knot-snare` | one-shot 3.65s | 408×232 | 赤金微粒从两侧涌入，随双手高低交错翻卷，骤然收束后化作倾斜的火雨。 |
+| 鲤跃龙门 | `moves/koi-gate` | one-shot 3.6s | 364×242 | 双鲤交跃朱门，化作金鳞苍龙俯冲破阵。 |
+| 裂地回震 | `moves/kraken-anchor` | one-shot 3.7s | 400×258 | 重压沿地面掀起两道尘锋，砂砾回卷聚拢，再向两侧爆散。 |
+| 极光骤雨 | `moves/lantern-market` | one-shot 4.05s | 342×222 | 薄荷色光尘起伏如纱，雨丝两次斜坠汇击，细密光点贴地反弹。 |
 | Lightning call | `moves/lightning-call` | one-shot 3s | 290×266 | An arm goes up, a sigil lights under the target, and on the downswing a thick bolt comes down on it; the target jolts through the aftershocks. |
+| 步步生莲 | `moves/lotus-step` | one-shot 3.8s | 352×234 | 踏三朵碧莲凌空而起，绽放千瓣金心莲，乘花雨轻盈落地。 |
+| 月扇回旋 | `moves/lunar-fan` | one-shot 2.8s | 330×222 | 展扇引月，旋身掷出花纹折扇，月弧绕敌折返，在掌中合拢。 |
+| 磁极合葬 | `moves/magnet-crush` | one-shot 2.4s | 308×184 | 张臂唤出两枚悬浮磁石，红蓝电弧交织，合掌夹击引爆磁暴。 |
+| 雷鳐滑翔 | `moves/manta-glide` | one-shot 3.5s | 414×236 | 踏上雷鳐，振翼俯冲，在目标上方展开电网。 |
+| 错相雷暴 | `moves/mantis-duel` | one-shot 3.3s | 400×258 | 紫蓝电荷交替穿刺，错开的分叉电弧击碎成细密离子流。 |
 | Meteor call | `moves/meteor-call` | one-shot 6.43s | 380×240 | A long chant: a circle draws itself round him, it flares, he points, and a burning rock comes down on the target and flattens the scene. |
+| 雷霆跳发 | `moves/meteor-serve` | one-shot 2.4s | 364×236 | 排球高抛，跃起挥臂扣发，电光沿球路分叉并在落点炸裂。 |
+| 银流穿脉 | `moves/mirror-court` | one-shot 3.6s | 342×222 | 银蓝微尘自掌心螺旋喷射，三股流束交叉穿击，余流散成金色星屑。 |
+| 岚压三叠 | `moves/moon-rabbit` | one-shot 4s | 400×258 | 三股风压拧成高速涡流，携着银青碎屑贯穿目标后卷散。 |
+| 开天拉链 | `moves/neon-zipper` | one-shot 3.5s | 384×224 | 抓住银色拉扣跃起拉开夜幕，裂隙里巨眼锁定猎物，落地时将空间一把拉合。 |
+| 万剑归鞘 | `moves/orbit-blades` | one-shot 3.4s | 328×216 | 剑指引动九柄青锋，绕身列阵后连贯穿刺，弧光倒卷归鞘。 |
+| 千羽折阵 | `moves/paper-cranes` | one-shot 3.1s | 356×224 | 掌上红笺折成纸鹤，振翅分身，循双螺线俯冲合围，炸成漫天金箔。 |
+| 墨焰蚀流 | `moves/paper-theatre` | one-shot 3.85s | 342×222 | 墨紫烟丝分叉游走，朱红火屑两度穿过烟心，迸成炽热的飞灰。 |
+| 天鸢引火 | `moves/phoenix-kite` | one-shot 3.2s | 342×222 | 牵线迎风起凤鸢，彩翎拖曳焰尾，俯冲点燃火羽风暴。 |
+| 琵琶裂弦 | `moves/pipa-blades` | one-shot 2.8s | 342×222 | 怀抱琵琶连扫三弦，音符化作金色弯刃，末奏破空。 |
 | Pistol shots | `moves/pistol-shots` | one-shot 2.6s | 378×76 | Three aimed shots: the gun kicks up each time and settles, tracers cross the floor, and the target staggers under each hit. |
+| 撑杆越阵 | `moves/pole-vault` | one-shot 2.35s | 324×248 | 长杆点地弯弓借力，飞越敌阵后转身反手横扫。 |
+| 裂隙巨拳 | `moves/portal-fist` | one-shot 3.15s | 384×224 | 左右拳交替打入面前的小裂隙，巨型装甲拳从敌人前后和头顶三道空门依次轰出。 |
+| 棱镜折射 | `moves/prism-ricochet` | one-shot 2.6s | 316×204 | 扬手抛出三面水晶镜，虹彩光束逐镜折转，聚焦迸射。 |
+| 紫电跳链 | `moves/rail-centipede` | one-shot 3.7s | 400×258 | 电浆沿三条错位弧线连续弹地，每次碰撞溅出紫焰，汇聚后连爆。 |
+| 电轨飞板 | `moves/rail-grind` | one-shot 2.3s | 366×198 | 踏上霓虹电轨高速磨滑，腾身翻板，借旋转板刃轰击目标。 |
+| 幻步掠踢 | `moves/raven-shift` | one-shot 2.6s | 350×205 | 两步变向后穿身回踢，靛蓝与玫红足迹错开，碎光逆着步伐飞散。 |
 | Rocket launcher | `moves/rocket-launcher` | one-shot 6.56s | 480×244 | He drops to one knee, shoulders the tube and fires: the kick shoves him back along the floor, the rocket crawls out on its jet and the target goes up. |
+| 绯岚旋舞 | `moves/rose-cathedral` | one-shot 3.9s | 342×222 | 三道绯红涡流依次掠过，细碎的粉金火星在风眼交汇后向上盘旋。 |
+| 流砂封棺 | `moves/sand-coffin` | one-shot 3.5s | 344×202 | 卷起两道金砂，在敌人身侧合成金字塔，封印之眼亮起，塔身碎裂。 |
+| 炽砂坠肘 | `moves/sand-titan` | one-shot 2.5s | 324×222 | 腾空屈臂，挟金砂沉肘砸地。亮屑贴地跳动，粗粒先落，细砂腾起。 |
+| 碧潮双切 | `moves/serpent-skin` | one-shot 2.64s | 326×213 | 双剑上下开合，青绿流光沿刃尖剪切，交锋处的金色细屑分流飞散。 |
+| 拔地流金 | `moves/shield-launch` | one-shot 3.4s | 408×232 | 脚下冷焰喷射托起枪手，旋枪甩出一弧熔金，落地时金屑贴地弹跳。 |
+| 钢翼合体 | `moves/siege-mech` | one-shot 3.75s | 384×224 | 背甲从空中落锁，肩炮与推进翼分段展开，双管轮流开火，后坐力将机身推向后方。 |
+| 绫舞无双 | `moves/silk-infinity` | one-shot 3s | 342×222 | 双袖翻舞，绯绫与金丝交织成八字，回身拽紧缚敌。 |
+| 极昼星雨 | `moves/sky-galleon` | one-shot 4s | 400×258 | 炽白星尘聚成四重流星，从侧上方掠过，撞碎为金橙色火雨。 |
+| 震天金钟 | `moves/solar-bell` | one-shot 2.9s | 328×220 | 踏步蓄拳，撞响悬空日纹巨钟，层层声浪荡开金色火花。 |
+| 逆星悬晶 | `moves/stag-grove` | one-shot 3.9s | 400×258 | 幽绿晶尘逆重力上浮，折射闪烁，瞬间坍缩成高压碎晶喷流。 |
+| 星尘坍缩 | `moves/star-observatory` | one-shot 3.55s | 342×222 | 散星卷入倾斜引力流，四周尘埃加速坍缩，撞击后沿两极喷出。 |
+| 紫霆斜断 | `moves/storm-crown` | one-shot 2.42s | 350×229 | 蓄势举起重剑，俯身斜斩，剑尖的紫白电屑飞散成折线。 |
 | Sword combo | `moves/sword-combo` | one-shot 2.98s | 264×150 | Three strokes walking forward: a slash, a crossing double cut, and a two-handed cleave into the floor that throws the target about. |
+| 命牌揭幕 | `moves/tarot-fan` | one-shot 3.3s | 342×222 | 五张鎏金命牌弧形展开，翻出星月日蚀，光辉交汇引爆。 |
+| 雷鼓齐鸣 | `moves/thunder-drums` | one-shot 3.4s | 364×190 | 连击三面雷鼓，电光凝成奔兽，最后一击雷霆贯地。 |
+| 逐电连击 | `moves/thunder-rally` | one-shot 3.8s | 408×232 | 掌间带电微粒高速往返，沿途甩出锯齿状的余电，最后一击由高处贯落。 |
+| 沧浪回卷 | `moves/tide-palace` | one-shot 3.9s | 342×222 | 碧蓝水粒逆流抬升，白沫在浪峰向内翻卷，拍下后激起错落水花。 |
+| 玄龟御城 | `moves/turtle-fort` | one-shot 3.8s | 384×228 | 双掌撑起玄龟甲阵，城楼破甲升起，三门机关炮齐射。 |
+| 彗雨齐坠 | `moves/twin-comets` | one-shot 3.6s | 408×232 | 两束星尘在空中分叉并短暂悬浮，三波彗雨拖着细尾折向同一落点。 |
+| 木马腾越 | `moves/vault-horse` | one-shot 2.4s | 342×196 | 撑压机械跳马，分腿腾空越过核心，落地时引爆蓄能舱。 |
+| 裁夜巨剪 | `moves/void-shears` | one-shot 2.8s | 368×236 | 双手扯开虚空，召出紫金巨剪咬合两次，沿切口撕出星海。 |
+| 熔炉铸刃 | `moves/volcano-forge` | one-shot 3.8s | 384×244 | 唤出火山铁砧，两次重锤锻红刀坯，淬火拔刀斩出苍焰。 |
+| 蜂巢出击 | `moves/wasp-hive` | one-shot 3.5s | 384×228 | 指尖织起六角蜂巢，三队金蜂结阵穿刺后回巢。 |
+| 星海鲸落 | `moves/whale-breach` | one-shot 3.6s | 384×250 | 托起星海，巨鲸破浪而出，翻身撞落炸开星潮。 |
+| 烈轮连踢 | `moves/wheel-kick` | one-shot 2.1s | 276×190 | 跃起三旋踢，火轮沿脚尖绽开，最后一击炸出金色飞焰。 |
+| 霜流升龙拳 | `moves/wolf-mantle` | one-shot 2.12s | 324×222 | 低身滑步抢进，右拳挑起冰蓝碎光，寒星沿螺旋上升后飘落。 |
+| 两极坍缩 | `moves/yin-yang` | one-shot 4.05s | 408×232 | 冷暖粒流沿偏心轨道螺旋内落，合掌时压成一点，细碎光尘沿地面和斜上方分层扩散。 |
 
 ## fire
 
@@ -32,13 +112,17 @@ torches, breath, pillars, walls of flame.
 | Brazier | `fire/brazier` | loop 3s | 112×148 | An iron bowl on a tripod heaped with glowing coals and a big roaring fire, sparks and embers streaming up off it, light on the iron and the floor. |
 | Campfire | `fire/campfire` | loop 3s | 128×128 | Crossed logs on a bed of coals and a lively fire: tongues that lick and leap, popping sparks, embers drifting up, smoke curling off, a warm pool of light. |
 | Candle | `fire/candle` | loop 4s | 56×76 | A wax candle in a brass dish: a calm flame with a blue root that sways and stretches, a halo of light, motes drifting in it, a bead of wax running down a drip. |
+| 赤涡爆发 | `fire/crimson-vortex` | one-shot 3.6s | 320×192 | 赤黑焰流盘旋内收，凝成炽热球核。白光迸裂，环形火浪沿地面撕开熔痕，碎火升腾消散。 |
+| 暗焰天罚 | `fire/darkfireburst` | one-shot 5.8s | 384×224 | 紫雾聚成星芒，四道暗焰从右上方依次轰落，将目标卷入空中，坠地后余焰渐熄。 |
 | Fire breath | `fire/fire-breath` | loop 1.5s | 160×116 | A roaring cone of fire streaming right from the mouth: white-hot at the lips, billowing out and cooling to red and smoke at its edges, sparks thrown out ahead. |
 | Fire ring | `fire/fire-ring` | one-shot 3.9s | 224×128 | A white flash at the feet, then flames race outward along the floor in a ring, flaring as the front passes and burning down behind it over a smouldering scorch. |
 | Fire tornado | `fire/fire-tornado` | loop 2s | 120×152 | A spinning funnel of fire: spiral bands turning round it, licks flung off its sides, a ring of flame whirling at its foot, embers orbiting it in and out of view. |
 | Fireball | `fire/fireball` | loop 1.2s | 136×56 | A fireball flying right: a churning white-hot head with a corona of flame, a long torn tail of flame puffs cooling into smoke, embers shed behind. |
 | Flame pillar | `fire/flame-pillar` | one-shot 5s | 184×256 | The floor cracks and glows, a column of fire erupts white-hot and roars, spewing embers and shedding flame, then collapses into rolling smoke. |
 | Flamethrower | `fire/flamethrower` | loop 1.6s | 184×104 | A pressurised jet shooting right: a blue pilot at the nozzle, a tight stream with surges racing down it, a sputter, burning drops falling off, a tip that curls up into smoke. |
+| 烈焰连拳 | `fire/inferno-fist` | one-shot 6.4s | 400×232 | 两记火拳接上勾拳，四方流火汇入拳心，向右轰出锥形火浪，留下熔岩裂痕。 |
 | Meteor | `fire/meteor` | one-shot 5s | 272×232 | A burning rock streaks in from the upper left in a comet of fire and smashes into the floor: a white flash, a fireball, rocks and brands thrown, a glowing crater that cools. |
+| 九星陨落·烈焰 | `fire/meteor-shower` | one-shot 9s | 400×256 | 九颗燃烧的陨石拖着浓烟斜坠，爆出火浪和碎石，留下逐渐冷却的熔岩裂痕。 |
 | Spirit flame | `fire/spirit-flame` | loop 3s | 80×124 | A cold blue-teal ghost fire floating in the air: a bright rim round a hollow dark heart, a wave climbing its wispy tail, curls breaking off, cold sparks rising. |
 | Torch | `fire/torch` | loop 2s | 72×120 | A wall torch on an iron bracket: a licking flame leaping off a pitch-soaked wrap, licks and puffs torn off its tips, smoke, embers, a flickering light on the wall. |
 
@@ -71,9 +155,11 @@ splashes, falls, fountains, waves.
 | Drip | `water/drip` | loop 1.6s | 72×88 | A bead swells under a wet stone tip and catches the light, pinches off, falls stretched by its speed and plinks into a puddle with a crown, a ring and a tiny rebound. |
 | Fountain | `water/fountain` | loop 2s | 120×104 | A stone basin; a jet rises from its spout and blooms into glassy arcs that break into beads, fall back and plink into the water with rings. |
 | Geyser | `water/geyser` | one-shot 5s | 184×168 | A pool heaves and burbles faster and faster, then blasts a white column of water skyward with a churning foam head; it rains back down in drops and steam, slumps and sputters out. |
+| 沧澜水牢 | `water/nsca` | one-shot 5s | 400×224 | 手心水光凝结，水弹向右下方飞出，沿途激起涟漪。命中后水幕扩散，水牢裹住目标再碎成水珠。 |
 | Rain splash | `water/rain-splash` | loop 2.4s | 176×80 | A low close-up on one puddle in the rain: big drops land in crowns that throw beads and a rebound jet, rings spread and interfere, a lamp's reflection wobbles on the water. |
 | Ripples | `water/ripples` | loop 2s | 136×52 | A drop plinks on still dark water and rings spread out across it at a low angle: the swell of each ring catches the light, crests glint, and they fade into the calm. |
 | Splash | `water/splash` | one-shot 2.5s | 176×100 | A stone drops into still water: a white hit, a crown that tears into droplets arcing out to plink down with rings, a jet that bounces back, foam and drifting mist. |
+| 沧海莲华 | `water/tidal-lotus` | one-shot 10.8s | 416×240 | 水流旋聚成弹，破浪击地，五瓣蓝莲托起水珠。水珠吸纳四周水流，骤缩迸裂，花瓣收拢化作涟漪。 |
 | Water jet | `water/water-jet` | loop 1s | 188×80 | A pressurised stream blasts right: a tight glassy rod with surges running down it that swells, roughens, bends under its weight and breaks into chunks, spray and mist. |
 | Water orb | `water/water-orb` | loop 3s | 100×108 | A sphere of water floats and wobbles: a current circles inside it, the floor shows upside down through it, it shines, light gathers on the floor under it, and drips fall and plink. |
 | Waterfall | `water/waterfall` | loop 2s | 144×136 | A river pours from a notch in a rock outcrop: a white curl, a deep sheet that splits into strands, churning foam, spray, drifting mist and rings on a dark pool. |
@@ -90,12 +176,14 @@ spikes, novas, freezing, shattering.
 | Freeze | `ice/freeze` | one-shot 4s | 176×128 | Frost races in and climbs the character, turning it to ice; a faceted block crystallizes round it pane by pane, glints, cracks and bursts, and the character thaws free. |
 | Frost breath | `ice/frost-breath` | loop 1.2s | 184×104 | A cone of icy wind blowing right: frost puffs billow out, swell and sink, wind streaks race through, ice crystals tumble and glint off a white-hot mouth. |
 | Frost nova | `ice/frost-nova` | one-shot 3.4s | 288×192 | Frost spirals into a spinning snowflake, then a wave blooms three rings of ice crystals round the caster; snow drifts, frost creeps, and the ice melts back into the floor. |
+| 霜华冰雹阵 | `ice/hailstorm` | one-shot 10s | 448×354 | 寒光升空凝成六棱冰花，地面霜纹亮起，冰雹沿扇形阵地逐排轰落，碎晶飞溅后留下薄雾。 |
 | Ice crystal | `ice/ice-crystal` | loop 3s | 96×100 | A floating ice crystal turning slowly in its own cold light: its facets brighten and darken as they turn, glints flash on them, frost motes circle it. |
 | Ice lance | `ice/ice-lance` | loop 0.8s | 176×64 | A faceted ice spear flying right: a light pulse runs through its core, rings of cold air shear off the tip, frost peels off into a wake and crystals shed behind it. |
 | Ice rune | `ice/ice-rune` | one-shot 1.25s | 168×168 | Irregular pale lines curve in from every side and gather on one bright point, then the light fades. |
 | Ice shatter | `ice/ice-shatter` | one-shot 2.8s | 224×112 | A block of ice takes a hit from the left: it jolts, cracks race over its faces, it flashes white and bursts into chunks that tumble, bounce and skid off in a roll of ice dust. |
 | Ice spikes | `ice/ice-spikes` | one-shot 3s | 264×112 | A frost line races along the floor and clusters of jagged ice blades burst up behind it in a rising wave, glint, flash white together and shatter into toppling shards. |
 | Icicle fall | `ice/icicle-fall` | one-shot 2.6s | 152×120 | An icicle drips and trembles, snaps off its frosted root, drops, stabs the floor and bursts into skidding shards, splinters and rolling frost. |
+| 九星陨落·冰晶 | `ice/meteor-shower` | one-shot 9s | 400×256 | 九枚冰锥拖着霜雾斜坠，落地绽成冰簇，依次碎裂，冰屑与霜痕渐隐。 |
 | Snowflake burst | `ice/snowflake-burst` | one-shot 3.2s | 140×120 | A cold pop: frost gathers and flashes white in a ring, then crisp six-armed snowflakes spin out, slow, twinkle and drift down to settle and melt. |
 
 ## lightning
@@ -155,8 +243,10 @@ slashes, smears, cleaves, combos.
 | Spear sweep | `melee/spear-sweep` | one-shot 1.5s | 216×84 | A wide low sweep at shin height: a long flat crescent swings from behind the legs round the front, and the wind of it kicks a wake of dust and grit along the floor. |
 | Spin slash | `melee/spin-slash` | one-shot 0.8s | 208×104 | The blade whirls once round the waist on a tilted plane, behind the body and back in front; the closed ring flares white, dissolves into a dotted trace and throws sparks. |
 | Sword slash | `melee/sword-slash` | one-shot 0.75s | 136×104 | A tilted crescent whips round in two frames, cools from white to deep blue as it trails off, glints at the tip and throws sparks. |
+| 赤星处决 | `melee/t1pyke4k` | one-shot 3.8s | 384×292 | 赤焰在空中收束，地面浮现交叉弯刃。星芒一闪，斜坠斩裂目标，血色波环中升起五星徽记。 |
 | Thrust | `melee/thrust` | one-shot 0.75s | 196×76 | A piercing stab: a bundle of streaks shoots out from the hand to a point, a long four-point star flares at the tip with a pierce ring, sparks and speed lines. |
 | Uppercut | `melee/uppercut` | one-shot 0.85s | 132×128 | A crescent rises from the floor past the face, and at the top a comic impact star bursts: bold outline, hot core, burst lines, twinkles and sparks. |
+| 绯刃碎星 | `melee/vfx` | one-shot 8.16s | 400×248 | 赤刃连斩，剑锋聚光突刺。血色涡环在目标处收缩为星核，炸成碎晶与飞火。 |
 | Whip crack | `melee/whip-crack` | one-shot 0.85s | 192×80 | A whip rolls out to the right as a loop running down its length, faster and faster, until the tip flips over and cracks: a white pop, a ring of air, sparks and a puff of smoke. |
 
 ## impacts
@@ -215,6 +305,7 @@ poofs, portals, souls, shatters.
 | Soul rise | `spawn/soul-rise` | one-shot 3.2s | 96×140 | The body's outline flares and dims, then a pale glowing copy of it lifts out, stretching as its legs melt into a rippling wisp, shedding motes until it thins into light. |
 | Spawn portal | `spawn/spawn-portal` | one-shot 3.8s | 208×150 | A rift tears open on the floor and swirls, belches violet smoke and sparks, spits a fountain of wisps up out of itself, then twists shut with a pop. |
 | Summon rise | `spawn/summon-rise` | one-shot 4.6s | 176×116 | A rune circle burns into the floor, the ground bursts, and a horned brute heaves up out of it through dust and rubble, lit from below, until its eyes flare. |
+| 夜幕跃迁 | `spawn/teleport` | one-shot 7.8s | 248×216 | 靛蓝帷幕旋起，身影化为光柱升空。冷光坠回地面，掀起碎岩，电流沿裂口消散。 |
 
 ## arcane
 
@@ -226,8 +317,10 @@ portals, runes, missiles, beams.
 | Arcane missiles | `arcane/arcane-missiles` | one-shot 1.75s | 240×116 | A volley of violet bolts fans out of the hand, curls round on twisting ribbons and pops on the target one after another. |
 | Arcane orb | `arcane/arcane-orb` | loop 2.4s | 136×112 | A floating orb of smoky violet glass with a swirl turning round a white-hot heart, two tilted rings of light orbiting behind and in front. |
 | Aura burst | `arcane/aura-burst` | one-shot 3s | 144×240 | Power-up: the hero crouches as light gathers at the feet, then a pillar of magenta force erupts round them with a burning halo, black spikes, bubbles and ripples, then collapses. |
+| 苍蓝贯星炮 | `arcane/beamspell` | one-shot 7.33s | 384×216 | 蓝色旋流收束成光核，闪爆后向右下方射出贯穿光束，卷起碎石，最后熄成一线蓝光。 |
 | Blink in | `arcane/blink-in` | one-shot 1.4s | 136×96 | Glittering bits spiral in to a point of light that opens into a line, then into a white silhouette that cools into the caster. |
 | Blink out | `arcane/blink-out` | one-shot 1.6s | 136×96 | The caster crackles with gathering light, flashes white, squeezes into a line of light that collapses and pops away in sparks. |
+| 虹光终闪 | `arcane/lux` | one-shot 3.9s | 384×216 | 金色瞄准线升温转红，星芒骤缩后迸发粉蓝双束，留下焦痕与浮尘。 |
 | Magic circle cast | `arcane/magic-circle-cast` | one-shot 3.9s | 200×220 | A circle draws itself on the floor, runes ignite one by one, it flashes, and a column of light fires up and breaks apart into glints. |
 | Magic ripple | `arcane/magic-ripple` | one-shot 1.2s | 180×180 | A white-hot ring of pink light blows outward from a bright core. Two more ripples follow, then they thin and fade. |
 | Mana burst | `arcane/mana-burst` | one-shot 1.8s | 208×150 | Energy rushes into a point and blows out in a white flash and rings, flinging glowing runes that flare and pop into sparks one after another. |
@@ -239,6 +332,7 @@ portals, runes, missiles, beams.
 | Star fall | `arcane/star-fall` | one-shot 2.5s | 232×172 | Stars streak down on long trails across an area, each landing with a white flash, a ring across the floor and a kick of sparks. |
 | Time stop | `arcane/time-stop` | one-shot 3.6s | 196×136 | A clock face springs open, ticks slower and slower, freezes drained of colour, cracks, then shatters into falling shards. |
 | Twin circle | `arcane/twin-circle` | loop 1.6s | 168×184 | A magic ring burns overhead and another sits on the floor, each holding a pentagram. Particles wander down from the top ring to the ground. |
+| 双星跃迁 | `arcane/twin-star-transit` | one-shot 8.4s | 384×208 | 双星凝为暗核，化光升空后轰落目标。青蓝星轨盘旋收紧，转紫合相，绽开星穹与星座余辉。 |
 | Violet dome | `arcane/violet-dome` | one-shot 1.7s | 150×132 | Ribbons of violet light chase around a dome, with diamonds, stars and a cloud of particles turning inside, then the dome folds away. |
 
 ## holy
@@ -252,6 +346,7 @@ heals, halos, pillars of light.
 | Divine shield | `holy/divine-shield` | loop 2.4s | 88×84 | A bubble of gold light round the character: a bright rim and a thin gold film, meridians turning like a slow globe, a sheen sweeping across and sparkles winking on it. |
 | Encore dance | `holy/encore-dance` | one-shot 2.6s | 192×140 | The dancer pirouettes in ribbons of melody, sending glowing musical notes and petals across to revitalize an exhausted ally with a golden re-action hourglass. |
 | Feather burst | `holy/feather-burst` | one-shot 3s | 160×160 | A white puff pops and throws feathers that brake hard, then rock from side to side as they sink and fade, with down drifting after them. |
+| 创世圣裁 | `holy/genesis` | one-shot 4.5s | 384×224 | 金翼升空，光环列阵，圣光同时贯地，裂纹间金色余烬逐渐熄灭。 |
 | Grand cross | `holy/grand-cross` | one-shot 3.2s | 240×192 | The paladin plants their blade into the earth as a celestial sword crashes from above, sending four surging beams of holy fire and pillars outward along the cross axes. |
 | Halo | `holy/halo` | loop 2s | 56×80 | A ring of gold light floats over the head with a glint running round it; fine dust sifts down from it and the head catches its light. |
 | Heal | `holy/heal` | one-shot 1.9s | 80×104 | Petals of light bloom under the feet, a hoop of light rises up the body restoring its colour and leaving sparkles, and motes spiral up and pop into tiny hearts. |

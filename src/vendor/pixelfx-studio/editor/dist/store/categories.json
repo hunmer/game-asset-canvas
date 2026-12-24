@@ -56,6 +56,36 @@
       "name": "melee",
       "label": "近战斩击",
       "blurb": "斩击、刀光、劈砍与连招"
+    },
+    {
+      "id": "ice",
+      "name": "ice",
+      "label": "寒冰",
+      "blurb": "冰刺、寒霜新星、冻结与碎冰"
+    },
+    {
+      "id": "water",
+      "name": "water",
+      "label": "水流",
+      "blurb": "水花、瀑布、喷泉与浪潮"
+    },
+    {
+      "id": "spawn",
+      "name": "spawn",
+      "label": "生成与消散",
+      "blurb": "出现烟雾、传送门、灵魂与碎散"
+    },
+    {
+      "id": "holy",
+      "name": "holy",
+      "label": "圣光",
+      "blurb": "治疗、光环与圣光柱"
+    },
+    {
+      "id": "moves",
+      "name": "moves",
+      "label": "完整招式",
+      "blurb": "起手蓄力到收招的完整攻击动作"
     }
   ],
   "effects": [
@@ -102,6 +132,13 @@
       "author": "PixelFX Lab"
     },
     {
+      "id": "fire/meteor-shower",
+      "cat": "fire",
+      "name": "九星陨落·烈焰",
+      "url": "./fire/meteor-shower.js",
+      "author": "PixelFX Lab"
+    },
+    {
       "id": "fire/rocket-barrage",
       "cat": "fire",
       "name": "多管火箭齐射",
@@ -127,6 +164,13 @@
       "cat": "arcane",
       "name": "Aura burst",
       "url": "./arcane/aura-burst.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/lux",
+      "cat": "arcane",
+      "name": "虹光终闪",
+      "url": "./arcane/lux.js",
       "author": "PixelFX Lab"
     },
     {
@@ -225,6 +269,615 @@
       "cat": "melee",
       "name": "绯红螺旋枪",
       "url": "./melee/crimson-spear.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "melee/t1pyke4k",
+      "cat": "melee",
+      "name": "赤星处决",
+      "url": "./melee/t1pyke4k.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "melee/vfx",
+      "cat": "melee",
+      "name": "绯刃碎星",
+      "url": "./melee/vfx.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "ice/hailstorm",
+      "cat": "ice",
+      "name": "霜华冰雹阵",
+      "url": "./ice/hailstorm.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "ice/meteor-shower",
+      "cat": "ice",
+      "name": "九星陨落·冰晶",
+      "url": "./ice/meteor-shower.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "water/nsca",
+      "cat": "water",
+      "name": "沧澜水牢",
+      "url": "./water/nsca.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "spawn/teleport",
+      "cat": "spawn",
+      "name": "夜幕跃迁",
+      "url": "./spawn/teleport.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "holy/genesis",
+      "cat": "holy",
+      "name": "创世圣裁",
+      "url": "./holy/genesis.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/astral-loom",
+      "cat": "moves",
+      "name": "星轨织网",
+      "url": "./moves/astral-loom.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/asura-arms",
+      "cat": "moves",
+      "name": "绯烬寸连",
+      "url": "./moves/asura-arms.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/aurora-bat",
+      "cat": "moves",
+      "name": "极光全垒打",
+      "url": "./moves/aurora-bat.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/bamboo-spring",
+      "cat": "moves",
+      "name": "竹海弹弓",
+      "url": "./moves/bamboo-spring.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/bass-scratch",
+      "cat": "moves",
+      "name": "低音风暴",
+      "url": "./moves/bass-scratch.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/blade-skate",
+      "cat": "moves",
+      "name": "霜刃滑步",
+      "url": "./moves/blade-skate.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/bone-jaws",
+      "cat": "moves",
+      "name": "白骨噬界",
+      "url": "./moves/bone-jaws.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/bull-charge",
+      "cat": "moves",
+      "name": "犀角冲阵",
+      "url": "./moves/bull-charge.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/capoeira",
+      "cat": "moves",
+      "name": "风车定格",
+      "url": "./moves/capoeira.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/chain-vault",
+      "cat": "moves",
+      "name": "锚链飞渡",
+      "url": "./moves/chain-vault.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/chess-siege",
+      "cat": "moves",
+      "name": "棋局围杀",
+      "url": "./moves/chess-siege.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/chrono-rewind",
+      "cat": "moves",
+      "name": "逆秒折返",
+      "url": "./moves/chrono-rewind.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/clock-cuckoo",
+      "cat": "moves",
+      "name": "霜瀑崩裂",
+      "url": "./moves/clock-cuckoo.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/clockwork-spider",
+      "cat": "moves",
+      "name": "机蛛伏猎",
+      "url": "./moves/clockwork-spider.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/comet-billiards",
+      "cat": "moves",
+      "name": "星桌清台",
+      "url": "./moves/comet-billiards.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/comet-dunk",
+      "cat": "moves",
+      "name": "彗星灌篮",
+      "url": "./moves/comet-dunk.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/crystal-cocoon",
+      "cat": "moves",
+      "name": "虹落劈腿",
+      "url": "./moves/crystal-cocoon.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/dice-quake",
+      "cat": "moves",
+      "name": "命运掷骰",
+      "url": "./moves/dice-quake.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/drill-dive",
+      "cat": "moves",
+      "name": "螺钻突袭",
+      "url": "./moves/drill-dive.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/dusk-cross",
+      "cat": "moves",
+      "name": "焰雪交锋",
+      "url": "./moves/dusk-cross.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/echo-boxing",
+      "cat": "moves",
+      "name": "残像摆拳",
+      "url": "./moves/echo-boxing.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/eclipse-desert",
+      "cat": "moves",
+      "name": "燎金沸砂",
+      "url": "./moves/eclipse-desert.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/ember-salamander",
+      "cat": "moves",
+      "name": "熔潮连喷",
+      "url": "./moves/ember-salamander.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/foil-knight",
+      "cat": "moves",
+      "name": "流金贯刺",
+      "url": "./moves/foil-knight.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/frost-organ",
+      "cat": "moves",
+      "name": "霜脉连冲",
+      "url": "./moves/frost-organ.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/ghost-train",
+      "cat": "moves",
+      "name": "幽冥列车",
+      "url": "./moves/ghost-train.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/halo-vault",
+      "cat": "moves",
+      "name": "飞环过隙",
+      "url": "./moves/halo-vault.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/ink-calligraphy",
+      "cat": "moves",
+      "name": "狂草飞白",
+      "url": "./moves/ink-calligraphy.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/jet-yoyo",
+      "cat": "moves",
+      "name": "焰芯悠悠球",
+      "url": "./moves/jet-yoyo.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/juggle-clubs",
+      "cat": "moves",
+      "name": "流星双棒",
+      "url": "./moves/juggle-clubs.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/knot-snare",
+      "cat": "moves",
+      "name": "绯流绞击",
+      "url": "./moves/knot-snare.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/koi-gate",
+      "cat": "moves",
+      "name": "鲤跃龙门",
+      "url": "./moves/koi-gate.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/kraken-anchor",
+      "cat": "moves",
+      "name": "裂地回震",
+      "url": "./moves/kraken-anchor.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/lantern-market",
+      "cat": "moves",
+      "name": "极光骤雨",
+      "url": "./moves/lantern-market.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/lotus-step",
+      "cat": "moves",
+      "name": "步步生莲",
+      "url": "./moves/lotus-step.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/lunar-fan",
+      "cat": "moves",
+      "name": "月扇回旋",
+      "url": "./moves/lunar-fan.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/magnet-crush",
+      "cat": "moves",
+      "name": "磁极合葬",
+      "url": "./moves/magnet-crush.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/manta-glide",
+      "cat": "moves",
+      "name": "雷鳐滑翔",
+      "url": "./moves/manta-glide.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/mantis-duel",
+      "cat": "moves",
+      "name": "错相雷暴",
+      "url": "./moves/mantis-duel.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/meteor-serve",
+      "cat": "moves",
+      "name": "雷霆跳发",
+      "url": "./moves/meteor-serve.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/mirror-court",
+      "cat": "moves",
+      "name": "银流穿脉",
+      "url": "./moves/mirror-court.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/moon-rabbit",
+      "cat": "moves",
+      "name": "岚压三叠",
+      "url": "./moves/moon-rabbit.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/neon-zipper",
+      "cat": "moves",
+      "name": "开天拉链",
+      "url": "./moves/neon-zipper.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/orbit-blades",
+      "cat": "moves",
+      "name": "万剑归鞘",
+      "url": "./moves/orbit-blades.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/paper-cranes",
+      "cat": "moves",
+      "name": "千羽折阵",
+      "url": "./moves/paper-cranes.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/paper-theatre",
+      "cat": "moves",
+      "name": "墨焰蚀流",
+      "url": "./moves/paper-theatre.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/phoenix-kite",
+      "cat": "moves",
+      "name": "天鸢引火",
+      "url": "./moves/phoenix-kite.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/pipa-blades",
+      "cat": "moves",
+      "name": "琵琶裂弦",
+      "url": "./moves/pipa-blades.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/pole-vault",
+      "cat": "moves",
+      "name": "撑杆越阵",
+      "url": "./moves/pole-vault.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/portal-fist",
+      "cat": "moves",
+      "name": "裂隙巨拳",
+      "url": "./moves/portal-fist.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/prism-ricochet",
+      "cat": "moves",
+      "name": "棱镜折射",
+      "url": "./moves/prism-ricochet.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/rail-centipede",
+      "cat": "moves",
+      "name": "紫电跳链",
+      "url": "./moves/rail-centipede.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/rail-grind",
+      "cat": "moves",
+      "name": "电轨飞板",
+      "url": "./moves/rail-grind.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/raven-shift",
+      "cat": "moves",
+      "name": "幻步掠踢",
+      "url": "./moves/raven-shift.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/rose-cathedral",
+      "cat": "moves",
+      "name": "绯岚旋舞",
+      "url": "./moves/rose-cathedral.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/sand-coffin",
+      "cat": "moves",
+      "name": "流砂封棺",
+      "url": "./moves/sand-coffin.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/sand-titan",
+      "cat": "moves",
+      "name": "炽砂坠肘",
+      "url": "./moves/sand-titan.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/serpent-skin",
+      "cat": "moves",
+      "name": "碧潮双切",
+      "url": "./moves/serpent-skin.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/shield-launch",
+      "cat": "moves",
+      "name": "拔地流金",
+      "url": "./moves/shield-launch.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/siege-mech",
+      "cat": "moves",
+      "name": "钢翼合体",
+      "url": "./moves/siege-mech.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/silk-infinity",
+      "cat": "moves",
+      "name": "绫舞无双",
+      "url": "./moves/silk-infinity.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/sky-galleon",
+      "cat": "moves",
+      "name": "极昼星雨",
+      "url": "./moves/sky-galleon.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/solar-bell",
+      "cat": "moves",
+      "name": "震天金钟",
+      "url": "./moves/solar-bell.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/stag-grove",
+      "cat": "moves",
+      "name": "逆星悬晶",
+      "url": "./moves/stag-grove.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/star-observatory",
+      "cat": "moves",
+      "name": "星尘坍缩",
+      "url": "./moves/star-observatory.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/storm-crown",
+      "cat": "moves",
+      "name": "紫霆斜断",
+      "url": "./moves/storm-crown.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/tarot-fan",
+      "cat": "moves",
+      "name": "命牌揭幕",
+      "url": "./moves/tarot-fan.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/thunder-drums",
+      "cat": "moves",
+      "name": "雷鼓齐鸣",
+      "url": "./moves/thunder-drums.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/thunder-rally",
+      "cat": "moves",
+      "name": "逐电连击",
+      "url": "./moves/thunder-rally.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/tide-palace",
+      "cat": "moves",
+      "name": "沧浪回卷",
+      "url": "./moves/tide-palace.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/turtle-fort",
+      "cat": "moves",
+      "name": "玄龟御城",
+      "url": "./moves/turtle-fort.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/twin-comets",
+      "cat": "moves",
+      "name": "彗雨齐坠",
+      "url": "./moves/twin-comets.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/vault-horse",
+      "cat": "moves",
+      "name": "木马腾越",
+      "url": "./moves/vault-horse.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/void-shears",
+      "cat": "moves",
+      "name": "裁夜巨剪",
+      "url": "./moves/void-shears.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/volcano-forge",
+      "cat": "moves",
+      "name": "熔炉铸刃",
+      "url": "./moves/volcano-forge.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/wasp-hive",
+      "cat": "moves",
+      "name": "蜂巢出击",
+      "url": "./moves/wasp-hive.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/whale-breach",
+      "cat": "moves",
+      "name": "星海鲸落",
+      "url": "./moves/whale-breach.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/wheel-kick",
+      "cat": "moves",
+      "name": "烈轮连踢",
+      "url": "./moves/wheel-kick.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/wolf-mantle",
+      "cat": "moves",
+      "name": "霜流升龙拳",
+      "url": "./moves/wolf-mantle.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "moves/yin-yang",
+      "cat": "moves",
+      "name": "两极坍缩",
+      "url": "./moves/yin-yang.js",
       "author": "PixelFX Lab"
     }
   ]

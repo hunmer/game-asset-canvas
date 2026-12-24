@@ -4,7 +4,7 @@
 
 # pixelfx.
 
-**<!-- count -->279<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
+**<!-- count -->374<!-- /count --> pixel art effects and animations, every one a small piece of code.** Fire,
 explosions, magic, weather, UI, pickups, critters and more. Play them live, recolor and mirror them, drop them into
 a browser game, or export sprite sheets for any engine. Plus a Claude Code skill that makes new ones the way a
 picky pixel artist would: draft, render, look, refine.
@@ -30,19 +30,19 @@ the idea at library scale, with a skill to keep going.
 <!-- catalog -->
 | category | effects | some of them |
 |---|---|---|
-| **moves** | 12 | arrow shot, dash strike, earth stomp, fireball throw, ground pound, holy smite… |
-| **fire** | 13 | 燃焰之刃, brazier, campfire, candle, fire breath, fire ring… |
+| **moves** | 92 | arrow shot, 星轨织网, 绯烬寸连, 极光全垒打, 竹海弹弓, 低音风暴… |
+| **fire** | 17 | 燃焰之刃, brazier, campfire, candle, 赤涡爆发, 暗焰天罚… |
 | **explosions** | 12 | barrel explosion, big explosion, cartoon pow, dirt explosion, firework burst, firework rocket… |
-| **water** | 12 | bubbles, drip, fountain, geyser, rain splash, ripples… |
-| **ice** | 11 | blizzard vortex, freeze, frost breath, frost nova, ice crystal, ice lance… |
+| **water** | 14 | bubbles, drip, fountain, geyser, 沧澜水牢, rain splash… |
+| **ice** | 13 | blizzard vortex, freeze, frost breath, frost nova, 霜华冰雹阵, ice crystal… |
 | **lightning** | 12 | ball lightning, chain lightning, charge up, electrified, lightning strike, plasma ball… |
 | **sci-fi** | 12 | emp blast, energy core, force field, glitch, hologram, jetpack… |
-| **melee** | 16 | claw swipe, dagger flurry, double slash, dragon claw, greatblade cleave, hammer smash… |
+| **melee** | 18 | claw swipe, dagger flurry, double slash, dragon claw, greatblade cleave, hammer smash… |
 | **impacts** | 12 | blunt hit, bullet impact, critical hit, gold burst, ground slam, heavy landing… |
 | **projectiles** | 14 | arrow, bullet tracer, cannon shot, cloudpiercer, energy disc, signal flare… |
-| **spawn & death** | 10 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
-| **arcane** | 18 | arcane beam, arcane missiles, arcane orb, aura burst, blink in, blink out… |
-| **holy** | 15 | angelic aegis, blessing, divine shield, encore dance, feather burst, grand cross… |
+| **spawn & death** | 11 | coin drop, disintegrate, dissolve burn, egg hatch, poof, respawn beam… |
+| **arcane** | 21 | arcane beam, arcane missiles, arcane orb, aura burst, 苍蓝贯星炮, blink in… |
+| **holy** | 16 | angelic aegis, blessing, divine shield, encore dance, feather burst, 创世圣裁… |
 | **shadow** | 15 | black hole, black hole suction, corpse explosion, curse, dark explosion, eclipse… |
 | **status** | 13 | bleeding, burning, charmed, confused, cursed, frozen… |
 | **nature** | 18 | acid splash, boulder, dust devil, earth spike, healing bloom, leaf storm… |
