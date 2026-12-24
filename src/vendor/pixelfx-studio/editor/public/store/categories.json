@@ -137,6 +137,20 @@
       "author": "PixelFX Lab"
     },
     {
+      "id": "arcane/summoning-portal",
+      "cat": "arcane",
+      "name": "虚空召唤门",
+      "url": "./arcane/summoning-portal.js",
+      "author": "PixelFX Lab"
+    },
+    {
+      "id": "arcane/violet-rite-burst",
+      "cat": "arcane",
+      "name": "紫曜秘爆",
+      "url": "./arcane/violet-rite-burst.js",
+      "author": "PixelFX Lab"
+    },
+    {
       "id": "arcane/void-thunder-cast",
       "cat": "arcane",
       "name": "暗雷破空咒",
